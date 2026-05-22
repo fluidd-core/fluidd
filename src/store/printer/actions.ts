@@ -300,32 +300,47 @@ export const actions = {
     }
 
     const layout = rootState.layout.layouts.diagnostics as DiagnosticsCardContainer
+    const allCards = Object.values(layout).flat()
 
-    const metrics = Object.values(layout)
-      .flat()
+    const chartMetrics = allCards
+      .filter(card => card.type === 'chart')
       .flatMap(card => card.axes)
       .filter(axis => axis.enabled)
       .flatMap(axis => axis.metrics)
 
-    const collectors = [...new Set(metrics.map(metric => metric.collector))]
+    if (chartMetrics.length > 0) {
+      const collectors = [...new Set(chartMetrics.map(metric => metric.collector))]
 
-    const data = await evalCollectors(state.printer, collectors)
+      const data = await evalCollectors(state.printer, collectors)
 
-    // Non-numeric collector results become a gap (NaN).
-    const values: Record<string, number> = {}
-    for (const collector of collectors) {
-      const value = data[collector]
-      values[collector] = typeof value === 'number' ? value : Number.NaN
+      // Non-numeric collector results become a gap (NaN).
+      const values: Record<string, number> = {}
+      for (const collector of collectors) {
+        const value = data[collector]
+        values[collector] = typeof value === 'number' ? value : Number.NaN
+      }
+
+      commit(
+        'charts/setChartEntry',
+        {
+          bucket: 'diagnostics',
+          time: Date.now(),
+          values
+        },
+        { root: true }
+      )
     }
 
-    commit(
-      'charts/setChartEntry',
-      {
-        bucket: 'diagnostics',
-        time: Date.now(),
-        values
-      },
-      { root: true }
-    )
+    const watchMetrics = allCards
+      .filter(card => card.type === 'watches')
+      .flatMap(card => card.metrics)
+
+    if (watchMetrics.length > 0) {
+      const collectors = [...new Set(watchMetrics.map(metric => metric.collector))]
+
+      const data = await evalCollectors(state.printer, collectors)
+
+      commit('diagnostics/setWatchValues', data, { root: true })
+    }
   }
 } satisfies ActionTree<PrinterState, RootState>

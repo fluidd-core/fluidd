@@ -1,11 +1,12 @@
 import { v4 as uuidv4 } from 'uuid'
-import type { DiagnosticsCardConfig } from '@/store/diagnostics/types'
+import type { DiagnosticsChartConfig, DiagnosticsWatchesConfig } from '@/store/diagnostics/types'
 import type { LayoutState } from './types'
 
-export const createDiagnosticsCardState = (): DiagnosticsCardConfig => {
+export const createDiagnosticsChartCardState = (): DiagnosticsChartConfig => {
   return {
     id: uuidv4(),
     enabled: true,
+    type: 'chart',
     title: 'Speeds',
     collapsed: false,
     height: 300,
@@ -76,6 +77,23 @@ export const createDiagnosticsCardState = (): DiagnosticsCardConfig => {
   }
 }
 
+export const createDiagnosticsWatchesCardState = (): DiagnosticsWatchesConfig => {
+  return {
+    id: uuidv4(),
+    enabled: true,
+    collapsed: false,
+    type: 'watches',
+    title: 'Watches',
+    icon: 'magnify',
+    metrics: [
+      {
+        name: 'CPU',
+        collector: 'printer.system_stats.cputime'
+      }
+    ]
+  }
+}
+
 /**
  * Maintains the state of our page layouts.
  * Maintains;
@@ -112,7 +130,7 @@ export const createState = (): LayoutState => {
         ]
       },
       diagnostics: {
-        container1: [createDiagnosticsCardState()]
+        container1: [createDiagnosticsChartCardState(), createDiagnosticsWatchesCardState()]
       }
     }
   }

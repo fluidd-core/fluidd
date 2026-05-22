@@ -8,6 +8,7 @@ import type { charts } from './charts'
 import type { config } from './config'
 import type { console } from './console'
 import type { database } from './database'
+import type { diagnostics } from './diagnostics'
 import type { extensions } from './extensions'
 import type { files } from './files'
 import type { firmware } from './firmware'
@@ -63,6 +64,7 @@ type RootModulesType = {
   database: typeof database
   analysis: typeof analysis
   afc: typeof afc
+  diagnostics: typeof diagnostics
 }
 
 type RootStateType<TModules> = {

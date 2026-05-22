@@ -12,6 +12,7 @@ import { charts } from './charts'
 import { config } from './config'
 import { console } from './console'
 import { database } from './database'
+import { diagnostics } from './diagnostics'
 import { extensions } from './extensions'
 import { files } from './files'
 import { firmware } from './firmware'
@@ -67,7 +68,8 @@ export const storeOptions = {
     sensors,
     database,
     analysis,
-    afc
+    afc,
+    diagnostics
   } satisfies RootModules,
   mutations: {},
   actions: {
