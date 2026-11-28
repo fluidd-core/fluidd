@@ -39,10 +39,6 @@
           @dragleave.prevent="handleDragLeave"
           @drop.prevent="handleDrop(parentItem, $event)"
         >
-          <template #[`item.data-table-select`]>
-            {{ '' }}
-          </template>
-
           <template #[`item.data-table-icons`]>
             <v-layout
               justify-center
@@ -65,6 +61,7 @@
           :headers="headers"
           :item="item"
           :is-selected="isSelected"
+          :select="select"
           :draggable="isItemDraggable(item)"
           :custom-getter="getItemValue"
           @click.prevent="$emit('row-click', item, $event)"
@@ -76,14 +73,6 @@
           @dragleave.prevent="handleDragLeave"
           @drop.prevent="handleDrop(item, $event)"
         >
-          <template #[`item.data-table-select`]>
-            <v-simple-checkbox
-              :value="isSelected"
-              class="mt-1"
-              @click.stop="select(!isSelected)"
-            />
-          </template>
-
           <template #[`item.data-table-icons`]>
             <v-layout
               justify-center

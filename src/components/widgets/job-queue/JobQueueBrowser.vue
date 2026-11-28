@@ -28,20 +28,13 @@
             :headers="headers"
             :item="item"
             :is-selected="isSelected"
+            :select="select"
             :class="{
               'secondary--text': item.file == null
             }"
             @click.prevent="$emit('row-click', item, $event)"
             @contextmenu.prevent="$emit('row-click', item, $event)"
           >
-            <template #[`item.data-table-select`]>
-              <v-simple-checkbox
-                :value="isSelected"
-                class="mt-1"
-                @click.stop="select(!isSelected)"
-              />
-            </template>
-
             <template #[`item.handle`]>
               <app-drag-icon :disabled="jobTotals.withoutFile > 0" />
             </template>
