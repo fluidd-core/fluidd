@@ -62,6 +62,8 @@ export default class AppNamedSelect extends Vue {
 
   handleReset() {
     if (this.resetValue !== undefined) {
+      this.inputValue = this.resetValue
+
       this.$emit('change', this.resetValue)
     }
   }
