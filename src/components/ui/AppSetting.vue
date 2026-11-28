@@ -1,8 +1,10 @@
 <template>
   <v-row
+    v-ripple="hasClick"
     no-gutters
     :class="{
-      'sc-link': hasClick
+      'sc-link': hasClick,
+      [$vuetify.theme.dark ? 'theme--dark' : 'theme--light']: true
     }"
     class="app-setting-control"
     v-bind="$attrs"
@@ -69,8 +71,8 @@ export default class AppSetting extends Vue {
     return [12 - this.rCols, this.rCols]
   }
 
-  get hasClick() {
-    return this.$listeners && this.$listeners.click
+  get hasClick(): boolean {
+    return !!this.$listeners.click
   }
 
   get hasSubTitle() {
@@ -80,6 +82,14 @@ export default class AppSetting extends Vue {
 </script>
 
 <style lang="scss" scoped>
+@import 'vuetify/src/styles/styles.sass';
+
+@include theme(app-setting-control) using ($material) {
+  &.sc-link:hover::before {
+    opacity: map-deep-get($material, 'states', 'hover');
+  }
+}
+
 .app-setting-control {
   display: flex;
   flex: 1 1 100%;
@@ -94,10 +104,6 @@ export default class AppSetting extends Vue {
     user-select: none;
   }
 
-  &.sc-link:hover::before {
-    opacity: 0.08;
-  }
-
   &.sc-link::before {
     background-color: currentColor;
     bottom: 0;
@@ -108,7 +114,7 @@ export default class AppSetting extends Vue {
     position: absolute;
     right: 0;
     top: 0;
-    transition: 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
+    transition: $primary-transition;
   }
 
   .sc-accent {
