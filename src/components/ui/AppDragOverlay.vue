@@ -46,8 +46,10 @@ export default class AppDragOverlay extends Vue {
 </script>
 
 <style lang="scss" scoped>
+@import 'vuetify/src/styles/styles.sass';
+
 .app-drag-overlay.v-overlay--active {
-  border: dashed 3px #616161;
+  border: dashed 3px map-get($grey, 'darken-2');
   pointer-events: none !important;
 }
 
