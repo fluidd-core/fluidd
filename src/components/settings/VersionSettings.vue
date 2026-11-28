@@ -29,12 +29,12 @@
           :disabled="isRefreshing || printerPrinting"
           @click="forceCheck()"
         >
-          <v-icon
+          <app-icon
             left
-            :class="{ 'spin-alt': isRefreshing }"
+            :loading="isRefreshing"
           >
             $refresh
-          </v-icon>
+          </app-icon>
           {{ $t('app.version.btn.check_for_updates') }}
         </app-btn>
       </app-setting>

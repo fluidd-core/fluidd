@@ -28,12 +28,12 @@
             @click.prevent.stop="handleRefresh()"
             v-on="on"
           >
-            <v-icon
+            <app-icon
               dense
-              :class="{ 'spin-alt': loading }"
+              :loading="loading"
             >
               $refresh
-            </v-icon>
+            </app-icon>
           </app-btn>
         </template>
         <span>{{ $t('app.general.btn.refresh') }}</span>

@@ -28,12 +28,12 @@
           :disabled="!isSupported || isRefreshing || busy"
           @click="refresh"
         >
-          <v-icon
+          <app-icon
             left
-            :class="{ 'spin-alt': isRefreshing }"
+            :loading="isRefreshing"
           >
             $refresh
-          </v-icon>
+          </app-icon>
           {{ $t('app.firmware.btn.refresh') }}
         </app-btn>
       </app-setting>
