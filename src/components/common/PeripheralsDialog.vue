@@ -373,7 +373,7 @@ type PeripheralGroup = {
 }
 
 @Component({})
-export default class ManualProbeDialog extends Mixins(StateMixin) {
+export default class PeripheralsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
 

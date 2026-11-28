@@ -85,7 +85,7 @@ import type { TimelapseLastFrame } from '@/store/timelapse/types'
     FileSystem
   }
 })
-export default class StatusCard extends Mixins(StateMixin, FilesMixin) {
+export default class TimelapseStatusCard extends Mixins(StateMixin, FilesMixin) {
   selectedFrameNumber = 0
 
   saveFrames() {

@@ -38,7 +38,7 @@ import { Component, Vue } from 'vue-property-decorator'
 import type { TextSortOrder } from '@/store/config/types'
 
 @Component({})
-export default class FileEditorSettings extends Vue {
+export default class FileBrowserSettings extends Vue {
   get textSortOrder(): TextSortOrder {
     return this.$typedState.config.uiSettings.general.textSortOrder
   }

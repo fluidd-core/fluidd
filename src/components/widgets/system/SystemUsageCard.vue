@@ -37,7 +37,7 @@ import SystemMemoryChart from './SystemMemoryChart.vue'
     McuLoadChart
   }
 })
-export default class PrinterStatsCard extends Vue {
+export default class SystemUsageCard extends Vue {
   get procStats(): Moonraker.ProcStats.MoonrakerStats[] {
     return this.$typedState.server.moonraker_stats
   }

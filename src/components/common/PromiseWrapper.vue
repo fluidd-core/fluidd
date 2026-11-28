@@ -12,7 +12,7 @@
 import { Component, Prop, Vue, Watch } from 'vue-property-decorator'
 
 @Component({})
-export default class StatusCard extends Vue {
+export default class PromiseWrapper extends Vue {
   pending = false
   error: unknown = null
   result: unknown = null

@@ -50,7 +50,7 @@ import JobHistory from '@/components/widgets/history/JobHistory.vue'
     JobHistory
   }
 })
-export default class PrinterHistoryCard extends Vue {
+export default class PrintHistoryCard extends Vue {
   @Prop({ type: Boolean })
   readonly narrow?: boolean
 

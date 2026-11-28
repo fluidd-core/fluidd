@@ -91,7 +91,7 @@ import { Component, Vue } from 'vue-property-decorator'
 import type { AppUser } from '@/store/auth/types'
 
 @Component({})
-export default class AppNotificationMenu extends Vue {
+export default class AppUserMenu extends Vue {
   get user(): AppUser | null {
     return this.$typedState.auth.currentUser
   }
