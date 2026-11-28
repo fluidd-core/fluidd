@@ -39,13 +39,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
+import { Component, Prop, VModel, Vue } from 'vue-property-decorator'
 
 @Component({
   inheritAttrs: false
 })
-export default class AppNamedTextField extends Mixins(StateMixin) {
+export default class AppNamedTextField extends Vue {
   @VModel({})
   inputValue?: unknown
 

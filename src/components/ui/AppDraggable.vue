@@ -107,7 +107,7 @@ export default class AppDraggable extends Vue {
 
       const options: Sortable.Options = {
         animation: 200,
-        handle: '.handle',
+        handle: '.app-drag-icon__handle',
         ghostClass: 'app-draggable__ghost',
         chosenClass: 'app-draggable__chosen',
         ...this.options,

@@ -23,7 +23,7 @@ export default class AppBtnGroup extends Vue {
   readonly divided?: boolean
 
   @Prop({ type: Number })
-  readonly elevation?: boolean
+  readonly elevation?: number
 }
 </script>
 
