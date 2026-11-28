@@ -1,46 +1,45 @@
 <template>
   <span
-    v-if="loading"
-    class="v-icon app-icon app-icon--loading"
-    :class="{
-      'v-icon--left': left,
-      'v-icon--right': right,
-      'v-icon--disabled': disabled,
-      'theme--dark': isDark,
-      'theme--light': !isDark
-    }"
-    :style="{
-      width: `${iconSize}px`,
-      height: `${iconSize}px`
-    }"
-  >
-    <v-progress-circular
-      indeterminate
-      class="app-icon__spinner"
-      :size="spinnerSize"
-      :width="spinnerWidth"
-      :color="color"
-    />
-  </span>
-  <v-icon
-    v-else
-    v-bind="$attrs"
     class="app-icon"
-    :color="color"
-    :disabled="disabled"
-    :dark="dark"
-    :light="light"
-    :dense="dense"
-    :left="left"
-    :right="right"
-    :x-small="xSmall"
-    :small="small"
-    :large="large"
-    :x-large="xLarge"
-    v-on="$listeners"
+    :class="{
+      'app-icon--loading': loading,
+      'v-icon--left': left,
+      'v-icon--right': right
+    }"
   >
-    <slot />
-  </v-icon>
+    <v-icon
+      v-bind="$attrs"
+      class="app-icon__icon"
+      :color="color"
+      :disabled="disabled"
+      :dark="dark"
+      :light="light"
+      :dense="dense"
+      :x-small="xSmall"
+      :small="small"
+      :large="large"
+      :x-large="xLarge"
+      v-on="$listeners"
+    >
+      <slot />
+    </v-icon>
+    <span
+      v-if="loading"
+      class="v-icon app-icon__loader"
+      :class="{
+        'v-icon--disabled': disabled,
+        'theme--dark': isDark,
+        'theme--light': !isDark
+      }"
+    >
+      <v-progress-circular
+        indeterminate
+        :size="spinnerSize"
+        :width="spinnerWidth"
+        :color="color"
+      />
+    </span>
+  </span>
 </template>
 
 <script lang="ts">
@@ -86,7 +85,7 @@ export default class AppIcon extends Vue {
   @Prop({ type: Boolean })
   readonly xLarge?: boolean
 
-  // Mirrors VIcon sizing so the spinner box occupies the same space as the icon
+  // Mirrors VIcon sizing, so the spinner scales with the icon it covers
   get iconSize(): number {
     if (this.xSmall) return 12
     if (this.small) return 16
@@ -115,11 +114,32 @@ export default class AppIcon extends Vue {
 </script>
 
 <style lang="scss" scoped>
-.app-icon--loading {
+@import 'vuetify/src/components/VBtn/variables';
+
+// Mirrors VBtn: the icon stays rendered and the spinner overlays it, so the icon
+// hides instantly when loading starts and fades back in when it ends
+.app-icon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  position: relative;
   vertical-align: middle;
+}
+
+// Keeps VIcon's own transition (rotations, color changes), with VBtn's timing for the fade;
+// the later opacity entry takes precedence over the "all" one
+.app-icon .app-icon__icon {
+  transition:
+    $primary-transition,
+    visibility 0s,
+    opacity $btn-transition-duration $btn-transition-fn;
+}
+
+.app-icon--loading .app-icon__icon {
+  opacity: 0;
+  transition: none;
+}
+
+.app-icon .app-icon__loader {
+  position: absolute;
+  inset: 0;
 }
 </style>
