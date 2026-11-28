@@ -52,12 +52,14 @@ export const mutations = {
    * Updates or adds many history items in a single mutation.
    */
   setUpdateHistoryJobs(state, payload: Moonraker.History.Job[]) {
+    const indexById = new Map(state.jobs.map((job, index) => [job.job_id, index]))
     for (const job of payload) {
-      const i = state.jobs.findIndex(({ job_id }) => job_id === job.job_id)
+      const i = indexById.get(job.job_id)
 
-      if (i >= 0) {
+      if (i != null) {
         Vue.set(state.jobs, i, Object.freeze(job))
       } else {
+        indexById.set(job.job_id, state.jobs.length)
         state.jobs.push(Object.freeze(job))
       }
 

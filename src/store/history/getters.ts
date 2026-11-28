@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import type { GetterTree } from 'vuex'
 import type { RootState } from '../types'
+import { toHistoryItem } from './helpers'
 import type { HistoryItem, HistoryState } from './types'
 
 export const getters = {
@@ -9,25 +10,7 @@ export const getters = {
    */
   getHistory: state => {
     return state.jobs
-      .map((job): HistoryItem => {
-        const { metadata, ...restOfJob } = job
-        const { filament_name, filament_type, ...restOfMetadata } = metadata
-
-        const item: HistoryItem = {
-          ...restOfJob,
-          metadata: restOfMetadata
-        }
-
-        if (filament_name != null) {
-          item.metadata.filament_name = Vue.$filters.getStringArray(filament_name)
-        }
-
-        if (filament_type != null) {
-          item.metadata.filament_type = Vue.$filters.getStringArray(filament_type)
-        }
-
-        return item
-      })
+      .map(job => toHistoryItem(job, Vue.$filters.getStringArray))
       .sort((a, b) => b.start_time - a.start_time)
   },
 
