@@ -610,11 +610,8 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
 
 @include theme(temperature-table) using ($material) {
   > :deep(.v-data-table__wrapper > table) {
+    // Full opacity, where Vuetify's dark text-color is 87%
     color: rgba(map-get($material, 'text-color'), 1);
-
-    .temp-actual {
-      color: rgba(map-get($material, 'text-color'), 1);
-    }
   }
 }
 

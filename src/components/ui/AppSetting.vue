@@ -85,8 +85,8 @@ export default class AppSetting extends Vue {
 @import 'vuetify/src/styles/styles.sass';
 
 @include theme(app-setting-control) using ($material) {
-  &.sc-link:hover::before {
-    opacity: map-deep-get($material, 'states', 'hover');
+  &.sc-link {
+    @include states($material);
   }
 }
 

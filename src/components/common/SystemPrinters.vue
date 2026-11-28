@@ -6,7 +6,7 @@
       <v-list-item
         :key="instance.apiUrl"
         class="instance-item"
-        :class="{ 'v-item--active v-list-item--active': instance.active }"
+        :input-value="instance.active"
         @click.stop="activateInstance(instance)"
       >
         <v-list-item-content>

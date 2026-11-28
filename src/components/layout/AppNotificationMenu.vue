@@ -272,21 +272,18 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
   margin-right: -8px;
 }
 
-.app-notifications .v-list-item .v-list-item__subtitle.notification-timestamp {
-  color: rgba(255, 255, 255, 0.47);
-}
-
-.theme--light .app-notifications .v-list-item .v-list-item__subtitle.notification-timestamp {
-  color: rgba(0, 0, 0, 0.47);
-}
-
-.app-notifications .v-list-item .v-list-item__subtitle.notification-description {
+.app-notifications .v-list-item__subtitle.notification-description {
   font-style: italic;
-  color: rgba(255, 255, 255, 0.6);
 }
 
-.theme--light .app-notifications .v-list-item .v-list-item__subtitle.notification-description {
-  color: rgba(0, 0, 0, 0.6);
+@include theme(v-list-item) using ($material) {
+  .v-list-item__subtitle.notification-timestamp {
+    color: rgba(map-get($material, 'fg-color'), 0.47);
+  }
+
+  .v-list-item__subtitle.notification-description {
+    color: rgba(map-get($material, 'fg-color'), 0.6);
+  }
 }
 
 .notification-description {
