@@ -13,6 +13,7 @@
     <app-text-field
       :value="inputValue"
       :disabled="disabled || loading"
+      :loading="loading"
       class="v-input--text-right"
       dense
       single-line

@@ -14,6 +14,7 @@
       :value="inputValue"
       class="mt-0"
       :disabled="disabled || loading"
+      :loading="loading"
       dense
       single-line
       outlined
