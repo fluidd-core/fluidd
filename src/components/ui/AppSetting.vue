@@ -13,7 +13,7 @@
       :style="{
         'background-color': accentColor
       }"
-      class="sc-color"
+      class="sc-accent"
     />
 
     <v-col
@@ -58,9 +58,6 @@ export default class AppSetting extends Vue {
 
   @Prop({ type: String })
   readonly subTitle!: string
-
-  @Prop({ type: String })
-  readonly help!: string
 
   @Prop({ type: String })
   readonly accentColor!: string
