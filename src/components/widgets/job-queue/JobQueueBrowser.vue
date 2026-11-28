@@ -29,7 +29,7 @@
             :item="item"
             :is-selected="isSelected"
             :class="{
-              'v-data-table__inactive': item.file == null
+              'secondary--text': item.file == null
             }"
             @click.prevent="$emit('row-click', item, $event)"
             @contextmenu.prevent="$emit('row-click', item, $event)"
@@ -248,12 +248,3 @@ export default class JobQueueBrowser extends Mixins(StateMixin, FilesMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-@import 'vuetify/src/styles/styles.sass';
-
-// Lighten up dark mode checkboxes.
-.theme--dark :deep(.v-simple-checkbox .v-icon) {
-  color: rgba(map-deep-get($material-dark, 'inputs', 'box'), 0.25);
-}
-</style>

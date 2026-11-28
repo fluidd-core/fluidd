@@ -514,12 +514,3 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-@import 'vuetify/src/styles/styles.sass';
-
-// Lighten up dark mode checkboxes.
-.theme--dark :deep(.v-simple-checkbox .v-icon) {
-  color: rgba(map-deep-get($material-dark, 'inputs', 'box'), 0.25);
-}
-</style>
