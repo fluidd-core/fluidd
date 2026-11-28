@@ -101,7 +101,7 @@ export default class Macros extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-:deep(.v-expansion-panel::before) {
+.v-expansion-panel::before {
   box-shadow: none;
 }
 </style>

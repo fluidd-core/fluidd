@@ -120,10 +120,16 @@ export default class FileSystemFilterMenu extends Vue {
 </script>
 
 <style lang="scss" scoped>
+@import 'vuetify/src/styles/styles.sass';
+
+// Checked items look unselected, with the theme's regular hover state
 :deep(.v-list-item--active::before) {
   opacity: 0;
 }
-:deep(.v-list-item--active:hover::before) {
-  opacity: 0.08;
+
+@include theme(v-list-item) using ($material) {
+  &.v-list-item--active:hover::before {
+    opacity: map-deep-get($material, 'states', 'hover');
+  }
 }
 </style>
