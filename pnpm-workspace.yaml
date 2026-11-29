@@ -18,8 +18,6 @@ overrides:
   typescript: 'catalog:'
   vite: 'catalog:'
   vue: 'catalog:'
-  '@originjs/vite-plugin-content>xlsx': '-'
-  csv-parse@<7.0.2: ^7.0.2
   glob@>=9.0.0 <=14.0.1: ^14.0.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
 
