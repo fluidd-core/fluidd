@@ -256,7 +256,7 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
   justify-content: center;
   align-items: center;
   align-self: stretch !important;
-  border-left: thin solid rgba(map-get($shades, 'white'), 0.12);
+  border-left: thin solid;
 }
 
 .app-notifications .v-list-item__action.notification-suffix {
@@ -277,6 +277,11 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
 }
 
 @include theme(v-list-item) using ($material) {
+  .v-list-item__action.notification-suffix,
+  .v-list-item__action.notification-clear {
+    border-left-color: map-get($material, 'dividers');
+  }
+
   .v-list-item__subtitle.notification-timestamp {
     color: rgba(map-get($material, 'fg-color'), 0.47);
   }

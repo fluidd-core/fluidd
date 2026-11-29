@@ -509,14 +509,11 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
   height: inherit;
 }
 
-.theme--dark .toolbar-logo {
-  border-right: thin solid rgba(map-get($shades, 'white'), 0.12);
-  background-color: #28282b;
-}
-
-.theme--light .toolbar-logo {
-  border-right: thin solid rgba(map-get($shades, 'black'), 0.12);
-  background-color: #ffffff;
+@include theme(v-app-bar) using ($material) {
+  .toolbar-logo {
+    border-right: thin solid map-get($material, 'dividers');
+    background-color: map-get($material, 'cards');
+  }
 }
 
 .toolbar-title {
