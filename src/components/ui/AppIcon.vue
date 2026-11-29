@@ -2,9 +2,7 @@
   <span
     class="app-icon"
     :class="{
-      'app-icon--loading': loading,
-      'v-icon--left': left,
-      'v-icon--right': right
+      'app-icon--loading': loading
     }"
   >
     <v-icon
@@ -15,6 +13,8 @@
       :dark="dark"
       :light="light"
       :dense="dense"
+      :left="left"
+      :right="right"
       :x-small="xSmall"
       :small="small"
       :large="large"
@@ -27,15 +27,18 @@
       v-if="loading"
       class="v-icon app-icon__loader"
       :class="{
+        'v-icon--left': left,
+        'v-icon--right': right,
         'v-icon--disabled': disabled,
         'theme--dark': isDark,
         'theme--light': !isDark
       }"
     >
+      <!-- Matches the ring of $radioOff: 20px diameter, 2px stroke on a 24px icon -->
       <v-progress-circular
         indeterminate
-        :size="spinnerSize"
-        :width="spinnerWidth"
+        :size="20"
+        :width="2"
         :color="color"
       />
     </span>
@@ -45,6 +48,8 @@
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator'
 
+// A v-icon with a loading state, for standalone icons (list items, menus, cards).
+// Not for use inside buttons: use the button's own loading state (`<app-btn :loading>`) instead.
 @Component({
   inheritAttrs: false
 })
@@ -85,30 +90,11 @@ export default class AppIcon extends Vue {
   @Prop({ type: Boolean })
   readonly xLarge?: boolean
 
-  // Mirrors VIcon sizing, so the spinner scales with the icon it covers
-  get iconSize(): number {
-    if (this.xSmall) return 12
-    if (this.small) return 16
-    if (this.large) return 36
-    if (this.xLarge) return 40
-
-    return this.dense ? 20 : 24
-  }
-
   get isDark(): boolean {
     if (this.dark) return true
     if (this.light) return false
 
     return this.$vuetify.theme.dark
-  }
-
-  // Matches the ring of $radioOff: 20px diameter, 2px stroke on a 24px icon
-  get spinnerSize(): number {
-    return (this.iconSize * 20) / 24
-  }
-
-  get spinnerWidth(): number {
-    return (this.iconSize * 2) / 24
   }
 }
 </script>
@@ -138,8 +124,16 @@ export default class AppIcon extends Vue {
   transition: none;
 }
 
+// Shares the icon's left/right margins, so it sits exactly over the icon
 .app-icon .app-icon__loader {
   position: absolute;
   inset: 0;
+}
+
+// Scales the spinner with whatever size the icon ends up with (dense, small, large...);
+// !important overrides the inline size set by v-progress-circular
+.app-icon__loader .v-progress-circular {
+  width: calc(100% * 20 / 24) !important;
+  height: calc(100% * 20 / 24) !important;
 }
 </style>
