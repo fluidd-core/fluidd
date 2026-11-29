@@ -381,7 +381,7 @@ import type { GeneralConfig, ToolheadControlStyle } from '@/store/config/types'
 @Component({
   components: {}
 })
-export default class ToolHeadSettings extends Mixins(ToolheadMixin) {
+export default class ToolheadSettings extends Mixins(ToolheadMixin) {
   @Ref('toolheadMoveDistances')
   readonly toolheadMoveDistancesElement!: VCombobox
 

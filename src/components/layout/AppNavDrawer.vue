@@ -197,8 +197,4 @@ export default class AppNavDrawer extends Mixins(StateMixin, BrowserMixin) {
   justify-content: center;
   align-items: center;
 }
-
-:deep(.v-navigation-drawer.no-subnav > .v-navigation-drawer__border) {
-  display: none;
-}
 </style>

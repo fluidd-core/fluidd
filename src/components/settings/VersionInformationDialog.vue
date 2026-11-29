@@ -157,36 +157,34 @@ ol.commit-history {
   margin: 0;
   padding: 0;
   list-style-type: none;
-  border: thin solid rgba(map-get($shades, 'white'), 0.12);
+  border: thin solid;
   border-radius: 6px;
 
   li {
     padding: 8px 16px;
-    border-bottom: thin solid rgba(map-get($shades, 'white'), 0.12);
+    border-bottom: thin solid;
     display: flex;
     flex: 1 0 auto;
     justify-content: space-between;
     align-items: center;
 
-    &:hover {
-      background-color: rgba(map-get($shades, 'white'), 0.025);
-    }
-
-    // div.commit-subject {
-    // max-width: 350px;
-    // overflow: hidden;
-    // white-space: nowrap;
-    // text-overflow: ellipsis;
-    // }
-
     &:last-child {
-      border: none;
+      border-bottom: none;
     }
   }
 }
-.commit-table {
-  border-bottom: thin solid rgba(map-get($shades, 'white'), 0.12);
-  border-radius: 6px;
+
+@include theme(v-timeline) using ($material) {
+  ol.commit-history {
+    &,
+    li {
+      border-color: map-get($material, 'dividers');
+    }
+
+    li:hover {
+      background-color: rgba(map-get($material, 'fg-color'), 0.025);
+    }
+  }
 }
 
 :deep(.v-timeline-item__dot) {

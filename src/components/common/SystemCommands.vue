@@ -53,7 +53,8 @@
         :disabled="
           device.status === 'error' ||
           device.status === 'init' ||
-          (printerPrinting && device.locked_while_printing)
+          (printerPrinting && device.locked_while_printing) ||
+          isPowerDeviceLoading(device)
         "
         @click="togglePowerDevice(device)"
       >
@@ -61,7 +62,7 @@
           <v-list-item-title>{{ getPowerButtonText(device) }}</v-list-item-title>
         </v-list-item-content>
         <v-list-item-icon>
-          <app-icon :loading="hasWait(`${$waits.onDevicePowerToggle}/${device.device}`)">
+          <app-icon :loading="isPowerDeviceLoading(device)">
             {{ getPowerIcon(device) }}
           </app-icon>
         </v-list-item-icon>
@@ -244,6 +245,10 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
     }
   }
 
+  isPowerDeviceLoading(device: Moonraker.Power.Device): boolean {
+    return this.hasWait(`${this.$waits.onDevicePowerToggle}/${device.device}`)
+  }
+
   getPowerIcon(device: Moonraker.Power.Device) {
     switch (device.status) {
       case 'error': {
@@ -275,7 +280,7 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
 </script>
 
 <style lang="scss" scoped>
-:deep(.v-list-item__action--stack) {
+.v-list-item__action--stack {
   margin: 2px 0;
   margin-right: -6px;
   flex-direction: row;

@@ -121,7 +121,7 @@
 import { Component, Vue } from 'vue-property-decorator'
 
 @Component({})
-export default class PrinterStatsCard extends Vue {
+export default class SystemOverviewCard extends Vue {
   rolloverLogsDialogOpen = false
   peripheralsDialogOpen = false
 

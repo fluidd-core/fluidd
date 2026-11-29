@@ -35,15 +35,11 @@
             v-bind="attrs"
             icon
             :disabled="!currentPeripheralGroup || hasWaitFor(currentPeripheralGroup)"
+            :loading="currentPeripheralGroup && hasWaitFor(currentPeripheralGroup)"
             @click.prevent.stop="handleRefresh()"
             v-on="on"
           >
-            <v-icon
-              dense
-              :class="{ 'spin-alt': currentPeripheralGroup && hasWaitFor(currentPeripheralGroup) }"
-            >
-              $refresh
-            </v-icon>
+            <v-icon dense> $refresh </v-icon>
           </app-btn>
         </template>
         <span>{{ $t('app.general.btn.refresh') }}</span>
@@ -373,7 +369,7 @@ type PeripheralGroup = {
 }
 
 @Component({})
-export default class ManualProbeDialog extends Mixins(StateMixin) {
+export default class PeripheralsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
 
@@ -473,9 +469,3 @@ export default class ManualProbeDialog extends Mixins(StateMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.v-expansion-panel::before) {
-  box-shadow: none;
-}
-</style>

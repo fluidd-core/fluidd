@@ -28,7 +28,7 @@ import StateMixin from '@/mixins/state'
     JobQueueCard
   }
 })
-export default class Configuration extends Mixins(StateMixin) {
+export default class Jobs extends Mixins(StateMixin) {
   get supportsJobQueue(): boolean {
     return this.$typedGetters['server/componentSupport']('job_queue')
   }

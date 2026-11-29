@@ -290,7 +290,7 @@ import SaveMeshDialog from './SaveMeshDialog.vue'
     SaveMeshDialog
   }
 })
-export default class BedMesh extends Mixins(StateMixin, ToolheadMixin) {
+export default class BedMeshControls extends Mixins(StateMixin, ToolheadMixin) {
   mapScaleLabels = ['min', '0.1', '0.2']
   boxScaleLabels = ['1.0', '1.5', '2.0']
 

@@ -76,7 +76,7 @@
           :headers="headers"
           :item="item"
           :class="{
-            'v-data-table__inactive': !item.exists
+            'secondary--text': !item.exists
           }"
           :custom-getter="getItemValue"
         >

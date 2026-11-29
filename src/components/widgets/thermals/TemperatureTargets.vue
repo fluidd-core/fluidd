@@ -608,21 +608,14 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
 <style lang="scss" scoped>
 @import 'vuetify/src/styles/styles.sass';
 
-.theme--light :deep(.v-data-table.temperature-table > .v-data-table__wrapper > table) {
-  color: rgba(map-get($material-light, 'text-color'), 1);
-  .temp-actual {
-    color: rgba(map-get($material-light, 'text-color'), 1);
+@include theme(temperature-table) using ($material) {
+  > :deep(.v-data-table__wrapper > table) {
+    // Full opacity, over Fluidd's 87% dark text-color override
+    color: rgba(map-get($material, 'text-color'), 1);
   }
 }
 
-.theme--dark :deep(.v-data-table.temperature-table > .v-data-table__wrapper > table) {
-  color: rgba(map-get($material-dark, 'text-color'), 1);
-  .temp-actual {
-    color: rgba(map-get($material-dark, 'text-color'), 1);
-  }
-}
-
-:deep(.v-data-table.temperature-table > .v-data-table__wrapper > table) {
+.temperature-table > :deep(.v-data-table__wrapper > table) {
   .temp-name,
   .temp-power {
     font-size: 1rem;

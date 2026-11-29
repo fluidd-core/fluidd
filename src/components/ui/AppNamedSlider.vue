@@ -20,6 +20,7 @@
         v-model="currentValue"
         :rules="textRules"
         :disabled="disabled || loading"
+        :loading="loading"
         :step="step"
         class="v-input--text-right"
         type="number"

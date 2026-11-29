@@ -12,7 +12,7 @@ import { markRaw } from 'vue'
 import { Component, Vue, Prop, Ref, Watch, VModel } from 'vue-property-decorator'
 
 @Component({})
-export default class AppColorPicker extends Vue {
+export default class AppIroColorPicker extends Vue {
   @VModel({ type: String, default: '#ffffff' })
   inputValue!: string
 

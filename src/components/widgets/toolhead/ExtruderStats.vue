@@ -80,7 +80,7 @@ import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 
 @Component({})
-export default class ExtruderMoves extends Mixins(StateMixin, ToolheadMixin) {
+export default class ExtruderStats extends Mixins(StateMixin, ToolheadMixin) {
   get extrudeFactor(): number {
     return this.$typedState.printer.printer.gcode_move.extrude_factor || 1
   }

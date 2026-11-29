@@ -82,7 +82,7 @@ import PresetDialog from './PresetDialog.vue'
     PresetDialog
   }
 })
-export default class TemperaturePresetSettings extends Mixins(StateMixin) {
+export default class PresetSettings extends Mixins(StateMixin) {
   get heaters(): Heater[] {
     return this.$typedGetters['printer/getHeaters']
   }

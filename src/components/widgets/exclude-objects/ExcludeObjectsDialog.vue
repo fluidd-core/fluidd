@@ -49,7 +49,7 @@ import type { ExcludeObjectPart } from '@/store/printer/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 
 @Component({})
-export default class ExcludeObjectDialog extends Mixins(StateMixin) {
+export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
 

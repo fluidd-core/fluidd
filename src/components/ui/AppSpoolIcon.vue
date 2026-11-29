@@ -144,6 +144,8 @@ export default class AppSpoolIcon extends Vue {
 </script>
 
 <style lang="scss" scoped>
+@import 'vuetify/src/styles/styles.sass';
+
 .app-spool-icon {
   display: inline-block;
   flex: 0 0 auto;
@@ -159,9 +161,12 @@ export default class AppSpoolIcon extends Vue {
   stroke: rgba(0, 0, 0, 0.5);
 }
 
-// v-icon gets greyed out inside disabled buttons by Vuetify; mirror that here
-.v-btn--disabled .app-spool-icon {
-  filter: grayscale(1);
-  opacity: 0.4;
+// v-icon gets greyed out inside disabled buttons by Vuetify; mirror that here, matching the
+// opacity of the theme's disabled button color
+@include theme(v-btn) using ($material) {
+  &.v-btn--disabled .app-spool-icon {
+    filter: grayscale(1);
+    opacity: alpha(map-deep-get($material, 'buttons', 'disabled'));
+  }
 }
 </style>
