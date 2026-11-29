@@ -79,7 +79,6 @@
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
-    "@originjs/vite-plugin-content": "^1.0.5",
     "@pedrolamas/plugin-vue2": "^2.5.0",
     "@tsconfig/node26": "^26.0.2",
     "@types/jsdom": "^30.0.0",
@@ -117,7 +116,8 @@
     "workbox-recipes": "^7.4.1",
     "workbox-routing": "^7.4.1",
     "workbox-strategies": "^7.4.1",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "yaml": "^2.9.1"
   },
   "devEngines": {
     "packageManager": {
