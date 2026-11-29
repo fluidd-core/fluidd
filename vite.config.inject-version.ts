@@ -5,7 +5,10 @@ import type { Plugin } from 'vite'
 
 const getGitHash = (): string => {
   try {
-    return child_process.execSync('git rev-parse --short HEAD').toString().trim()
+    return child_process
+      .execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
   } catch {
     return 'unknown'
   }
