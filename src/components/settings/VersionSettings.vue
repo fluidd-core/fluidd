@@ -27,14 +27,10 @@
           small
           color="primary"
           :disabled="isRefreshing || printerPrinting"
+          :loading="isRefreshing"
           @click="forceCheck()"
         >
-          <app-icon
-            left
-            :loading="isRefreshing"
-          >
-            $refresh
-          </app-icon>
+          <v-icon left> $refresh </v-icon>
           {{ $t('app.version.btn.check_for_updates') }}
         </app-btn>
       </app-setting>

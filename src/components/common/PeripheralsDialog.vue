@@ -35,15 +35,11 @@
             v-bind="attrs"
             icon
             :disabled="!currentPeripheralGroup || hasWaitFor(currentPeripheralGroup)"
+            :loading="currentPeripheralGroup && hasWaitFor(currentPeripheralGroup)"
             @click.prevent.stop="handleRefresh()"
             v-on="on"
           >
-            <app-icon
-              dense
-              :loading="currentPeripheralGroup && hasWaitFor(currentPeripheralGroup)"
-            >
-              $refresh
-            </app-icon>
+            <v-icon dense> $refresh </v-icon>
           </app-btn>
         </template>
         <span>{{ $t('app.general.btn.refresh') }}</span>

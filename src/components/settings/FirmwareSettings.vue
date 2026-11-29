@@ -26,14 +26,10 @@
           small
           color="primary"
           :disabled="!isSupported || isRefreshing || busy"
+          :loading="isRefreshing"
           @click="refresh"
         >
-          <app-icon
-            left
-            :loading="isRefreshing"
-          >
-            $refresh
-          </app-icon>
+          <v-icon left> $refresh </v-icon>
           {{ $t('app.firmware.btn.refresh') }}
         </app-btn>
       </app-setting>
