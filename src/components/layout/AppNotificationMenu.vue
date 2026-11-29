@@ -268,7 +268,7 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
   margin-right: -8px;
 }
 
-.app-notifications .v-list-item__action.notification-clear-all {
+.app-notifications .v-list-item__icon.notification-clear-all {
   margin-right: -8px;
 }
 
