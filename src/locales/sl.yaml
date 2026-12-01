@@ -110,6 +110,7 @@ app:
     msg:
       not_found: Ni najdenih datotek
       processing: Procesiram
+      upload_failed: Datoteke {filepath} ni mogoče naložiti
     overlay:
       drag_files_folders_upload: <strong>Povlecite</strong> mape in datoteke 
         sem, da jih naložite
@@ -159,6 +160,7 @@ app:
       color_by_feature: Vrsta vsebine
       color_by_speed: Hitrost (mm/s)
       color_by_tool: Orodje
+      color_by_temp: Temperatura (°C)
     msg:
       confirm: >-
         Datoteka "%{filename}" je velika %{size}. To lahko povzroči dodatno obremenitev
@@ -1469,6 +1471,10 @@ app:
       SpoolId: ID št. {id}
       SpoolWeightRemaining: 'Preostalo: {remaining} g (porabljeno: {used} g)'
       LaneWeightRemaining: Preostala masa {weight} g
+      AutoMapUnchanged: Proge se že ujemajo z datoteko
+      AutoMapNoLanes: Ni proge z naloženim filamentom
+      AutoMapUnmapped: Za {tools} ni ostala noben naložena proga
+      AutoMap: Samodejno preslikaj
     Initialized: Inicializirano
     SelectTool: Izberi orodje
     ToolSwap: Menjava orodne glave
@@ -1481,3 +1487,41 @@ app:
     ExtruderTemp: Temp. ekstruderja
     ExtruderTempSubtitle: Temperatura ekstruderja za ta filament v °C.
     ManualEntry: Ročni vnos
+  firmware:
+    label:
+      host: Storitev Klipper
+      enable_notifications: Omogoči obvestila
+      updates_available: Na voljo so posodobitve strojne programske opreme
+      malformed_status: Agent strojne programske opreme je poslal stanje, ki ga 
+        Fluidd ni mogel prebrati.
+      status_error: 'Stanja strojne programske opreme ni bilo mogoče prebrati: %{message}.
+        Osvežite za ponovni poskus.'
+      not_running: Agent strojne programske opreme aldis ne deluje. Zaženite 
+        storitev aldis s seznama storitev v meniju gostitelja.
+      unknown_version: neznano
+      loading: Preverjanje strojne programske opreme ...
+      restart_pending_hint: Znova zaženite Klipper s seznama storitev v meniju 
+        gostitelja.
+      host_hint: Strojna programska oprema MKE se primerja s to različico
+      unsupported_api: Ta različica Fluidda ne podpira različice API-ja aldis 
+        %{version}.
+    btn:
+      update_all: Posodobi vse
+      view: Ogled strojne programske opreme
+      update: Posodobi
+      refresh: Osveži
+    title: Posodobitve strojne programske opreme
+    state:
+      unsupported_legacy: ZASTARELO
+      not_identified: NI PREPOZNANO
+      externally_managed: ZUNANJE
+      not_responding: SE NE ODZIVA
+      current: POSODOBLJENO
+      indeterminate: NEDOLOČENO
+      update_available: NA VOLJO JE POSODOBITEV
+      unsupported_mcu: NEPODPRTO
+    status:
+      lost_run: Sledenje izvajanju je bilo izgubljeno; preverite dnevnik 
+        izvajanja v logs/aldis.
+      finished: Posodobitve strojne programske opreme so končane
+      updating: Posodabljanje strojne programske opreme ...
