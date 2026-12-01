@@ -197,7 +197,7 @@ pnpm run test           # Vitest unit tests
 - **PR titles must follow conventional commits** — CI-enforced via `amannn/action-semantic-pull-request` (scope optional)
 - **PR branches** must be off a branch other than `develop` or `master`
 - **Clean develop** preferred: squash and rebase feature branches prior to merge
-- **CHANGELOG visibility**: only `feat`, `fix`, `perf`, `refactor` appear in `CHANGELOG.md` (configured in `.versionrc.json`)
+- **CHANGELOG visibility**: only `feat`, `fix`, `perf`, `refactor`, `i18n` appear in `CHANGELOG.md` (configured in `.versionrc.json`); `i18n` goes in its own "Translations" section
 - CI pipeline, reusable workflows, bundle-size report: see `.agents/ci.md`
 
 ## Common Gotchas
