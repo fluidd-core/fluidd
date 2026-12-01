@@ -57,8 +57,6 @@ app:
         Це може означати, що ви повинні змінити вашу конфігурацію для moonraker.
         Будь-ласка перегляньте документацію налаштування декількох принтерів <a
         href="%{url}" target="_blank">тут</a>
-      mixed_content: ''
-      websocket_failed: ''
     hint:
       add_printer: Наприклад, http://fluidd.local
     msg:
@@ -101,7 +99,6 @@ app:
     msg:
       not_found: Файли не знайдені
       processing: Обробка
-      upload_failed: ''
     overlay:
       drag_files_enqueue: <strong>Перетягніть</strong> файли сюди, щоб поставити
         їх у чергу
@@ -148,11 +145,6 @@ app:
       show_previous_layer: Показувати попередній шар
       show_retractions: Показувати відкат
       parsing_file: Аналіз файла
-      color_by_fan: ''
-      color_by_feature: ''
-      color_by_tool: ''
-      color_by_temp: ''
-      color_by_speed: ''
     msg:
       confirm: >-
         Розмір файлу "%{filename}" є %{size}, це може бути ресурсоємним процесом
@@ -160,22 +152,6 @@ app:
     overlay:
       drag_file_load: <strong>Перетягніть</strong> сюди файл gcode, щоб 
         завантажити
-    role:
-      custom: ''
-      ironing: ''
-      wipe_tower: ''
-      support_material: ''
-      gap_fill: ''
-      top_solid_infill: ''
-      solid_infill: ''
-      support_material_interface: ''
-      bridge_infill: ''
-      skirt: ''
-      external_perimeter: ''
-      none: ''
-      internal_infill: ''
-      overhang_perimeter: ''
-      perimeter: ''
   general:
     btn:
       abort: Відмінити
@@ -260,11 +236,6 @@ app:
       thumbnail_size: Розмір мініатюри
       perform_time_analysis: Виконайте аналіз часу
       multiply: Помножити
-      socket_retry_now: ''
-      scroll_to_latest: ''
-      clear: ''
-      export_csv: ''
-      reset_to_default: ''
     error:
       app_setup_link: >-
         Вимоги для встановлення Fluidd можна переглянути <a target="_blank"
@@ -405,7 +376,6 @@ app:
       park_toolhead: Парк Тулхед
       unload_filament: Вивантаження нитки
       toolchange: Зміна інструменту
-      no_data: ''
     msg:
       password_changed: Пароль змінено
       bed_screws_adjust: >-
@@ -426,8 +396,6 @@ app:
       pending_configuration_sections_deleted: Наступні розділи позначені для 
         видалення
       gcode_preview_failed: Не вдалося переглянути файл G-коду!
-      gcode_preview_truncated: ''
-      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: Тільки цифри
@@ -519,13 +487,6 @@ app:
         user: Користувач
         filament_weights: Ваги ниток
         mmu_print: Друк MMU
-        printer_vendor: ''
-        profile_version: ''
-        printer_variant: ''
-        printer_model: ''
-      footer:
-        item_range: ''
-        item_range_loaded: ''
     title:
       add_chart: Додати діаграму
       add_printer: Додати принтер
@@ -593,9 +554,6 @@ app:
       confirm: Ви впевнені? Це очистить всю історію та статистику принтера
       confirm_stats: Ви впевнені? Це очистить всю статистику.
       confirm_jobs: Ви впевнені? Це очистить усі завдання.
-      export_failed: ''
-    tooltip:
-      help: ''
   job_queue:
     msg:
       confirm: Ви впевнені? Це очистить всю чергу принтера
@@ -803,8 +761,6 @@ app:
       warn_on_cpu_throttled: Попереджати, якщо виявлено дроселювання процесора
       warn_on_stepper_driver_overheating: Попереджати, якщо драйвер крокового 
         двигуна перегрівається
-      thermal_chart_smoothing: ''
-      sensor_color: ''
     timer_options:
       duration: Тільки тривалість
       filament: Філамент
@@ -862,9 +818,6 @@ app:
       no_connection: >-
         Немає підключення до moonraker. Будь-ласка перевірте статус роботи
         moonraker і / або перезапустіть сторінку.
-      unable_to_connect: ''
-      retrying_in: ''
-      stalled: ''
   system_info:
     label:
       capacity: Ємність
@@ -906,7 +859,6 @@ app:
       disconnected: Відключено
       memory_used: використана пам'ять
       non_critical_connection: Некритичне підключення
-      build_configuration: ''
     msg:
       canbus_warning: Можна виявити лише непризначені вузли шини CAN.<br> 
         Рекомендується мати лише один непризначений пристрій, під’єднаний до 
@@ -936,8 +888,6 @@ app:
       relative_positioning: Відносне позиціонування
       select_tool: Виберіть інструмент %{tool}
       tools: Інструменти
-      extruding: ''
-      retracting: ''
     label:
       stats_active_extruder: >-
         <span class="secondary--text">Конфігурація активного екструдера
@@ -1100,11 +1050,6 @@ app:
       info:
         howto: Покажіть на камеру QR-код вашої котушки. Це вікно закриється, 
           щойно буде виявлено спул.
-      live_updates:
-        mixed_content: ''
-        unreachable: ''
-        cors: ''
-        failed: ''
     btn:
       manage_spools: Керування спулами
       select: Виберіть | Виберіть для {macro}
@@ -1182,7 +1127,6 @@ app:
       sync_spoolman: Синхронізувати з Spoolman
       sync: Синхронізувати
       select: Виберіть
-      change_tool: ''
     label:
       spoolman_never: Ніколи
       tool_mapping: Відображення інструментів
@@ -1219,32 +1163,6 @@ app:
       filament_info: Інформація про нитки
       spoolman_days_ago: '%{days} днів тому'
       clog_tangle_detection: Виявлення засмічення/заплутування
-      tool: ''
-      auto: ''
-      drying: ''
-      gear: ''
-      filament_position: ''
-      encoder: ''
-      heater: ''
-      extruder: ''
-      active: ''
-      exit: ''
-      drying_queued: ''
-      toolhead: ''
-      compression: ''
-      tension: ''
-      last_error: ''
-      tools: ''
-      clog: ''
-      drying_cancelled: ''
-      flow: ''
-      tangle: ''
-      bypass: ''
-      neutral: ''
-      status: ''
-      pre_gate: ''
-      entry: ''
-      drying_complete: ''
     msg:
       color: Колір
       select_gate: Виберіть інформацію про ворота/спул, яку ви бажаєте змінити
@@ -1327,7 +1245,6 @@ app:
       large_filament_status: Збільшений статус філаменту
       show_unavailable_spool_color: Показати недоступні спули
       show_name: Показати назву одиниці
-      show_climate: ''
   database:
     btn:
       compact_database: Стиснути базу даних
@@ -1433,66 +1350,3 @@ app:
     Unknown: Невідомо
     Weight: Вага
     WeightSubtitle: Вага нитки в грамах (без котушки).
-    ToolPickup: ''
-    PrintStartDialog:
-      QuestionWithSpool: ''
-      NoLaneMapped: ''
-      AutoMapUnchanged: ''
-      StartJob: ''
-      NoFilamentLoaded: ''
-      FilamentTypeMismatch: ''
-      SpoolWeightRemaining: ''
-      AutoMapNoLanes: ''
-      LaneWeightRemaining: ''
-      SpoolId: ''
-      Title: ''
-      AutoMapUnmapped: ''
-      NoLane: ''
-      AutoMap: ''
-      Question: ''
-      FilamentWeightNotEnough: ''
-    ToolDock: ''
-    WeightUsed: ''
-    BedTemp: ''
-    ExtruderTemp: ''
-    ClearSpoolId: ''
-    SelectTool: ''
-    WeightRemaining: ''
-    ManualEntry: ''
-    UnselectTool: ''
-    ToolSwap: ''
-    ExtruderTempSubtitle: ''
-    BedTempSubtitle: ''
-    Initialized: ''
-  firmware:
-    label:
-      host: ''
-      enable_notifications: ''
-      updates_available: ''
-      malformed_status: ''
-      status_error: ''
-      not_running: ''
-      unknown_version: ''
-      loading: ''
-      restart_pending_hint: ''
-      host_hint: ''
-      unsupported_api: ''
-    btn:
-      update_all: ''
-      view: ''
-      update: ''
-      refresh: ''
-    title: ''
-    state:
-      unsupported_legacy: ''
-      not_identified: ''
-      externally_managed: ''
-      not_responding: ''
-      current: ''
-      indeterminate: ''
-      update_available: ''
-      unsupported_mcu: ''
-    status:
-      lost_run: ''
-      finished: ''
-      updating: ''

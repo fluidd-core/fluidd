@@ -62,8 +62,6 @@ app:
       cors_note: >-
         この場合、moonrakerの設定を変更する必要がある場合があります。マルチプリンター設定に関するドキュメントをご覧ください <a href="%{url}"
         target="_blank">こちら</a>
-      mixed_content: ''
-      websocket_failed: ''
     hint:
       add_printer: '例）http://fluiddpi.local'
     msg:
@@ -104,7 +102,6 @@ app:
     msg:
       not_found: ファイルが見つかりません
       processing: プロセッシング
-      upload_failed: ''
     overlay:
       drag_files_enqueue: ファイルをここに<strong>ドラッグ</strong> してキューに入れる
       drag_files_folders_upload: ファイルとフォルダをここに<strong>ドラッグして</strong> アップロードします
@@ -120,7 +117,6 @@ app:
       rename_dir: ディレクトリの名変更
       rename_file: ファイル名変更
       upload_file: ファイルをアップロードする｜ファイルをアップロードする
-      save_as: ''
     tooltip:
       items_count: '{count} アイテム | {count} 個のアイテム'
       low_on_space: ディスク容量が少なくなりました
@@ -149,31 +145,10 @@ app:
       show_parts: パーツ表示
       show_previous_layer: 前のレイヤーを表示
       show_retractions: リトラクションの表示
-      color_by_fan: ''
-      color_by_feature: ''
-      color_by_tool: ''
-      color_by_temp: ''
-      color_by_speed: ''
     msg:
       confirm: '"%{filename}"は %{size}です。これは、システムにとってリソースを大量に消費する可能性があります。よろしいですか？'
     overlay:
       drag_file_load: <strong>ここに gcode ファイルをドラッグ</strong> して読み込みます
-    role:
-      custom: ''
-      ironing: ''
-      wipe_tower: ''
-      support_material: ''
-      gap_fill: ''
-      top_solid_infill: ''
-      solid_infill: ''
-      support_material_interface: ''
-      bridge_infill: ''
-      skirt: ''
-      external_perimeter: ''
-      none: ''
-      internal_infill: ''
-      overhang_perimeter: ''
-      perimeter: ''
   general:
     btn:
       abort: アボート
@@ -258,11 +233,6 @@ app:
       upload_folder: アップロードフォルダ
       upload_print: アップロード＆プリント
       view: ビュー
-      socket_retry_now: ''
-      scroll_to_latest: ''
-      clear: ''
-      export_csv: ''
-      reset_to_default: ''
     error:
       app_setup_link: 'Fluiddのセットアップ要件はこちら <a target="_blank" href="%{url}">をご覧ください。</a>'
       app_warnings_found: '%{appName} の警告が見つかりました。'
@@ -395,8 +365,6 @@ app:
       disconnected: 切断済み
       park_toolhead: ノズル退避
       unload_filament: フィラメントを戻す
-      toolchange: ''
-      no_data: ''
     msg:
       bed_screws_adjust: >-
         現在のネジで大幅な調整が必要な場合は、 <b>調整済み</b> をクリックします。そうでない場合は、 <b>同意する</b>
@@ -412,9 +380,6 @@ app:
       welcome_back: |-
         お帰りなさい。
         以下でログインして、プリンタと接続してください。
-      gcode_preview_failed: ''
-      gcode_preview_truncated: ''
-      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: 数字のみ
@@ -492,13 +457,6 @@ app:
         time_in_queue: 待機時間
         total_duration: 合計時間
         user: ユーザー
-        printer_vendor: ''
-        profile_version: ''
-        printer_variant: ''
-        printer_model: ''
-      footer:
-        item_range: ''
-        item_range_loaded: ''
     title:
       add_chart: グラフを追加
       add_printer: プリンターの追加
@@ -562,9 +520,6 @@ app:
       confirm: 履歴とプリンター統計がすべて消去されます。よろしいですか？
       confirm_jobs: よろしいですか？これですべてのジョブがクリアされます。
       confirm_stats: よろしいですか？これですべての統計情報がクリアされます。
-      export_failed: ''
-    tooltip:
-      help: ''
   job_queue:
     label:
       eta: 終了予定時刻
@@ -767,8 +722,6 @@ app:
       service_restart: サービスの再起動
       warn_on_cpu_throttled: CPUスロットリングを検出したら警告する
       warn_on_stepper_driver_overheating: ステッパードライバの過熱を検出したら警告する
-      thermal_chart_smoothing: ''
-      sensor_color: ''
     timer_options:
       absolute_file_position: 絶対ファイル位置
       duration: 期間のみ
@@ -813,9 +766,6 @@ app:
     msg:
       connecting: moonrakerに接続しています...
       no_connection: moonraker接続はありません。moonrakerのステータスを確認するか、更新してください。
-      unable_to_connect: ''
-      retrying_in: ''
-      stalled: ''
   spoolman:
     btn:
       manage_spools: スプールの管理
@@ -869,11 +819,6 @@ app:
       warning:
         code_not_recognized: このコードは互換性のある QR コードではないようです。
         invalid_spool_id: この QR コードに含まれるスプール ID は無効です。
-      live_updates:
-        mixed_content: ''
-        unreachable: ''
-        cors: ''
-        failed: ''
     setting:
       auto_open_qr_camera: QRコード検出のためにカメラを自動的に開きます
       auto_select_spool_on_match: QRコード一致時にスプール選択を自動的にコミット
@@ -929,7 +874,6 @@ app:
       total_memory: 総メモリ
       version: バージョン
       virtualization: 仮想化
-      build_configuration: ''
     msg:
       canbus_warning: >-
         未割り当てのCANバスノードのみを検出できます。<br>
@@ -1024,8 +968,6 @@ app:
       relative_positioning: 相対位置
       select_tool: 'ツール %{tool}を選択してください'
       tools: ツール
-      extruding: ''
-      retracting: ''
   version:
     btn:
       check_for_updates: アップデートを確認
@@ -1088,7 +1030,6 @@ app:
       grip: グリップ
       release: リリース
       reset: リセット
-      change_tool: ''
     title:
       headline: Mmu
       mmu_maintenance: MMUメンテナンス
@@ -1130,33 +1071,6 @@ app:
       spoolman_today: 本日
       spoolman_yesterday: 昨日
       spoolman_days_ago: '%{days} 日前'
-      tool: ''
-      auto: ''
-      drying: ''
-      gear: ''
-      filament_position: ''
-      encoder: ''
-      heater: ''
-      clog_tangle_detection: ''
-      extruder: ''
-      active: ''
-      exit: ''
-      drying_queued: ''
-      toolhead: ''
-      compression: ''
-      tension: ''
-      last_error: ''
-      tools: ''
-      clog: ''
-      drying_cancelled: ''
-      flow: ''
-      tangle: ''
-      bypass: ''
-      neutral: ''
-      status: ''
-      pre_gate: ''
-      entry: ''
-      drying_complete: ''
     tooltip:
       empty: 空の
       color: カラー
@@ -1220,7 +1134,6 @@ app:
       show_name: ユニット名の表示
       show_logos: ロゴの表示
       show_unavailable_spool_color: 利用不可のスプールを表示
-      show_climate: ''
   database:
     btn:
       compact_database: データベースを圧縮
@@ -1232,145 +1145,3 @@ app:
       delete_backup: バックアップを削除
     msg:
       not_found: データベースの既存のバックアップが見つかりません。
-  afc:
-    ToolPickup: ''
-    ShowFilamentName: ''
-    PrintStartDialog:
-      QuestionWithSpool: ''
-      NoLaneMapped: ''
-      AutoMapUnchanged: ''
-      StartJob: ''
-      NoFilamentLoaded: ''
-      FilamentTypeMismatch: ''
-      SpoolWeightRemaining: ''
-      AutoMapNoLanes: ''
-      LaneWeightRemaining: ''
-      SpoolId: ''
-      Title: ''
-      AutoMapUnmapped: ''
-      NoLane: ''
-      AutoMap: ''
-      Question: ''
-      FilamentWeightNotEnough: ''
-    SettingsDialog:
-      SaveExtruderValuesDescription: ''
-      ToolStnUnload: ''
-      ToolSensorAfterExtruder: ''
-      Help: ''
-      ToolSensorAfterExtruderDescription: ''
-      LoadUnloadLaneDescription: ''
-      ToolStnDescriptionWithoutEndSensor: ''
-      SaveExtruderValues: ''
-      SettingsForTitle: ''
-      BowdenLength: ''
-      SaveHubDistDescription: ''
-      ToolStnDescriptionWithEndSensor: ''
-      ToolStn: ''
-      DistHubDescription: ''
-      Length: ''
-      DistHub: ''
-      LoadUnloadLane: ''
-      WriteToFile: ''
-      ToolStnDescriptionWithRamming: ''
-      SaveHubDist: ''
-      BowdenLengthDescription: ''
-      ToolStnUnloadDescription: ''
-      SensorAfterExtruder: ''
-    DebugJson: ''
-    UnloadLane: ''
-    ToolDock: ''
-    WeightUsed: ''
-    PrepDetected: ''
-    BedTemp: ''
-    Hub: ''
-    PreExtruderSensor: ''
-    EjectFilament: ''
-    ExtruderTemp: ''
-    SetSpool: ''
-    ShowTool: ''
-    Error: ''
-    MaterialSubtitle: ''
-    CaptureTd: ''
-    ClearSpoolId: ''
-    SelectTool: ''
-    HubLoad: ''
-    Loading: ''
-    LedOn: ''
-    BufferDisabled: ''
-    ShowTd1Color: ''
-    Unloading: ''
-    WeightRemaining: ''
-    LoadedInLane: ''
-    ManualEntry: ''
-    RammingSensor: ''
-    Idle: ''
-    Restoring: ''
-    WeightSubtitle: ''
-    LaneControls: ''
-    Functions: ''
-    LaneLoadedNone: ''
-    ParkNozzle: ''
-    Empty: ''
-    UnselectTool: ''
-    ShowUnit: ''
-    Printing: ''
-    Settings: ''
-    LaneLoaded: ''
-    ToolSwap: ''
-    LoadLane: ''
-    BrushNozzle: ''
-    InfiniteSpoolHeadline: ''
-    LaneMapping: ''
-    Cancel: ''
-    ExtruderTempSubtitle: ''
-    LaneMappingToCommand: ''
-    BedTempSubtitle: ''
-    ShowLaneInfinite: ''
-    Headline: ''
-    AfcSettings: ''
-    FilamentForLane: ''
-    PostExtruderSensor: ''
-    SettingsForLane: ''
-    Ejecting: ''
-    Initialized: ''
-    Detected: ''
-    LedOff: ''
-    Weight: ''
-    InfiniteSpoolDescription: ''
-    Calibrate: ''
-    ShowUnitIcons: ''
-    Material: ''
-    Moving: ''
-    BypassActive: ''
-  firmware:
-    label:
-      host: ''
-      enable_notifications: ''
-      updates_available: ''
-      malformed_status: ''
-      status_error: ''
-      not_running: ''
-      unknown_version: ''
-      loading: ''
-      restart_pending_hint: ''
-      host_hint: ''
-      unsupported_api: ''
-    btn:
-      update_all: ''
-      view: ''
-      update: ''
-      refresh: ''
-    title: ''
-    state:
-      unsupported_legacy: ''
-      not_identified: ''
-      externally_managed: ''
-      not_responding: ''
-      current: ''
-      indeterminate: ''
-      update_available: ''
-      unsupported_mcu: ''
-    status:
-      lost_run: ''
-      finished: ''
-      updating: ''

@@ -58,8 +58,6 @@ app:
         Dies kann bedeuten, dass Sie Ihre Moonraker-Konfiguration ändern müssen.
         Bitte lesen Sie dazu die Dokumentation zur Einrichtung mehrerer Drucker
         <a href="%{url}" target="_blank">hier</a>
-      mixed_content: ''
-      websocket_failed: ''
     hint:
       add_printer: z.B. http://fluidd.local
     msg:
@@ -106,7 +104,6 @@ app:
     msg:
       not_found: Keine Dateien gefunden
       processing: Verarbeiten
-      upload_failed: ''
     overlay:
       drag_files_folders_upload: <strong>Ziehen</strong> Sie Dateien und Ordner 
         zum Hochladen hierher
@@ -154,11 +151,6 @@ app:
       parsing_file: Verarbeite Datei
       show_current_layer: Aktuelle Schicht anzeigen
       show_parts: Teile anzeigen
-      color_by_fan: ''
-      color_by_feature: ''
-      color_by_tool: ''
-      color_by_temp: ''
-      color_by_speed: ''
     msg:
       confirm: >-
         Die Datei "%{filename}" ist %{size} groß, dies kann sehr ressourcenintensiv
@@ -168,20 +160,6 @@ app:
         laden
     role:
       none: Unbekannt
-      custom: ''
-      ironing: ''
-      wipe_tower: ''
-      support_material: ''
-      gap_fill: ''
-      top_solid_infill: ''
-      solid_infill: ''
-      support_material_interface: ''
-      bridge_infill: ''
-      skirt: ''
-      external_perimeter: ''
-      internal_infill: ''
-      overhang_perimeter: ''
-      perimeter: ''
   general:
     btn:
       add: Hinzufügen
@@ -268,9 +246,6 @@ app:
       perform_time_analysis: Zeitanalyse ausführen
       clear: Leeren
       scroll_to_latest: Zum Neusten scrollen
-      socket_retry_now: ''
-      export_csv: ''
-      reset_to_default: ''
     error:
       app_setup_link: >-
         Die Anforderungen für die Einrichtung von Fluidd finden Sie <a
@@ -411,7 +386,6 @@ app:
       park_toolhead: Druckkopf parken
       toolchange: Werkzeugwechsel
       unload_filament: Filament entnehmen
-      no_data: ''
     msg:
       password_changed: Passwort geändert
       bed_screws_adjust: >-
@@ -433,8 +407,6 @@ app:
       fluidd_settings_restore_failed: Konnte das Backup der Fluidd-Einstellungen
         nicht wiederherstellen!
       gcode_preview_failed: Fehler bei der Vorschau der G-code-Datei!
-      gcode_preview_truncated: ''
-      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: Nur Zahlen
@@ -541,9 +513,6 @@ app:
         printer_variant: Druckervariante
         printer_vendor: Druckerhersteller
         profile_version: Profilversion
-      footer:
-        item_range: ''
-        item_range_loaded: ''
     title:
       add_printer: Drucker hinzufügen
       bedmesh: Bettnivellierung
@@ -612,9 +581,6 @@ app:
       confirm_stats: Sind Sie sicher? Dadurch wird die Statistik gelöscht.
       confirm: Sind Sie sicher? Hierdurch werden alle Historien und 
         Druckerstatistiken geleert
-      export_failed: ''
-    tooltip:
-      help: ''
   printer:
     state:
       busy: Beschäftigt
@@ -654,7 +620,6 @@ app:
       hlsstream: HLS-Stream
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
-      uv4l_mjpeg_stream: ''
     camera_rotate_options:
       none: Keine Drehung
       90: 90°
@@ -804,8 +769,6 @@ app:
       warn_on_cpu_throttled: Warnen, wenn eine CPU-Drosselung erkannt wird
       warn_on_stepper_driver_overheating: Warnen, wenn ein Schrittmotortreiber 
         überhitzt
-      thermal_chart_smoothing: ''
-      sensor_color: ''
     timer_options:
       duration: Nur Dauer
       filament: Filament
@@ -862,9 +825,6 @@ app:
       no_connection: >-
         Keine Moonraker-Verbindung. Bitte überprüfen Sie den Moonraker-Status
         und / oder aktualisieren Sie Moonraker.
-      unable_to_connect: ''
-      retrying_in: ''
-      stalled: ''
   system_info:
     label:
       capacity: Gesamtgröße
@@ -906,7 +866,6 @@ app:
       connected: Verbunden
       application: Anwendung
       disconnected: Getrennt
-      build_configuration: ''
     msg:
       no_devices_found: Keine Geräte gefunden
       no_devices_searched: Nutzen Sie den Aktualisieren-Knopf, um nach Geräten 
@@ -933,8 +892,6 @@ app:
       relative_positioning: Relative Positionierung
       tools: Werkzeuge
       select_tool: Werkzeug %{tool} auswählen
-      extruding: ''
-      retracting: ''
     title:
       bed_screws_adjust: Bettschrauben einstellen
       manual_probe: Manuelles Probing
@@ -1115,11 +1072,6 @@ app:
           Es ist ein Fehler beim Abrufen des Kamerabilds aufgetreten.
           Bitte überprüfen Sie Ihre Kameraeinstellungen oder versuchen Sie,
           eine andere Kameraquelle zu verwenden.
-      live_updates:
-        mixed_content: ''
-        unreachable: ''
-        cors: ''
-        failed: ''
     setting:
       auto_open_qr_camera: Kamera automatisch zur QR-Code-Erkennung öffnen
       auto_select_spool_on_match: Spulenauswahl bei QR-Code-Übereinstimmung 
@@ -1147,7 +1099,6 @@ app:
       filament: Filament
       print_time: Druckzeit
       unknown_jobs: Unbekannte Aufträge
-      eta: ''
     tooltip:
       help: Fügen Sie Jobs der Warteschlange hinzu, indem Sie diese hierhin 
         ziehen<br>Passen Sie die Reihenfolge der Warteschlange an, indem Sie die
@@ -1277,7 +1228,6 @@ app:
       release: Loslassen
       select: Auswählen
       change_tool: Werkzeug wechseln
-      home: ''
     title:
       headline: MMU
       recover_state: MMU-Status beheben (Fehlerbehebung)
@@ -1317,35 +1267,6 @@ app:
       gate: Gate
       endless_spool: ES ∞
       slicer_expects: Slicer erwartet
-      tool: ''
-      auto: ''
-      ui_visual: ''
-      drying: ''
-      gear: ''
-      filament_position: ''
-      encoder: ''
-      heater: ''
-      clog_tangle_detection: ''
-      extruder: ''
-      active: ''
-      exit: ''
-      drying_queued: ''
-      toolhead: ''
-      compression: ''
-      tension: ''
-      last_error: ''
-      tools: ''
-      clog: ''
-      drying_cancelled: ''
-      flow: ''
-      tangle: ''
-      bypass: ''
-      neutral: ''
-      status: ''
-      pre_gate: ''
-      extruder_tx: ''
-      entry: ''
-      drying_complete: ''
     tooltip:
       empty: Leer
       spoolid: Spulen-ID
@@ -1357,8 +1278,6 @@ app:
       large_filament_status: Großer Filamentstatus
       show_ttg_map: TTG-Zuordnung anzeigen
       show_unavailable_spool_color: Nicht verfügbare Spulen anzeigen
-      show_climate: ''
-      show_name: ''
   afc:
     AfcSettings: AFC-Einstellungen
     BufferDisabled: Puffer nicht aktiv
@@ -1391,84 +1310,6 @@ app:
     LoadLane: Spur einlegen
     ManualEntry: Manuelle Eingabe
     PrepDetected: Filament erkannt, aber nicht eingelegt
-    ToolPickup: ''
-    ShowFilamentName: ''
-    PrintStartDialog:
-      QuestionWithSpool: ''
-      NoLaneMapped: ''
-      AutoMapUnchanged: ''
-      StartJob: ''
-      NoFilamentLoaded: ''
-      FilamentTypeMismatch: ''
-      SpoolWeightRemaining: ''
-      AutoMapNoLanes: ''
-      LaneWeightRemaining: ''
-      SpoolId: ''
-      Title: ''
-      AutoMapUnmapped: ''
-      NoLane: ''
-      AutoMap: ''
-      Question: ''
-      FilamentWeightNotEnough: ''
-    SettingsDialog:
-      SaveExtruderValuesDescription: ''
-      ToolStnUnload: ''
-      ToolSensorAfterExtruder: ''
-      Help: ''
-      ToolSensorAfterExtruderDescription: ''
-      LoadUnloadLaneDescription: ''
-      ToolStnDescriptionWithoutEndSensor: ''
-      SaveExtruderValues: ''
-      SettingsForTitle: ''
-      BowdenLength: ''
-      SaveHubDistDescription: ''
-      ToolStnDescriptionWithEndSensor: ''
-      ToolStn: ''
-      DistHubDescription: ''
-      Length: ''
-      DistHub: ''
-      LoadUnloadLane: ''
-      WriteToFile: ''
-      ToolStnDescriptionWithRamming: ''
-      SaveHubDist: ''
-      BowdenLengthDescription: ''
-      ToolStnUnloadDescription: ''
-      SensorAfterExtruder: ''
-    DebugJson: ''
-    UnloadLane: ''
-    ToolDock: ''
-    WeightUsed: ''
-    Hub: ''
-    PreExtruderSensor: ''
-    SetSpool: ''
-    ShowTool: ''
-    CaptureTd: ''
-    ClearSpoolId: ''
-    SelectTool: ''
-    HubLoad: ''
-    ShowTd1Color: ''
-    Unloading: ''
-    WeightRemaining: ''
-    RammingSensor: ''
-    Restoring: ''
-    WeightSubtitle: ''
-    LaneControls: ''
-    ParkNozzle: ''
-    UnselectTool: ''
-    ShowUnit: ''
-    Printing: ''
-    Settings: ''
-    ToolSwap: ''
-    InfiniteSpoolHeadline: ''
-    LaneMappingToCommand: ''
-    ShowLaneInfinite: ''
-    PostExtruderSensor: ''
-    SettingsForLane: ''
-    Weight: ''
-    InfiniteSpoolDescription: ''
-    ShowUnitIcons: ''
-    Moving: ''
-    BypassActive: ''
   database:
     btn:
       compact_database: Datenbank komprimieren
@@ -1480,35 +1321,3 @@ app:
     tooltip:
       restore_backup: Backup wiederherstellen
       delete_backup: Backup löschen
-  firmware:
-    label:
-      host: ''
-      enable_notifications: ''
-      updates_available: ''
-      malformed_status: ''
-      status_error: ''
-      not_running: ''
-      unknown_version: ''
-      loading: ''
-      restart_pending_hint: ''
-      host_hint: ''
-      unsupported_api: ''
-    btn:
-      update_all: ''
-      view: ''
-      update: ''
-      refresh: ''
-    title: ''
-    state:
-      unsupported_legacy: ''
-      not_identified: ''
-      externally_managed: ''
-      not_responding: ''
-      current: ''
-      indeterminate: ''
-      update_available: ''
-      unsupported_mcu: ''
-    status:
-      lost_run: ''
-      finished: ''
-      updating: ''

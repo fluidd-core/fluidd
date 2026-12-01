@@ -22,7 +22,6 @@ app:
       delete: Удалить профиль
       load: Загрузить профиль
       save: Сохранить данные откалиброванного профиля в printer.cfg
-      download_image: ''
   chart:
     label:
       current: Текущая
@@ -58,8 +57,6 @@ app:
         Это значит, что вы должны изменить вашу конфигурацию для Moonraker. Пожалуйста,
         ознакомьтесь с документацией по настройке нескольких принтеров <a href="%{url}"
         target="_blank">здесь</a>
-      mixed_content: ''
-      websocket_failed: ''
     hint:
       add_printer: Например, http://fluidd.local
     msg:
@@ -78,8 +75,6 @@ app:
     msg:
       subtitle: Для обновления текущего статуса концевиков, нажмите кнопку 
         обновить.
-    label:
-      endstop: ''
   file_system:
     filters:
       label:
@@ -101,11 +96,9 @@ app:
       uploaded: Отправлено
       view_section_documentation: >-
         Просмотр '%{section}' документации
-      sd_card_info: ''
     msg:
       not_found: Файлы не найдены
       processing: Обработка
-      upload_failed: ''
     overlay:
       drag_files_folders_upload: Для загрузки файлов и папок 
         <strong>перетащите</strong> их сюда
@@ -123,7 +116,6 @@ app:
       rename_dir: Переименовать папку
       rename_file: Переименовать файл
       upload_file: Отправка файла | Отправка файлов
-      save_as: ''
     tooltip:
       low_on_space: Мало места на диске
       items_count: '{count} элемент | {count} элементов'
@@ -151,11 +143,6 @@ app:
       show_previous_layer: Предыдущий слой
       show_retractions: Откаты
       parsing_file: Анализ файла
-      color_by_fan: ''
-      color_by_feature: ''
-      color_by_tool: ''
-      color_by_temp: ''
-      color_by_speed: ''
     msg:
       confirm: >-
         Файл "%{filename}" имеет размер %{size}, что может быть ресурсоёмкой задачей
@@ -163,22 +150,6 @@ app:
     overlay:
       drag_file_load: Для загрузки G-код файла <strong>перетащите</strong> его 
         сюда
-    role:
-      custom: ''
-      ironing: ''
-      wipe_tower: ''
-      support_material: ''
-      gap_fill: ''
-      top_solid_infill: ''
-      solid_infill: ''
-      support_material_interface: ''
-      bridge_infill: ''
-      skirt: ''
-      external_perimeter: ''
-      none: ''
-      internal_infill: ''
-      overhang_perimeter: ''
-      perimeter: ''
   general:
     btn:
       abort: Отменить
@@ -262,12 +233,6 @@ app:
       upload_print: Загрузить & напечатать
       view: Вид
       reset_stats: Сбросить статистику
-      socket_retry_now: ''
-      perform_time_analysis: ''
-      scroll_to_latest: ''
-      clear: ''
-      export_csv: ''
-      reset_to_default: ''
     error:
       app_setup_link: >-
         Требования для установки Fluidd можно посмотреть <a target="_blank" href="%{url}">здесь</a>.
@@ -399,16 +364,6 @@ app:
       file_time: Файл
       stepper_driver: >-
         Драйвер %{name}
-      disconnected: ''
-      unload_filament: ''
-      toolchange: ''
-      length_in_kilometers: ''
-      no_data: ''
-      park_toolhead: ''
-      connected: ''
-      clean_nozzle: ''
-      load_filament: ''
-      time_in_days: ''
     msg:
       password_changed: Пароль изменён
       bed_screws_adjust: >-
@@ -430,9 +385,6 @@ app:
       fluidd_settings_backup_failed: Не удалось создать резервную копию настроек
         Fluidd!
       fluidd_settings_restore_failed: Не удалось восстановить настройки Fluidd!
-      gcode_preview_failed: ''
-      gcode_preview_truncated: ''
-      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: Только цифры
@@ -487,7 +439,6 @@ app:
           хотите закрыть файл?
         no_file_preview: >-
           %{name} в настоящее время не может быть просмотрен.
-        confirm_restore_backup: ''
     table:
       header:
         actions: Доп. информация
@@ -522,17 +473,6 @@ app:
         profile_version: Версия профиля
         user: Пользователь
         printer_variant: Вариант принтера
-        referenced_tools: ''
-        filament_temps: ''
-        filament_colors: ''
-        extruder_colors: ''
-        file_processors: ''
-        filament_weights: ''
-        mmu_print: ''
-        filament_change_count: ''
-      footer:
-        item_range: ''
-        item_range_loaded: ''
     title:
       add_chart: Добавить график
       add_printer: Добавить принтер
@@ -590,28 +530,17 @@ app:
       file_browser_configuration_help: >-
         Для копирования файлов и папок в конфигурационные файлы, перетащите их отсюда
         туда
-      reset_layout: ''
-      exit_layout: ''
-      set_default_layout: ''
-      reset_default_layout: ''
   history:
     msg:
       confirm: Вы уверены? Это действие очистит всю историю и статистику 
         принтера
       confirm_jobs: Вы уверены? Это действие удалит всю историю печати.
       confirm_stats: Вы уверены? Это действие удалит всю статистику печати.
-      export_failed: ''
-    tooltip:
-      help: ''
   job_queue:
     msg:
       confirm: Вы уверены? Это действие очистит очередь печати
     label:
       number_of_copies: Количество копий
-      filament: ''
-      eta: ''
-      print_time: ''
-      unknown_jobs: ''
     title:
       multiply_job: Размножить задание | Размножить задания
     tooltip:
@@ -658,7 +587,6 @@ app:
       iframe: Страница HTTP
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
-      uv4l_mjpeg_stream: ''
     camera_rotate_options:
       '90': 90°
       '180': 180°
@@ -799,14 +727,6 @@ app:
         регулировки винтов стола
       show_screws_tilt_adjust_dialog_automatically: Показывать окно для 
         регулировки поворота винтов стола
-      service_restart: ''
-      warn_on_cpu_throttled: ''
-      firmware_restart: ''
-      klipper_save_and_restart_action: ''
-      thermal_chart_smoothing: ''
-      host_restart: ''
-      warn_on_stepper_driver_overheating: ''
-      sensor_color: ''
     timer_options:
       absolute_file_position: Абсолютное расположение файла
       duration: Только продолжительность
@@ -856,16 +776,11 @@ app:
         Названия брендов и логотипы используются исключительно<br>
         в декоративных и эстетических целях, и не подразумевает<br>
         никакой официальной связи с брендами или их одобрения.
-      warn_on_cpu_throttled: ''
-      warn_on_stepper_driver_overheating: ''
   socket:
     msg:
       connecting: Подключение к Moonraker...
       no_connection: Отсутствует соединение с Moonraker. Проверьте состояние 
         Moonraker и/или перезагрузите страницу.
-      unable_to_connect: ''
-      retrying_in: ''
-      stalled: ''
   system_info:
     label:
       application: Приложение
@@ -907,7 +822,6 @@ app:
       operating_system: Операционная система
       version: Версия
       virtualization: Виртуализация
-      build_configuration: ''
     msg:
       canbus_warning: >-
         Могут быть обнаружены только неназначенные узлы (устройства) на CAN-шины.<br>
@@ -937,8 +851,6 @@ app:
       relative_positioning: Относительная позиция
       select_tool: Выберите инструмент %{tool}
       tools: Инструменты
-      extruding: ''
-      retracting: ''
     label:
       stats_active_extruder: >-
         <span class="secondary--text">Активный экструдер - </span> диаметр сопла %{nozzleDiameter}
@@ -977,7 +889,6 @@ app:
       old_component_version: |-
         Вы используете старую версию %{name}, которая не поддерживает все функции Fluidd.
         Обновите %{name} как минимум до версии %{version}.
-      packages: ''
     status:
       finished: Обновление завершено
       updating: Обновление...
@@ -1080,7 +991,6 @@ app:
       remaining_length: Оставшаяся длина
       used_length: Использованная длина
       used: Использовано
-      remaining: ''
     msg:
       no_spool: >-
         Вы не выбрали катушку.
@@ -1116,11 +1026,6 @@ app:
         no_image_data: >-
           Произошла ошибка при доступе к видеокамере.
           Проверьте конфигурацию видеокамеры или попробуйте другой источник видеокамеры.
-      live_updates:
-        mixed_content: ''
-        unreachable: ''
-        cors: ''
-        failed: ''
     setting:
       auto_open_qr_camera: Автоматически открывать видеокамеру для обнаружения 
         QR-кода
@@ -1207,15 +1112,6 @@ app:
       SpoolId: 'ID #{id}'
       SpoolWeightRemaining: Осталось {remaining} гр. ({used} гр. использовано)
       LaneWeightRemaining: Оставшийся вес {weight} гр
-      NoLaneMapped: ''
-      AutoMapUnchanged: ''
-      FilamentTypeMismatch: ''
-      AutoMapNoLanes: ''
-      Title: ''
-      AutoMapUnmapped: ''
-      NoLane: ''
-      AutoMap: ''
-      FilamentWeightNotEnough: ''
     RammingSensor: Датчик удара
     Restoring: Восстановление
     SelectTool: Выбрать инструмент
@@ -1249,11 +1145,6 @@ app:
         до начала зоны плавления (в мм.).
       ToolStnDescriptionWithRamming: Расстояние между шестернями экструдера до 
         зоны начала плавления (в мм.).
-      ToolStnUnload: ''
-      SaveHubDistDescription: ''
-      WriteToFile: ''
-      SaveHubDist: ''
-      ToolStnUnloadDescription: ''
     Loading: Загрузка
     Material: Материал
     PostExtruderSensor: Датчик после экструдера
@@ -1262,32 +1153,6 @@ app:
     ParkNozzle: Запарковать сопло
     MaterialSubtitle: Например ABS PETG PLA и т.д.
     PrepDetected: Филамент обнаружен, но не загружен
-    ToolPickup: ''
-    ShowFilamentName: ''
-    UnloadLane: ''
-    ToolDock: ''
-    WeightUsed: ''
-    ShowTool: ''
-    CaptureTd: ''
-    LedOn: ''
-    ShowTd1Color: ''
-    Unloading: ''
-    WeightRemaining: ''
-    LoadedInLane: ''
-    ManualEntry: ''
-    WeightSubtitle: ''
-    UnselectTool: ''
-    ShowUnit: ''
-    ToolSwap: ''
-    LoadLane: ''
-    BrushNozzle: ''
-    LaneMapping: ''
-    LaneMappingToCommand: ''
-    ShowLaneInfinite: ''
-    SettingsForLane: ''
-    LedOff: ''
-    Weight: ''
-    ShowUnitIcons: ''
   database:
     tooltip:
       delete_backup: Удалить бэкап
@@ -1307,182 +1172,9 @@ app:
       show_name: Показать название единицы измерения
       show_ttg_map: Показать карту TTG
       show_details: Показать информацию о филаменте
-      large_filament_status: ''
-      show_clog_detection: ''
     msg:
       no_slicer_info: Нет информации о слайсере; выбор сопоставления по 
         умолчанию для %{tool}
       temperature: Температура
       material: Материал
       color: Цвет
-      no_custom_controls: ''
-      warning_prefix: ''
-      filament_loaded: ''
-      spoolman_off: ''
-      recover_intro: ''
-      set_gate: ''
-      tool_not_used: ''
-      filament_empty: ''
-      spoolman_pull: ''
-      filament_available: ''
-      recover_filament_position: ''
-      remap: ''
-      gate_bypass: ''
-      no_active_spool: ''
-      select_tool: ''
-      tool_bypass: ''
-      single_color: ''
-      filament_unknown: ''
-      map_tools: ''
-      no_spool_id: ''
-      set_tool: ''
-      multi_color: ''
-      are_you_sure: ''
-      map_slicer_tools: ''
-      reset_ttg_map_confirmation: ''
-      spoolman_other: ''
-      mismatch: ''
-      no_matching_spool: ''
-      maintenance_intro: ''
-      no_position: ''
-      no_gate: ''
-      bad_temperature: ''
-      no_tool: ''
-      reset_gate_map_confirmation: ''
-      select_gate: ''
-      no_gate_data: ''
-    btn:
-      home: ''
-      sync: ''
-      recover_state: ''
-      preload: ''
-      check_all_gates: ''
-      cancel: ''
-      on: ''
-      select: ''
-      eject: ''
-      check_gate: ''
-      load: ''
-      load_ext: ''
-      unlock: ''
-      release: ''
-      unload: ''
-      change_tool: ''
-      off: ''
-      move: ''
-      reset: ''
-      down: ''
-      unload_ext: ''
-      mmu_maintenance: ''
-      grip: ''
-      edit_ttg_map: ''
-      sync_spoolman: ''
-      recover: ''
-      up: ''
-      print_stats: ''
-      edit_gate_map: ''
-      unsync: ''
-    label:
-      spoolman: ''
-      tool: ''
-      gate: ''
-      auto: ''
-      save: ''
-      ui_visual: ''
-      drying: ''
-      cancel: ''
-      tool_mapping: ''
-      gear: ''
-      leds: ''
-      slicer_expects: ''
-      filament_position: ''
-      encoder: ''
-      extruder_only: ''
-      heater: ''
-      clog_tangle_detection: ''
-      unknown: ''
-      extruder: ''
-      active: ''
-      spoolman_never: ''
-      exit: ''
-      spoolman_yesterday: ''
-      filament_name: ''
-      all_tools: ''
-      mmu_motors: ''
-      choose_spool: ''
-      drying_queued: ''
-      selector: ''
-      toolhead: ''
-      compression: ''
-      reset: ''
-      animation: ''
-      load_speed: ''
-      enable: ''
-      tension: ''
-      spoolman_id: ''
-      last_error: ''
-      tools: ''
-      filament_info: ''
-      clog: ''
-      drying_cancelled: ''
-      flow: ''
-      tangle: ''
-      bypass: ''
-      temperature: ''
-      spoolman_today: ''
-      neutral: ''
-      status: ''
-      spoolman_last_used: ''
-      pre_gate: ''
-      material: ''
-      ok: ''
-      spoolman_days_ago: ''
-      motor_sync: ''
-      extruder_tx: ''
-      skip_automap: ''
-      config: ''
-      entry: ''
-      endless_spool: ''
-      drying_complete: ''
-    tooltip:
-      color: ''
-      spoolid: ''
-      empty: ''
-    title:
-      recover_state: ''
-      edit_ttg_map: ''
-      edit_gate_map: ''
-      headline: ''
-      mmu_maintenance: ''
-  firmware:
-    label:
-      host: ''
-      enable_notifications: ''
-      updates_available: ''
-      malformed_status: ''
-      status_error: ''
-      not_running: ''
-      unknown_version: ''
-      loading: ''
-      restart_pending_hint: ''
-      host_hint: ''
-      unsupported_api: ''
-    btn:
-      update_all: ''
-      view: ''
-      update: ''
-      refresh: ''
-    title: ''
-    state:
-      unsupported_legacy: ''
-      not_identified: ''
-      externally_managed: ''
-      not_responding: ''
-      current: ''
-      indeterminate: ''
-      update_available: ''
-      unsupported_mcu: ''
-    status:
-      lost_run: ''
-      finished: ''
-      updating: ''
