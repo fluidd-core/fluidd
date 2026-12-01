@@ -59,6 +59,8 @@ app:
         Bu, moonraker yapılandırmanızı değiştirmeniz gerektiği anlamına gelebilir.
         Çoklu yazıcı kurulumları hakkında belgeleri görmek için lütfen <a href="%{url}"
         target="_blank">buraya</a> bakın
+      mixed_content: ''
+      websocket_failed: ''
     hint:
       add_printer: Örnek, http://fluidd.local
     msg:
@@ -103,6 +105,7 @@ app:
     msg:
       not_found: Dosya bulunamadı
       processing: İşleniyor
+      upload_failed: ''
     overlay:
       drag_files_folders_upload: Dosyaları ve klasörleri yüklemek için buraya 
         <strong>sürükleyin</strong>
@@ -120,6 +123,7 @@ app:
       rename_dir: Dizini Yeniden Adlandır
       rename_file: Dosyayı Yeniden Adlandır
       upload_file: Dosya Yükleniyor | Dosyalar Yükleniyor
+      save_as: ''
     tooltip:
       low_on_space: Disk alanı az
       items_count: '{count} öğe | {count} öğeler'
@@ -147,12 +151,33 @@ app:
       show_previous_layer: Önceki katmanı göster
       show_retractions: Geri çekilmeleri göster
       parsing_file: Dosya ayrıştırılıyor
+      color_by_fan: ''
+      color_by_feature: ''
+      color_by_tool: ''
+      color_by_temp: ''
+      color_by_speed: ''
     msg:
       confirm: >-
         "%{filename}" dosyası %{size} büyüklüğünde,
         bu sistem için kaynak yoğun olabilir. Emin misiniz?
     overlay:
       drag_file_load: Dosyayı yüklemek için buraya <strong>sürükleyin</strong>
+    role:
+      custom: ''
+      ironing: ''
+      wipe_tower: ''
+      support_material: ''
+      gap_fill: ''
+      top_solid_infill: ''
+      solid_infill: ''
+      support_material_interface: ''
+      bridge_infill: ''
+      skirt: ''
+      external_perimeter: ''
+      none: ''
+      internal_infill: ''
+      overhang_perimeter: ''
+      perimeter: ''
   general:
     btn:
       abort: İptal
@@ -238,6 +263,11 @@ app:
       reset_stats: İstatistikleri Sıfırla
       power_on_printer: Yazıcıyı Açın
       perform_time_analysis: Zaman Analizi Yapın
+      socket_retry_now: ''
+      scroll_to_latest: ''
+      clear: ''
+      export_csv: ''
+      reset_to_default: ''
     error:
       app_setup_link: >-
         Fluidd kurulum gereksinimlerini <a target="_blank"
@@ -373,6 +403,14 @@ app:
       length_in_kilometers: Kilometre cinsinden uzunluk
       time_in_days: Gün cinsinden zaman
       z_hop_height: Z-Hop Yüksekliği
+      disconnected: ''
+      unload_filament: ''
+      toolchange: ''
+      no_data: ''
+      park_toolhead: ''
+      connected: ''
+      clean_nozzle: ''
+      load_filament: ''
     msg:
       password_changed: Şifre değiştirildi
       bed_screws_adjust: >-
@@ -392,6 +430,9 @@ app:
       fluidd_settings_restore_failed: Fluidd ayarlarını geri yükleme başarısız 
         oldu!
       not_valid_fluidd_backup_file: Geçerli bir Fluidd yedek dosyası değil!
+      gcode_preview_failed: ''
+      gcode_preview_truncated: ''
+      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: Sadece rakamlar
@@ -451,6 +492,7 @@ app:
           istediğinizden emin misiniz?
         confirm_change_beacon_model: Yazıcı şu anda meşgul. Beacon modelini 
           değiştirmek istediğinizden emin misiniz?
+        confirm_restore_backup: ''
     table:
       header:
         actions: Eylemler
@@ -489,6 +531,13 @@ app:
         referenced_tools: Referans araçlar
         file_processors: Dosya işleyicileri
         user: Kullanıcı
+        printer_vendor: ''
+        profile_version: ''
+        printer_variant: ''
+        printer_model: ''
+      footer:
+        item_range: ''
+        item_range_loaded: ''
     title:
       add_chart: Grafik Ekle
       add_printer: Yazıcı Ekle
@@ -557,6 +606,9 @@ app:
       confirm: Emin misiniz? Bu, tüm geçmişi ve yazıcı istatistiklerini silecek
       confirm_jobs: Emin misiniz? Bu, tüm işleri silecek.
       confirm_stats: Emin misiniz? Bu, tüm istatistikleri silecek.
+      export_failed: ''
+    tooltip:
+      help: ''
   job_queue:
     msg:
       confirm: Emin misiniz? Bu, tüm yazıcı kuyruğunu temizleyecek
@@ -611,6 +663,7 @@ app:
       iframe: HTTP sayfa
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MedyaMTX)
+      uv4l_mjpeg_stream: ''
     camera_rotate_options:
       '90': 90°
       '180': 180°
@@ -751,6 +804,10 @@ app:
       host_restart: Makineyi Yeniden Başlat
       klipper_save_and_restart_action: Klipper Kaydet ve Yeniden Başlat
       service_restart: Servisi Yeniden Başlat
+      warn_on_cpu_throttled: ''
+      thermal_chart_smoothing: ''
+      warn_on_stepper_driver_overheating: ''
+      sensor_color: ''
     timer_options:
       duration: Süre sadece
       filament: Filament
@@ -771,6 +828,7 @@ app:
       theme: Tema
       thermal_presets: Termal Ön Ayarlar
       tool: Araç
+      warnings: ''
     tooltip:
       average_calculation: Birden fazla seçenek seçilirse, ortalama hesaplanır
       diagnostics_performance: '[BETA] Tanısal bilgi kaydı performansı etkileyebilir'
@@ -793,11 +851,16 @@ app:
         yapılmış olup, markalarla resmi bir ilişki veya onay ima edilmez.
       keyboard_shortcuts: Kullanılabilir klavye kısayollarını görüntülemek için 
         "?" tuşuna basın
+      warn_on_cpu_throttled: ''
+      warn_on_stepper_driver_overheating: ''
   socket:
     msg:
       connecting: Moonraker'a bağlanılıyor...
       no_connection: Moonraker bağlantısı yok. Lütfen moonraker durumunu kontrol
         edin ve/veya yenileyin.
+      unable_to_connect: ''
+      retrying_in: ''
+      stalled: ''
   system_info:
     label:
       awake_time: Uyanık Süre
@@ -839,6 +902,7 @@ app:
       connected: Bağlandı
       disconnected: Bağlantı kesildi
       non_critical_connection: Kritik olmayan bağlantı
+      build_configuration: ''
     msg:
       canbus_warning: >-
         Sadece atanmamış CAN bus düğümleri algılanabilir.<br>
@@ -868,6 +932,8 @@ app:
       relative_positioning: Göreceli Konumlama
       select_tool: Aracı Seç %{tool}
       tools: Araçlar
+      extruding: ''
+      retracting: ''
     label:
       stats_active_extruder: >-
         <span class="secondary--text">Etkin ekstruder yapılandırması şu şekildedir</span>
@@ -908,6 +974,7 @@ app:
       old_component_version: |-
         Tüm özellikleri desteklemeyen eski bir %{name} sürümünü kullanıyorsunuz.
         %{name}'yi en az %{version} sürümüne güncelleyin.
+      packages: ''
     status:
       finished: Güncellemeler tamamlandı
       updating: Güncelleniyor...
@@ -1043,6 +1110,11 @@ app:
           Kameraların beslemesine erişirken bir hata oluştu.
           Lütfen kamera yapılandırmanızı kontrol edin veya başka bir kamera kaynağı
           deneyin.
+      live_updates:
+        mixed_content: ''
+        unreachable: ''
+        cors: ''
+        failed: ''
     setting:
       auto_open_qr_camera: QR kodu algılama için kamerayı otomatik olarak aç
       auto_select_spool_on_match: QR kodu eşleşmesinde makara seçimini otomatik 
@@ -1116,6 +1188,8 @@ app:
       release: Serbest Bırak
       cancel: İptal Et
       reset: Sıfırla
+      select: ''
+      change_tool: ''
     label:
       spoolman: Spoolman
       skip_automap: Otomatik Haritayı Atla
@@ -1151,6 +1225,33 @@ app:
       material: Malzeme
       extruder_tx: Araçlar Tx
       ok: Tamam
+      tool: ''
+      auto: ''
+      drying: ''
+      gear: ''
+      filament_position: ''
+      encoder: ''
+      heater: ''
+      clog_tangle_detection: ''
+      extruder: ''
+      active: ''
+      exit: ''
+      drying_queued: ''
+      toolhead: ''
+      compression: ''
+      tension: ''
+      last_error: ''
+      tools: ''
+      clog: ''
+      drying_cancelled: ''
+      flow: ''
+      tangle: ''
+      bypass: ''
+      neutral: ''
+      status: ''
+      pre_gate: ''
+      entry: ''
+      drying_complete: ''
     msg:
       no_custom_controls: Özel Kontrol Yok
       reset_gate_map_confirmation: Bu, tüm geçit haritasını 'mmu_parameters.cfg'
@@ -1230,3 +1331,158 @@ app:
       show_logos: Logoları Göster
       show_clog_detection: Tıkanıklık Tespitini Göster
       show_unavailable_spool_color: Kullanılamayan Makaraları Göster
+      show_climate: ''
+      show_name: ''
+  afc:
+    ToolPickup: ''
+    ShowFilamentName: ''
+    PrintStartDialog:
+      QuestionWithSpool: ''
+      NoLaneMapped: ''
+      AutoMapUnchanged: ''
+      StartJob: ''
+      NoFilamentLoaded: ''
+      FilamentTypeMismatch: ''
+      SpoolWeightRemaining: ''
+      AutoMapNoLanes: ''
+      LaneWeightRemaining: ''
+      SpoolId: ''
+      Title: ''
+      AutoMapUnmapped: ''
+      NoLane: ''
+      AutoMap: ''
+      Question: ''
+      FilamentWeightNotEnough: ''
+    SettingsDialog:
+      SaveExtruderValuesDescription: ''
+      ToolStnUnload: ''
+      ToolSensorAfterExtruder: ''
+      Help: ''
+      ToolSensorAfterExtruderDescription: ''
+      LoadUnloadLaneDescription: ''
+      ToolStnDescriptionWithoutEndSensor: ''
+      SaveExtruderValues: ''
+      SettingsForTitle: ''
+      BowdenLength: ''
+      SaveHubDistDescription: ''
+      ToolStnDescriptionWithEndSensor: ''
+      ToolStn: ''
+      DistHubDescription: ''
+      Length: ''
+      DistHub: ''
+      LoadUnloadLane: ''
+      WriteToFile: ''
+      ToolStnDescriptionWithRamming: ''
+      SaveHubDist: ''
+      BowdenLengthDescription: ''
+      ToolStnUnloadDescription: ''
+      SensorAfterExtruder: ''
+    DebugJson: ''
+    UnloadLane: ''
+    ToolDock: ''
+    WeightUsed: ''
+    PrepDetected: ''
+    BedTemp: ''
+    Hub: ''
+    PreExtruderSensor: ''
+    EjectFilament: ''
+    ExtruderTemp: ''
+    SetSpool: ''
+    ShowTool: ''
+    Error: ''
+    MaterialSubtitle: ''
+    CaptureTd: ''
+    ClearSpoolId: ''
+    SelectTool: ''
+    HubLoad: ''
+    Loading: ''
+    LedOn: ''
+    BufferDisabled: ''
+    ShowTd1Color: ''
+    Unloading: ''
+    WeightRemaining: ''
+    LoadedInLane: ''
+    ManualEntry: ''
+    RammingSensor: ''
+    Idle: ''
+    Restoring: ''
+    WeightSubtitle: ''
+    LaneControls: ''
+    Functions: ''
+    LaneLoadedNone: ''
+    ParkNozzle: ''
+    Empty: ''
+    UnselectTool: ''
+    ShowUnit: ''
+    Printing: ''
+    Settings: ''
+    LaneLoaded: ''
+    ToolSwap: ''
+    LoadLane: ''
+    BrushNozzle: ''
+    InfiniteSpoolHeadline: ''
+    LaneMapping: ''
+    Cancel: ''
+    ExtruderTempSubtitle: ''
+    LaneMappingToCommand: ''
+    BedTempSubtitle: ''
+    ShowLaneInfinite: ''
+    Headline: ''
+    AfcSettings: ''
+    FilamentForLane: ''
+    PostExtruderSensor: ''
+    SettingsForLane: ''
+    Ejecting: ''
+    Initialized: ''
+    Detected: ''
+    LedOff: ''
+    Weight: ''
+    InfiniteSpoolDescription: ''
+    Calibrate: ''
+    ShowUnitIcons: ''
+    Material: ''
+    Moving: ''
+    BypassActive: ''
+  firmware:
+    label:
+      host: ''
+      enable_notifications: ''
+      updates_available: ''
+      malformed_status: ''
+      status_error: ''
+      not_running: ''
+      unknown_version: ''
+      loading: ''
+      restart_pending_hint: ''
+      host_hint: ''
+      unsupported_api: ''
+    btn:
+      update_all: ''
+      view: ''
+      update: ''
+      refresh: ''
+    title: ''
+    state:
+      unsupported_legacy: ''
+      not_identified: ''
+      externally_managed: ''
+      not_responding: ''
+      current: ''
+      indeterminate: ''
+      update_available: ''
+      unsupported_mcu: ''
+    status:
+      lost_run: ''
+      finished: ''
+      updating: ''
+  database:
+    btn:
+      create_backup: ''
+      compact_database: ''
+    tooltip:
+      delete_backup: ''
+      restore_backup: ''
+    label:
+      moonraker_database: ''
+    msg:
+      not_found: ''
