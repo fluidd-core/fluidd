@@ -30,7 +30,7 @@ app:
       power: Потужність
       target: Ціль
       rate_of_change: Зміни
-      fan_breakpoints: Точки зупинки вентилятора
+      fan_breakpoints: Ступені вентилятора
       target_temperature: Цільова температура
       turn_off: Вимкнути
     tooltip:
@@ -42,7 +42,7 @@ app:
       pid_calibrate: Калібрування PID {name}
   console:
     label:
-      hide_temp_waits: Приховати тимчасові очікування
+      hide_temp_waits: Ховати очік. температури
     tooltip:
       help: Введіть "help" для команд<br />Використовуйте <kbd>Tab</kbd> для 
         автозаповнення<br />Використовуйте <kbd>&uarr;</kbd> і <kbd>&darr;</kbd>
@@ -57,6 +57,8 @@ app:
         Це може означати, що ви повинні змінити вашу конфігурацію для moonraker.
         Будь-ласка перегляньте документацію налаштування декількох принтерів <a
         href="%{url}" target="_blank">тут</a>
+      mixed_content: ''
+      websocket_failed: ''
     hint:
       add_printer: Наприклад, http://fluidd.local
     msg:
@@ -99,6 +101,7 @@ app:
     msg:
       not_found: Файли не знайдені
       processing: Обробка
+      upload_failed: ''
     overlay:
       drag_files_enqueue: <strong>Перетягніть</strong> файли сюди, щоб поставити
         їх у чергу
@@ -145,6 +148,11 @@ app:
       show_previous_layer: Показувати попередній шар
       show_retractions: Показувати відкат
       parsing_file: Аналіз файла
+      color_by_fan: ''
+      color_by_feature: ''
+      color_by_tool: ''
+      color_by_temp: ''
+      color_by_speed: ''
     msg:
       confirm: >-
         Розмір файлу "%{filename}" є %{size}, це може бути ресурсоємним процесом
@@ -152,6 +160,22 @@ app:
     overlay:
       drag_file_load: <strong>Перетягніть</strong> сюди файл gcode, щоб 
         завантажити
+    role:
+      custom: ''
+      ironing: ''
+      wipe_tower: ''
+      support_material: ''
+      gap_fill: ''
+      top_solid_infill: ''
+      solid_infill: ''
+      support_material_interface: ''
+      bridge_infill: ''
+      skirt: ''
+      external_perimeter: ''
+      none: ''
+      internal_infill: ''
+      overhang_perimeter: ''
+      perimeter: ''
   general:
     btn:
       abort: Відмінити
@@ -236,6 +260,11 @@ app:
       thumbnail_size: Розмір мініатюри
       perform_time_analysis: Виконайте аналіз часу
       multiply: Помножити
+      socket_retry_now: ''
+      scroll_to_latest: ''
+      clear: ''
+      export_csv: ''
+      reset_to_default: ''
     error:
       app_setup_link: >-
         Вимоги для встановлення Fluidd можна переглянути <a target="_blank"
@@ -336,7 +365,7 @@ app:
       turn_device_off: Вимкнути %{device}
       uncategorized: Без категорії
       unretract_extra_length: Додаткова довжина екструзії
-      unretract_speed: Швидкість втягування
+      unretract_speed: Швдк. поверн. ретракту
       upload_and_print: Завантажити та надрукувати
       used: використано
       username: Імʼя користувача
@@ -357,10 +386,10 @@ app:
       pause_at_layer: Пауза на шарі
       pause_at_next_layer: Зупиніться на наступному шарі
       unknown: Невідомий
-      user_facing: Обличчя користувача
+      user_facing: Фронтальна
       all: Всі
       cross: Хрестик
-      minimum_cruise_ratio: Мінімальна ставка круїзу
+      minimum_cruise_ratio: Мін. частка рівномірного руху
       z_hop_height: Висота Z-Hop
       stepper_driver: '%{name} Драйвер'
       bars: Бари
@@ -376,6 +405,7 @@ app:
       park_toolhead: Парк Тулхед
       unload_filament: Вивантаження нитки
       toolchange: Зміна інструменту
+      no_data: ''
     msg:
       password_changed: Пароль змінено
       bed_screws_adjust: >-
@@ -396,6 +426,8 @@ app:
       pending_configuration_sections_deleted: Наступні розділи позначені для 
         видалення
       gcode_preview_failed: Не вдалося переглянути файл G-коду!
+      gcode_preview_truncated: ''
+      throttled_warning: ''
     simple_form:
       error:
         arrayofnums: Тільки цифри
@@ -479,7 +511,7 @@ app:
         status: Статус
         total_duration: Загальна тривалість
         referenced_tools: Інструменти, на які посилаються
-        filament_temps: Час нитки
+        filament_temps: Температури філаменту
         filament_change_count: Зміни нитки
         filament_colors: Кольори ниток
         extruder_colors: Кольори екструдера
@@ -487,6 +519,13 @@ app:
         user: Користувач
         filament_weights: Ваги ниток
         mmu_print: Друк MMU
+        printer_vendor: ''
+        profile_version: ''
+        printer_variant: ''
+        printer_model: ''
+      footer:
+        item_range: ''
+        item_range_loaded: ''
     title:
       add_chart: Додати діаграму
       add_printer: Додати принтер
@@ -522,7 +561,7 @@ app:
       tool: Інструмент
       tune: Тонке налаштування
       beacon: Маяк
-      rollover_logs: Перекидні колоди
+      rollover_logs: Ротація журналів
       login: Логін
       macro_category_settings: Налаштування категорії макросів
     tooltip:
@@ -554,17 +593,20 @@ app:
       confirm: Ви впевнені? Це очистить всю історію та статистику принтера
       confirm_stats: Ви впевнені? Це очистить всю статистику.
       confirm_jobs: Ви впевнені? Це очистить усі завдання.
+      export_failed: ''
+    tooltip:
+      help: ''
   job_queue:
     msg:
       confirm: Ви впевнені? Це очистить всю чергу принтера
     label:
       number_of_copies: Кількість примірників
       print_time: Час друку
-      filament: Нитка розжарення
+      filament: Філамент
       eta: ETA
-      unknown_jobs: Невідомі вакансії
+      unknown_jobs: Невідомі завдання
     title:
-      multiply_job: Помножити роботу | Розмножте робочі місця
+      multiply_job: Копія завдання | Копії завдань
     tooltip:
       help: Поставте завдання в чергу, перетягнувши файли з завдань і опустивши 
         їх сюди<br>Налаштуйте порядок завдань у черзі, перетягнувши їх угору або
@@ -745,12 +787,12 @@ app:
       show_chart: Показати діаграму
       toolhead_xy_move_distances: Значення відстані XY головки
       toolhead_z_move_distances: Значення відстані Z інструментальної головки
-      draw_origin: Намалювати походження
+      draw_origin: Показати початок
       toolhead_control_style: Стиль керування насадкою
       show_screws_tilt_adjust_dialog_automatically: Автоматично показувати 
         діалогове вікно налаштування нахилу гвинтів
       camera_url_stream: Потік URL-адрес камери
-      print_eta_calculation: Роздрукувати розрахунок ETA
+      print_eta_calculation: Розрахунок часу завершення
       printer_power_device: Пристрій живлення принтера
       drag_and_drop_functionality_for_files_and_folders: Функція перетягування 
         файлів і папок
@@ -761,9 +803,11 @@ app:
       warn_on_cpu_throttled: Попереджати, якщо виявлено дроселювання процесора
       warn_on_stepper_driver_overheating: Попереджати, якщо драйвер крокового 
         двигуна перегрівається
+      thermal_chart_smoothing: ''
+      sensor_color: ''
     timer_options:
       duration: Тільки тривалість
-      filament: Нитка розжарення
+      filament: Філамент
       file: Файл
       slicer: Слайсер
       absolute_file_position: Абсолютна позиція файлу
@@ -818,6 +862,9 @@ app:
       no_connection: >-
         Немає підключення до moonraker. Будь-ласка перевірте статус роботи
         moonraker і / або перезапустіть сторінку.
+      unable_to_connect: ''
+      retrying_in: ''
+      stalled: ''
   system_info:
     label:
       capacity: Ємність
@@ -859,6 +906,7 @@ app:
       disconnected: Відключено
       memory_used: використана пам'ять
       non_critical_connection: Некритичне підключення
+      build_configuration: ''
     msg:
       canbus_warning: Можна виявити лише непризначені вузли шини CAN.<br> 
         Рекомендується мати лише один непризначений пристрій, під’єднаний до 
@@ -888,6 +936,8 @@ app:
       relative_positioning: Відносне позиціонування
       select_tool: Виберіть інструмент %{tool}
       tools: Інструменти
+      extruding: ''
+      retracting: ''
     label:
       stats_active_extruder: >-
         <span class="secondary--text">Конфігурація активного екструдера
@@ -1006,7 +1056,7 @@ app:
       first_used: Перше використання
       material: Матеріал
       active_spool: Активна шпуля
-      change_spool: Зміна золотника
+      change_spool: Заміна котушки
       last_used: Останнє використання
       comment: Коментар
       device_camera: Пристрій
@@ -1016,7 +1066,7 @@ app:
       lot_nr: Лот №
       price: Ціна
       used_weight: Використана вага
-      filament_name: Нитка розжарення
+      filament_name: Філамент
       colors: Кольори
       diameter: Діаметр
       initial_weight: Початкова вага
@@ -1050,6 +1100,11 @@ app:
       info:
         howto: Покажіть на камеру QR-код вашої котушки. Це вікно закриється, 
           щойно буде виявлено спул.
+      live_updates:
+        mixed_content: ''
+        unreachable: ''
+        cors: ''
+        failed: ''
     btn:
       manage_spools: Керування спулами
       select: Виберіть | Виберіть для {macro}
@@ -1127,6 +1182,7 @@ app:
       sync_spoolman: Синхронізувати з Spoolman
       sync: Синхронізувати
       select: Виберіть
+      change_tool: ''
     label:
       spoolman_never: Ніколи
       tool_mapping: Відображення інструментів
@@ -1163,6 +1219,32 @@ app:
       filament_info: Інформація про нитки
       spoolman_days_ago: '%{days} днів тому'
       clog_tangle_detection: Виявлення засмічення/заплутування
+      tool: ''
+      auto: ''
+      drying: ''
+      gear: ''
+      filament_position: ''
+      encoder: ''
+      heater: ''
+      extruder: ''
+      active: ''
+      exit: ''
+      drying_queued: ''
+      toolhead: ''
+      compression: ''
+      tension: ''
+      last_error: ''
+      tools: ''
+      clog: ''
+      drying_cancelled: ''
+      flow: ''
+      tangle: ''
+      bypass: ''
+      neutral: ''
+      status: ''
+      pre_gate: ''
+      entry: ''
+      drying_complete: ''
     msg:
       color: Колір
       select_gate: Виберіть інформацію про ворота/спул, яку ви бажаєте змінити
@@ -1225,7 +1307,7 @@ app:
       multi_color: Це виглядає як багатоматеріальний друк одним екструдером за 
         допомогою %{numTools} інструментів. Ймовірно, вам слід переглянути 
         відображення інструментів
-      filament_empty: Нитка розжарення недоступна
+      filament_empty: Філамент відсутній
       filament_unknown: Невідомий стан нитки (будь ласка, встановіть)
     title:
       headline: Мму
@@ -1242,12 +1324,13 @@ app:
       show_ttg_map: Показати карту ТТГ
       show_clog_detection: Показати виявлення засмічення/заплутування
       show_logos: Показати логотипи
-      large_filament_status: Статус великої нитки
+      large_filament_status: Збільшений статус філаменту
       show_unavailable_spool_color: Показати недоступні спули
       show_name: Показати назву одиниці
+      show_climate: ''
   database:
     btn:
-      compact_database: Компактна база даних
+      compact_database: Стиснути базу даних
       create_backup: Створити резервну копію
     label:
       moonraker_database: База даних Moonraker
@@ -1258,7 +1341,7 @@ app:
       not_found: Не знайдено жодних існуючих резервних копій бази даних.
   afc:
     AfcSettings: Налаштування AFC
-    BrushNozzle: Щітка-насадка
+    BrushNozzle: Очистка сопла
     BufferDisabled: Буфер неактивний
     BypassActive: Зміни інструменту байпасу, завантаженого з нитки, 
       деактивовано!
@@ -1275,7 +1358,7 @@ app:
     Functions: Функції
     Headline: AFC
     Hub: Хаб
-    HubLoad: Навантаження на маточину
+    HubLoad: Філамент у вузлі подачі
     Idle: Холостий хід
     InfiniteSpoolDescription: Наступна смуга для завантаження, якщо {name} 
       закінчиться
@@ -1283,7 +1366,7 @@ app:
     LaneControls: Контроль смуги руху
     LaneLoaded: Завантажена лінія
     LaneLoadedNone: НІЧОГО
-    LaneMapping: Картографування смуг руху
+    LaneMapping: Призначити команду каналу
     LaneMappingToCommand: Перепризначення {name} команді інструмента
     LedOff: Світлодіоди вимкнено
     LedOn: Світлодіоди увімкнено
@@ -1350,3 +1433,66 @@ app:
     Unknown: Невідомо
     Weight: Вага
     WeightSubtitle: Вага нитки в грамах (без котушки).
+    ToolPickup: ''
+    PrintStartDialog:
+      QuestionWithSpool: ''
+      NoLaneMapped: ''
+      AutoMapUnchanged: ''
+      StartJob: ''
+      NoFilamentLoaded: ''
+      FilamentTypeMismatch: ''
+      SpoolWeightRemaining: ''
+      AutoMapNoLanes: ''
+      LaneWeightRemaining: ''
+      SpoolId: ''
+      Title: ''
+      AutoMapUnmapped: ''
+      NoLane: ''
+      AutoMap: ''
+      Question: ''
+      FilamentWeightNotEnough: ''
+    ToolDock: ''
+    WeightUsed: ''
+    BedTemp: ''
+    ExtruderTemp: ''
+    ClearSpoolId: ''
+    SelectTool: ''
+    WeightRemaining: ''
+    ManualEntry: ''
+    UnselectTool: ''
+    ToolSwap: ''
+    ExtruderTempSubtitle: ''
+    BedTempSubtitle: ''
+    Initialized: ''
+  firmware:
+    label:
+      host: ''
+      enable_notifications: ''
+      updates_available: ''
+      malformed_status: ''
+      status_error: ''
+      not_running: ''
+      unknown_version: ''
+      loading: ''
+      restart_pending_hint: ''
+      host_hint: ''
+      unsupported_api: ''
+    btn:
+      update_all: ''
+      view: ''
+      update: ''
+      refresh: ''
+    title: ''
+    state:
+      unsupported_legacy: ''
+      not_identified: ''
+      externally_managed: ''
+      not_responding: ''
+      current: ''
+      indeterminate: ''
+      update_available: ''
+      unsupported_mcu: ''
+    status:
+      lost_run: ''
+      finished: ''
+      updating: ''
