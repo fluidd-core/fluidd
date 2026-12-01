@@ -1052,9 +1052,6 @@ app:
       show_details: 显示耗材详细信息
       show_ttg_map: 显示工具至通道的映射表
       show_unavailable_spool_color: 显示不可用的料盘
-  beacon:
-    label:
-      active: ''
   database:
     label:
       moonraker_database: Moonraker数据库
