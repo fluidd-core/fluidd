@@ -110,6 +110,7 @@ app:
     msg:
       not_found: Aucun fichier trouvé
       processing: Traitement en cours
+      upload_failed: ''
     title:
       add_dir: Ajouter un dossier
       add_file: Créer un fichier
@@ -159,6 +160,11 @@ app:
       parsing_file: Analyse du fichier
       show_current_layer: Afficher la couche actuelle
       show_parts: Afficher les pièces
+      color_by_fan: ''
+      color_by_feature: ''
+      color_by_tool: ''
+      color_by_temp: ''
+      color_by_speed: ''
     msg:
       confirm: >-
         Le fichier "%{filename}" est de %{size}, ce qui peut être coûteux en ressources
@@ -166,6 +172,22 @@ app:
     overlay:
       drag_file_load: <strong>Glisser</strong> un fichier G-code ici pour le 
         charger
+    role:
+      custom: ''
+      ironing: ''
+      wipe_tower: ''
+      support_material: ''
+      gap_fill: ''
+      top_solid_infill: ''
+      solid_infill: ''
+      support_material_interface: ''
+      bridge_infill: ''
+      skirt: ''
+      external_perimeter: ''
+      none: ''
+      internal_infill: ''
+      overhang_perimeter: ''
+      perimeter: ''
   general:
     btn:
       add: Ajouter
@@ -254,6 +276,8 @@ app:
       power_on_printer: Allumer l'imprimante
       reset_to_default: Rétablir les valeurs par défaut
       scroll_to_latest: Aller au plus récent
+      socket_retry_now: ''
+      export_csv: ''
     error:
       app_setup_link: >-
         Les instructions d'installation de Fluidd sont disponibles <a target="_blank"
@@ -415,6 +439,7 @@ app:
       throttled_warning: Cela peut provoquer un bridage du système et faire 
         échouer une impression
       gcode_preview_failed: Échec de l'aperçu du fichier G-code !
+      gcode_preview_truncated: ''
     simple_form:
       error:
         arrayofnums: Nombres uniquement
@@ -520,6 +545,9 @@ app:
         profile_version: Version du profil
         referenced_tools: Outils référencés
         user: Utilisateur
+      footer:
+        item_range: ''
+        item_range_loaded: ''
     title:
       add_printer: Ajouter une imprimante
       bedmesh: Maillage du lit
@@ -771,6 +799,7 @@ app:
       warn_on_cpu_throttled: Avertir si un bridage du processeur est détecté
       warn_on_stepper_driver_overheating: Avertir en cas de surchauffe d'un 
         driver de moteur
+      thermal_chart_smoothing: ''
     timer_options:
       duration: Durée uniquement
       filament: Filament
@@ -832,6 +861,9 @@ app:
       no_connection: >-
         Pas de connexion à Moonraker. Vérifiez l'état de Moonraker et / ou
         rafraîchissez.
+      unable_to_connect: ''
+      retrying_in: ''
+      stalled: ''
   system_info:
     label:
       capacity: Capacité
@@ -871,6 +903,7 @@ app:
       load: charge
       application: Application
       non_critical_connection: Connexion non critique
+      build_configuration: ''
     msg:
       no_devices_found: Aucun dispositif trouvé
       no_devices_searched: Utilisez le bouton d'actualisation pour rechercher 
@@ -898,6 +931,8 @@ app:
       motors_off: Moteurs éteints
       relative_positioning: Positionnement relatif
       select_tool: Sélectionner l'outil %{tool}
+      extruding: ''
+      retracting: ''
     title:
       bed_screws_adjust: Ajuste les vis du lit
       manual_probe: Sonde manuelle
@@ -981,6 +1016,11 @@ app:
           fermera dès qu'une bobine sera détectée.
       tracking_inactive: Le suivi du filament est inactif. Pour commencer, 
         veuillez sélectionner une bobine.
+      live_updates:
+        mixed_content: ''
+        unreachable: ''
+        cors: ''
+        failed: ''
     label:
       first_used: Première utilisation
       change_spool: Changer de bobine
@@ -1041,6 +1081,9 @@ app:
       confirm: Êtes-vous sûr ? Cela effacera tout l'historique et les 
         statistiques de l'imprimante
       confirm_stats: Êtes-vous sûr ? Cela effacera toutes les statistiques.
+      export_failed: ''
+    tooltip:
+      help: ''
   timelapse:
     setting:
       park_retract_distance: Distance de rétraction du mode Park
@@ -1219,6 +1262,35 @@ app:
     WeightRemaining: '{weight} g restants'
     WeightSubtitle: Poids du filament en grammes (sans la bobine).
     WeightUsed: '{weight} g utilisés'
+    ToolPickup: ''
+    PrintStartDialog:
+      QuestionWithSpool: ''
+      NoLaneMapped: ''
+      AutoMapUnchanged: ''
+      StartJob: ''
+      NoFilamentLoaded: ''
+      FilamentTypeMismatch: ''
+      SpoolWeightRemaining: ''
+      AutoMapNoLanes: ''
+      LaneWeightRemaining: ''
+      SpoolId: ''
+      Title: ''
+      AutoMapUnmapped: ''
+      NoLane: ''
+      AutoMap: ''
+      Question: ''
+      FilamentWeightNotEnough: ''
+    ToolDock: ''
+    BedTemp: ''
+    ExtruderTemp: ''
+    ClearSpoolId: ''
+    SelectTool: ''
+    ManualEntry: ''
+    UnselectTool: ''
+    ToolSwap: ''
+    ExtruderTempSubtitle: ''
+    BedTempSubtitle: ''
+    Initialized: ''
   mmu:
     label:
       active: ACTIF
@@ -1422,3 +1494,35 @@ app:
     tooltip:
       delete_backup: Supprimer la sauvegarde
       restore_backup: Restaurer la sauvegarde
+  firmware:
+    label:
+      host: ''
+      enable_notifications: ''
+      updates_available: ''
+      malformed_status: ''
+      status_error: ''
+      not_running: ''
+      unknown_version: ''
+      loading: ''
+      restart_pending_hint: ''
+      host_hint: ''
+      unsupported_api: ''
+    btn:
+      update_all: ''
+      view: ''
+      update: ''
+      refresh: ''
+    title: ''
+    state:
+      unsupported_legacy: ''
+      not_identified: ''
+      externally_managed: ''
+      not_responding: ''
+      current: ''
+      indeterminate: ''
+      update_available: ''
+      unsupported_mcu: ''
+    status:
+      lost_run: ''
+      finished: ''
+      updating: ''
