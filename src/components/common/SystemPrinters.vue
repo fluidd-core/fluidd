@@ -6,7 +6,7 @@
       <v-list-item
         :key="instance.apiUrl"
         class="instance-item"
-        :class="{ 'v-item--active v-list-item--active': instance.active }"
+        :input-value="instance.active"
         @click.stop="activateInstance(instance)"
       >
         <v-list-item-content>
@@ -101,10 +101,16 @@ export default class SystemPrinters extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-:deep(.v-list-item__action) {
+@import 'vuetify/src/styles/styles.sass';
+
+.instance-item .v-list-item__action {
   margin: 6px -6px 6px 0;
 }
-:deep(.v-list-item--active::before) {
-  opacity: 0.08;
+
+// The active printer gets a subtle highlight, at the theme's hover opacity
+@include theme(v-list-item) using ($material) {
+  &.v-list-item--active::before {
+    opacity: map-deep-get($material, 'states', 'hover');
+  }
 }
 </style>

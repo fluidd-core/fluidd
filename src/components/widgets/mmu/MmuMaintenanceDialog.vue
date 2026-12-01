@@ -440,7 +440,7 @@ import StateMixin from '@/mixins/state'
 import isKeyOf from '@/util/is-key-of'
 
 @Component({})
-export default class MmuMaintainanceStateDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
+export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
   @VModel({ required: true })
   open!: boolean
 

@@ -73,7 +73,7 @@ import McuInformationDialog from './McuInformationDialog.vue'
     McuInformationDialog
   }
 })
-export default class PrinterStatsCard extends Vue {
+export default class McuCard extends Vue {
   @Prop({ type: Object, required: true })
   readonly mcu!: MCU
 

@@ -28,20 +28,13 @@
             :headers="headers"
             :item="item"
             :is-selected="isSelected"
+            :select="select"
             :class="{
-              'v-data-table__inactive': item.file == null
+              'secondary--text': item.file == null
             }"
             @click.prevent="$emit('row-click', item, $event)"
             @contextmenu.prevent="$emit('row-click', item, $event)"
           >
-            <template #[`item.data-table-select`]>
-              <v-simple-checkbox
-                :value="isSelected"
-                class="mt-1"
-                @click.stop="select(!isSelected)"
-              />
-            </template>
-
             <template #[`item.handle`]>
               <app-drag-icon :disabled="jobTotals.withoutFile > 0" />
             </template>
@@ -248,12 +241,3 @@ export default class JobQueueBrowser extends Mixins(StateMixin, FilesMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-@import 'vuetify/src/styles/styles.sass';
-
-// Lighten up dark mode checkboxes.
-.theme--dark :deep(.v-simple-checkbox .v-icon) {
-  color: rgba(map-deep-get($material-dark, 'inputs', 'box'), 0.25);
-}
-</style>

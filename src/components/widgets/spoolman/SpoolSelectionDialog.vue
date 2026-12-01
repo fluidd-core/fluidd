@@ -124,17 +124,10 @@
             :headers="headers"
             :item="item"
             :is-selected="isSelected"
+            :select="select"
+            single-select
             @click.prevent="select(!isSelected)"
           >
-            <template #[`item.data-table-select`]>
-              <v-simple-checkbox
-                :value="isSelected"
-                on-icon="$radioOn"
-                off-icon="$radioOff"
-                @click.stop="select(!isSelected)"
-              />
-            </template>
-
             <template #[`item.filament_name`]>
               <div class="d-flex my-1">
                 <v-progress-circular

@@ -1,9 +1,9 @@
 <template>
-  <div class="handle-container">
+  <div class="app-drag-icon">
     <v-icon :disabled="disabled"> $drag </v-icon>
     <div
       v-if="!disabled"
-      class="handle"
+      class="app-drag-icon__handle"
     />
   </div>
 </template>
@@ -12,14 +12,14 @@
 import { Component, Prop, Vue } from 'vue-property-decorator'
 
 @Component({})
-export default class AppDraggable extends Vue {
+export default class AppDragIcon extends Vue {
   @Prop({ type: Boolean })
   readonly disabled?: boolean
 }
 </script>
 
 <style lang="scss" scoped>
-.handle-container {
+.app-drag-icon {
   display: inline-flex;
   position: relative;
   width: 24px;
@@ -28,7 +28,7 @@ export default class AppDraggable extends Vue {
   vertical-align: middle;
 }
 
-.handle {
+.app-drag-icon__handle {
   position: absolute;
   width: 34px;
   height: 34px;
@@ -39,7 +39,7 @@ export default class AppDraggable extends Vue {
   cursor: grab;
 }
 
-.app-draggable__chosen .handle {
+.app-draggable__chosen .app-drag-icon__handle {
   cursor: grabbing;
 }
 </style>

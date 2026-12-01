@@ -249,73 +249,74 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
 <style lang="scss" scoped>
 @import 'vuetify/src/styles/styles.sass';
 
-:deep(.app-notifications .v-list-item__action.notification-suffix),
-:deep(.app-notifications .v-list-item__action.notification-clear) {
+.app-notifications .v-list-item__action.notification-suffix,
+.app-notifications .v-list-item__action.notification-clear {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   align-self: stretch !important;
-  border-left: thin solid rgba(map-get($shades, 'white'), 0.12);
+  border-left: thin solid;
 }
 
-:deep(.app-notifications .v-list-item__action.notification-suffix) {
+.app-notifications .v-list-item__action.notification-suffix {
   padding: 0 0 0 12px;
 }
 
-:deep(.app-notifications .v-list-item__action.notification-clear) {
+.app-notifications .v-list-item__action.notification-clear {
   padding: 0 0 0 8px;
   margin-right: -8px;
 }
 
-:deep(.app-notifications .v-list-item__action.notification-clear-all) {
+.app-notifications .v-list-item__icon.notification-clear-all {
   margin-right: -8px;
 }
 
-:deep(.app-notifications .v-list-item .v-list-item__subtitle.notification-timestamp) {
-  color: rgba(255, 255, 255, 0.47);
-}
-
-.theme--light :deep(.app-notifications .v-list-item .v-list-item__subtitle.notification-timestamp) {
-  color: rgba(0, 0, 0, 0.47);
-}
-
-:deep(.app-notifications .v-list-item .v-list-item__subtitle.notification-description) {
+.app-notifications .v-list-item__subtitle.notification-description {
   font-style: italic;
-  color: rgba(255, 255, 255, 0.6);
 }
 
-.theme--light
-  :deep(.app-notifications .v-list-item .v-list-item__subtitle.notification-description) {
-  color: rgba(0, 0, 0, 0.6);
+@include theme(v-list-item) using ($material) {
+  .v-list-item__action.notification-suffix,
+  .v-list-item__action.notification-clear {
+    border-left-color: map-get($material, 'dividers');
+  }
+
+  .v-list-item__subtitle.notification-timestamp {
+    color: rgba(map-get($material, 'fg-color'), 0.47);
+  }
+
+  .v-list-item__subtitle.notification-description {
+    color: rgba(map-get($material, 'fg-color'), 0.6);
+  }
 }
 
-:deep(.notification-description) {
+.notification-description {
   -webkit-line-clamp: 5;
 }
 
-:deep(.notification-success),
-:deep(.notification-info),
-:deep(.notification-warning),
-:deep(.notification-error),
-:deep(.notification-announcement) {
+.notification-success,
+.notification-info,
+.notification-warning,
+.notification-error,
+.notification-announcement {
   border-left: solid 3px;
 }
 
-:deep(.notification-success) {
+.notification-success {
   border-color: var(--v-success-base);
 }
-:deep(.notification-info),
-:deep(.notification-announcement) {
+.notification-info,
+.notification-announcement {
   border-color: var(--v-info-base);
 }
-:deep(.notification-warning) {
+.notification-warning {
   border-color: var(--v-warning-base);
 }
-:deep(.notification-error) {
+.notification-error {
   border-color: var(--v-error-base);
 }
-:deep(.notification-temp) {
+.notification-temp {
   font-size: 1.5rem;
 }
 </style>

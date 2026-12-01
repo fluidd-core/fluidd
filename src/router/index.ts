@@ -114,11 +114,15 @@ const routes: Array<RouteConfig> = [
     component: () => import('@/views/GcodePreview.vue'),
     ...defaultRouteConfig
   },
-  {
-    path: '/icons',
-    name: 'icons',
-    component: () => import('@/views/Icons.vue')
-  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/playground',
+          name: 'playground',
+          component: () => import('@/views/Playground.vue')
+        }
+      ]
+    : []),
   {
     path: '*',
     name: 'not_found',

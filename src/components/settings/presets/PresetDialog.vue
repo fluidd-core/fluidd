@@ -99,7 +99,7 @@ import type { TemperaturePreset } from '@/store/config/types'
 import type { Fan, Heater } from '@/store/printer/types'
 
 @Component({})
-export default class TemperaturePresetDialog extends Vue {
+export default class PresetDialog extends Vue {
   @VModel({ type: Boolean })
   open?: boolean
 

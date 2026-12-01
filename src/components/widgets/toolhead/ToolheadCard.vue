@@ -155,9 +155,9 @@
                 @click="sendGcode(tool.name, tool.wait)"
               >
                 <v-list-item-icon>
-                  <v-icon>
+                  <app-icon :loading="tool.wait && hasWait(tool.wait)">
                     {{ tool.icon || '$tools' }}
-                  </v-icon>
+                  </app-icon>
                 </v-list-item-icon>
                 <v-list-item-content>
                   <v-list-item-title>

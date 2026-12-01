@@ -14,7 +14,7 @@
 import { Vue, Component, Prop, VModel } from 'vue-property-decorator'
 
 @Component({})
-export default class FileEditorText extends Vue {
+export default class FileEditorTextOnly extends Vue {
   @VModel({ type: String })
   content?: string
 

@@ -34,7 +34,7 @@ import type { Fan, Led, OutputPin as IOutputPin } from '@/store/printer/types'
     OutputLed
   }
 })
-export default class Outputs extends Vue {
+export default class OutputItem extends Vue {
   @Prop({ type: Object, required: true })
   readonly item!: Fan | Led | IOutputPin
 

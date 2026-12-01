@@ -78,7 +78,7 @@ import { Component, Vue, Prop, VModel } from 'vue-property-decorator'
 import type { Macro, MacroCategory } from '@/store/macros/types'
 
 @Component({})
-export default class MacroMoveDialog extends Vue {
+export default class MacroSettingsDialog extends Vue {
   @VModel({ type: Boolean })
   open?: boolean
 

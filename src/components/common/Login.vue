@@ -68,16 +68,11 @@
             <app-btn
               type="submit"
               :disabled="loading"
+              :loading="loading"
               large
               block
               class="mb-6"
             >
-              <v-icon
-                v-if="loading"
-                class="spin mr-2"
-              >
-                $loading
-              </v-icon>
               {{ $t('app.general.btn.login') }}
             </app-btn>
 

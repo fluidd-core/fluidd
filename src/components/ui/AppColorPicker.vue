@@ -118,7 +118,7 @@
               @blur="handleReset"
               @keyup.enter.exact="onChannelSubmit(channel)"
             />
-            <div>{{ channelLabel(channel) }}</div>
+            <div class="text--secondary">{{ channelLabel(channel) }}</div>
           </div>
         </v-layout>
       </v-card-text>
@@ -401,19 +401,9 @@ export default class AppColorPicker extends Vue {
 </script>
 
 <style lang="scss" scoped>
-@import 'vuetify/src/styles/styles.sass';
-
 .color-input div {
   margin: 0 2px;
   text-align: center;
-}
-
-.theme--light .color-input div:not(:first-child) {
-  color: rgba(map-get($material-light, 'text-color'), 0.45);
-}
-
-.theme--dark .color-input div:not(:first-child) {
-  color: rgba(map-get($material-dark, 'text-color'), 0.45);
 }
 
 :deep(.v-text-field__slot input) {

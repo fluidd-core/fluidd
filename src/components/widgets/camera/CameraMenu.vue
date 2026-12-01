@@ -53,7 +53,7 @@ import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 
 @Component({})
-export default class CamerasMenu extends Mixins(StateMixin) {
+export default class CameraMenu extends Mixins(StateMixin) {
   get activeCamera() {
     const activeWebcam: string = this.$typedState.webcams.activeWebcam
     const camera: Moonraker.Webcam.Entry | undefined =

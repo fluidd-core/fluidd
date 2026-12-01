@@ -1,5 +1,4 @@
 import path from 'node:path'
-import content from '@originjs/vite-plugin-content'
 import vue from '@pedrolamas/plugin-vue2'
 import { VuetifyResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/rolldown'
@@ -7,6 +6,7 @@ import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
 import { VitePWA } from 'vite-plugin-pwa'
 import version from './vite.config.inject-version.ts'
+import yaml from './vite.config.yaml.ts'
 
 export default defineConfig({
   plugins: [
@@ -82,7 +82,7 @@ export default defineConfig({
     }),
     vue(),
     version(),
-    content(),
+    yaml(),
     checker({
       enableBuild: false,
       vueTsc: {
@@ -119,6 +119,8 @@ export default defineConfig({
   envPrefix: 'VUE_',
 
   resolve: {
+    // not `resolve.tsconfigPaths`: tsconfig.app.json `paths` holds type-only
+    // redirects (vuex, monaco-editor) that would break runtime resolution
     alias: {
       '@': path.resolve(import.meta.dirname, './src')
     }
@@ -152,7 +154,7 @@ export default defineConfig({
   },
 
   server: {
-    host: '0.0.0.0',
+    host: true,
     port: 8080
   }
 })

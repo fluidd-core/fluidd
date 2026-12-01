@@ -90,12 +90,3 @@ export default class ConsoleFilterMenu extends Vue {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.v-list-item--active::before) {
-  opacity: 0;
-}
-:deep(.v-list-item--active:hover::before) {
-  opacity: 0.08;
-}
-</style>

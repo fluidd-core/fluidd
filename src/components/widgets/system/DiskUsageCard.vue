@@ -25,15 +25,11 @@
             v-bind="attrs"
             icon
             :disabled="!diskUsage || loading"
+            :loading="loading"
             @click.prevent.stop="handleRefresh()"
             v-on="on"
           >
-            <v-icon
-              dense
-              :class="{ 'spin-alt': loading }"
-            >
-              $refresh
-            </v-icon>
+            <v-icon dense> $refresh </v-icon>
           </app-btn>
         </template>
         <span>{{ $t('app.general.btn.refresh') }}</span>

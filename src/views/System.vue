@@ -54,7 +54,7 @@ import type { MCU } from '@/store/printer/types'
     MoonrakerDatabaseCard
   }
 })
-export default class Configure extends Mixins(StateMixin) {
+export default class System extends Mixins(StateMixin) {
   get breakpoint() {
     if (this.$vuetify.breakpoint.mdAndDown) {
       return 12
