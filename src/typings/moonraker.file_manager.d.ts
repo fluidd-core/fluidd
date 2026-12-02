@@ -125,6 +125,12 @@ declare namespace Moonraker.Files {
     slicer_version?: string
     file_processors?: string[]
     thumbnails?: MetadataThumbnail[]
+    parsing_errors?: MetadataParsingError[]
+  }
+
+  export interface MetadataParsingError {
+    field: string
+    message: string
   }
 
   export interface MetadataThumbnail {
