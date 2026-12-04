@@ -74,7 +74,7 @@
 
 <script lang="ts">
 import { consola } from 'consola'
-import { Marked, type MarkedExtension, type Tokens } from 'marked'
+import { Marked } from 'marked'
 import { baseUrl } from 'marked-base-url'
 import { Component, Prop, Mixins, VModel, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
@@ -150,17 +150,7 @@ export default class FilePreviewDialog extends Mixins(StateMixin) {
 
       const baseUrlExtension = baseUrl(apiFileUrl)
 
-      const customExtension: MarkedExtension = {
-        renderer: {
-          link(args: Tokens.Link) {
-            const html = this.constructor.prototype.link.call(this, args)
-
-            return html.replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ')
-          }
-        }
-      }
-
-      const marked = new Marked(baseUrlExtension, customExtension)
+      const marked = new Marked(baseUrlExtension)
 
       const renderedMarkdown = await marked.parse(data, {
         async: true
