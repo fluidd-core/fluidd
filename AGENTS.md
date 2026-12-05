@@ -205,7 +205,7 @@ pnpm run test           # Vitest unit tests
 - SCSS deprecation warnings silenced: `import`, `global-builtin`, `slash-div`, `if-function`
 - `@/scss/variables` auto-injected into all SCSS/Sass files via Vite config
 - Strict Vuex mode enabled only in dev (`strict: import.meta.env.DEV`)
-- **SVG files auto-optimized on commit** — pre-commit hook runs SVGO on staged `.svg`, `.vue`, and `src/globals.ts` files
+- **SVG files auto-optimized on commit** — the pre-commit hook (lint-staged, `lint-staged.config.ts`) runs SVGO on staged `.svg`, `.vue`, `src/globals.ts` and `src/plugins/afcIcons.ts` files
 - **`VUE_` env prefix required** — only env vars prefixed `VUE_` are exposed to app code via `import.meta.env` (Vite `envPrefix`)
 - **`import.meta.env.VERSION`** and **`import.meta.env.HASH`** (short git hash) are injected at build time
 - **`server/config.json`** is the runtime config source (deployed as `dist/config.json`) — contains theme presets, endpoints, hosted flag

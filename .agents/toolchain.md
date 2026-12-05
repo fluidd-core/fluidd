@@ -13,6 +13,13 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
 - Lint is split: **oxlint** (`oxlint.config.ts`) lints all JS/TS and `.vue` scripts; **ESLint**
   (`eslint.config.mjs`) only runs `eslint-plugin-vue` on `.vue`, for the template rules oxlint
   cannot parse. `pnpm run lint` runs both. **oxfmt** (`oxfmt.config.ts`) owns all formatting
+- The pre-commit hook is `pnpm exec lint-staged`; `lint-staged.config.ts` (auto-discovered,
+  type-checked via `tsconfig.config.json`) has a single `'*'` entry whose commands run in order —
+  SVGO, oxfmt, oxlint, ESLint — since SVGO and oxfmt both rewrite `.vue`. SVGO and oxfmt take
+  every staged file and skip what they don't handle; `tools/svgo.mjs` keys `filesWithSvgs`
+  by absolute path, so it accepts any path form. lint-staged hides
+  unstaged hunks of partially staged files while tasks run — never go back to re-staging whole
+  files
 - oxlint's rule set is a port of the old neostandard + typescript-eslint + regexp config, with
   `categories.correctness: 'off'` so nothing beyond it is enabled. `eslint-plugin-regexp` runs
   inside oxlint as a `jsPlugins` entry. Both oxc configs are `.ts` and type-checked through
