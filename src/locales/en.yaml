@@ -343,6 +343,7 @@ app:
       logout: Logout
       more_information: More information
       multiply: Multiply
+      open_online_docs: Open Online Docs
       pause: Pause
       power_on_printer: Power On Printer
       preheat: Preheat
