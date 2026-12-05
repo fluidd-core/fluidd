@@ -12,6 +12,7 @@
     "vitest.config.*",
     "oxlint.config.*",
     "oxfmt.config.*",
+    "lint-staged.config.*",
     "package.json"
   ]
 }
