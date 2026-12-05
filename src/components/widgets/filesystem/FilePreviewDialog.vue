@@ -50,6 +50,17 @@
       <v-divider />
 
       <v-card-actions class="pt-4">
+        <app-btn
+          v-if="firmwareDocsUrl"
+          :href="firmwareDocsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          color="primary"
+          text
+        >
+          {{ $t('app.general.btn.open_online_docs') }}
+        </app-btn>
+
         <v-spacer />
         <app-btn
           v-if="!readonly"
@@ -79,11 +90,15 @@ import { baseUrl } from 'marked-base-url'
 import { Component, Prop, Mixins, VModel, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { AppFile } from '@/store/files/types'
+import type { KlippyApp } from '@/store/printer/types'
 
 @Component({})
 export default class FilePreviewDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
+
+  @Prop({ type: String })
+  readonly root?: string
 
   @Prop({ type: String })
   readonly path?: string
@@ -128,6 +143,22 @@ export default class FilePreviewDialog extends Mixins(StateMixin) {
 
   get isMarkdown() {
     return this.type.startsWith('text/markdown')
+  }
+
+  get klippyApp(): KlippyApp {
+    return this.$typedGetters['printer/getKlippyApp']
+  }
+
+  get firmwareDocsUrl(): string | undefined {
+    if (!this.file || this.root !== 'docs' || !this.isMarkdown) {
+      return undefined
+    }
+
+    const page = `${this.file.filename.slice(0, -this.file.extension.length)}.html`
+
+    const segments = [...this.file.path.split('/').filter(Boolean), page]
+
+    return `${this.klippyApp.domain}/${segments.map(encodeURIComponent).join('/')}`
   }
 
   get apiUrl(): string {

@@ -122,6 +122,7 @@
       :type="filePreviewState.type"
       :width="filePreviewState.width"
       :readonly="filePreviewState.readonly"
+      :root="currentRoot"
       :path="currentPath"
       @remove="handleRemove"
       @download="handleDownload"
