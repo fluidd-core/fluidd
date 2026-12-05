@@ -57,7 +57,6 @@
           rel="noopener noreferrer"
           color="primary"
           text
-          type="button"
         >
           {{ $t('app.general.btn.open_online_docs') }}
         </app-btn>
