@@ -13,11 +13,12 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
 - Lint is split: **oxlint** (`oxlint.config.ts`) lints all JS/TS and `.vue` scripts; **ESLint**
   (`eslint.config.mjs`) only runs `eslint-plugin-vue` on `.vue`, for the template rules oxlint
   cannot parse. `pnpm run lint` runs both. **oxfmt** (`oxfmt.config.ts`) owns all formatting
-- The pre-commit hook is `pnpm exec lint-staged --relative --concurrent false`; tasks live in
-  `lint-staged.config.ts` (auto-discovered, type-checked via `tsconfig.config.json`).
-  `--concurrent false` keeps entry order (SVGO and oxfmt both rewrite `.vue`); `--relative`
-  because `tools/svgo.mjs` matches `filesWithSvgs` by relative path. lint-staged hides unstaged
-  hunks of partially staged files while tasks run — never go back to re-staging whole files
+- The pre-commit hook is `pnpm exec lint-staged`; `lint-staged.config.ts` (auto-discovered,
+  type-checked via `tsconfig.config.json`) has a single `'*'` entry whose commands run in order —
+  SVGO, oxfmt, oxlint, ESLint — since SVGO and oxfmt both rewrite `.vue`. It passes
+  repo-relative paths, which `tools/svgo.mjs` needs for `filesWithSvgs`. lint-staged hides
+  unstaged hunks of partially staged files while tasks run — never go back to re-staging whole
+  files
 - oxlint's rule set is a port of the old neostandard + typescript-eslint + regexp config, with
   `categories.correctness: 'off'` so nothing beyond it is enabled. `eslint-plugin-regexp` runs
   inside oxlint as a `jsPlugins` entry. Both oxc configs are `.ts` and type-checked through
