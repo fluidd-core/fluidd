@@ -1,4 +1,4 @@
-import { readFile, writeFile, glob } from 'node:fs/promises'
+import { readFile, writeFile, glob, stat } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { optimize as svgoOptimize } from 'svgo'
 import svgoConfig from '../svgo.config.mjs'
@@ -71,13 +71,34 @@ const optimizeFileWithSvgs = async file => {
   await writeFileIfContentChanged(file, contentBefore, contentAfter)
 }
 
+const fileExists = async path => {
+  try {
+    const stats = await stat(path)
+
+    return stats.isFile()
+  } catch {
+    return false
+  }
+}
+
+// Existing files are taken literally, so names with glob characters (`[id].svg`) still work
+async function* expandPatterns(patterns) {
+  for (const pattern of patterns) {
+    if (await fileExists(pattern)) {
+      yield pattern
+    } else {
+      yield* glob(pattern)
+    }
+  }
+}
+
 ;(async () => {
   const { positionals: patterns } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true
   })
 
-  for await (const filename of glob(patterns)) {
+  for await (const filename of expandPatterns(patterns)) {
     if (filename.endsWith('.svg')) {
       await optimizeSvgFile(filename)
     } else if (filename.endsWith('.vue')) {

@@ -97,6 +97,7 @@
     "eslint-plugin-vue": "^10.12.1",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
+    "lint-staged": "^17.6.3",
     "mockdate": "^3.0.5",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
