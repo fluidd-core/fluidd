@@ -27,6 +27,9 @@ Read before adding or changing a Moonraker method or notification, `src/typings/
 - Narrow a rejection with `isSocketError` (`src/util/is-socket-error.ts`, which must stay
   import-free). Moonraker rewrites 404 → `-32601` and 401 → `-32602`: test with
   `isMoonrakerNotFoundError` / `isMoonrakerUnauthorizedError`, never the HTTP code
+- Once `ready`, `socket/onSocketError` toasts 4xx plus `-32601`/`-32602` (`isMoonrakerClientError`).
+  Where not-found is an expected outcome (e.g. `serverFilesMetadata`), pass
+  `suppressError: isMoonrakerNotFoundError` at the call site
 
 ## Notifications
 

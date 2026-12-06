@@ -1,6 +1,7 @@
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import getFilePaths from '@/util/get-file-paths'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 import type { RootState } from '../types'
 import type { JobQueueState } from './types'
 
@@ -22,7 +23,7 @@ export const actions = {
       const pathContent = rootState.files.pathContent[rootPath]
 
       if (pathContent == null || !pathContent.files.some(file => file.filename === filename)) {
-        SocketActions.serverFilesMetadata(pathFilename)
+        SocketActions.serverFilesMetadata(pathFilename, { suppressError: isMoonrakerNotFoundError })
       }
     }
   },

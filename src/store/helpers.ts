@@ -2,6 +2,7 @@ import type { Dispatch } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import i18n from '@/plugins/i18n'
 import getFilePaths from '@/util/get-file-paths'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 import type { AppPushNotification } from './notifications/types'
 import type { KlippyApp } from './printer/types'
 import type { RootState } from './types'
@@ -82,7 +83,9 @@ export const handleCurrentFileChange = (
 
     // If the file is not known, then update the file metadata
     if (pathContent == null || !pathContent.files.some(file => file.filename === filename)) {
-      SocketActions.serverFilesMetadata(payload.print_stats.filename)
+      SocketActions.serverFilesMetadata(payload.print_stats.filename, {
+        suppressError: isMoonrakerNotFoundError
+      })
     }
   }
 }
