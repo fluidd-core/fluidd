@@ -45,10 +45,10 @@ DOMPurify.addHook('afterSanitizeAttributes', currentNode => {
   }
 })
 
-export const sanitizeHtml = (html: string) =>
+export const sanitizeHtml = (html: string): DocumentFragment =>
   DOMPurify.sanitize(html, {
     RETURN_DOM_FRAGMENT: true
-  })
+  }) ?? document.createDocumentFragment()
 
 export const hasRenderableHtml = (text: string) =>
   /<[a-z]/i.test(text) && sanitizeHtml(text).querySelector('*') !== null

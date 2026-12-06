@@ -43,7 +43,7 @@
     "@fontsource/roboto": "^5.3.0",
     "@irojs/iro-core": "^1.2.1",
     "@jaames/iro": "^5.5.2",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "consola": "^3.4.2",
     "dompurify": "catalog:",
     "echarts": "catalog:",
@@ -52,7 +52,7 @@
     "ipaddr.js": "^2.5.0",
     "jwt-decode": "^4.0.0",
     "lodash-es": "^4.18.1",
-    "marked": "^18.3.0",
+    "marked": "^18.4.0",
     "marked-base-url": "^1.1.11",
     "md5": "^2.3.0",
     "monaco-editor": "^0.58.0",
@@ -94,13 +94,13 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-plugin-regexp": "^3.3.3",
-    "eslint-plugin-vue": "^10.12.1",
+    "eslint-plugin-vue": "^10.13.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
     "mockdate": "^3.0.5",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "sass-embedded": "^1.108.2",
     "svgo": "^4.1.0",
     "typescript": "catalog:",
@@ -123,12 +123,12 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.26.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": "^26.13.1",
+      "version": "^26.14.0",
       "onFail": "download"
     }
   },
