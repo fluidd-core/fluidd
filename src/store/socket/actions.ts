@@ -7,6 +7,7 @@ import { EventBus } from '@/eventBus'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
 import {
+  isMoonrakerClientError,
   isMoonrakerNotFoundError,
   isMoonrakerUnauthorizedError,
   isSocketError,
@@ -300,7 +301,7 @@ export const actions = {
    * drives the transition; here we just surface RPC error codes.
    */
   async onSocketError({ state, commit }, payload: SocketError) {
-    if (state.status === 'ready' && payload.code >= 400 && payload.code < 500) {
+    if (state.status === 'ready' && isMoonrakerClientError(payload)) {
       const message = tryGetErrorMessageFromJson(payload.message) || payload.message
 
       EventBus.$emit(message, { type: 'error' })

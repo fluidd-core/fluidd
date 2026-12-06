@@ -83,6 +83,7 @@ import type { AppFileWithMeta } from '@/store/files/types'
 import { autoMap, type AutoMapLane, type AutoMapTool } from '@/util/afc-auto-map'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 
 @Component({
   components: {
@@ -234,7 +235,7 @@ export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, Fi
   @Watch('open')
   onOpenChange(val: boolean) {
     if (val && this.filename && this.currentFile == null) {
-      SocketActions.serverFilesMetadata(this.filename)
+      SocketActions.serverFilesMetadata(this.filename, { suppressError: isMoonrakerNotFoundError })
     }
   }
 }

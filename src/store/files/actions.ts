@@ -3,6 +3,7 @@ import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 import type { RootState } from '../types'
 import type { FilesState, FilePaths, FileUpload, FileDownload } from './types'
 
@@ -137,7 +138,9 @@ export const actions = {
           dispatch('gcodePreview/reset', undefined, { root: true })
         }
 
-        SocketActions.serverFilesMetadata(paths.pathFilename)
+        SocketActions.serverFilesMetadata(paths.pathFilename, {
+          suppressError: isMoonrakerNotFoundError
+        })
       }
     }
   },

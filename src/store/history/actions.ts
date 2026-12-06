@@ -132,7 +132,9 @@ export const actions = {
 
           // If the file is known, then update the file metadata
           if (pathContent != null && pathContent.files.some(file => file.filename === filename)) {
-            SocketActions.serverFilesMetadata(payload.job.filename)
+            SocketActions.serverFilesMetadata(payload.job.filename, {
+              suppressError: isMoonrakerNotFoundError
+            })
           }
 
           break

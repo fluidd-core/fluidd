@@ -1,6 +1,7 @@
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 import type { RootState } from '../types'
 import type { AnalysisState } from './types'
 
@@ -20,7 +21,7 @@ export const actions = {
       const { filename } = payload.__request__.params
 
       if (!payload.bypassed) {
-        SocketActions.serverFilesMetadata(filename)
+        SocketActions.serverFilesMetadata(filename, { suppressError: isMoonrakerNotFoundError })
       }
     }
   }

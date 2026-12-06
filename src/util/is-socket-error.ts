@@ -26,3 +26,9 @@ export const isMoonrakerUnauthorizedError = (error: SocketError): boolean =>
 // Also matches a method missing on an old Moonraker
 export const isMoonrakerNotFoundError = (error: SocketError): boolean =>
   error.code === JsonRpcErrorCode.MethodNotFound
+
+// 4xx, plus Moonraker's JSON-RPC remaps of 404 and 401
+export const isMoonrakerClientError = (error: SocketError): boolean =>
+  (error.code >= 400 && error.code < 500) ||
+  isMoonrakerNotFoundError(error) ||
+  isMoonrakerUnauthorizedError(error)
