@@ -246,6 +246,7 @@ app:
       perform_time_analysis: Zeitanalyse ausführen
       clear: Leeren
       scroll_to_latest: Zum Neusten scrollen
+      open_online_docs: Online-Doku öffnen
     error:
       app_setup_link: >-
         Die Anforderungen für die Einrichtung von Fluidd finden Sie <a
