@@ -273,6 +273,7 @@ app:
       reset_to_default: Ponastavi na privzete nastavitve
       export_csv: Izvozi CSV
       socket_retry_now: Poskusite znova
+      open_online_docs: Odpri spletno dokumentacijo
     error:
       app_setup_link: >-
         Zahteve za namestitve Fluidda lahko najdete <a target="_blank" href="%{url}">tukaj</a>.
