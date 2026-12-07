@@ -5,6 +5,11 @@ import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
 import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
 import type { RootState } from '../types'
+import {
+  awaitInitialHistoryList,
+  resetInitialHistoryList,
+  trackInitialHistoryList
+} from './helpers'
 import type { HistoryState } from './types'
 
 export const actions = {
@@ -12,6 +17,7 @@ export const actions = {
    * Reset our store
    */
   async reset({ commit }) {
+    resetInitialHistoryList()
     commit('setReset')
   },
 
@@ -20,7 +26,7 @@ export const actions = {
    */
   async init() {
     // Get the most recent history items.
-    SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD })
+    trackInitialHistoryList(SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD }))
 
     // Load the known totals.
     SocketActions.serverHistoryTotals()
@@ -30,6 +36,8 @@ export const actions = {
     if (!rootGetters['server/componentSupport']('history')) {
       return
     }
+
+    await awaitInitialHistoryList()
 
     const loadedJobIds = new Set(state.jobs.map(job => job.job_id))
 
