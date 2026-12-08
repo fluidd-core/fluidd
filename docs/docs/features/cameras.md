@@ -2,7 +2,7 @@
 title: Cameras
 description: >-
   Set up camera streams in Fluidd — MJPEG, HLS, WebRTC (camera-streamer, go2rtc,
-  MediaMTX), IP cameras and HTTP pages — and pick the right type.
+  MediaMTX), HTML video and HTTP pages — and pick the right type.
 icon: lucide/camera
 ---
 
@@ -22,7 +22,7 @@ The current supported types are:
 | **WebRTC (camera-streamer)** | Highly bandwidth-efficient stream. Currently only available on Raspberry devices.                                              |
 | **WebRTC (go2rtc)**          | Loads a WebRTC stream from go2rtc.                                                                                             |
 | **WebRTC (MediaMTX)**        | Loads a WebRTC stream from MediaMTX.                                                                                           |
-| **IP Camera**                | Experimental — replaces the `<img>` tag with a `<video>` tag. Use only if your URL supports native HTML5 video.                |
+| **HTML Video**               | Plays the URL in a native HTML5 `<video>` tag. Use only if your URL supports native HTML5 video.                               |
 | **HTTP Page**                | Loads a website in place of the camera feed. Use for embedding video feeds not supported by the other methods.                 |
 
 ## Choosing a camera type
@@ -46,7 +46,7 @@ Not sure which type to use? Here's a quick guide:
 - **HLS Stream** — delivers high-resolution video with moderate latency.
   Suitable for high-quality monitoring where a few seconds of delay is
   acceptable.
-- **IP Camera / HTTP Page** — use these only for devices that provide their
+- **HTML Video / HTTP Page** — use these only for devices that provide their
   own video feed URL or web interface.
 
 ## Camera settings
