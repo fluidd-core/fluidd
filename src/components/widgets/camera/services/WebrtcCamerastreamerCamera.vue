@@ -83,6 +83,19 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
         }
       }
 
+      // the connection dropped after it was established
+      pc.onconnectionstatechange = () => {
+        if (this.pc !== pc) {
+          return
+        }
+
+        if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+          consola.warn(`[WebrtcCamerastreamerCamera] peer connection ${pc.connectionState}`)
+
+          this.onError()
+        }
+      }
+
       pc.addTransceiver('video', {
         direction: 'recvonly'
       })
@@ -139,7 +152,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     this.pc?.close()
     this.pc = null
 
-    this.scheduleReconnect(this.playbackAbortController?.signal, this.loadStream)
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   async startPlayback() {

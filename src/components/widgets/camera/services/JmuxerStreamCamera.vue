@@ -97,7 +97,7 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
 
     this.closeStream()
 
-    this.scheduleReconnect(this.playbackAbortController?.signal, this.loadStream)
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   closeStream() {

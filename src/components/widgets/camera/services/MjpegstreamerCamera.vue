@@ -24,6 +24,9 @@ import MjpegWorker from '@/workers/mjpegStream.worker?ts?worker'
 
 const TIME_SMOOTHING = 0.6
 
+// restart the stream when no frame arrives for this long
+const WATCHDOG_TIMEOUT = 10000
+
 @Component({})
 export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
@@ -34,6 +37,8 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
 
   worker: Worker | null = null
   imageObjectUrl: string | null = null
+  playbackAbortController: AbortController | null = null
+  watchdogTimeout: ReturnType<typeof setTimeout> | null = null
 
   handleImageLoad() {
     this.updateStatus('connected')
@@ -57,7 +62,34 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
+  resetWatchdog() {
+    this.clearWatchdog()
+
+    this.watchdogTimeout = setTimeout(() => {
+      this.watchdogTimeout = null
+
+      consola.warn(`[MjpegstreamerCamera] no frame for ${WATCHDOG_TIMEOUT} ms, restarting`)
+
+      this.onError()
+    }, WATCHDOG_TIMEOUT)
+  }
+
+  clearWatchdog() {
+    if (this.watchdogTimeout !== null) {
+      clearTimeout(this.watchdogTimeout)
+      this.watchdogTimeout = null
+    }
+  }
+
+  loadStream() {
+    this.closeStream()
+
+    const abortControllerSignal = this.playbackAbortController?.signal
+
+    if (!abortControllerSignal || abortControllerSignal.aborted) {
+      return
+    }
+
     try {
       this.updateStatus('connecting')
 
@@ -72,6 +104,8 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
 
         switch (message.action) {
           case 'frame': {
+            this.resetWatchdog()
+
             const endTime = performance.now()
             const currentTime = endTime - this.startTime
 
@@ -92,15 +126,16 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
             break
           }
 
+          // a live stream has no end: the server stopped or restarted
           case 'done':
-            this.stopPlayback()
+            consola.warn(`[MjpegstreamerCamera] stream ended "${this.camera.name}"`)
+
+            this.onError()
 
             break
 
           case 'error':
-            this.updateStatus('error')
-
-            this.stopPlayback()
+            this.onError()
 
             break
         }
@@ -115,16 +150,46 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
       this.startTime = performance.now()
 
       worker.postMessage(message)
+
+      this.resetWatchdog()
     } catch (e) {
       consola.error(`[MjpegstreamerCamera] failed to start playback "${this.camera.name}"`, e)
 
-      this.updateStatus('error')
+      this.onError()
     }
   }
 
+  onError() {
+    this.updateStatus('error')
+
+    this.closeStream()
+
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  // detach the handler first, so a message already queued by the old worker can't reach the
+  // playback replacing it
+  closeStream() {
+    this.clearWatchdog()
+
+    if (this.worker) {
+      this.worker.onmessage = null
+      this.worker.terminate()
+      this.worker = null
+    }
+  }
+
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    this.loadStream()
+  }
+
   stopPlayback() {
-    this.worker?.terminate()
-    this.worker = null
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
+    this.closeStream()
     this.revokeImageObjectURL()
     this.updateStatus('disconnected')
     this.cameraImage.src = ''

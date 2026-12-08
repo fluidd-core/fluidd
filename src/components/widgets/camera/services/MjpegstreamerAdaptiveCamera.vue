@@ -6,7 +6,7 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @load="handleImageLoad"
-    @error="updateStatus('error')"
+    @error="handleImageError"
   />
 </template>
 
@@ -29,6 +29,7 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   startTime = 0
   time = 0
   requestTime = 0
+  playbackAbortController: AbortController | null = null
 
   get autoRaiseFrameEvent() {
     return false
@@ -62,6 +63,13 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     })
   }
 
+  // a failed snapshot ends the refresh loop: try again after a delay
+  handleImageError() {
+    this.updateStatus('error')
+
+    this.scheduleReconnect(this.updateCameraImageSource, this.playbackAbortController?.signal)
+  }
+
   handleRefresh() {
     if (!document.hidden) {
       if (this.time !== 0) {
@@ -86,6 +94,8 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   }
 
   startPlayback() {
+    this.playbackAbortController = new AbortController()
+
     try {
       this.updateStatus('connecting')
 
@@ -110,6 +120,9 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   }
 
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
     this.cameraImageSourceUrl = null
     this.cameraImageSource = ''

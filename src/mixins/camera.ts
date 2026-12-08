@@ -146,10 +146,10 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  // retries `reload` after a delay, unless `playbackSignal` (the playback the error belongs
-  // to) is stopped first; a newer call replaces any pending retry
-  async scheduleReconnect(playbackSignal: AbortSignal | undefined, reload: () => void) {
-    if (!playbackSignal || playbackSignal.aborted) {
+  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
+  // `signal` skips the retry, and a newer call replaces any pending one
+  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
+    if (!signal || signal.aborted) {
       return
     }
 
@@ -158,7 +158,7 @@ export default class CameraMixin extends Vue {
     const reconnectAbortController = (this.reconnectAbortController = new AbortController())
 
     try {
-      await sleep(2000, AbortSignal.any([playbackSignal, reconnectAbortController.signal]))
+      await sleep(2000, AbortSignal.any([signal, reconnectAbortController.signal]))
 
       reload()
     } catch {}

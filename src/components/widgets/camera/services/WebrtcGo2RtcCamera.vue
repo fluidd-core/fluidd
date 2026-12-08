@@ -106,7 +106,9 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
         }
         case 'failed':
         case 'disconnected':
-          this.loadStream()
+          consola.warn(`[WebrtcGo2RtcCamera] peer connection ${pc.connectionState}`)
+
+          this.onError()
       }
     }
 
@@ -168,11 +170,19 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       return
     }
 
-    this.updateStatus('error')
-
     consola.error('[WebrtcGo2RtcCamera] socket close was not clean', ev)
 
-    this.scheduleReconnect(this.playbackAbortController?.signal, this.loadStream)
+    this.onError()
+  }
+
+  onError() {
+    this.updateStatus('error')
+
+    this.pc?.close()
+    this.pc = null
+    this.closeSocket()
+
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   // detach the handlers first, so the old socket's late `close` event can't
