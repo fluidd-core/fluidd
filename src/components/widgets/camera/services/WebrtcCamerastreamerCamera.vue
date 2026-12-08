@@ -112,11 +112,14 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
             try {
               await this.sendRemoteCandidatesRequest(url, [event.candidate], abortControllerSignal)
             } catch (e) {
-              if (abortControllerSignal.aborted) {
+              // stopped, or `pc` was already replaced by a retry
+              if (abortControllerSignal.aborted || this.pc !== pc) {
                 return
               }
 
               consola.error('[WebrtcCamerastreamerCamera] onicecandidate', e)
+
+              this.onError()
             }
           }
         }

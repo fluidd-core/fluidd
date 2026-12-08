@@ -160,8 +160,8 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
       case 'error':
         consola.error(`[WebrtcGo2RtcCamera] ${msg.value}`)
-        this.updateStatus('error')
-        this.pc?.close()
+
+        this.onError()
     }
   }
 
