@@ -138,6 +138,7 @@ export interface GeneralConfig {
   showUploadAndPrint: boolean
   flipConsoleLayout: boolean
   cameraFullscreenAction: CameraFullscreenAction
+  cameraPortraitSize: CameraPortraitSize
   printerPowerDevice: null | string
   topNavPowerToggle: null | string
   showManualProbeDialogAutomatically: boolean
@@ -156,6 +157,8 @@ export type ToolheadControlStyle = 'cross' | 'bars' | 'circle'
 export type TextSortOrder = 'default' | 'numeric-prefix' | 'version'
 
 export type CameraFullscreenAction = 'embed' | 'rawstream'
+
+export type CameraPortraitSize = 'match' | 'fill'
 
 export type PrintInProgressLayout = 'default' | 'compact'
 

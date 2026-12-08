@@ -85,6 +85,27 @@
         />
       </app-setting>
 
+      <v-divider />
+
+      <app-setting :title="$t('app.setting.label.camera_portrait_size.title')">
+        <v-select
+          v-model="portraitSize"
+          filled
+          dense
+          hide-details
+          :items="[
+            {
+              text: $t('app.setting.label.camera_portrait_size.match'),
+              value: 'match'
+            },
+            {
+              text: $t('app.setting.label.camera_portrait_size.fill'),
+              value: 'fill'
+            }
+          ]"
+        />
+      </app-setting>
+
       <camera-config-dialog
         v-if="dialogState.active"
         v-model="dialogState.active"
@@ -166,6 +187,18 @@ export default class CameraSettings extends Vue {
   set defaultFullscreenAction(value: string) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.general.cameraFullscreenAction',
+      value,
+      server: true
+    })
+  }
+
+  get portraitSize(): string {
+    return this.$typedState.config.uiSettings.general.cameraPortraitSize
+  }
+
+  set portraitSize(value: string) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.general.cameraPortraitSize',
       value,
       server: true
     })

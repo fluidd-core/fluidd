@@ -805,6 +805,10 @@ app:
         title: Fullscreen action
         embed: Embed
         rawstream: Raw stream
+      camera_portrait_size:
+        title: Portrait camera size
+        match: Match landscape
+        fill: Fill width
       camera_rotate_by: Rotate by
       camera_stream_type: Stream type
       camera_url_snapshot: Camera Url Snapshot
