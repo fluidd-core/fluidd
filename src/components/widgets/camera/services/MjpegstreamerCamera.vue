@@ -22,6 +22,8 @@ import type {
 
 import MjpegWorker from '@/workers/mjpegStream.worker?ts?worker'
 
+const TIME_SMOOTHING = 0.6
+
 @Component({})
 export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
@@ -29,7 +31,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
 
   startTime = 0
   time = 0
-  timeSmoothing = 0.6
 
   worker: Worker | null = null
   imageObjectUrl: string | null = null
@@ -74,7 +75,7 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
             const endTime = performance.now()
             const currentTime = endTime - this.startTime
 
-            this.time = this.time * this.timeSmoothing + currentTime * (1.0 - this.timeSmoothing)
+            this.time = this.time * TIME_SMOOTHING + currentTime * (1.0 - TIME_SMOOTHING)
 
             this.startTime = endTime
 

@@ -17,11 +17,7 @@ import { consola } from 'consola'
 import { markRaw } from 'vue'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-import sleep from '@/util/sleep'
-
-type RTCConfigurationWithSdpSemantics = RTCConfiguration & {
-  sdpSemantics: 'unified-plan'
-}
+import type { RTCConfigurationWithSdpSemantics } from '@/types'
 
 const iceServers = [
   {
@@ -37,7 +33,6 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   pc: RTCPeerConnection | null = null
   remoteId: string | null = null
   playbackAbortController: AbortController | null = null
-  sleepAbortController: AbortController | null = null
   sendIceServers = true
 
   // adapted from https://github.com/ayufan/camera-streamer/blob/2d3a4884378f384346680a55196bf9244b99b6b6/html/webrtc.html
@@ -139,28 +134,12 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async onError() {
+  onError() {
     this.updateStatus('error')
     this.pc?.close()
     this.pc = null
 
-    const playbackAbortSignal = this.playbackAbortController?.signal
-
-    if (!playbackAbortSignal || playbackAbortSignal.aborted) {
-      return
-    }
-
-    this.sleepAbortController?.abort()
-
-    const sleepAbortController = (this.sleepAbortController = new AbortController())
-
-    try {
-      const signals = [playbackAbortSignal, sleepAbortController.signal]
-
-      await sleep(2000, AbortSignal.any(signals))
-
-      this.loadStream()
-    } catch {}
+    this.scheduleReconnect(this.playbackAbortController?.signal, this.loadStream)
   }
 
   async startPlayback() {
@@ -174,24 +153,19 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     abortControllerSignal: AbortSignal
   ): Promise<RTCSessionDescriptionInit> {
     try {
-      const response = await fetch(url, {
-        body: JSON.stringify({
+      const response = await this.postJson(
+        url,
+        {
           type: 'request',
           ...(this.sendIceServers ? { iceServers } : undefined),
           keepAlive: true
-        }),
-        headers: {
-          'Content-Type': 'application/json'
         },
-        method: 'POST',
-        signal: abortControllerSignal
-      })
+        abortControllerSignal
+      )
 
       await this.ensureResponseOk(response, 'application/json')
 
-      const data = (await response.json()) as RTCSessionDescriptionInit
-
-      return data
+      return (await response.json()) as RTCSessionDescriptionInit
     } catch (e) {
       const aborted =
         abortControllerSignal.aborted || (e instanceof Error && e.name === 'AbortError')
@@ -210,18 +184,15 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     candidates: RTCIceCandidateInit[],
     abortControllerSignal: AbortSignal
   ): Promise<void> {
-    const response = await fetch(url, {
-      body: JSON.stringify({
+    const response = await this.postJson(
+      url,
+      {
         type: 'remote_candidate',
         id: this.remoteId,
         candidates
-      }),
-      headers: {
-        'Content-Type': 'application/json'
       },
-      method: 'POST',
-      signal: abortControllerSignal
-    })
+      abortControllerSignal
+    )
 
     await this.ensureResponseOk(response)
   }
@@ -231,20 +202,28 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     offer: RTCSessionDescriptionInit,
     abortControllerSignal: AbortSignal
   ): Promise<void> {
-    const response = await fetch(url, {
-      body: JSON.stringify({
+    const response = await this.postJson(
+      url,
+      {
         type: offer.type,
         id: this.remoteId,
         sdp: offer.sdp
-      }),
+      },
+      abortControllerSignal
+    )
+
+    await this.ensureResponseOk(response)
+  }
+
+  postJson(url: string | URL | Request, body: unknown, abortControllerSignal: AbortSignal) {
+    return fetch(url, {
+      body: JSON.stringify(body),
       headers: {
         'Content-Type': 'application/json'
       },
       method: 'POST',
       signal: abortControllerSignal
     })
-
-    await this.ensureResponseOk(response)
   }
 
   async ensureResponseOk(response: Response, expectedContentType?: string): Promise<void> {

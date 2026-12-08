@@ -15,6 +15,9 @@ import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
+const TIME_SMOOTHING = 0.6
+const REQUEST_TIME_SMOOTHING = 0.1
+
 @Component({})
 export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
@@ -26,8 +29,6 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   startTime = 0
   time = 0
   requestTime = 0
-  timeSmoothing = 0.6
-  requestTimeSmoothing = 0.1
 
   get autoRaiseFrameEvent() {
     return false
@@ -42,7 +43,7 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     const endTime = performance.now()
     const currentTime = endTime - this.startTime
 
-    this.time = this.time * this.timeSmoothing + currentTime * (1.0 - this.timeSmoothing)
+    this.time = this.time * TIME_SMOOTHING + currentTime * (1.0 - TIME_SMOOTHING)
 
     this.startTime = endTime
 
@@ -51,8 +52,8 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     const currentRequestTime = performance.now() - this.requestStartTime
 
     this.requestTime =
-      this.requestTime * this.requestTimeSmoothing +
-      currentRequestTime * (1.0 - this.requestTimeSmoothing)
+      this.requestTime * REQUEST_TIME_SMOOTHING +
+      currentRequestTime * (1.0 - REQUEST_TIME_SMOOTHING)
 
     const timeout = Math.max(0, targetTime - this.requestTime)
 

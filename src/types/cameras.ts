@@ -5,3 +5,7 @@ export interface CameraNameMenuItem {
   text: string
   value: string
 }
+
+export type RTCConfigurationWithSdpSemantics = RTCConfiguration & {
+  sdpSemantics: 'unified-plan'
+}
