@@ -18,7 +18,6 @@ import JMuxer from 'jmuxer'
 import { markRaw } from 'vue'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-import sleep from '@/util/sleep'
 
 @Component({})
 export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
@@ -28,7 +27,6 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
   jmuxer: JMuxer | null = null
   ws: WebSocket | null = null
   playbackAbortController: AbortController | null = null
-  sleepAbortController: AbortController | null = null
 
   // raw H.264 (Annex B) frames over a WebSocket, remuxed to MSE by jMuxer
   loadStream() {
@@ -94,25 +92,12 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async onError() {
+  onError() {
     this.updateStatus('error')
 
     this.closeStream()
 
-    const playbackAbortSignal = this.playbackAbortController?.signal
-
-    if (!playbackAbortSignal || playbackAbortSignal.aborted) {
-      return
-    }
-
-    this.sleepAbortController?.abort()
-    const sleepAbortController = (this.sleepAbortController = new AbortController())
-
-    try {
-      await sleep(2000, AbortSignal.any([playbackAbortSignal, sleepAbortController.signal]))
-
-      this.loadStream()
-    } catch {}
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   closeStream() {

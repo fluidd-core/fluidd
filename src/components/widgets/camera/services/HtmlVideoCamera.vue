@@ -9,7 +9,7 @@
     :crossorigin="crossorigin"
     :src="cameraVideoSource"
     @play="updateStatus('connected')"
-    @error="updateStatus('error')"
+    @error="handleVideoError"
   />
 </template>
 
@@ -24,12 +24,34 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   readonly cameraVideo!: HTMLVideoElement
 
   cameraVideoSource = ''
+  playbackAbortController: AbortController | null = null
 
   get autoRaiseFrameEvent() {
     return false
   }
 
+  handleVideoError() {
+    if (this.isStreamingElementCleared()) {
+      return
+    }
+
+    consola.error(`[HtmlVideoCamera] video error "${this.camera.name}"`, this.cameraVideo.error)
+
+    this.updateStatus('error')
+
+    this.scheduleReconnect(this.reloadVideo, this.playbackAbortController?.signal)
+  }
+
+  // the source is unchanged, so reload it: setting the same `src` again would be a no-op
+  reloadVideo() {
+    this.updateStatus('connecting')
+
+    this.cameraVideo.load()
+  }
+
   startPlayback() {
+    this.playbackAbortController = new AbortController()
+
     try {
       this.updateStatus('connecting')
 
@@ -44,6 +66,9 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   }
 
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
     this.cameraVideoSource = ''
     this.cameraVideo.src = ''

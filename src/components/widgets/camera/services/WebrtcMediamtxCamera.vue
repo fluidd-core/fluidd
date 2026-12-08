@@ -17,10 +17,7 @@ import { consola } from 'consola'
 import { markRaw } from 'vue'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-
-type RTCConfigurationWithSdpSemantics = RTCConfiguration & {
-  sdpSemantics: 'unified-plan'
-}
+import type { RTCConfigurationWithSdpSemantics } from '@/types'
 
 type RTCIceServerWithCredentialType = RTCIceServer & {
   credentialType?: 'password'
@@ -237,6 +234,14 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     this.queuedCandidates = []
   }
 
+  ensureStatus(res: Response, expectedStatus: number) {
+    if (res.status === expectedStatus) {
+      return
+    }
+
+    throw new Error(res.status === 404 ? 'stream not found' : `bad status code ${res.status}`)
+  }
+
   async sendLocalCandidates(candidates: RTCIceCandidate[], abortControllerSignal: AbortSignal) {
     try {
       const res = await fetch(this.sessionUrl, {
@@ -249,16 +254,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         body: this.generateSdpFragment(this.offerData!, candidates)
       })
 
-      switch (res.status) {
-        case 204:
-          break
-
-        case 404:
-          throw new Error('stream not found')
-
-        default:
-          throw new Error(`bad status code ${res.status}`)
-      }
+      this.ensureStatus(res, 204)
     } catch (err: unknown) {
       if (abortControllerSignal.aborted) {
         return
@@ -309,16 +305,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         return
       }
 
-      switch (res.status) {
-        case 201:
-          break
-
-        case 404:
-          throw new Error('stream not found')
-
-        default:
-          throw new Error(`bad status code ${res.status}`)
-      }
+      this.ensureStatus(res, 201)
 
       // Servers behind a reverse proxy (e.g. spyglass under /webcam/webrtc/) return a
       // root-absolute Location that omits the proxy prefix, so only take the session id

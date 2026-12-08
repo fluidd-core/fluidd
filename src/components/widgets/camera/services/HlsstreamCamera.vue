@@ -8,7 +8,7 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @play="updateStatus('connected')"
-    @error="updateStatus('error')"
+    @error="handleVideoError"
   />
 </template>
 
@@ -25,17 +25,24 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
   readonly cameraVideo!: HTMLVideoElement
 
   hls: Hls | null = null
+  playbackAbortController: AbortController | null = null
 
-  startPlayback() {
+  loadStream() {
+    this.closeStream()
+
+    const abortControllerSignal = this.playbackAbortController?.signal
+
+    if (!abortControllerSignal || abortControllerSignal.aborted) {
+      return
+    }
+
     try {
       this.updateStatus('connecting')
 
       const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
 
       if (Hls.isSupported()) {
-        this.hls?.destroy()
-
-        this.hls = markRaw(
+        const hls = (this.hls = markRaw(
           new Hls({
             enableWorker: true,
             lowLatencyMode: true,
@@ -44,15 +51,18 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
             liveMaxLatencyDuration: 2,
             backBufferLength: 5
           })
-        )
-        this.hls.loadSource(url)
-        this.hls.attachMedia(this.cameraVideo)
-        this.hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+        ))
+
+        hls.loadSource(url)
+        hls.attachMedia(this.cameraVideo)
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => {
           this.cameraVideo.play()
         })
-        this.hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) {
-            this.updateStatus('error')
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (this.hls === hls && data.fatal) {
+            consola.error(`[HlsstreamCamera] fatal error "${this.camera.name}"`, data)
+
+            this.onError()
           }
         })
       } else if (this.cameraVideo.canPlayType('application/vnd.apple.mpegurl')) {
@@ -61,14 +71,45 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
     } catch (e) {
       consola.error(`[HlsstreamCamera] failed to start playback "${this.camera.name}"`, e)
 
-      this.updateStatus('error')
+      this.onError()
     }
   }
 
-  stopPlayback() {
-    this.updateStatus('disconnected')
+  handleVideoError() {
+    if (this.isStreamingElementCleared()) {
+      return
+    }
+
+    consola.error(`[HlsstreamCamera] video error "${this.camera.name}"`, this.cameraVideo.error)
+
+    this.onError()
+  }
+
+  onError() {
+    this.updateStatus('error')
+
+    this.closeStream()
+
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  closeStream() {
     this.hls?.destroy()
     this.hls = null
+  }
+
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    this.loadStream()
+  }
+
+  stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
+    this.updateStatus('disconnected')
+    this.closeStream()
     this.cameraVideo.src = ''
   }
 }

@@ -118,6 +118,23 @@ Refer to each project's documentation for setup instructions.
 - If using MJPEG with Crowsnest, confirm Crowsnest is active by checking the
   service status on the [System page](system-and-notifications.md).
 
+### Camera feed drops or freezes
+
+Fluidd reconnects a camera that fails or drops, trying again every 2 seconds
+until the stream comes back, so a streamer restart needs no page reload. It
+also stops the stream while the browser tab is hidden, and starts it again
+when you return.
+
+- **MJPEG Stream** also restarts the stream when no frame arrives for 10
+  seconds.
+- **UV4L-MJPEG Stream** reconnects after an error, but a stream that freezes
+  without one is not detected. Use **MJPEG Stream** if this happens.
+- **HTTP Page** is not reconnected, as Fluidd cannot see errors inside the
+  embedded page.
+
+If the camera keeps showing an error, check the streamer as described in
+[Camera feed not loading](#camera-feed-not-loading).
+
 ### High latency or choppy stream
 
 - Switch to a WebRTC type (go2rtc or camera-streamer) for the lowest

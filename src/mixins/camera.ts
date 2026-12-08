@@ -2,6 +2,7 @@ import { consola } from 'consola'
 import Vue from 'vue'
 import { Component, Emit, Prop, Ref, Watch } from 'vue-property-decorator'
 import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
+import sleep from '@/util/sleep'
 
 @Component
 export default class CameraMixin extends Vue {
@@ -21,15 +22,12 @@ export default class CameraMixin extends Vue {
   cameraNameMenuItems: CameraNameMenuItem[] = []
   framesPerSecond = -1
   rawCameraUrl = ''
+  reconnectAbortController: AbortController | null = null
 
   @Watch('camera')
   onCamera() {
     this.stopPlayback()
     this.checkPlayback()
-  }
-
-  get apiUrl(): string {
-    return this.$typedState.config.apiUrl
   }
 
   get cameraStyle() {
@@ -47,14 +45,8 @@ export default class CameraMixin extends Vue {
     const { rotation, flip_horizontal, flip_vertical } = this.camera
     const transformsArray: string[] = []
 
-    const { clientWidth, clientHeight } = element
-
-    const scale =
-      rotation === 0 || rotation === 180 || clientHeight === 0 || clientWidth === 0
-        ? 1
-        : clientHeight < clientWidth
-          ? clientHeight / clientWidth
-          : clientWidth / clientHeight
+    // only a 90/270 rotation needs the element size: skip the layout read otherwise
+    const scale = rotation === 0 || rotation === 180 ? 1 : this.getRotationScale(element)
 
     if (scale !== 1 || flip_horizontal) {
       transformsArray.push(`scaleX(${flip_horizontal ? -scale : scale})`)
@@ -69,6 +61,16 @@ export default class CameraMixin extends Vue {
     }
 
     return transformsArray.join(' ')
+  }
+
+  getRotationScale(element: HTMLElement) {
+    const { clientWidth, clientHeight } = element
+
+    return clientHeight === 0 || clientWidth === 0
+      ? 1
+      : clientHeight < clientWidth
+        ? clientHeight / clientWidth
+        : clientWidth / clientHeight
   }
 
   updateCameraTransformStyle() {
@@ -142,6 +144,30 @@ export default class CameraMixin extends Vue {
   @Emit('update:raw-camera-url')
   updateRawCameraUrl(rawCameraUrl: string) {
     this.rawCameraUrl = rawCameraUrl
+  }
+
+  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
+  // `error` handlers ignore it with this check
+  isStreamingElementCleared() {
+    return !this.streamingElement.getAttribute('src')
+  }
+
+  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
+  // `signal` skips the retry, and a newer call replaces any pending one
+  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
+    if (!signal || signal.aborted) {
+      return
+    }
+
+    this.reconnectAbortController?.abort()
+
+    const reconnectAbortController = (this.reconnectAbortController = new AbortController())
+
+    try {
+      await sleep(2000, AbortSignal.any([signal, reconnectAbortController.signal]))
+
+      reload()
+    } catch {}
   }
 
   startPlayback() {

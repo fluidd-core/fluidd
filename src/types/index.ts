@@ -1,4 +1,8 @@
-import type { CameraConnectionStatus, CameraNameMenuItem } from './cameras'
+import type {
+  CameraConnectionStatus,
+  CameraNameMenuItem,
+  RTCConfigurationWithSdpSemantics
+} from './cameras'
 import type { FileSystemDialogData, NewDirectory } from './dialogs'
 import type { FileWithPath } from './files'
 import type { FlashMessage, FlashMessageTypes } from './flashmessage'
@@ -16,6 +20,7 @@ export type {
   FileWithPath,
   CameraConnectionStatus,
   CameraNameMenuItem,
+  RTCConfigurationWithSdpSemantics,
   MmuGateDetails,
   SlicerToolDetails,
   MmuUnitDetails
