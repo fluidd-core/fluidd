@@ -104,6 +104,10 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
             try {
               await this.sendRemoteCandidatesRequest(url, [event.candidate], abortControllerSignal)
             } catch (e) {
+              if (abortControllerSignal.aborted) {
+                return
+              }
+
               consola.error('[WebrtcCamerastreamerCamera] onicecandidate', e)
             }
           }
@@ -120,6 +124,12 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
         await this.sendOfferRequest(url, pc.localDescription, abortControllerSignal)
       }
     } catch (e) {
+      // stopped or restarted: the abort (or the closed `pc`) rejected a pending call, and
+      // `onError` would otherwise close and reconnect the playback replacing this one
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error(
         `[WebrtcCamerastreamerCamera] failed to start playback "${this.camera.name}"`,
         e

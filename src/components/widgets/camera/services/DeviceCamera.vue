@@ -22,16 +22,37 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  playbackAbortController: AbortController | null = null
+
   async startPlayback() {
+    const abortControllerSignal = (this.playbackAbortController = new AbortController()).signal
+
     this.updateStatus('connecting')
 
     try {
       const stream = await this.getUserMedia()
 
+      // stopped while the browser was opening the camera: release it, or it stays on
+      if (abortControllerSignal.aborted) {
+        this.stopTracks(stream)
+
+        return
+      }
+
       this.cameraVideo.srcObject = stream
 
-      this.updateCameraName((await this.getDeviceLabel()) ?? '')
+      const deviceLabel = await this.getDeviceLabel()
+
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
+      this.updateCameraName(deviceLabel ?? '')
     } catch (e) {
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error(
         `[DeviceCamera] failed to start playback "${this.getSelectedDeviceCamera()}"`,
         e
@@ -42,22 +63,29 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
   }
 
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
 
-    try {
-      const stream = this.cameraVideo.srcObject
+    const stream = this.cameraVideo.srcObject
 
-      if (stream instanceof MediaStream) {
-        for (const track of stream.getTracks()) {
-          track.stop()
-          stream.removeTrack(track)
-        }
+    if (stream instanceof MediaStream) {
+      this.stopTracks(stream)
+    }
+
+    this.cameraVideo.srcObject = null
+  }
+
+  stopTracks(stream: MediaStream) {
+    try {
+      for (const track of stream.getTracks()) {
+        track.stop()
+        stream.removeTrack(track)
       }
     } catch (e) {
       consola.error('[DeviceCamera] failed to stop and remove all tracks', e)
     }
-
-    this.cameraVideo.srcObject = null
   }
 
   async getUserMedia() {

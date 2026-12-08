@@ -43,6 +43,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   whepUrl: string = ''
   sessionUrl: string = ''
   pc: RTCPeerConnection | null = null
+  playbackAbortController: AbortController | null = null
   restartTimeout: ReturnType<typeof setTimeout> | null = null
   offerData: MediamtxOffer | null = null
   queuedCandidates: RTCIceCandidate[] = []
@@ -122,11 +123,18 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   }
 
   async loadStream() {
+    const abortControllerSignal = this.playbackAbortController?.signal
+
+    if (!abortControllerSignal || abortControllerSignal.aborted) {
+      return
+    }
+
     try {
       this.updateStatus('connecting')
 
       const res = await fetch(this.whepUrl, {
-        method: 'OPTIONS'
+        method: 'OPTIONS',
+        signal: abortControllerSignal
       })
 
       const config: RTCConfigurationWithSdpSemantics = {
@@ -135,12 +143,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         sdpSemantics: 'unified-plan'
       }
 
-      this.pc = markRaw(new RTCPeerConnection(config))
+      const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
-      this.pc.addTransceiver('video', { direction: 'recvonly' })
+      pc.addTransceiver('video', { direction: 'recvonly' })
 
-      this.pc.onicecandidate = evt => {
-        if (this.restartTimeout !== null) {
+      pc.onicecandidate = evt => {
+        if (this.pc !== pc || this.restartTimeout !== null) {
           return
         }
 
@@ -148,35 +156,53 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
           if (this.sessionUrl === '') {
             this.queuedCandidates.push(evt.candidate)
           } else {
-            this.sendLocalCandidates([evt.candidate])
+            this.sendLocalCandidates([evt.candidate], abortControllerSignal)
           }
         }
       }
 
-      this.pc.oniceconnectionstatechange = () => {
-        if (this.restartTimeout !== null) {
+      pc.oniceconnectionstatechange = () => {
+        if (this.pc !== pc || this.restartTimeout !== null) {
           return
         }
 
-        if (this.pc?.iceConnectionState === 'disconnected') {
+        if (pc.iceConnectionState === 'disconnected') {
           consola.warn('[WebrtcMediamtxCamera] peer connection disconnected')
 
           this.onError()
         }
       }
 
-      this.pc.ontrack = evt => {
+      pc.ontrack = evt => {
+        if (this.pc !== pc) {
+          return
+        }
+
         this.cameraVideo.srcObject = evt.streams[0]
       }
 
-      const offer = await this.pc.createOffer()
+      const offer = await pc.createOffer()
+
+      // stopped or restarted while negotiating
+      if (abortControllerSignal.aborted || this.pc !== pc) {
+        return
+      }
 
       this.offerData = this.parseOffer(offer.sdp ?? '')
 
-      this.pc.setLocalDescription(offer)
+      await pc.setLocalDescription(offer)
 
-      this.sendOffer(offer)
+      if (abortControllerSignal.aborted || this.pc !== pc) {
+        return
+      }
+
+      this.sendOffer(pc, offer, abortControllerSignal)
     } catch (err: unknown) {
+      // stopped or restarted: the abort (or the closed `pc`) rejected a pending call
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error(`[WebrtcMediamtxCamera] error on loadStream "${this.camera.name}"`, err)
 
       this.onError()
@@ -211,9 +237,10 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     this.queuedCandidates = []
   }
 
-  async sendLocalCandidates(candidates: RTCIceCandidate[]) {
+  async sendLocalCandidates(candidates: RTCIceCandidate[], abortControllerSignal: AbortSignal) {
     try {
       const res = await fetch(this.sessionUrl, {
+        signal: abortControllerSignal,
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/trickle-ice-sdpfrag',
@@ -233,18 +260,23 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
           throw new Error(`bad status code ${res.status}`)
       }
     } catch (err: unknown) {
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error('[WebrtcMediamtxCamera] error on sendLocalCandidates', err)
 
       this.onError()
     }
   }
 
-  onRemoteAnswer(sdp: string) {
-    if (this.restartTimeout !== null) {
+  onRemoteAnswer(pc: RTCPeerConnection, sdp: string, abortControllerSignal: AbortSignal) {
+    // a retry or restart replaced `pc` while its offer was in flight
+    if (this.pc !== pc || this.restartTimeout !== null) {
       return
     }
 
-    this.pc?.setRemoteDescription(
+    pc.setRemoteDescription(
       new RTCSessionDescription({
         type: 'answer',
         sdp
@@ -252,20 +284,30 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     )
 
     if (this.queuedCandidates.length !== 0) {
-      this.sendLocalCandidates(this.queuedCandidates)
+      this.sendLocalCandidates(this.queuedCandidates, abortControllerSignal)
       this.queuedCandidates = []
     }
   }
 
-  async sendOffer(offer: RTCSessionDescriptionInit) {
+  async sendOffer(
+    pc: RTCPeerConnection,
+    offer: RTCSessionDescriptionInit,
+    abortControllerSignal: AbortSignal
+  ) {
     try {
       const res = await fetch(this.whepUrl, {
+        signal: abortControllerSignal,
         method: 'POST',
         headers: {
           'Content-Type': 'application/sdp'
         },
         body: offer.sdp
       })
+
+      // `onError` retries without aborting: a slow answer can arrive after the retry started
+      if (this.pc !== pc) {
+        return
+      }
 
       switch (res.status) {
         case 201:
@@ -292,8 +334,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
       const sdp = await res.text()
 
-      this.onRemoteAnswer(sdp)
+      this.onRemoteAnswer(pc, sdp, abortControllerSignal)
     } catch (err: unknown) {
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error('[WebrtcMediamtxCamera] error on sendOffer', err)
 
       this.onError()
@@ -311,12 +357,15 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   }
 
   startPlayback() {
+    this.playbackAbortController = new AbortController()
     this.whepUrl = new URL('whep', this.baseUrl).toString()
 
     this.loadStream()
   }
 
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
     this.updateStatus('disconnected')
     this.sessionUrl = ''
     this.queuedCandidates = []

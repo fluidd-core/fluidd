@@ -1,0 +1,37 @@
+# Cameras
+
+Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
+`src/components/settings/cameras/`, or `Moonraker.Webcam.Service`.
+
+- A service value maps to its component by name: `CameraItem` builds
+  `` `${startCase(service).replace(/ /g, '')}Camera` `` and looks it up in `CameraComponents`
+  (`src/dynamicImports.ts`, a glob of `services/*Camera.vue`), so `webrtc-go2rtc` must live in
+  `WebrtcGo2RtcCamera.vue`. Each one is its own lazy chunk; an unmatched service renders
+  "Camera service not supported!"
+- Service values are shared with Mainsail and Moonraker's `[webcam]` docs: match their spelling,
+  never invent a Fluidd-only alias for an existing type (Mainsail's `ipstream` → `html-video`
+  rename left each frontend unable to show the other's cameras). `device` (the browser's own
+  camera) is the exception: internal, used by the Spoolman QR scanner, not offered in the dialog
+- A new service touches `Moonraker.Webcam.Service`, the type list in `CameraConfigDialog` (plus
+  any per-service fields, such as `target_fps`), an `app.setting.camera_type_options.*` label in
+  `en.yaml`, and the table in `docs/docs/features/cameras.md`
+- Services extend `CameraMixin` and implement `startPlayback` / `stopPlayback`. The mixin calls
+  them on mount, on `visibilitychange` (stopped while the tab is hidden), on destroy, and on a
+  `camera` prop change as **stop then start in the same tick**. Collapsing the dashboard card
+  destroys the items; there is no off-screen pausing
+- Report state through the mixin, not local fields: `updateStatus`, `updateRawCameraUrl` (only
+  services that set it get the "Raw stream" fullscreen action; others fall back to the embedded
+  page), `updateFramesPerSecond`. The `ref="streamingElement"` element gets `cameraStyle`
+  (rotation/flip), and is emitted as `frame` every animation frame for the QR scanner unless
+  `autoRaiseFrameEvent` is overridden to `false`
+- Stop/restart safety — work from a stopped playback must never touch the one replacing it:
+  - Detach socket handlers (`onopen`/`onmessage`/`onclose`) before `close()`: the `close` event
+    is dispatched later, and an unclean one would report an error or schedule a reconnect
+  - In `catch` blocks and retry paths, check the abort signal **captured when that attempt
+    started**, not `this.playbackAbortController` — by then it may belong to the new playback
+  - After an `await` on an `RTCPeerConnection`, compare against a local `pc` before using
+    `this.pc`; a stop closes the connection and rejects pending calls on it
+  - Release resources that resolve after a stop (e.g. `getUserMedia` streams) instead of
+    attaching them
+- Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
+  services convert `http(s):` to `ws(s):` themselves

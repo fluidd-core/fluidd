@@ -54,12 +54,26 @@ Not sure which type to use? Here's a quick guide:
 Visit the UI Settings page to define and configure your cameras. Each camera
 can be configured individually with:
 
-- **Aspect ratio** — set the display ratio to match your camera's output.
+- **Enable** — disabled cameras are hidden from the dashboard.
+- **Stream and snapshot URLs** — either full URLs or paths relative to the
+  host serving Fluidd (for example `/webcam/?action=stream`).
 - **Rotation and flip** — rotate or mirror the video feed to match your
   camera's physical orientation.
-- **Fullscreen view** — click the expand icon on the camera card to view the
-  feed in fullscreen. You can also access a dedicated fullscreen camera page
-  from the navigation menu.
+- **FPS target** — the frame rate to aim for, shown for **MJPEG Adaptive**.
+  It also has a separate, usually lower, target for when the browser window
+  is not in focus.
+- **Aspect ratio** — shown for **HTTP Page** only, as a web page has no size
+  of its own. Use `width:height` or `width/height`, for example `16:9`.
+
+Cameras defined in a `[webcam]` section of your Moonraker configuration are
+marked as managed by Moonraker, and cannot be removed from Fluidd.
+
+The **Fullscreen action** setting, shared by all cameras, controls the icon in
+the top-right corner of each camera:
+
+- **Embed** — opens the camera in Fluidd's fullscreen camera page.
+- **Raw stream** — opens the stream URL directly in a new browser tab, for
+  camera types that have one. Other types still use **Embed**.
 
 ![Camera settings panel with stream URL, rotation, and aspect ratio options](/assets/images/camera_settings.png)
 
@@ -98,7 +112,7 @@ Refer to each project's documentation for setup instructions.
 - Check that the URL in Fluidd's camera settings matches the streamer's
   configured address and port.
 - If using MJPEG with Crowsnest, confirm Crowsnest is active by checking the
-  service status on the [System page](/features/system-and-notifications).
+  service status on the [System page](system-and-notifications.md).
 
 ### High latency or choppy stream
 
