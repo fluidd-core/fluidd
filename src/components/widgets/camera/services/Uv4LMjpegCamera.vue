@@ -6,7 +6,7 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @load="updateStatus('connected')"
-    @error="updateStatus('error')"
+    @error="handleImageError"
   />
 </template>
 
@@ -21,8 +21,15 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
   readonly cameraImage!: HTMLImageElement
 
   cameraImageSource = ''
+  playbackAbortController: AbortController | null = null
 
-  startPlayback() {
+  loadStream() {
+    const abortControllerSignal = this.playbackAbortController?.signal
+
+    if (!abortControllerSignal || abortControllerSignal.aborted) {
+      return
+    }
+
     try {
       this.updateStatus('connecting')
 
@@ -38,7 +45,28 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
     }
   }
 
+  handleImageError() {
+    // `stopPlayback` clears `src`, which raises an error of its own
+    if (!this.cameraImage.getAttribute('src')) {
+      return
+    }
+
+    this.updateStatus('error')
+
+    // a new `cacheBust` makes the retry a fresh request
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    this.loadStream()
+  }
+
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
     this.cameraImageSource = ''
     this.cameraImage.src = ''
