@@ -2,7 +2,7 @@
 title: Cameras
 description: >-
   Set up camera streams in Fluidd — MJPEG, HLS, WebRTC (camera-streamer, go2rtc,
-  MediaMTX), HTML video and HTTP pages — and pick the right type.
+  MediaMTX), HTML video, raw H.264 and HTTP pages — and pick the right type.
 icon: lucide/camera
 ---
 
@@ -13,17 +13,18 @@ with real-time monitoring capabilities for their 3D printing projects.
 
 The current supported types are:
 
-| Type                         | Description                                                                                                                    |
-|------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| **MJPEG Stream**             | Traditional mjpegstream/ustreamer service. Pushes images at the configured resolution and FPS. Requires substantial bandwidth. |
-| **MJPEG Adaptive**           | Pulls images from the mjpegstream/ustreamer snapshot URL at a target FPS. More reliable on unstable connections.               |
-| **UV4L-MJPEG Stream**        | Similar to MJPEG Stream but with lower browser impact — no worker thread, no FPS indication.                                   |
-| **HLS Stream**               | Loads an HLS video stream via [HLS.js](https://hlsjs.video-dev.org/). Requires a modern browser with MediaSource Extensions.   |
-| **WebRTC (camera-streamer)** | Highly bandwidth-efficient stream. Currently only available on Raspberry devices.                                              |
-| **WebRTC (go2rtc)**          | Loads a WebRTC stream from go2rtc.                                                                                             |
-| **WebRTC (MediaMTX)**        | Loads a WebRTC stream from MediaMTX.                                                                                           |
-| **HTML Video**               | Plays the URL in a native HTML5 `<video>` tag. Use only if your URL supports native HTML5 video.                               |
-| **HTTP Page**                | Loads a website in place of the camera feed. Use for embedding video feeds not supported by the other methods.                 |
+| Type                          | Description                                                                                                                    |
+|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| **MJPEG Stream**              | Traditional mjpegstream/ustreamer service. Pushes images at the configured resolution and FPS. Requires substantial bandwidth. |
+| **MJPEG Adaptive**            | Pulls images from the mjpegstream/ustreamer snapshot URL at a target FPS. More reliable on unstable connections.               |
+| **UV4L-MJPEG Stream**         | Similar to MJPEG Stream but with lower browser impact — no worker thread, no FPS indication.                                   |
+| **HLS Stream**                | Loads an HLS video stream via [HLS.js](https://hlsjs.video-dev.org/). Requires a modern browser with MediaSource Extensions.   |
+| **WebRTC (camera-streamer)**  | Highly bandwidth-efficient stream. Currently only available on Raspberry devices.                                              |
+| **WebRTC (go2rtc)**           | Loads a WebRTC stream from go2rtc.                                                                                             |
+| **WebRTC (MediaMTX)**         | Loads a WebRTC stream from MediaMTX.                                                                                           |
+| **HTML Video**                | Plays the URL in a native HTML5 `<video>` tag. Use only if your URL supports native HTML5 video.                               |
+| **Raw H.264 Stream (jMuxer)** | Plays a raw H.264 stream sent over a WebSocket, via [jMuxer](https://github.com/samirkumardas/jmuxer).                         |
+| **HTTP Page**                 | Loads a website in place of the camera feed. Use for embedding video feeds not supported by the other methods.                 |
 
 ## Choosing a camera type
 
@@ -46,6 +47,9 @@ Not sure which type to use? Here's a quick guide:
 - **HLS Stream** — delivers high-resolution video with moderate latency.
   Suitable for high-quality monitoring where a few seconds of delay is
   acceptable.
+- **Raw H.264 Stream (jMuxer)** — for devices that send raw H.264 frames
+  over a WebSocket instead of a standard stream. `http://` and `https://`
+  stream URLs are switched to `ws://` and `wss://` automatically.
 - **HTML Video / HTTP Page** — use these only for devices that provide their
   own video feed URL or web interface.
 
@@ -59,9 +63,9 @@ can be configured individually with:
   host serving Fluidd (for example `/webcam/?action=stream`).
 - **Rotation and flip** — rotate or mirror the video feed to match your
   camera's physical orientation.
-- **FPS target** — the frame rate to aim for, shown for **MJPEG Adaptive**.
-  It also has a separate, usually lower, target for when the browser window
-  is not in focus.
+- **FPS target** — the frame rate to aim for, shown for **MJPEG Adaptive**
+  and **Raw H.264 Stream (jMuxer)**. MJPEG Adaptive also has a separate,
+  usually lower, target for when the browser window is not in focus.
 - **Aspect ratio** — shown for **HTTP Page** only, as a web page has no size
   of its own. Use `width:height` or `width/height`, for example `16:9`.
 

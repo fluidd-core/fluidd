@@ -91,6 +91,7 @@
               text: $t('app.setting.camera_type_options.webrtc_mediamtx'),
               value: 'webrtc-mediamtx'
             },
+            { text: $t('app.setting.camera_type_options.jmuxer_stream'), value: 'jmuxer-stream' },
             { text: $t('app.setting.camera_type_options.html_video'), value: 'html-video' },
             { text: $t('app.setting.camera_type_options.iframe'), value: 'iframe' }
           ]"
@@ -99,7 +100,9 @@
 
       <v-divider />
 
-      <template v-if="camera.service === 'mjpegstreamer-adaptive'">
+      <template
+        v-if="camera.service === 'mjpegstreamer-adaptive' || camera.service === 'jmuxer-stream'"
+      >
         <app-setting :title="$t('app.setting.label.fps_target')">
           <v-text-field
             v-model.number="camera.target_fps"
@@ -113,7 +116,9 @@
         </app-setting>
 
         <v-divider />
+      </template>
 
+      <template v-if="camera.service === 'mjpegstreamer-adaptive'">
         <app-setting :title="$t('app.setting.label.fps_idle_target')">
           <v-text-field
             v-model.number="camera.target_fps_idle"

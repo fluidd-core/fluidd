@@ -230,6 +230,9 @@ importers:
       ipaddr.js:
         specifier: ^2.5.0
         version: 2.5.0
+      jmuxer:
+        specifier: ^2.1.4
+        version: 2.1.4
       jwt-decode:
         specifier: ^4.0.0
         version: 4.0.0
@@ -318,6 +321,9 @@ importers:
       '@tsconfig/node26':
         specifier: ^26.0.2
         version: 26.0.2
+      '@types/jmuxer':
+        specifier: ^2.0.7
+        version: 2.0.7
       '@types/jsdom':
         specifier: ^30.0.0
         version: 30.0.0
@@ -1940,6 +1946,9 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
+  '@types/jmuxer@2.0.7':
+    resolution: {integrity: sha512-foRDAEs52drqYKy18t3haRB6UrozeXV1n6U0sEQqT+cmdbTWtsX/2dcLxCZQxjmAN/ey9gaw1OZPZfHmOXUhdQ==}
+
   '@types/jsdom@30.0.0':
     resolution: {integrity: sha512-uAHGxujGE0cDaKGdK28zgDotFtNA7MKq5DXl8LrfdxdCI8VHcg15oJz+amHTChPNI5JpgEPQWc2xFdrw3em/nQ==}
 
@@ -3140,6 +3149,9 @@ packages:
     resolution: {integrity: sha512-wpHYzhxiVQL+IV05BLE2Xn34zW1S223hvjtqk0+gsPrwd/8JNLXJgZZM/iPFsYc1xyphF+6M6EvdE5E9MBGkDA==}
     engines: {node: '>=10'}
     hasBin: true
+
+  jmuxer@2.1.4:
+    resolution: {integrity: sha512-4BfC1K8rVU1m2MgNhks4GvhAk4HYSdmc/XJB4m58tcSRgPNydwgYnPNlWiEpYjzJVGuiUQKvNbovCUejcC/8Jw==}
 
   js-beautify@1.15.4:
     resolution: {integrity: sha512-9/KXeZUKKJwqCXUdBxFJ3vPh467OCckSBmYDwSK/EtV090K+iMJ7zx2S3HLVDIWFQdqMIsZWbnaGiba18aWhaA==}
@@ -6006,6 +6018,10 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
+  '@types/jmuxer@2.0.7':
+    dependencies:
+      '@types/node': 26.6.11
+
   '@types/jsdom@30.0.0':
     dependencies:
       '@types/node': 26.6.11
@@ -7360,6 +7376,8 @@ snapshots:
       async: 3.2.6
       filelist: 1.0.6
       picocolors: 1.1.1
+
+  jmuxer@2.1.4: {}
 
   js-beautify@1.15.4:
     dependencies:

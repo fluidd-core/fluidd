@@ -34,6 +34,7 @@ declare namespace Moonraker.Webcam {
     | 'mjpegstreamer'
     | 'mjpegstreamer-adaptive'
     | 'html-video'
+    | 'jmuxer-stream'
     | 'iframe'
     | 'hlsstream'
     | 'webrtc-camerastreamer'
