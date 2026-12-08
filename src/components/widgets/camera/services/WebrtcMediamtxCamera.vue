@@ -43,6 +43,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   whepUrl: string = ''
   sessionUrl: string = ''
   pc: RTCPeerConnection | null = null
+  playbackAbortController: AbortController | null = null
   restartTimeout: ReturnType<typeof setTimeout> | null = null
   offerData: MediamtxOffer | null = null
   queuedCandidates: RTCIceCandidate[] = []
@@ -122,11 +123,18 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   }
 
   async loadStream() {
+    const abortControllerSignal = this.playbackAbortController?.signal
+
+    if (!abortControllerSignal || abortControllerSignal.aborted) {
+      return
+    }
+
     try {
       this.updateStatus('connecting')
 
       const res = await fetch(this.whepUrl, {
-        method: 'OPTIONS'
+        method: 'OPTIONS',
+        signal: abortControllerSignal
       })
 
       const config: RTCConfigurationWithSdpSemantics = {
@@ -148,7 +156,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
           if (this.sessionUrl === '') {
             this.queuedCandidates.push(evt.candidate)
           } else {
-            this.sendLocalCandidates([evt.candidate])
+            this.sendLocalCandidates([evt.candidate], abortControllerSignal)
           }
         }
       }
@@ -175,8 +183,13 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
       this.pc.setLocalDescription(offer)
 
-      this.sendOffer(offer)
+      this.sendOffer(offer, abortControllerSignal)
     } catch (err: unknown) {
+      // stopped or restarted: the abort (or the closed `pc`) rejected a pending call
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error(`[WebrtcMediamtxCamera] error on loadStream "${this.camera.name}"`, err)
 
       this.onError()
@@ -211,9 +224,10 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     this.queuedCandidates = []
   }
 
-  async sendLocalCandidates(candidates: RTCIceCandidate[]) {
+  async sendLocalCandidates(candidates: RTCIceCandidate[], abortControllerSignal: AbortSignal) {
     try {
       const res = await fetch(this.sessionUrl, {
+        signal: abortControllerSignal,
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/trickle-ice-sdpfrag',
@@ -233,13 +247,17 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
           throw new Error(`bad status code ${res.status}`)
       }
     } catch (err: unknown) {
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error('[WebrtcMediamtxCamera] error on sendLocalCandidates', err)
 
       this.onError()
     }
   }
 
-  onRemoteAnswer(sdp: string) {
+  onRemoteAnswer(sdp: string, abortControllerSignal: AbortSignal) {
     if (this.restartTimeout !== null) {
       return
     }
@@ -252,14 +270,15 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     )
 
     if (this.queuedCandidates.length !== 0) {
-      this.sendLocalCandidates(this.queuedCandidates)
+      this.sendLocalCandidates(this.queuedCandidates, abortControllerSignal)
       this.queuedCandidates = []
     }
   }
 
-  async sendOffer(offer: RTCSessionDescriptionInit) {
+  async sendOffer(offer: RTCSessionDescriptionInit, abortControllerSignal: AbortSignal) {
     try {
       const res = await fetch(this.whepUrl, {
+        signal: abortControllerSignal,
         method: 'POST',
         headers: {
           'Content-Type': 'application/sdp'
@@ -292,8 +311,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
       const sdp = await res.text()
 
-      this.onRemoteAnswer(sdp)
+      this.onRemoteAnswer(sdp, abortControllerSignal)
     } catch (err: unknown) {
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
       consola.error('[WebrtcMediamtxCamera] error on sendOffer', err)
 
       this.onError()
@@ -311,12 +334,15 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   }
 
   startPlayback() {
+    this.playbackAbortController = new AbortController()
     this.whepUrl = new URL('whep', this.baseUrl).toString()
 
     this.loadStream()
   }
 
   stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
     this.updateStatus('disconnected')
     this.sessionUrl = ''
     this.queuedCandidates = []

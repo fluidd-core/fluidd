@@ -45,7 +45,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
   loadStream() {
     try {
       this.pc?.close()
-      this.ws?.close()
+      this.closeSocket()
 
       const abortControllerSignal = this.playbackAbortController?.signal
 
@@ -82,9 +82,9 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       sdpSemantics: 'unified-plan'
     }
 
-    this.pc = markRaw(new RTCPeerConnection(config))
+    const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
-    this.pc.onicecandidate = ev => {
+    pc.onicecandidate = ev => {
       if (!ev.candidate) return
 
       const msg: Go2RtcMessage = {
@@ -95,10 +95,10 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       this.ws?.send(JSON.stringify(msg))
     }
 
-    this.pc.onconnectionstatechange = () => {
-      switch (this.pc?.connectionState) {
+    pc.onconnectionstatechange = () => {
+      switch (pc.connectionState) {
         case 'connected': {
-          const tracks = this.pc
+          const tracks = pc
             .getTransceivers()
             .filter(tr => tr.direction === 'recvonly')
             .map(tr => tr.receiver.track)
@@ -113,18 +113,30 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       }
     }
 
-    this.pc.addTransceiver('video', { direction: 'recvonly' })
+    pc.addTransceiver('video', { direction: 'recvonly' })
 
-    const offer = await this.pc.createOffer()
+    try {
+      const offer = await pc.createOffer()
 
-    await this.pc.setLocalDescription(offer)
+      await pc.setLocalDescription(offer)
 
-    const msg: Go2RtcMessage = {
-      type: 'webrtc/offer',
-      value: offer.sdp
+      // stopped or restarted while negotiating
+      if (this.pc !== pc) {
+        return
+      }
+
+      const msg: Go2RtcMessage = {
+        type: 'webrtc/offer',
+        value: offer.sdp
+      }
+
+      this.ws?.send(JSON.stringify(msg))
+    } catch (e) {
+      // a stop or restart closes `pc`, which rejects any pending call on it
+      if (this.pc === pc) {
+        consola.error('[WebrtcGo2RtcCamera] failed to create offer', e)
+      }
     }
-
-    this.ws?.send(JSON.stringify(msg))
   }
 
   async onWebSocketMessage(ev: MessageEvent) {
@@ -180,6 +192,18 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
+  // detach the handlers first, so the old socket's late `close` event can't
+  // report an error or schedule a reconnect for the playback replacing it
+  closeSocket() {
+    if (this.ws) {
+      this.ws.onopen = null
+      this.ws.onmessage = null
+      this.ws.onclose = null
+      this.ws.close()
+      this.ws = null
+    }
+  }
+
   startPlayback() {
     this.playbackAbortController = new AbortController()
 
@@ -197,8 +221,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       this.pc.close()
       this.pc = null
     }
-    this.ws?.close()
-    this.ws = null
+    this.closeSocket()
     this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }
