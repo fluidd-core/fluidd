@@ -87,8 +87,6 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
           this.onError()
         }
       }
-
-      this.updateRawCameraUrl(url.toString())
     } catch (e) {
       consola.error(`[JmuxerStreamCamera] failed to start playback "${this.camera.name}"`, e)
 

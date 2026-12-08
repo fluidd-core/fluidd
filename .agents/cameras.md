@@ -21,7 +21,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   destroys the items; there is no off-screen pausing
 - Report state through the mixin, not local fields: `updateStatus`, `updateRawCameraUrl` (only
   services that set it get the "Raw stream" fullscreen action; others fall back to the embedded
-  page), `updateFramesPerSecond`. The `ref="streamingElement"` element gets `cameraStyle`
+  page — set it only to a URL a browser tab can open, never a `ws(s):` one),
+  `updateFramesPerSecond`. The `ref="streamingElement"` element gets `cameraStyle`
   (rotation/flip), and is emitted as `frame` every animation frame for the QR scanner unless
   `autoRaiseFrameEvent` is overridden to `false`
 - Stop/restart safety — work from a stopped playback must never touch the one replacing it:
