@@ -196,7 +196,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         return
       }
 
-      this.sendOffer(offer, abortControllerSignal)
+      this.sendOffer(pc, offer, abortControllerSignal)
     } catch (err: unknown) {
       // stopped or restarted: the abort (or the closed `pc`) rejected a pending call
       if (abortControllerSignal.aborted) {
@@ -270,12 +270,13 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onRemoteAnswer(sdp: string, abortControllerSignal: AbortSignal) {
-    if (this.restartTimeout !== null) {
+  onRemoteAnswer(pc: RTCPeerConnection, sdp: string, abortControllerSignal: AbortSignal) {
+    // a retry or restart replaced `pc` while its offer was in flight
+    if (this.pc !== pc || this.restartTimeout !== null) {
       return
     }
 
-    this.pc?.setRemoteDescription(
+    pc.setRemoteDescription(
       new RTCSessionDescription({
         type: 'answer',
         sdp
@@ -288,7 +289,11 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async sendOffer(offer: RTCSessionDescriptionInit, abortControllerSignal: AbortSignal) {
+  async sendOffer(
+    pc: RTCPeerConnection,
+    offer: RTCSessionDescriptionInit,
+    abortControllerSignal: AbortSignal
+  ) {
     try {
       const res = await fetch(this.whepUrl, {
         signal: abortControllerSignal,
@@ -298,6 +303,11 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         },
         body: offer.sdp
       })
+
+      // `onError` retries without aborting: a slow answer can arrive after the retry started
+      if (this.pc !== pc) {
+        return
+      }
 
       switch (res.status) {
         case 201:
@@ -324,7 +334,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
       const sdp = await res.text()
 
-      this.onRemoteAnswer(sdp, abortControllerSignal)
+      this.onRemoteAnswer(pc, sdp, abortControllerSignal)
     } catch (err: unknown) {
       if (abortControllerSignal.aborted) {
         return
