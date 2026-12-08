@@ -41,7 +41,13 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
 
       this.cameraVideo.srcObject = stream
 
-      this.updateCameraName((await this.getDeviceLabel()) ?? '')
+      const deviceLabel = await this.getDeviceLabel()
+
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
+      this.updateCameraName(deviceLabel ?? '')
     } catch (e) {
       if (abortControllerSignal.aborted) {
         return

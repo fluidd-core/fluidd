@@ -85,7 +85,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
     pc.onicecandidate = ev => {
-      if (!ev.candidate) return
+      if (this.pc !== pc || !ev.candidate) return
 
       const msg: Go2RtcMessage = {
         type: 'webrtc/candidate',
@@ -96,6 +96,8 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
 
     pc.onconnectionstatechange = () => {
+      if (this.pc !== pc) return
+
       switch (pc.connectionState) {
         case 'connected': {
           const tracks = pc

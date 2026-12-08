@@ -143,12 +143,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         sdpSemantics: 'unified-plan'
       }
 
-      this.pc = markRaw(new RTCPeerConnection(config))
+      const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
-      this.pc.addTransceiver('video', { direction: 'recvonly' })
+      pc.addTransceiver('video', { direction: 'recvonly' })
 
-      this.pc.onicecandidate = evt => {
-        if (this.restartTimeout !== null) {
+      pc.onicecandidate = evt => {
+        if (this.pc !== pc || this.restartTimeout !== null) {
           return
         }
 
@@ -161,27 +161,40 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         }
       }
 
-      this.pc.oniceconnectionstatechange = () => {
-        if (this.restartTimeout !== null) {
+      pc.oniceconnectionstatechange = () => {
+        if (this.pc !== pc || this.restartTimeout !== null) {
           return
         }
 
-        if (this.pc?.iceConnectionState === 'disconnected') {
+        if (pc.iceConnectionState === 'disconnected') {
           consola.warn('[WebrtcMediamtxCamera] peer connection disconnected')
 
           this.onError()
         }
       }
 
-      this.pc.ontrack = evt => {
+      pc.ontrack = evt => {
+        if (this.pc !== pc) {
+          return
+        }
+
         this.cameraVideo.srcObject = evt.streams[0]
       }
 
-      const offer = await this.pc.createOffer()
+      const offer = await pc.createOffer()
+
+      // stopped or restarted while negotiating
+      if (abortControllerSignal.aborted || this.pc !== pc) {
+        return
+      }
 
       this.offerData = this.parseOffer(offer.sdp ?? '')
 
-      this.pc.setLocalDescription(offer)
+      await pc.setLocalDescription(offer)
+
+      if (abortControllerSignal.aborted || this.pc !== pc) {
+        return
+      }
 
       this.sendOffer(offer, abortControllerSignal)
     } catch (err: unknown) {
