@@ -91,7 +91,7 @@
               text: $t('app.setting.camera_type_options.webrtc_mediamtx'),
               value: 'webrtc-mediamtx'
             },
-            { text: $t('app.setting.camera_type_options.video'), value: 'ipstream' },
+            { text: $t('app.setting.camera_type_options.html_video'), value: 'html-video' },
             { text: $t('app.setting.camera_type_options.iframe'), value: 'iframe' }
           ]"
         />

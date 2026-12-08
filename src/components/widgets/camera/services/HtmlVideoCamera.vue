@@ -19,7 +19,7 @@ import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
 @Component({})
-export default class IpstreamCamera extends Mixins(CameraMixin) {
+export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
@@ -39,7 +39,7 @@ export default class IpstreamCamera extends Mixins(CameraMixin) {
 
       this.updateRawCameraUrl(url)
     } catch (e) {
-      consola.error(`[IpstreamCamera] failed to start playback "${this.camera.name}"`, e)
+      consola.error(`[HtmlVideoCamera] failed to start playback "${this.camera.name}"`, e)
     }
   }
 

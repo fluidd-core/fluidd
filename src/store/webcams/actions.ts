@@ -14,7 +14,7 @@ const legacyCameraTypeToWebcamService: Record<LegacyCameraType, Moonraker.Webcam
   mjpgstream: 'mjpegstreamer',
   mjpgadaptive: 'mjpegstreamer-adaptive',
   iframe: 'iframe',
-  ipstream: 'ipstream'
+  ipstream: 'html-video'
 }
 
 const mjpegstreamerServices = new Set<Moonraker.Webcam.Service>([
