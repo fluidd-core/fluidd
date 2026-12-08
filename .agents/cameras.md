@@ -37,6 +37,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   - Retry after an error with the mixin's `scheduleReconnect(reload, signal)`: it waits 2 s and
     skips the retry if `signal` is missing or aborts (pass the playback's), and a newer call
     replaces a pending retry
+  - Element `error` handlers return early when the element has no `src` attribute: stopping
+    clears `src`, which fires `error` of its own
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves
 - `jmuxer`'s bundle imports Node's `stream` (Vite externalizes it, with a build warning); it is
