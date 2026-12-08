@@ -2,6 +2,7 @@
   <v-sheet
     :elevation="0"
     class="camera-container"
+    :style="containerStyle"
     v-on="$listeners"
   >
     <template v-if="cameraComponent">
@@ -12,6 +13,7 @@
         :crossorigin="crossorigin"
         class="camera-image"
         @update:status="status = $event"
+        @update:camera-layout="cameraLayout = $event"
         @update:camera-name="cameraName = $event"
         @update:camera-name-menu-items="cameraNameMenuItems = $event"
         @update:raw-camera-url="rawCameraUrl = $event"
@@ -118,6 +120,7 @@ import { CameraComponents } from '@/dynamicImports'
 import type CameraMixin from '@/mixins/camera'
 import type { CameraFullscreenAction } from '@/store/config/types'
 import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
+import type { CameraLayout } from '@/util/get-camera-layout'
 
 @Component({})
 export default class CameraItem extends Vue {
@@ -126,6 +129,10 @@ export default class CameraItem extends Vue {
 
   @Prop({ type: Boolean })
   readonly fullscreen?: boolean
+
+  /** Shown on its own inside another view, such as the QR scanner */
+  @Prop({ type: Boolean })
+  readonly embedded?: boolean
 
   @Prop({ type: String })
   readonly crossorigin?: 'anonymous' | 'use-credentials' | ''
@@ -138,6 +145,7 @@ export default class CameraItem extends Vue {
   framesPerSecond = ''
   cameraName = ''
   cameraNameMenuItems: CameraNameMenuItem[] = []
+  cameraLayout: CameraLayout | null = null
 
   cameraNameMenuItemClick(item: CameraNameMenuItem) {
     this.componentInstance.menuItemClick(item)
@@ -150,6 +158,23 @@ export default class CameraItem extends Vue {
     this.framesPerSecond = ''
     this.cameraName = ''
     this.cameraNameMenuItems = []
+    this.cameraLayout = null
+  }
+
+  get containerStyle() {
+    const layout = this.cameraLayout
+
+    if (layout) {
+      const { aspectRatio } = layout
+      // with no landscape camera beside it to match, use all the space
+      const widthPercent = this.fullscreen || this.embedded ? 100 : layout.widthPercent
+
+      return {
+        aspectRatio,
+        width: `min(${widthPercent}%, var(--camera-max-height) * ${aspectRatio})`,
+        margin: 'auto'
+      }
+    }
   }
 
   get fullscreenMode(): CameraFullscreenAction {
@@ -188,8 +213,7 @@ export default class CameraItem extends Vue {
 .camera-image {
   display: block;
   max-width: 100%;
-  max-height: calc(100vh - 130px);
-  max-height: calc(100svh - 130px);
+  max-height: var(--camera-max-height);
   white-space: nowrap;
   margin: auto;
   pointer-events: none;
@@ -201,6 +225,8 @@ iframe.camera-image {
 }
 
 .camera-container {
+  --camera-max-height: calc(100svh - 130px);
+
   position: relative;
   background: rgba(0, 0, 0, 1);
   min-height: 70px;
