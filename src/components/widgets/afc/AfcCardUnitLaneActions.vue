@@ -105,7 +105,7 @@ export default class AfcCardUnitLaneActions extends Mixins(StateMixin, AfcMixin,
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 ._btn-group {
   border-radius: 4px;
 

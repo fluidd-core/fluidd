@@ -271,7 +271,7 @@ export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMix
 }
 </script>
 
-<style type="scss" scoped>
+<style lang="scss" scoped>
 :deep(.v-speed-dial__list) {
   flex-direction: column !important;
 }

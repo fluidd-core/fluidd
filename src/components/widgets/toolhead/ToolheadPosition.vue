@@ -201,7 +201,7 @@ export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) 
 }
 </script>
 
-<style type="scss" scoped>
+<style lang="scss" scoped>
 .positioning-toggle-button {
   min-width: 20px !important;
   width: 50%;

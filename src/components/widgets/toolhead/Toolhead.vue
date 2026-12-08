@@ -87,7 +87,7 @@ export default class Toolhead extends Mixins(StateMixin, ToolheadMixin) {
 }
 </script>
 
-<style type="scss" scoped>
+<style lang="scss" scoped>
 .controls-wrapper {
   min-width: 380px !important;
   max-width: 450px !important;
