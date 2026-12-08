@@ -47,6 +47,11 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
   }
 
   handleImageError() {
+    // `stopPlayback` clears `src`, which raises an error of its own
+    if (!this.cameraImage.getAttribute('src')) {
+      return
+    }
+
     this.updateStatus('error')
 
     this.revokeImageObjectURL()

@@ -65,6 +65,11 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
   // a failed snapshot ends the refresh loop: try again after a delay
   handleImageError() {
+    // `stopPlayback` clears `src`, which raises an error of its own
+    if (!this.cameraImage.getAttribute('src')) {
+      return
+    }
+
     this.updateStatus('error')
 
     this.scheduleReconnect(this.updateCameraImageSource, this.playbackAbortController?.signal)
