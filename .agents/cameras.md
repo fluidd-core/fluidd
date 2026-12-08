@@ -35,3 +35,5 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     attaching them
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves
+- `jmuxer`'s bundle imports Node's `stream` (Vite externalizes it, with a build warning); it is
+  only used by `createStream()`, which must not be called
