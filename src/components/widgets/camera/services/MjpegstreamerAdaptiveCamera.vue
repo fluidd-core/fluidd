@@ -58,15 +58,21 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
     const timeout = Math.max(0, targetTime - this.requestTime)
 
+    // a stop or restart before the timeout ends this refresh loop
+    const abortControllerSignal = this.playbackAbortController?.signal
+
     this.$nextTick(() => {
-      setTimeout(this.handleRefresh, timeout)
+      setTimeout(() => {
+        if (abortControllerSignal && !abortControllerSignal.aborted) {
+          this.handleRefresh()
+        }
+      }, timeout)
     })
   }
 
   // a failed snapshot ends the refresh loop: try again after a delay
   handleImageError() {
-    // `stopPlayback` clears `src`, which raises an error of its own
-    if (!this.cameraImage.getAttribute('src')) {
+    if (this.isStreamingElementCleared()) {
       return
     }
 

@@ -39,8 +39,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
   loadStream() {
     try {
-      this.pc?.close()
-      this.closeSocket()
+      this.closeStream()
 
       const abortControllerSignal = this.playbackAbortController?.signal
 
@@ -178,11 +177,15 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
   onError() {
     this.updateStatus('error')
 
+    this.closeStream()
+
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  closeStream() {
     this.pc?.close()
     this.pc = null
     this.closeSocket()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   // detach the handlers first, so the old socket's late `close` event can't
@@ -207,9 +210,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     this.playbackAbortController?.abort()
     this.playbackAbortController = null
     this.updateStatus('disconnected')
-    this.pc?.close()
-    this.pc = null
-    this.closeSocket()
+    this.closeStream()
     this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }

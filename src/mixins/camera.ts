@@ -146,6 +146,12 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
+  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
+  // `error` handlers ignore it with this check
+  isStreamingElementCleared() {
+    return !this.streamingElement.getAttribute('src')
+  }
+
   // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
   // `signal` skips the retry, and a newer call replaces any pending one
   async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {

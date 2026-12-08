@@ -38,7 +38,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   // adapted from https://github.com/ayufan/camera-streamer/blob/2d3a4884378f384346680a55196bf9244b99b6b6/html/webrtc.html
 
   async loadStream() {
-    this.pc?.close()
+    this.closeStream()
 
     const abortControllerSignal = this.playbackAbortController?.signal
 
@@ -152,10 +152,14 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
 
   onError() {
     this.updateStatus('error')
-    this.pc?.close()
-    this.pc = null
+    this.closeStream()
 
     this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  closeStream() {
+    this.pc?.close()
+    this.pc = null
   }
 
   async startPlayback() {
@@ -165,7 +169,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   }
 
   async sendInitialRequest(
-    url: string | URL | Request,
+    url: URL,
     abortControllerSignal: AbortSignal
   ): Promise<RTCSessionDescriptionInit> {
     try {
@@ -196,7 +200,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   }
 
   async sendRemoteCandidatesRequest(
-    url: string | URL | Request,
+    url: URL,
     candidates: RTCIceCandidateInit[],
     abortControllerSignal: AbortSignal
   ): Promise<void> {
@@ -214,7 +218,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   }
 
   async sendOfferRequest(
-    url: string | URL | Request,
+    url: URL,
     offer: RTCSessionDescriptionInit,
     abortControllerSignal: AbortSignal
   ): Promise<void> {
@@ -231,7 +235,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     await this.ensureResponseOk(response)
   }
 
-  postJson(url: string | URL | Request, body: unknown, abortControllerSignal: AbortSignal) {
+  postJson(url: URL, body: unknown, abortControllerSignal: AbortSignal) {
     return fetch(url, {
       body: JSON.stringify(body),
       headers: {
@@ -262,8 +266,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     this.playbackAbortController?.abort()
     this.playbackAbortController = null
 
-    this.pc?.close()
-    this.pc = null
+    this.closeStream()
     this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }

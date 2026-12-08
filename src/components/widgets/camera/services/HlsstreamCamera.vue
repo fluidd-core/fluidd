@@ -76,8 +76,7 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
   }
 
   handleVideoError() {
-    // `stopPlayback` clears `src`, which raises an error of its own
-    if (!this.cameraVideo.getAttribute('src')) {
+    if (this.isStreamingElementCleared()) {
       return
     }
 

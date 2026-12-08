@@ -46,8 +46,7 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
   }
 
   handleImageError() {
-    // `stopPlayback` clears `src`, which raises an error of its own
-    if (!this.cameraImage.getAttribute('src')) {
+    if (this.isStreamingElementCleared()) {
       return
     }
 

@@ -47,8 +47,7 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
   }
 
   handleImageError() {
-    // `stopPlayback` clears `src`, which raises an error of its own
-    if (!this.cameraImage.getAttribute('src')) {
+    if (this.isStreamingElementCleared()) {
       return
     }
 
@@ -71,8 +70,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
     this.clearWatchdog()
 
     this.watchdogTimeout = setTimeout(() => {
-      this.watchdogTimeout = null
-
       consola.warn(`[MjpegstreamerCamera] no frame for ${WATCHDOG_TIMEOUT} ms, restarting`)
 
       this.onError()
