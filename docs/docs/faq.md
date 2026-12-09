@@ -117,6 +117,13 @@ A few suggestions:
   resolution in your streamer configuration (e.g.
   [Crowsnest](https://crowsnest.mainsail.xyz/)). Wired ethernet also helps.
 
+### My camera does not work in Safari or on my iPhone or iPad
+
+Safari and all iPhone and iPad browsers have known issues with the
+**MJPEG Stream** and **UV4L-MJPEG Stream** camera types. Switch the camera
+to **MJPEG Adaptive** — see
+[Safari, iPhone and iPad](features/cameras.md#safari-iphone-and-ipad).
+
 ## Printing
 
 ### Does Fluidd show a total layer count?

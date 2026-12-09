@@ -13,18 +13,18 @@ with real-time monitoring capabilities for their 3D printing projects.
 
 The current supported types are:
 
-| Type                          | Description                                                                                                                    |
-|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| **MJPEG Stream**              | Traditional mjpegstream/ustreamer service. Pushes images at the configured resolution and FPS. Requires substantial bandwidth. |
-| **MJPEG Adaptive**            | Pulls images from the mjpegstream/ustreamer snapshot URL at a target FPS. More reliable on unstable connections.               |
-| **UV4L-MJPEG Stream**         | Similar to MJPEG Stream but with lower browser impact — no worker thread, no FPS indication.                                   |
-| **HLS Stream**                | Loads an HLS video stream via [HLS.js](https://hlsjs.video-dev.org/). Requires a modern browser with MediaSource Extensions.   |
-| **WebRTC (camera-streamer)**  | Highly bandwidth-efficient stream. Currently only available on Raspberry devices.                                              |
-| **WebRTC (go2rtc)**           | Loads a WebRTC stream from go2rtc.                                                                                             |
-| **WebRTC (MediaMTX)**         | Loads a WebRTC stream from MediaMTX.                                                                                           |
-| **HTML Video**                | Plays the URL in a native HTML5 `<video>` tag. Use only if your URL supports native HTML5 video.                               |
-| **Raw H.264 Stream (jMuxer)** | Plays a raw H.264 stream sent over a WebSocket, via [jMuxer](https://github.com/samirkumardas/jmuxer).                         |
-| **HTTP Page**                 | Loads a website in place of the camera feed. Use for embedding video feeds not supported by the other methods.                 |
+| Type                          | Description                                                                                                                                                                               |
+|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **MJPEG Stream**              | Traditional mjpegstream/ustreamer service. Pushes images at the configured resolution and FPS. Requires substantial bandwidth. Not for [Safari, iPhone or iPad](#safari-iphone-and-ipad). |
+| **MJPEG Adaptive**            | Pulls images from the mjpegstream/ustreamer snapshot URL at a target FPS. More reliable on unstable connections.                                                                          |
+| **UV4L-MJPEG Stream**         | Similar to MJPEG Stream but with lower browser impact — no worker thread, no FPS indication. Not for [Safari, iPhone or iPad](#safari-iphone-and-ipad).                                   |
+| **HLS Stream**                | Loads an HLS video stream via [HLS.js](https://hlsjs.video-dev.org/). Requires a modern browser with MediaSource Extensions.                                                              |
+| **WebRTC (camera-streamer)**  | Highly bandwidth-efficient stream. Currently only available on Raspberry devices.                                                                                                         |
+| **WebRTC (go2rtc)**           | Loads a WebRTC stream from go2rtc.                                                                                                                                                        |
+| **WebRTC (MediaMTX)**         | Loads a WebRTC stream from MediaMTX.                                                                                                                                                      |
+| **HTML Video**                | Plays the URL in a native HTML5 `<video>` tag. Use only if your URL supports native HTML5 video.                                                                                          |
+| **Raw H.264 Stream (jMuxer)** | Plays a raw H.264 stream sent over a WebSocket, via [jMuxer](https://github.com/samirkumardas/jmuxer).                                                                                    |
+| **HTTP Page**                 | Loads a website in place of the camera feed. Use for embedding video feeds not supported by the other methods.                                                                            |
 
 ## Choosing a camera type
 
@@ -32,10 +32,12 @@ Not sure which type to use? Here's a quick guide:
 
 - **MJPEG Stream** — the simplest and most widely compatible option. Works
   with virtually any streamer. Uses more bandwidth than WebRTC, so it may
-  struggle on slow Wi-Fi connections.
+  struggle on slow Wi-Fi connections. Does not work reliably in Safari or
+  on iPhone or iPad — see [Safari, iPhone and iPad](#safari-iphone-and-ipad).
 - **MJPEG Adaptive** — same source as MJPEG Stream but pulls snapshots at a
   target frame rate instead of a continuous stream. Better for unstable or
-  low-bandwidth connections.
+  low-bandwidth connections. The recommended MJPEG type for Safari, iPhone
+  and iPad.
 - **WebRTC (camera-streamer)** — the most bandwidth-efficient option.
   Leverages hardware video encoding on Raspberry Pi devices. Best choice if
   you are running on a Pi and your streamer supports it.
@@ -134,6 +136,22 @@ when you return.
 
 If the camera keeps showing an error, check the streamer as described in
 [Camera feed not loading](#camera-feed-not-loading).
+
+### Safari, iPhone and iPad
+
+Safari, and every browser on iPhone and iPad (all of which use Apple's WebKit
+engine), have long-standing bugs with continuous MJPEG streams:
+
+- **MJPEG Stream** does not load — WebKit cancels the stream as Fluidd
+  fetches it (`Load failed`), so the camera only shows an error.
+- **UV4L-MJPEG Stream** plays, but WebKit keeps the connection open after the
+  camera is closed. Each time a camera is shown again another connection is
+  left open, until new camera streams — and other requests to the printer —
+  stall.
+
+Use **MJPEG Adaptive** instead: it works with the same streamer, through its
+snapshot URL, and does not suffer from either problem. For lower latency, use
+a WebRTC type if your streamer supports it.
 
 ### High latency or choppy stream
 
