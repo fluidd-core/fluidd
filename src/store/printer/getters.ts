@@ -249,9 +249,9 @@ export const getters = {
       layer_height > 0 &&
       object_height != null
     ) {
-      const layer = layerAtHeight(object_height, first_layer_height, layer_height)
+      const layers = layerAtHeight(object_height, first_layer_height, layer_height)
 
-      if (layer > 0) return layer
+      if (layers > 0) return layers
     }
 
     return 0
