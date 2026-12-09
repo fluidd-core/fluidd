@@ -2,6 +2,7 @@ import Vue from 'vue'
 import type { GetterTree } from 'vuex'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
+import decimalRound from '@/util/decimal-round'
 import getFilePaths from '@/util/get-file-paths'
 import getMcusFromConfig from '@/util/get-klipper-mcus-from-config'
 import getKlipperType from '@/util/get-klipper-type'
@@ -240,7 +241,7 @@ export const getters = {
     if (layer_count != null) {
       return layer_count
     } else if (first_layer_height != null && layer_height != null && object_height != null) {
-      const lc = Math.ceil((object_height - first_layer_height) / layer_height + 1)
+      const lc = Math.ceil(decimalRound((object_height - first_layer_height) / layer_height + 1, 4))
 
       if (lc > 0) return lc
     }
@@ -270,7 +271,7 @@ export const getters = {
       pos.length >= 3
     ) {
       const z = pos[2]
-      const l = Math.ceil((z - first_layer_height) / layer_height + 1)
+      const l = Math.ceil(decimalRound((z - first_layer_height) / layer_height + 1, 4))
 
       if (l > 0) return l
     }
