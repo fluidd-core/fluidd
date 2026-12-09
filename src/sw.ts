@@ -1,5 +1,6 @@
 /// <reference lib="WebWorker" />
 
+import { escapeRegExp } from 'lodash-es'
 import {
   cleanupOutdatedCaches,
   createHandlerBoundToURL,
@@ -27,7 +28,18 @@ const configStrategy = new StaleWhileRevalidate({
   cacheName: 'config',
   fetchOptions: {
     cache: 'no-cache'
-  }
+  },
+  plugins: [
+    {
+      // never cache an auth proxy's login page (redirected or served inline) as config.json
+      cacheWillUpdate: async ({ response }) =>
+        response.ok &&
+        !response.redirected &&
+        response.headers.get('content-type')?.includes('application/json')
+          ? response
+          : null
+    }
+  ]
 })
 
 warmStrategyCache({
@@ -37,15 +49,12 @@ warmStrategyCache({
 
 registerRoute(configPathname, configStrategy, 'GET')
 
-const denylist = import.meta.env.DEV
-  ? undefined
-  : [/\/websocket/, /\/(printer|api|access|machine|server)\//, /\/webcam[2-4]?\//]
-
-const allowlist = import.meta.env.DEV ? [/^\/$/] : undefined
+// Fluidd uses hash routing, so its only navigation URLs are the base path and index.html;
+// anything else (Moonraker, webcams, Spoolman, auth proxies, ...) must reach the server
+const basePathname = escapeRegExp(new URL('./', self.location.href).pathname)
 
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    allowlist,
-    denylist
+    allowlist: [new RegExp(`^${basePathname}(index\\.html)?(\\?|$)`)]
   })
 )
