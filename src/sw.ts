@@ -31,9 +31,13 @@ const configStrategy = new StaleWhileRevalidate({
   },
   plugins: [
     {
-      // never cache an auth proxy's login page (or any other redirect) as config.json
+      // never cache an auth proxy's login page (redirected or served inline) as config.json
       cacheWillUpdate: async ({ response }) =>
-        response.ok && !response.redirected ? response : null
+        response.ok &&
+        !response.redirected &&
+        response.headers.get('content-type')?.includes('application/json')
+          ? response
+          : null
     }
   ]
 })
