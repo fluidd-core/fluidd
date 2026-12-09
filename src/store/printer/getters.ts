@@ -2,7 +2,6 @@ import Vue from 'vue'
 import type { GetterTree } from 'vuex'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
-import decimalRound from '@/util/decimal-round'
 import getFilePaths from '@/util/get-file-paths'
 import getMcusFromConfig from '@/util/get-klipper-mcus-from-config'
 import getKlipperType from '@/util/get-klipper-type'
@@ -48,6 +47,10 @@ const configHasDisconnectedMcu = (
 
 const resolveSensorColor = (sensorColors: Record<string, string>, key: string): string =>
   Vue.$colorset.next(getKlipperType(key), key, sensorColors[key])
+
+// Small epsilon before the ceil so float error (e.g. 3.0000000000000004) can't skip a layer
+const layerAtHeight = (height: number, firstLayerHeight: number, layerHeight: number): number =>
+  Math.ceil((height - firstLayerHeight) / layerHeight + 1 - 1e-4)
 
 export const getters = {
   /**
@@ -241,9 +244,9 @@ export const getters = {
     if (layer_count != null) {
       return layer_count
     } else if (first_layer_height != null && layer_height != null && object_height != null) {
-      const lc = Math.ceil(decimalRound((object_height - first_layer_height) / layer_height + 1, 4))
+      const layer = layerAtHeight(object_height, first_layer_height, layer_height)
 
-      if (lc > 0) return lc
+      if (layer > 0) return layer
     }
 
     return 0
@@ -271,9 +274,9 @@ export const getters = {
       pos.length >= 3
     ) {
       const z = pos[2]
-      const l = Math.ceil(decimalRound((z - first_layer_height) / layer_height + 1, 4))
+      const layer = layerAtHeight(z, first_layer_height, layer_height)
 
-      if (l > 0) return l
+      if (layer > 0) return layer
     }
     return 0
   },
