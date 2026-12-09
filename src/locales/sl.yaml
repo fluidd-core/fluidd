@@ -216,7 +216,6 @@ app:
       forgot_password: Ste pozabili geslo?
       go_to_file: Pojdi v datoteko
       heaters_off: Izklopi grelce
-      job_queue: Opravila v vrsti
       load_all: Naloži vse
       login: Prijava
       logout: Odjava
@@ -243,7 +242,6 @@ app:
       restart_firmware: Ponovno zaženi MKE
       restart_service: Ponovno zaženi %{service}
       restart_service_klipper: Ponovno zaženi Klipper
-      restart_service_moonraker: Ponovno zaženi Moonraker
       resume: Nadaljuj
       retract: Umik
       retry: Ponovi
@@ -671,7 +669,6 @@ app:
       mjpegstream: MJPEG pretok
       hlsstream: HLS pretok
       webrtc_camera_streamer: WebRTC (pretočnik kamere)
-      video: IP Kamera
       iframe: HTTP stran
       uv4l_mjpeg_stream: UV4L MJPEG pretok
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -826,7 +823,6 @@ app:
       thermal_chart_smoothing: Glajenje toplotnega grafa
     timer_options:
       absolute_file_position: Absoluten položaj datoteke
-      duration: Samo trajanje
       filament: Filament
       file: Datoteka
       relative_file_position: Relativen položaj datoteke
@@ -1005,7 +1001,6 @@ app:
     error:
       newframe: Napaka pri zajemu sličice časovnega zamika
     label:
-      frames: '%{frames} sličica | %{frames} sličic'
       length: 'Ocenjena dolžina: %{length}'
       frame: Sličica | Sličice
     title:

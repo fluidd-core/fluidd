@@ -137,7 +137,6 @@ app:
       restart_firmware: Restartovat firmware
       restart_service: Restartovat %{service}
       restart_service_klipper: Restartovat Klipper
-      restart_service_moonraker: Restartovat Moonraker
       resume: Pokračovat
       retract: Retrakce
       save: Uložit
@@ -315,7 +314,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptive
       mjpegstream: MJPEG Stream
-      video: IP Camera
     label:
       all_off: Vše vypnout
       all_on: Vše zapnout
@@ -352,7 +350,6 @@ app:
       thermal_preset_name: Název přednastavení
       z_adjust_values: Úpravy Z hodnot
     timer_options:
-      duration: Pouze doba trvání
       filament: Odhady filamentu
       file: Odhady ze souboru
       slicer: Slicer

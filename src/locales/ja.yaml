@@ -181,7 +181,6 @@ app:
       forgot_password: パスワードをお忘れですか？
       go_to_file: ファイルへ移動
       heaters_off: ヒーターオフ
-      job_queue: ジョブキュー
       load_all: すべて読み込み
       login: ログイン
       logout: ログアウト
@@ -210,7 +209,6 @@ app:
       restart_firmware: ファームウェアの再起動
       restart_service: '%{service}の再スタート'
       restart_service_klipper: Klipperを再起動する
-      restart_service_moonraker: Moonrakerを再起動する
       resume: 再始動
       retract: リトラクト
       retry: リトライ
@@ -590,7 +588,6 @@ app:
       iframe: HTTPページ
       mjpegadaptive: MJPEG Adaptive
       mjpegstream: MJPEG Stream
-      video: IP Camera
       webrtc_camera_streamer: WebRTC (カメラストリーマー)
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (メディアMTX)
@@ -724,7 +721,6 @@ app:
       warn_on_stepper_driver_overheating: ステッパードライバの過熱を検出したら警告する
     timer_options:
       absolute_file_position: 絶対ファイル位置
-      duration: 期間のみ
       filament: フィラメント
       file: ファイル
       relative_file_position: 相対ファイル位置
@@ -838,11 +834,9 @@ app:
       application: アプリ
       awake_time: 起動時間
       capacity: 容量
-      connected: 接続済み
       constants: 定数
       cpu_desc: CPUの説明
       devices: デバイス
-      disconnected: 切断
       distribution_codename: コード名
       distribution_like: 参照ディストリビューション
       distribution_name: ディストリビューション
@@ -890,7 +884,6 @@ app:
       newframe: タイムラプス フレームの撮影中にエラーが発生しました
     label:
       frame: フレーム | フレームフレーム
-      frames: '%{frames} フレーム | %{frames} フレーム'
       length: '推定長さ: %{length}'
     setting:
       auto_render: 自動レンダリング

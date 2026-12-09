@@ -176,7 +176,6 @@ app:
       all: Tout
       calibrate: Calibrer
       cancel: Annuler
-      clear_profil: Effacer le profil
       close: Fermer
       config_reference: Référence de configuration
       download: Télécharger
@@ -202,7 +201,6 @@ app:
       restart_firmware: Redémarrer le firmware
       restart_service: Redémarrer %{service}
       restart_service_klipper: Redémarrer Klipper
-      restart_service_moonraker: Redémarrer Moonraker
       resume: Reprendre
       retract: Rétracter
       save: Enregistrer
@@ -232,7 +230,6 @@ app:
       print: Imprimer
       adjusted: Ajusté
       forgot_password: Vous avez oublié votre mot de passe ?
-      job_queue: File d'attente
       logout: Déconnexion
       snooze: Snooze
       thumbnail_size: Taille des vignettes
@@ -618,7 +615,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptive
       mjpegstream: Flux MJPEG
-      video: Caméra IP
       webrtc_camera_streamer: WebRTC (camera-streamer)
       iframe: Page HTTP
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -772,7 +768,6 @@ app:
       warn_on_stepper_driver_overheating: Avertir en cas de surchauffe d'un 
         driver de moteur
     timer_options:
-      duration: Durée uniquement
       filament: Filament
       file: Fichier
       slicer: Slicer
@@ -1087,7 +1082,6 @@ app:
       render_settings: Paramètres de rendu
     label:
       frame: Image | Images
-      frames: Image %{frames} | %{frames} images
       length: 'Longueur estimée : %{length}'
     error:
       newframe: Erreur lors de la prise d'une image timelapse

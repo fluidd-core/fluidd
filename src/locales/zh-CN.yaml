@@ -163,7 +163,6 @@ app:
       forgot_password: 忘记密码？
       go_to_file: 转到文件
       heaters_off: 停止加热
-      job_queue: 任务队列
       load_all: 全部加载
       login: 登录
       logout: 退出
@@ -187,7 +186,6 @@ app:
       restart_firmware: 重启Firmware
       restart_service: '重启 %{service}'
       restart_service_klipper: 重启Klipper
-      restart_service_moonraker: 重启Moonraker
       resume: 恢复
       retract: 回抽
       return_dashboard: 返回到仪表板
@@ -537,7 +535,6 @@ app:
       mjpegadaptive: MJPEG 自适应
       mjpegstream: MJPEG 视频流
       hlsstream: HLS流
-      video: IP 摄像头
       iframe: HTTP 页面
       webrtc_mediamtx: WebRTC (MediaMTX)
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -674,7 +671,6 @@ app:
       drag_and_drop_functionality_for_files_and_folders: 文件及文件夹拖放
       show_screws_tilt_adjust_dialog_automatically: 自动显示手动调平对话框
     timer_options:
-      duration: 仅显示已用时间
       filament: 按耗材估算
       file: 按文件进度估算
       slicer: 使用切片文件的时间
@@ -814,7 +810,6 @@ app:
     error:
       newframe: 拍摄延时帧时出错
     label:
-      frames: '%{frames} 帧 | %{frames} 帧'
       length: '预计长度：%{length}'
       frame: 框架
     title:

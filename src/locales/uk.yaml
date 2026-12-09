@@ -180,7 +180,6 @@ app:
       flip_layout: Перевернути відображення
       forgot_password: Забули ваш пароль?
       heaters_off: Нагрівачі ВИМК
-      job_queue: Черга завдань
       load_all: Завантажити все
       login: Вхід
       logout: Вийти
@@ -204,7 +203,6 @@ app:
       restart_firmware: Перезавантажити прошивку
       restart_service: Перезавантажити %{service}
       restart_service_klipper: Перезавантажити Klipper
-      restart_service_moonraker: Перезавантажити Moonraker
       resume: Продовжити
       retract: Відкат
       return_dashboard: Повернутися до дашборду
@@ -603,7 +601,6 @@ app:
       mjpegadaptive: MJPEG Адаптивний
       mjpegstream: Потік MJPEG
       hlsstream: Потік HLS
-      video: IP Камера
       iframe: Сторінка HTTP
       webrtc_camera_streamer: WebRTC (камера-стример)
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -762,7 +759,6 @@ app:
       warn_on_stepper_driver_overheating: Попереджати, якщо драйвер крокового 
         двигуна перегрівається
     timer_options:
-      duration: Тільки тривалість
       filament: Філамент
       file: Файл
       slicer: Слайсер
@@ -855,8 +851,6 @@ app:
       constants: Константи
       last_stats: Остання статистика
       application: Застосування
-      connected: Підключено
-      disconnected: Відключено
       memory_used: використана пам'ять
       non_critical_connection: Некритичне підключення
     msg:
@@ -945,7 +939,6 @@ app:
     error:
       newframe: Помилка при створенні кадру
     label:
-      frames: '%{frames} кадр | %{frames} кадрів'
       length: 'Розрахункова довжина: %{length}'
       frame: Кадр | Кадри
     title:

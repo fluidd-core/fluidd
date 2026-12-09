@@ -33,7 +33,6 @@ app:
       forgot_password: உங்கள் கடவுச்சொல்லை மறந்துவிட்டீர்களா?
       go_to_file: கோப்புக்குச் செல்லவும்
       heaters_off: ஈட்டர்கள் ஆஃப்
-      job_queue: வேலை வரிசை
       load_all: அனைத்தையும் ஏற்றவும்
       login: புகுபதிவு
       pause: இடைநிறுத்தம்
@@ -59,7 +58,6 @@ app:
       restart_firmware: ஃபார்ம்வேர் மறுதொடக்கம்
       restart_service: '%{service}'
       restart_service_klipper: பாறைகளை மறுதொடக்கம் செய்யுங்கள்
-      restart_service_moonraker: மூன்ரேக்கரை மறுதொடக்கம் செய்யுங்கள்
       resume: மீண்டும் தொடங்குங்கள்
       retract: பின்வாங்கல்
       retry: மீண்டும் முயற்சிக்கவும்
@@ -122,6 +120,7 @@ app:
       cross: குறுக்கு
       circle: வட்டம்
       compact: கச்சிதமான
+      connected: இணைக்கப்பட்டுள்ளது
       current_password: தற்போதைய கடவுச்சொல்
       current_user: தற்போதைய பயனர்
       default: இயல்புநிலை
@@ -151,6 +150,7 @@ app:
       minimum_cruise_ratio: குறைந்தபட்ச பயணக் கணக்கு
       user_managed_source: பயனர் %{source} அங்கீகாரத்தால் நிர்வகிக்கப்படுகிறது
       m117: எம் 117
+      disconnected: துண்டிக்கப்பட்டது
       moonraker: மூன்ராகேக்கர்
       name: பெயர்
       new_password: புதிய கடவுச்சொல்
@@ -544,7 +544,6 @@ app:
       mjpegstream: MJPEG ச்ட்ரீம்
       hlsstream: எச்.எல்.எச் ச்ட்ரீம்
       webrtc_camera_streamer: WEBRTC (கேமரா-ச்ட்ரீமர்)
-      video: ஐபி கேமரா
       iframe: Http பக்கம்
       webrtc_go2rtc: Webrtc (Go2rtc)
       webrtc_mediamtx: WEBRTC (மீடியாஎம்டிஎக்ச்)
@@ -555,7 +554,6 @@ app:
       none: எதுவுமில்லை
     timer_options:
       absolute_file_position: முழுமையான கோப்பு நிலை
-      duration: காலம் மட்டுமே
       filament: தாள்
       file: கோப்பு
       relative_file_position: உறவினர் கோப்பு நிலை
@@ -607,11 +605,9 @@ app:
       application: பயன்பாடு
       capacity: திறன்
       awake_time: விழித்திருக்கும் நேரம்
-      connected: இணைக்கப்பட்டுள்ளது
       constants: மாறிலிகள்
       cpu_desc: சிபியு விளக்கம்
       devices: சாதனங்கள்
-      disconnected: துண்டிக்கப்பட்டது
       distribution_codename: குறியீட்டு பெயர்
       distribution_like: போன்ற வழங்கல்
       distribution_name: பரவல்
@@ -920,7 +916,6 @@ app:
     error:
       newframe: நேரத்தை எடுக்கும் பிழை
     label:
-      frames: '%{frames} சட்டகம் | %{frames} பிரேம்கள்'
       length: 'மதிப்பிடப்பட்ட நீளம்: %{length}'
       frame: சட்டகம் | பிரேம்கள்
     title:

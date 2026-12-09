@@ -32,7 +32,6 @@ app:
       forgot_password: 忘記密碼？
       go_to_file: 前往檔案
       heaters_off: 關閉加熱器
-      job_queue: 工作佇列
       load_all: 載入全部
       login: 登入
       logout: 登出
@@ -59,7 +58,6 @@ app:
       restart_firmware: 重新啟動韌體
       restart_service: 重新啟動 %{service}
       restart_service_klipper: 重新啟動 Klipper
-      restart_service_moonraker: 重新啟動 Moonraker
       resume: 繼續
       retract: 回抽
       retry: 重試

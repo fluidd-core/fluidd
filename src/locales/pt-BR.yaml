@@ -149,7 +149,6 @@ app:
       reprint: Reimprimir
       reset_file: Limpar arquivo
       reset_layout: Reiniciar
-      restart_service_moonraker: Reiniciar Moonraker
       resume: Retomar
       retract: Retração
       retry: Repetir
@@ -166,7 +165,6 @@ app:
       delete: Apagar
       load_all: Carregar tudo
       auth_unsure: Não sabe porque está vendo isto?
-      job_queue: Fila de Trabalho
       login: Login
       logout: Logout
       more_information: Mais informações
@@ -498,7 +496,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptativo
       mjpegstream: MJPEG Stream
-      video: IP Câmera
       iframe: Página HTTP
       hlsstream: HLS Stream
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -629,7 +626,6 @@ app:
     timer_options:
       file: Arquivo
       slicer: Fatiador
-      duration: Apenas duração
       filament: Filamento
       absolute_file_position: Posição absoluta do arquivo
       relative_file_position: Posição relativa do arquivo

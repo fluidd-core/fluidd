@@ -164,7 +164,6 @@ app:
       reset_layout: Reiniciar
       restart_firmware: Reiniciar firmware
       restart_service_klipper: Reiniciar Klipper
-      restart_service_moonraker: Reiniciar Moonraker
       resume: Retomar
       retract: Retração
       save: Salvar
@@ -207,7 +206,6 @@ app:
       filter: Filtrar
       refresh_metadata: Actualizar Metadados
       thumbnail_size: Tamanho da miniatura
-      job_queue: Fila de Trabalhos
       select_columns: Seleccionar colunas
       abort: Abortar
       multiply: Multiplicar
@@ -531,7 +529,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptativo
       mjpegstream: MJPEG Stream
-      video: IP Camera
       iframe: Página HTTP
       hlsstream: HLS Stream
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -659,7 +656,6 @@ app:
         arrastar e soltar para ficheiros e pastas
       force_move_toggle_warning: Exigir confirmação ao ativar FORCE_MOVE
     timer_options:
-      duration: Só duração
       filament: Filamento
       file: Ficheiro
       slicer: Slicer

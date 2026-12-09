@@ -200,7 +200,6 @@ app:
       restart_firmware: Firmware Neustarten
       restart_service: '%{service} neustarten'
       restart_service_klipper: Klipper neustarten
-      restart_service_moonraker: Moonraker neustarten
       resume: Fortfahren
       retract: Retracten
       return_dashboard: Zurück zum Dashboard
@@ -229,7 +228,6 @@ app:
       add_to_queue: Zur Warteschlange hinzufügen
       filter: Filtern
       go_to_file: Zur Datei gehen
-      job_queue: Job-Warteschlange
       refresh_metadata: Metadaten aktualisieren
       reload: Aktualisieren
       thumbnail_size: Vorschaugröße
@@ -616,7 +614,6 @@ app:
       iframe: HTTP-Seite
       mjpegadaptive: Adaptives MJPEG
       mjpegstream: MJPEG Stream
-      video: IP Kamera
       webrtc_camera_streamer: WebRTC (camera-streamer)
       hlsstream: HLS-Stream
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -771,7 +768,6 @@ app:
       warn_on_stepper_driver_overheating: Warnen, wenn ein Schrittmotortreiber 
         überhitzt
     timer_options:
-      duration: Nur Dauer
       filament: Filament
       file: Datei
       slicer: Slicer
@@ -864,9 +860,7 @@ app:
       last_stats: Letzte Statistiken
       devices: Geräte
       non_critical_connection: Nicht-kritische Verbindung
-      connected: Verbunden
       application: Anwendung
-      disconnected: Getrennt
     msg:
       no_devices_found: Keine Geräte gefunden
       no_devices_searched: Nutzen Sie den Aktualisieren-Knopf, um nach Geräten 
@@ -954,7 +948,6 @@ app:
     error:
       newframe: Fehler beim Aufnehmen eines Zeitraffer-Bildes
     label:
-      frames: '%{frames} Bild | %{frames} Bilder'
       length: 'Geschätzte Länge: %{length}'
       frame: Bild | Bilder
     title:

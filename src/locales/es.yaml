@@ -195,7 +195,6 @@ app:
       restart_firmware: Reiniciar firmware
       restart_service: 'Reinciar %{service}'
       restart_service_klipper: Reiniciar Klipper
-      restart_service_moonraker: Reiniciar Moonraker
       resume: Retomar
       retract: Retraer
       save: Guardar
@@ -221,7 +220,6 @@ app:
       copied: Copiado
       copy: Copiar
       exit_layout: Salir del modo diseño
-      job_queue: Cola de trabajo
       logout: Cerrar sesión
       print: Imprimir
       retry: Reintentar
@@ -509,7 +507,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptative
       mjpegstream: MJPEG Stream
-      video: Cámara IP
     label:
       all_off: Apagar todo
       all_on: Encender todo
@@ -568,7 +565,6 @@ app:
         soltar archivos y carpetas
       force_move_toggle_warning: Requerir confirmación al activar FORCE_MOVE
     timer_options:
-      duration: Solo duración
       filament: Estimación por filamento
       file: Estimación por archivo
       slicer: Slicer

@@ -159,7 +159,6 @@ app:
       forgot_password: Wagwoord vergeet?
       go_to_file: Gaan na lêer
       heaters_off: Verwarmers af
-      job_queue: Druklys
       load_all: Laai alles
       login: Teken in
       logout: Teken uit
@@ -184,7 +183,6 @@ app:
       restart_firmware: Herlaai Fermware
       restart_service: Herlaai %{service}
       restart_service_klipper: Herbegin Klipper
-      restart_service_moonraker: Herbegin Moonraker
       resume: Hervat
       retract: Trek terug
       return_dashboard: Gaan terug na paneelskerm
@@ -478,7 +476,6 @@ app:
       mjpegstream: MJPEG Stroom
       hlsstream: HLS Stroom
       webrtc_camera_streamer: WebRTC (kamera-stroom)
-      video: IP Kamera
       iframe: HTTP blad
     camera_rotate_options:
       '90': 90°
@@ -592,7 +589,6 @@ app:
       show_bed_screws_adjust_dialog_automatically: Wys 
         bedskroefverstelling-dialoog outomaties
     timer_options:
-      duration: Slegs Tydsduur
       filament: Filamentskatting
       file: Lêerskatting
       slicer: Slicer
@@ -723,7 +719,6 @@ app:
     error:
       newframe: Fout met neem van timelapse raam
     label:
-      frames: '%{frames} raam | %{frames} rame'
       length: 'Geskatte lengte: %{length}'
       frame: Raam | Rame
     title:

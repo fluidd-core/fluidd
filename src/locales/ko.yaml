@@ -164,7 +164,6 @@ app:
       restart_firmware: 펌웨어 재시작
       restart_service: '%{service} 재시작'
       restart_service_klipper: Klipper 재시작
-      restart_service_moonraker: Moonraker 재시작
       resume: 재개
       retract: 리트랙션
       save: 저장
@@ -204,7 +203,6 @@ app:
       filter: 필터
       refresh_metadata: 메타데이터 새로 고침
       thumbnail_size: 썸네일 크기
-      job_queue: 작업 대기열
       select_columns: 열 선택
       abort: 중단
       multiply: 곱하기
@@ -465,7 +463,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG 적응형
       mjpegstream: MJPEG 스트림
-      video: IP 카메라
       webrtc_go2rtc: WebRTC (go2rtc)
       hlsstream: HLS 스트림
       iframe: HTTP 페이지
@@ -582,7 +579,6 @@ app:
       toolhead_z_move_distances: 툴헤드 Z 거리 값
       show_gas_resistance: 가스 저항 표시
     timer_options:
-      duration: 기간만
       filament: 필라멘트로 추정
       file: 파일로 추정
       slicer: 슬라이서
@@ -805,7 +801,6 @@ app:
       timelapse_status: 타임랩스 상태
       render_settings: 렌더링 설정
     label:
-      frames: '%{frames} 프레임 | %{frames} 프레임'
       length: '예상 길이: %{length}'
       frame: 프레임 | 프레임
     error:

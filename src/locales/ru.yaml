@@ -182,7 +182,6 @@ app:
       forgot_password: Забыли пароль?
       go_to_file: Перейти к файлу
       heaters_off: Отключить нагрев
-      job_queue: Очередь заданий
       load_all: Загрузить все
       login: Вход
       logout: Выйти
@@ -209,7 +208,6 @@ app:
       restart_firmware: Перезапустить прошивку
       restart_service: Перезапустить сервис %{service}
       restart_service_klipper: Перезапустить Klipper
-      restart_service_moonraker: Перезапустить сервис Moonraker
       resume: Возобновить
       retract: Втянуть
       retry: Повторить
@@ -270,6 +268,7 @@ app:
       cross: Крест
       circle: Круг
       compact: Компактный
+      connected: Подключено
       current_password: Текущий пароль
       current_user: Текущий пользователь
       default: По умолчанию
@@ -301,6 +300,7 @@ app:
       minimum_cruise_ratio: Мин. коэф. крейсерской скорости
       user_managed_source: Пользователь авторизуется с помощью %{source}
       m117: M117
+      disconnected: Отключено
       moonraker: Moonraker
       name: Имя
       new_password: Новый пароль
@@ -583,7 +583,6 @@ app:
       mjpegstream: MJPEG-поток
       hlsstream: HLS-поток
       webrtc_camera_streamer: WebRTC (camera-streamer)
-      video: IP-видеокамера
       iframe: Страница HTTP
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
@@ -729,7 +728,6 @@ app:
         регулировки поворота винтов стола
     timer_options:
       absolute_file_position: Абсолютное расположение файла
-      duration: Только продолжительность
       filament: Филамент
       file: Оценка по файлу
       relative_file_position: Относительное расположение файла
@@ -786,11 +784,9 @@ app:
       application: Приложение
       awake_time: Активность
       capacity: Ёмкость
-      connected: Подключено
       constants: Константы
       cpu_desc: Описание ЦП
       devices: Устройства
-      disconnected: Отключено
       distribution_codename: Кодовое название
       distribution_like: Тип дистрибутива
       distribution_name: Дистрибутив
@@ -907,7 +903,6 @@ app:
     error:
       newframe: Ошибка при съёмке таймлапса
     label:
-      frames: '%{frames} кадр | %{frames} кадров'
       length: 'Длительность: %{length}'
       frame: Кадр | кадров
     title:

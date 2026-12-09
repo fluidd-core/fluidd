@@ -136,7 +136,6 @@ app:
       flip_layout: 翻轉布局
       forgot_password: 忘記密碼？
       heaters_off: 停止加熱
-      job_queue: 作業隊列
       load_all: 全部加載
       login: 登入
       logout: 登出
@@ -160,7 +159,6 @@ app:
       restart_firmware: 重啟Firmware
       restart_service: '重啟 %{service}'
       restart_service_klipper: 重啟Klipper
-      restart_service_moonraker: 重啟Moonraker
       resume: 恢覆
       retract: 回抽
       return_dashboard: 返回到儀錶板
@@ -431,7 +429,6 @@ app:
       mjpegadaptive: MJPEG 自適應
       mjpegstream: MJPEG 視頻流
       hlsstream: HLS流
-      video: IP 攝像頭
       iframe: HTTP 頁面
     camera_rotate_options:
       '90': 90度
@@ -535,7 +532,6 @@ app:
       show_manual_probe_dialog_automatically: 自動顯示手動探測對話框
       show_bed_screws_adjust_dialog_automatically: 自動顯示床身螺絲調整對話框
     timer_options:
-      duration: 僅顯示已用時間
       filament: 通過耗材用量估算
       file: 通過文件進度估算
       slicer: 使用切片文件的時間
@@ -650,7 +646,6 @@ app:
     error:
       newframe: 拍攝延時幀時出錯
     label:
-      frames: '%{frames} 幀 | %{frames} 幀'
       length: '預計長度：%{length}'
       frame: 相框 | 相框
     title:
