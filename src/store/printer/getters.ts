@@ -243,7 +243,12 @@ export const getters = {
 
     if (layer_count != null) {
       return layer_count
-    } else if (first_layer_height != null && layer_height != null && object_height != null) {
+    } else if (
+      first_layer_height != null &&
+      layer_height != null &&
+      layer_height > 0 &&
+      object_height != null
+    ) {
       const layer = layerAtHeight(object_height, first_layer_height, layer_height)
 
       if (layer > 0) return layer
