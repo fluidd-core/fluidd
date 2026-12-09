@@ -101,8 +101,7 @@ export const getters = {
       const result = versionInfo.commits_behind.reduce<
         Record<number, Moonraker.UpdateManager.GitRepoCommit[]>
       >((groups, commitItem) => {
-        const dayInSeconds = 24 * 60 * 60
-        const dateOnly = Math.floor(+commitItem.date / dayInSeconds) * dayInSeconds * 1000
+        const dateOnly = new Date(+commitItem.date * 1000).setHours(0, 0, 0, 0)
 
         if (dateOnly in groups) {
           groups[dateOnly].push(commitItem)
