@@ -313,6 +313,7 @@ app:
       add_file: Add File
       add_printer: Add printer
       add_to_queue: Add to Queue
+      add_side_tab: Add Side Tab
       adjust_layout: Adjust dashboard layout
       adjusted: Adjusted
       all: All
@@ -414,6 +415,7 @@ app:
       add_camera: Add Camera
       add_filter: Add Filter
       add_preset: Add Preset
+      add_side_tab: Add side tab
       add_user: Add user
       all: All
       api_key: Api Key
@@ -455,6 +457,8 @@ app:
       host: Host
       layer: Layer
       layout: Layout
+      side_tab_icon: Side tab icon
+      side_tab_title: Side tab title
       ldap: LDAP
       length_in_kilometers: Length in kilometers
       load_filament: Load Filament
@@ -700,6 +704,8 @@ app:
       browse_metrics: Browse available metrics
       estop: Emergency Stop
       exit_layout: Exit layout mode
+      add_side_tab: >-
+        Create a custom sidebar tab with its own dashboard layout
       managed_by_moonraker: Managed by your Moonraker configuration
       notifications: Notifications
       power_on_printer: Turns on the power to the printer

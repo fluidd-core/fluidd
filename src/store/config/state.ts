@@ -7,6 +7,7 @@ export const createState = (): ConfigState => {
     socketUrl: '',
     layoutMode: false,
     containerColumnCount: 2,
+    dashboardSideTabId: null,
     hostConfig: {
       endpoints: [],
       blacklist: [],
@@ -92,7 +93,8 @@ export const createState = (): ConfigState => {
       },
       dashboard: {
         tempPresets: [],
-        sensorColors: {}
+        sensorColors: {},
+        sideTabs: []
       },
       tableHeaders: {},
       thumbnailSizes: {},
