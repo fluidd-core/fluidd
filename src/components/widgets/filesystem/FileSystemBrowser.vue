@@ -360,7 +360,7 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
       this.ghost = document.createElement('div')
       this.ghost.classList.add('bulk-drag')
       this.ghost.classList.add(this.$vuetify.theme.dark ? 'theme--dark' : 'theme--light')
-      this.ghost.innerHTML =
+      this.ghost.textContent =
         draggedItems.length > 1
           ? this.$tc('app.file_system.tooltip.items_count', draggedItems.length)
           : item.name
