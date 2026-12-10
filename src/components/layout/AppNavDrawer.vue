@@ -39,6 +39,32 @@
             {{ $t('app.general.title.home') }}
           </app-nav-item>
 
+          <v-tooltip
+            v-for="tab in dashboardSideTabs"
+            :key="tab.id"
+            right
+            :disabled="isMobileViewport"
+          >
+            <template #activator="{ attrs, on }">
+              <v-list-item
+                :to="{ name: 'dashboard_tab', params: { sideTabId: tab.id } }"
+                link
+                color="secondary"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-list-item-icon>
+                  <v-icon>{{ tab.icon }}</v-icon>
+                </v-list-item-icon>
+
+                <v-list-item-content>
+                  <v-list-item-title>{{ tab.title }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </template>
+            <span>{{ tab.title }}</span>
+          </v-tooltip>
+
           <app-nav-item
             icon="$console"
             to="console"
@@ -179,6 +205,10 @@ export default class AppNavDrawer extends Mixins(StateMixin, BrowserMixin) {
 
   get canEditLayout() {
     return this.$route.meta?.dashboard ?? false
+  }
+
+  get dashboardSideTabs() {
+    return this.$typedState.config.uiSettings.dashboard.sideTabs ?? []
   }
 
   get layoutMode(): boolean {

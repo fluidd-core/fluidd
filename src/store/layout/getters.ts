@@ -92,6 +92,9 @@ export const getters = {
       m => `%${m.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`
     )
 
-    return `dashboard-${size}-${username}`
+    const tabId = rootState.config.dashboardSideTabId
+    const tabSegment = tabId ? `tab-${tabId}-` : ''
+
+    return `dashboard-${tabSegment}${size}-${username}`
   }
 } satisfies GetterTree<LayoutState, RootState>

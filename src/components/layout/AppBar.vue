@@ -184,6 +184,27 @@
                   small
                   v-bind="attrs"
                   color="primary"
+                  @click.stop="addSideTabDialogOpen = true"
+                  v-on="on"
+                >
+                  <v-icon left> $plus </v-icon>
+                  {{ $t('app.general.btn.add_side_tab') }}
+                </app-btn>
+              </template>
+              <span>{{ $t('app.general.tooltip.add_side_tab') }}</span>
+            </v-tooltip>
+          </app-btn-group>
+
+          <app-btn-group
+            v-if="isDashboard"
+            class="mx-1"
+          >
+            <v-tooltip bottom>
+              <template #activator="{ on, attrs }">
+                <app-btn
+                  small
+                  v-bind="attrs"
+                  color="primary"
                   @click.stop="handleSetDefaultLayout"
                   v-on="on"
                 >
@@ -224,6 +245,8 @@
       v-model="pendingChangesDialogOpen"
       @save="saveConfigAndRestart(true)"
     />
+
+    <add-dashboard-side-tab-dialog v-model="addSideTabDialogOpen" />
   </v-app-bar>
 </template>
 
@@ -241,6 +264,7 @@ import type { AppUser } from '@/store/auth/types'
 import { createState } from '@/store/layout/state'
 import type { OutputPin } from '@/store/printer/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import AddDashboardSideTabDialog from './AddDashboardSideTabDialog.vue'
 import AppSaveConfigAndRestartBtn from './AppSaveConfigAndRestartBtn.vue'
 import AppUploadAndPrintBtn from './AppUploadAndPrintBtn.vue'
 
@@ -248,6 +272,7 @@ import AppUploadAndPrintBtn from './AppUploadAndPrintBtn.vue'
   components: {
     UserPasswordDialog,
     PendingChangesDialog,
+    AddDashboardSideTabDialog,
     AppSaveConfigAndRestartBtn,
     AppUploadAndPrintBtn
   }
@@ -256,6 +281,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
   menu = false
   userPasswordDialogOpen = false
   pendingChangesDialogOpen = false
+  addSideTabDialogOpen = false
 
   get supportsAuth(): boolean {
     return this.$typedGetters['server/componentSupport']('authorization')
@@ -396,7 +422,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
   }
 
   get isDashboard() {
-    return this.$route.name === 'home'
+    return this.$route.name === 'home' || this.$route.name === 'dashboard_tab'
   }
 
   handleResetLayout() {
