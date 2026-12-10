@@ -25,6 +25,10 @@ export const mutations = {
     Object.assign(state, createState())
   },
 
+  setDashboardSideTabId(state, payload: string | null) {
+    state.dashboardSideTabId = payload
+  },
+
   /**
    * Inits UI settings from the db
    */

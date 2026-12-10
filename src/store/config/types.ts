@@ -7,6 +7,7 @@ export interface ConfigState {
   socketUrl: string
   layoutMode: boolean
   containerColumnCount: number
+  dashboardSideTabId: string | null
   instances: InstanceConfig[]
   uiSettings: UiSettings
   hostConfig: HostConfig
@@ -211,9 +212,16 @@ export interface AxisConfig {
   inverted: boolean
 }
 
+export interface DashboardSideTab {
+  id: string
+  title: string
+  icon: string
+}
+
 export interface DashboardConfig {
   tempPresets: TemperaturePreset[]
   sensorColors: Record<string, string>
+  sideTabs: DashboardSideTab[]
 }
 
 export interface SaveByPath {
