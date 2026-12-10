@@ -470,6 +470,10 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     return spools.some(spool => spool.id === this.spoolId)
   }
 
+  get maxFilamentTemperature(): number {
+    return this.$typedGetters['printer/getActiveExtruder']?.config?.max_temp ?? 500
+  }
+
   get temperature(): number {
     return this.editGateMap[this.editGateSelected].temperature
   }
@@ -485,7 +489,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     return [
       (v: string | number) => {
         const num = parseFloat(String(v))
-        return !Number.isNaN(num) && num >= 100 && num <= 290
+        return !Number.isNaN(num) && num >= 100 && num <= this.maxFilamentTemperature
           ? true
           : this.$t('app.mmu.msg.bad_temperature')
       }
@@ -496,8 +500,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     const temp = this.editGateMap[this.editGateSelected].temperature
     if (temp < 100) {
       this.editGateMap[this.editGateSelected].temperature = 100
-    } else if (temp > 290) {
-      this.editGateMap[this.editGateSelected].temperature = 290
+    } else if (temp > this.maxFilamentTemperature) {
+      this.editGateMap[this.editGateSelected].temperature = this.maxFilamentTemperature
     }
   }
 
