@@ -611,7 +611,7 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
 @include theme(temperature-table) using ($material) {
   > :deep(.v-data-table__wrapper > table) {
     // Full opacity, over Fluidd's 87% dark text-color override
-    color: rgba(map-get($material, 'text-color'), 1);
+    color: rgba(map.get($material, 'text-color'), 1);
   }
 }
 

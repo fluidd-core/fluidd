@@ -178,11 +178,11 @@ ol.commit-history {
   ol.commit-history {
     &,
     li {
-      border-color: map-get($material, 'dividers');
+      border-color: map.get($material, 'dividers');
     }
 
     li:hover {
-      background-color: rgba(map-get($material, 'fg-color'), 0.025);
+      background-color: rgba(map.get($material, 'fg-color'), 0.025);
     }
   }
 }

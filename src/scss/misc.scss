@@ -1,3 +1,6 @@
+@use 'sass:map';
+@use 'sass:math';
+
 .fluidd.v-application blockquote {
   font-family: monospace, monospace;
   // background-color: transparent;
@@ -52,19 +55,19 @@ input[type='number'] {
 }
 
 .constrained-width.single {
-  max-width: map-get($container-max-widths, 'xl') / 2;
+  max-width: math.div(map.get($container-max-widths, 'xl'), 2);
 }
 
 .constrained-width.double {
-  max-width: map-get($container-max-widths, 'xl');
+  max-width: map.get($container-max-widths, 'xl');
 }
 
 .constrained-width.triple {
-  max-width: map-get($container-max-widths, 'xl') / 2 * 3;
+  max-width: math.div(map.get($container-max-widths, 'xl'), 2) * 3;
 }
 
 .constrained-width.quad {
-  max-width: map-get($container-max-widths, 'xl') * 2;
+  max-width: map.get($container-max-widths, 'xl') * 2;
 }
 
 .v-application kbd {

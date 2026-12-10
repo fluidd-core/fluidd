@@ -823,7 +823,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
       stroke-width: 1px;
       transition-duration: 0.28s;
       transition-property: fill;
-      transition-timing-function: map-get($transition, 'fast-out-slow-in');
+      transition-timing-function: map.get($transition, 'fast-out-slow-in');
     }
 
     &:hover .cc-btn-container {

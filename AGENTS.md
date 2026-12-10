@@ -203,8 +203,13 @@ pnpm run test           # Vitest unit tests
 
 ## Common Gotchas
 
-- SCSS deprecation warnings silenced: `import`, `global-builtin`, `slash-div`, `if-function`
-- `@/scss/variables` auto-injected into all SCSS/Sass files via Vite config
+- SCSS deprecation warnings silenced: `import`, `global-builtin`, `slash-div`, `if-function` —
+  still needed because Vuetify 2's Sass emits them (`quietDeps` doesn't catch it). Our own styles
+  must not: use `map.get`, `math.div`, `color.channel`, never `map-get`, `/` division, `alpha()`
+- `@use "sass:color"`, `@use "sass:map"` and `@import "@/scss/variables"` auto-injected into every
+  SCSS/Sass entry file (SFC styles, `global.scss`) via Vite `additionalData`. Partials pulled in by
+  `@import` (e.g. `src/scss/*.scss` from `global.scss`) don't see the importer's `@use` — add their
+  own `@use 'sass:map'` etc.
 - Strict Vuex mode enabled only in dev (`strict: import.meta.env.DEV`)
 - **SVG files auto-optimized on commit** — the pre-commit hook (lint-staged, `lint-staged.config.ts`) runs SVGO on staged `.svg`, `.vue`, `src/globals.ts` and `src/plugins/afcIcons.ts` files
 - **`VUE_` env prefix required** — only env vars prefixed `VUE_` are exposed to app code via `import.meta.env` (Vite `envPrefix`)

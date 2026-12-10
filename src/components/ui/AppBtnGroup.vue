@@ -32,7 +32,7 @@ export default class AppBtnGroup extends Vue {
 
 @include theme(app-btn-group) using ($material) {
   &.app-btn-group--divided > :deep(.v-btn) {
-    border-color: map-get($material, 'dividers') !important;
+    border-color: map.get($material, 'dividers') !important;
   }
 }
 

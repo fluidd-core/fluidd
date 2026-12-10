@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 .v-card.collapsable-card .v-card__title.collapsable-card-title {
   position: relative;
   z-index: 4;
@@ -5,7 +7,7 @@
   min-height: 36px;
   padding-top: 0;
   padding-bottom: 0;
-  @media #{map-get($display-breakpoints, 'sm-and-up')} {
+  @media #{map.get($display-breakpoints, 'sm-and-up')} {
     font-size: 1.125rem;
     min-height: 42px;
   }
@@ -32,9 +34,9 @@
 }
 
 .theme--dark .v-card .v-card__title.collapsable-card-title {
-  border-bottom: thin solid rgba(map-get($shades, 'white'), 0.1) !important;
+  border-bottom: thin solid rgba(map.get($shades, 'white'), 0.1) !important;
 }
 
 .theme--light .v-card .v-card__title.collapsable-card-title {
-  border-bottom: thin solid rgba(map-get($shades, 'black'), 0.1) !important;
+  border-bottom: thin solid rgba(map.get($shades, 'black'), 0.1) !important;
 }

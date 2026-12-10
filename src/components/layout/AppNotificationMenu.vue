@@ -279,15 +279,15 @@ export default class AppNotificationMenu extends Mixins(BrowserMixin) {
 @include theme(v-list-item) using ($material) {
   .v-list-item__action.notification-suffix,
   .v-list-item__action.notification-clear {
-    border-left-color: map-get($material, 'dividers');
+    border-left-color: map.get($material, 'dividers');
   }
 
   .v-list-item__subtitle.notification-timestamp {
-    color: rgba(map-get($material, 'fg-color'), 0.47);
+    color: rgba(map.get($material, 'fg-color'), 0.47);
   }
 
   .v-list-item__subtitle.notification-description {
-    color: rgba(map-get($material, 'fg-color'), 0.6);
+    color: rgba(map.get($material, 'fg-color'), 0.6);
   }
 }
 

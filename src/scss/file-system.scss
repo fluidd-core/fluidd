@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 /** File system specific tweaks **/
 .file-system {
   tr.row-select td {
@@ -125,12 +127,12 @@
 }
 
 .theme--light.bulk-drag {
-  color: map-get($material-light, 'text-color');
+  color: map.get($material-light, 'text-color');
   background-color: rgba(map-deep-get($material-light, 'table', 'active'), 1);
 }
 
 .theme--dark.bulk-drag {
-  color: map-get($material-dark, 'text-color');
+  color: map.get($material-dark, 'text-color');
   background-color: rgba(map-deep-get($material-dark, 'table', 'active'), 1);
 }
 

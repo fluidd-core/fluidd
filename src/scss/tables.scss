@@ -1,4 +1,6 @@
+@use 'sass:map';
+
 // Subdue dark mode selection checkboxes (and radios), against the brighter icons.active override
 .theme--dark.v-data-table .v-simple-checkbox .v-icon {
-  color: rgba(map-get($shades, 'white'), 0.4);
+  color: rgba(map.get($shades, 'white'), 0.4);
 }

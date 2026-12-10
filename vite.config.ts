@@ -106,12 +106,12 @@ export default defineConfig({
       scss: {
         silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'if-function'],
         quietDeps: true,
-        additionalData: '@import "@/scss/variables";\n'
+        additionalData: '@use "sass:color";\n@use "sass:map";\n@import "@/scss/variables";\n'
       },
       sass: {
         silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'if-function'],
         quietDeps: true,
-        additionalData: '@import "@/scss/variables.scss"\n'
+        additionalData: '@use "sass:color"\n@use "sass:map"\n@import "@/scss/variables.scss"\n'
       }
     }
   },
