@@ -68,9 +68,9 @@
 </template>
 
 <script lang="ts">
-import { get } from 'lodash-es'
 import { Component, Prop, Vue } from 'vue-property-decorator'
 import type { DataTableHeader } from 'vuetify'
+import { getObjectProperty } from '@/util/file-system-sort'
 
 export type GetterFunction = (
   item: unknown,
@@ -78,7 +78,8 @@ export type GetterFunction = (
   defaultGetter: DefaultGetterFunction
 ) => unknown
 
-const defaultGetter = (item: unknown, header: DataTableHeader): unknown => get(item, header.value)
+const defaultGetter = (item: unknown, header: DataTableHeader): unknown =>
+  getObjectProperty(item, header.value)
 
 export type DefaultGetterFunction = typeof defaultGetter
 

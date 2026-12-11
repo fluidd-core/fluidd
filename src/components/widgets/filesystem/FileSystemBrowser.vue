@@ -27,121 +27,162 @@
       class="rounded-0"
       fixed-header
     >
-      <template #[`body.prepend`]="{ headers }">
-        <app-data-table-row
-          v-if="parentItem"
-          :headers="headers"
-          :item="{ name: parentItem.name }"
-          @click.prevent="$emit('row-click', parentItem, $event)"
-          @contextmenu.prevent="$emit('row-click', parentItem, $event)"
-          @dragover="handleDragOver(parentItem, $event)"
-          @dragenter.prevent
-          @dragleave.prevent="handleDragLeave"
-          @drop.prevent="handleDrop(parentItem, $event)"
-        >
-          <template #[`item.data-table-icons`]>
-            <v-layout
-              justify-center
-              class="no-pointer-events"
-            >
-              <v-icon
-                :small="dense"
-                color="primary"
+      <template #body="{ items, headers: tableHeaders, isSelected, select }">
+        <tbody>
+          <app-data-table-row
+            v-if="parentItem"
+            :headers="tableHeaders"
+            :item="{ name: parentItem.name }"
+            @click.prevent="$emit('row-click', parentItem, $event)"
+            @contextmenu.prevent="$emit('row-click', parentItem, $event)"
+            @dragover="handleDragOver(parentItem, $event)"
+            @dragenter.prevent
+            @dragleave.prevent="handleDragLeave"
+            @drop.prevent="handleDrop(parentItem, $event)"
+          >
+            <template #[`item.data-table-icons`]>
+              <v-layout
+                justify-center
+                class="no-pointer-events"
               >
-                $folderUp
-              </v-icon>
-            </v-layout>
-          </template>
-        </app-data-table-row>
-      </template>
+                <v-icon
+                  :small="dense"
+                  color="primary"
+                >
+                  $folderUp
+                </v-icon>
+              </v-layout>
+            </template>
+          </app-data-table-row>
 
-      <template #item="{ headers, item, isSelected, select }">
-        <app-data-table-row
-          :key="item.name"
-          :headers="headers"
-          :item="item"
-          :is-selected="isSelected"
-          :select="select"
-          :draggable="isItemDraggable(item)"
-          :custom-getter="getItemValue"
-          @click.prevent="$emit('row-click', item, $event)"
-          @contextmenu.prevent="$emit('row-click', item, $event)"
-          @dragstart="handleDragStart(item, $event)"
-          @dragend="handleDragEnd"
-          @dragover="handleDragOver(item, $event)"
-          @dragenter.prevent
-          @dragleave.prevent="handleDragLeave"
-          @drop.prevent="handleDrop(item, $event)"
-        >
-          <template #[`item.data-table-icons`]>
-            <v-layout
-              justify-center
-              class="no-pointer-events"
+          <tr
+            v-if="items.length === 0"
+            class="v-data-table__empty-wrapper"
+          >
+            <td :colspan="tableHeaders.length">
+              {{
+                loading
+                  ? $vuetify.lang.t('$vuetify.dataIterator.loadingText')
+                  : $t('app.file_system.msg.not_found')
+              }}
+            </td>
+          </tr>
+
+          <template v-else>
+            <tr
+              v-if="getVirtualRange(items.length).topSpacerHeight > 0"
+              class="virtual-spacer-row"
+              aria-hidden="true"
             >
-              <v-icon
-                v-if="!item.thumbnails?.length"
-                :small="dense"
-                :color="item.type === 'file' ? 'grey' : 'primary'"
-              >
-                {{ getItemIcon(item) }}
-              </v-icon>
-              <img
-                v-else
-                :style="{
-                  'max-width': `${thumbnailSize}px`,
-                  'max-height': `${thumbnailSize}px`
-                }"
-                :src="getThumbUrl(item, root, item.path, thumbnailSize > 16, item.modified)"
-                loading="lazy"
+              <td
+                :colspan="tableHeaders.length"
+                :style="{ height: `${getVirtualRange(items.length).topSpacerHeight}px` }"
               />
-            </v-layout>
-          </template>
+            </tr>
 
-          <template #[`item-value.history.status`]>
-            <job-history-item-status :job="item.history" />
-          </template>
+            <app-data-table-row
+              v-for="item in items.slice(
+                getVirtualRange(items.length).startIndex,
+                getVirtualRange(items.length).endIndex
+              )"
+              :key="item.name"
+              :headers="tableHeaders"
+              :item="item"
+              :is-selected="isSelected(item)"
+              :select="createRowSelectHandler(select, item)"
+              :draggable="isItemDraggable(item)"
+              :custom-getter="getItemValue"
+              @click.prevent="$emit('row-click', item, $event)"
+              @contextmenu.prevent="$emit('row-click', item, $event)"
+              @dragstart="handleDragStart(item, $event)"
+              @dragend="handleDragEnd"
+              @dragover="handleDragOver(item, $event)"
+              @dragenter.prevent
+              @dragleave.prevent="handleDragLeave"
+              @drop.prevent="handleDrop(item, $event)"
+            >
+              <template #[`item.data-table-icons`]>
+                <v-layout
+                  justify-center
+                  class="no-pointer-events"
+                >
+                  <v-icon
+                    v-if="!item.thumbnails?.length"
+                    :small="dense"
+                    :color="item.type === 'file' ? 'grey' : 'primary'"
+                  >
+                    {{ getItemIcon(item) }}
+                  </v-icon>
+                  <img
+                    v-else
+                    :style="{
+                      'max-width': `${thumbnailSize}px`,
+                      'max-height': `${thumbnailSize}px`
+                    }"
+                    :src="getThumbUrl(item, root, item.path, thumbnailSize > 16, item.modified)"
+                    loading="lazy"
+                  />
+                </v-layout>
+              </template>
 
-          <template #[`item-value.filament_colors`]="{ value }">
-            <app-data-table-cell-colors :colors="value" />
-          </template>
+              <template #[`item-value.history.status`]>
+                <job-history-item-status :job="item.history" />
+              </template>
 
-          <template #[`item-value.extruder_colors`]="{ value }">
-            <app-data-table-cell-colors :colors="value" />
-          </template>
+              <template #[`item-value.filament_colors`]="{ value }">
+                <app-data-table-cell-colors :colors="value" />
+              </template>
 
-          <template #[`item-value.filament_temps`]="{ value }">
-            <app-data-table-cell-temps :temps="value" />
-          </template>
+              <template #[`item-value.extruder_colors`]="{ value }">
+                <app-data-table-cell-colors :colors="value" />
+              </template>
 
-          <template #[`item-value.first_layer_bed_temp`]="{ value }">
-            {{ value }}<small>°C</small>
-          </template>
+              <template #[`item-value.filament_temps`]="{ value }">
+                <app-data-table-cell-temps :temps="value" />
+              </template>
 
-          <template #[`item-value.first_layer_extr_temp`]="{ value }">
-            {{ value }}<small>°C</small>
-          </template>
+              <template #[`item-value.first_layer_bed_temp`]="{ value }">
+                {{ value }}<small>°C</small>
+              </template>
 
-          <template #[`item-value.chamber_temp`]="{ value }">
-            {{ value }}<small>°C</small>
+              <template #[`item-value.first_layer_extr_temp`]="{ value }">
+                {{ value }}<small>°C</small>
+              </template>
+
+              <template #[`item-value.chamber_temp`]="{ value }">
+                {{ value }}<small>°C</small>
+              </template>
+            </app-data-table-row>
+
+            <tr
+              v-if="getVirtualRange(items.length).bottomSpacerHeight > 0"
+              class="virtual-spacer-row"
+              aria-hidden="true"
+            >
+              <td
+                :colspan="tableHeaders.length"
+                :style="{ height: `${getVirtualRange(items.length).bottomSpacerHeight}px` }"
+              />
+            </tr>
           </template>
-        </app-data-table-row>
+        </tbody>
       </template>
     </v-data-table>
   </div>
 </template>
 
 <script lang="ts">
-import { Component, Prop, Mixins, VModel, PropSync } from 'vue-property-decorator'
+import { Component, Prop, Mixins, VModel, PropSync, Watch } from 'vue-property-decorator'
 import FilesMixin from '@/mixins/files'
 import type { AppDirectory, FileBrowserEntry, RootProperties } from '@/store/files/types'
 
-import { get } from 'lodash-es'
 import type { DataTableHeader } from 'vuetify'
 import type { DefaultGetterFunction } from '@/components/ui/AppDataTableRow.vue'
 import JobHistoryItemStatus from '@/components/widgets/history/JobHistoryItemStatus.vue'
 import { SupportedImageFormats, SupportedMarkdownFormats, SupportedVideoFormats } from '@/globals'
 import type { TextSortOrder } from '@/store/config/types'
-import versionStringCompare from '@/util/version-string-compare'
+import { sortFileBrowserEntries } from '@/util/file-system-sort'
+import { computeVirtualRange } from '@/util/virtual-scroll'
 
 @Component({
   components: {
@@ -182,6 +223,103 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   dragItem: FileBrowserEntry | null = null
   ghost?: HTMLDivElement = undefined
+
+  scrollTop = 0
+  viewportHeight = 600
+  scrollWrapper: HTMLElement | null = null
+  resizeObserver: ResizeObserver | null = null
+  scrollRafId: number | null = null
+
+  get selectedSet(): Set<FileBrowserEntry> {
+    return new Set(this.selected)
+  }
+
+  get estimatedRowHeight(): number {
+    return this.dense ? Math.max(32, this.thumbnailSize + 8) : Math.max(48, this.thumbnailSize + 16)
+  }
+
+  mounted() {
+    this.$nextTick(() => {
+      const wrapper = this.$el.querySelector('.v-data-table__wrapper')
+
+      if (wrapper instanceof HTMLElement) {
+        this.scrollWrapper = wrapper
+
+        if (wrapper.clientHeight > 0) {
+          this.viewportHeight = wrapper.clientHeight
+        }
+
+        wrapper.addEventListener('scroll', this.handleScroll, { passive: true })
+
+        if (typeof ResizeObserver !== 'undefined') {
+          this.resizeObserver = new ResizeObserver(() => {
+            if (wrapper.clientHeight > 0) {
+              this.viewportHeight = wrapper.clientHeight
+            }
+          })
+
+          this.resizeObserver.observe(wrapper)
+        }
+      }
+    })
+  }
+
+  beforeDestroy() {
+    if (this.scrollWrapper) {
+      this.scrollWrapper.removeEventListener('scroll', this.handleScroll)
+      this.scrollWrapper = null
+    }
+
+    if (this.scrollRafId !== null) {
+      cancelAnimationFrame(this.scrollRafId)
+      this.scrollRafId = null
+    }
+
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = null
+    }
+  }
+
+  handleScroll() {
+    if (this.scrollRafId !== null) {
+      return
+    }
+
+    this.scrollRafId = requestAnimationFrame(() => {
+      this.scrollRafId = null
+
+      if (this.scrollWrapper) {
+        this.scrollTop = this.scrollWrapper.scrollTop
+      }
+    })
+  }
+
+  resetScroll() {
+    if (this.scrollWrapper) {
+      this.scrollWrapper.scrollTop = 0
+    }
+
+    this.scrollTop = 0
+  }
+
+  @Watch('path')
+  @Watch('root')
+  @Watch('search')
+  @Watch('sortBy')
+  @Watch('sortDesc')
+  onViewportQueryChange() {
+    this.resetScroll()
+  }
+
+  getVirtualRange(totalItems: number) {
+    return computeVirtualRange(
+      totalItems,
+      this.scrollTop,
+      this.viewportHeight,
+      this.estimatedRowHeight
+    )
+  }
 
   // Only the name is displayed, the other values are placeholders.
   get parentItem(): AppDirectory | undefined {
@@ -256,61 +394,15 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     })
   }
 
+  createRowSelectHandler(
+    select: (item: FileBrowserEntry, value: boolean) => void,
+    item: FileBrowserEntry
+  ) {
+    return (value: boolean) => select(item, value)
+  }
+
   customSort(items: FileBrowserEntry[], sortBy: string[], sortDesc: boolean[], locale: string) {
-    if (sortBy === null || !sortBy.length) return items
-
-    const stringCollator = new Intl.Collator(locale, {
-      sensitivity: 'accent',
-      usage: 'sort'
-    })
-
-    return items.sort((a, b) => {
-      if (a.type === 'directory' && b.type !== 'directory') return -1
-      if (b.type === 'directory' && a.type !== 'directory') return 1
-
-      for (let i = 0; i < sortBy.length; i++) {
-        const sortKey = sortBy[i]
-
-        const sortValues: unknown[] = [get(a, sortKey), get(b, sortKey)]
-
-        // If values are equal, continue
-        if (sortValues[0] === sortValues[1]) {
-          continue
-        }
-
-        // If sorting descending, reverse values
-        if (sortDesc[i]) {
-          sortValues.reverse()
-        }
-
-        // If values are of type number, compare as number
-        if (
-          typeof sortValues[0] === 'number' &&
-          typeof sortValues[1] === 'number' &&
-          !Number.isNaN(sortValues[0]) &&
-          !Number.isNaN(sortValues[1])
-        ) {
-          return sortValues[0] - sortValues[1]
-        }
-
-        const sortValuesAsString = sortValues.map(s => s?.toString() ?? '')
-
-        if (this.textSortOrder === 'numeric-prefix') {
-          const [sortA, sortB] = sortValuesAsString.map(s => s.match(/^\d+/))
-
-          // If are number prefixed, compare prefixes as number
-          if (sortA && sortB && sortA[0] !== sortB[0]) {
-            return +sortA[0] - +sortB[0]
-          }
-        } else if (this.textSortOrder === 'version') {
-          return versionStringCompare(sortValuesAsString[0], sortValuesAsString[1])
-        }
-
-        return stringCollator.compare(sortValuesAsString[0], sortValuesAsString[1])
-      }
-
-      return 0
-    })
+    return sortFileBrowserEntries(items, sortBy, sortDesc, locale, this.textSortOrder)
   }
 
   getItemIcon(item: FileBrowserEntry) {
@@ -339,7 +431,7 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     return (
       this.filesAndFoldersDragAndDrop &&
       this.files.length > 0 &&
-      (this.selected.length === 0 || this.selected.includes(item))
+      (this.selected.length === 0 || this.selectedSet.has(item))
     )
   }
 
@@ -503,3 +595,15 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   }
 }
 </script>
+<style lang="scss" scoped>
+.virtual-spacer-row,
+.virtual-spacer-row:hover {
+  background: transparent !important;
+  pointer-events: none;
+}
+
+.virtual-spacer-row > td {
+  padding: 0 !important;
+  border: none !important;
+}
+</style>

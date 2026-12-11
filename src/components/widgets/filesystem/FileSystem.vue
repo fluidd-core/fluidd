@@ -558,11 +558,21 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     return this.currentPath
   }
 
+  get allFiles(): FileBrowserEntry[] {
+    const items: FileBrowserEntry[] | undefined = this.$typedGetters['files/getDirectory'](
+      this.currentPath
+    )
+
+    return items ?? []
+  }
+
   // Get the available files given the current root and path.
   get files(): FileBrowserEntry[] {
-    const files = this.getAllFiles()
+    if (this.currentRoot !== 'timelapse' && this.filters.length === 0) {
+      return this.allFiles
+    }
 
-    const filteredFiles = files.filter(file => {
+    const filteredFiles = this.allFiles.filter(file => {
       if (this.currentRoot === 'timelapse' && file.type === 'file' && file.extension === '.jpg') {
         return false
       }
@@ -604,14 +614,6 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     })
 
     return filteredFiles
-  }
-
-  getAllFiles() {
-    const items: FileBrowserEntry[] | undefined = this.$typedGetters['files/getDirectory'](
-      this.currentPath
-    )
-
-    return items ?? []
   }
 
   @Watch('files')
@@ -665,7 +667,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
         )
     )
 
-    const thumbnails = this.getAllFiles().filter(
+    const thumbnails = this.allFiles.filter(
       file => file.type === 'file' && thumbnailFilenames.has(file.filename)
     )
 

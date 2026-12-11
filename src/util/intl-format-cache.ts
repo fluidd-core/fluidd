@@ -31,3 +31,7 @@ export const getRelativeTimeFormat = createFormatCache(
 export const getNumberFormat = createFormatCache(
   (locales, options: Intl.NumberFormatOptions) => new Intl.NumberFormat(locales, options)
 )
+
+export const getCollator = createFormatCache(
+  (locales, options: Intl.CollatorOptions) => new Intl.Collator(locales, options)
+)
