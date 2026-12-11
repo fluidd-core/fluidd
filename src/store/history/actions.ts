@@ -5,13 +5,24 @@ import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
 import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
 import type { RootState } from '../types'
+import {
+  isFullHistoryResponse,
+  partitionResolvedJobIds,
+  selectMissingJobIds,
+  shouldLoadAllHistory
+} from './helpers'
 import type { HistoryState } from './types'
+
+let initialListPromise: Promise<unknown> | null = null
+let loadAllPromise: Promise<unknown> | null = null
 
 export const actions = {
   /**
    * Reset our store
    */
   async reset({ commit }) {
+    initialListPromise = null
+    loadAllPromise = null
     commit('setReset')
   },
 
@@ -20,7 +31,15 @@ export const actions = {
    */
   async init() {
     // Get the most recent history items.
-    SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD })
+    const pending = SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD })
+      .catch(() => undefined)
+      .finally(() => {
+        if (initialListPromise === pending) {
+          initialListPromise = null
+        }
+      })
+
+    initialListPromise = pending
 
     // Load the known totals.
     SocketActions.serverHistoryTotals()
@@ -31,13 +50,45 @@ export const actions = {
       return
     }
 
-    const loadedJobIds = new Set(state.jobs.map(job => job.job_id))
+    if (initialListPromise) {
+      await initialListPromise
+    }
 
-    const jobIds = [...new Set(payload)].filter(
-      jobId => !loadedJobIds.has(jobId) && !state.unresolvedJobIds.has(jobId)
-    )
-
+    const jobIds = selectMissingJobIds(payload, state.jobs, state.unresolvedJobIds)
     if (jobIds.length === 0) {
+      return
+    }
+
+    if (
+      loadAllPromise != null ||
+      shouldLoadAllHistory(jobIds.length, state.allLoaded, Globals.JOB_HISTORY_FETCH_CHUNK)
+    ) {
+      commit('setAddUnresolvedJobIds', jobIds)
+
+      if (!loadAllPromise) {
+        const pending = SocketActions.serverHistoryList({ limit: 0 }).finally(() => {
+          if (loadAllPromise === pending) {
+            loadAllPromise = null
+          }
+        })
+
+        loadAllPromise = pending
+      }
+
+      try {
+        await loadAllPromise
+      } catch {
+        commit('setRemoveUnresolvedJobIds', jobIds)
+
+        return
+      }
+
+      const resolvedJobIds = partitionResolvedJobIds(jobIds, state.jobs)
+
+      if (resolvedJobIds.length > 0) {
+        commit('setRemoveUnresolvedJobIds', resolvedJobIds)
+      }
+
       return
     }
 
@@ -96,16 +147,26 @@ export const actions = {
    * Update the store with history
    */
   async onHistoryList(
-    { commit, dispatch, rootState },
+    { commit, dispatch, state, rootState },
     payload: ObjectWithRequest<'server.history.list'>
   ) {
-    if (payload) {
-      commit('setHistoryList', payload)
+    if (!payload) {
+      return
+    }
 
-      const limit = payload.__request__.params?.limit
+    const limit = payload.__request__.params?.limit
 
-      commit('setAllLoaded', limit === 0 || (limit != null && (payload.jobs?.length ?? 0) < limit))
+    if (state.allLoaded && limit !== 0) {
+      return
+    }
 
+    commit('setHistoryList', payload)
+
+    const allLoaded = isFullHistoryResponse(limit, payload.jobs?.length ?? 0)
+
+    commit('setAllLoaded', allLoaded)
+
+    if (!allLoaded) {
       const jobIds = Object.values(rootState.files.pathContent)
         .flatMap(pathContent => pathContent?.files ?? [])
         .map(file => ('job_id' in file ? file.job_id : null))
