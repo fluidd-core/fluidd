@@ -20,7 +20,8 @@ Read before touching anything under `docs/`.
   references lazy libraries whose ad SDKs fail the `--strict` build
 - `optimize` is deliberately off (it would require `pngquant` for every local serve)
 - Commands: install `cd docs && python3 -m venv .venv && source .venv/bin/activate && pip install -r
-  requirements.txt`; build `zensical build --clean --strict` (warnings, incl. broken links, fail);
+  requirements.txt`; build `zensical build --clean --strict` (warnings, incl. broken links and
+  missing images, fail);
   serve `pnpm run serve:docs` (localhost:8000)
 - CI (`docs.yml`) builds and lints on PRs and `master`/`develop` pushes; only `master` deploys.
   markdownlint runs via `pnpm dlx` since `npx` can't run in this repo
