@@ -14,6 +14,7 @@ import {
   type SocketError
 } from '@/util/is-socket-error'
 import type { TokenKeys } from '../config/types'
+import type { StatusUpdate } from '../printer/types'
 import type { RootState } from '../types'
 import type { SocketState, SocketStatus } from './types'
 
@@ -335,10 +336,7 @@ export const actions = {
    * ==========================================================================
    */
 
-  async notifyStatusUpdate(
-    { dispatch },
-    payload: Moonraker.NotificationPayload<'notify_status_update'>
-  ) {
+  async notifyStatusUpdate({ dispatch }, payload: StatusUpdate) {
     await dispatch('printer/onNotifyStatusUpdate', payload, { root: true })
   },
 
