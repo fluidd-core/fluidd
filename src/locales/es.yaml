@@ -1,58 +1,63 @@
 app:
   bedmesh:
     label:
-      box_scale: Escala de la caja
-      flat_surface: Mostrar plano
-      mesh_matrix: Matriz de la malla
+      box_scale: Escala de caja
+      flat_surface: Mostrar plano de azulejo
+      mesh_matrix: Matriz de malla
       probed_matrix: Matriz sondeada
-      profile_name: Nombre del Perfil
-      remove_profile: 'Borrar el perfil %{name}'
+      profile_name: Nombre del perfil
+      remove_profile: 'Retirar perfil de %{name}'
       scale: Escala de color
-      wireframe: Wireframe
-      base: Base
+      wireframe: Esquema estructural
+      base: base
       active: activo
     msg:
       hint: >-
         Si guarda el perfil con un nombre que no sea %{name}, también puede
         elegir eliminar el perfil %{name}.
-      not_found: No se ha encontrado ninguna malla de la cama.
-      not_loaded: No está cargada ninguna malla.
+      not_found: No se ha encontrado ninguna malla del estrato.
+      not_loaded: No se ha cargado ninguna malla
     tooltip:
-      calibrate: 'Comienza una nueva calibración, se guardará con el nombre ''default'''
-      delete: Elimina el perfil
-      load: Cargar el perfil
-      save: Guarda el perfil de calibracion en el archivo printer.cfg
+      calibrate: 'Comienza una nueva calibración, se guardará con el nombre ''predeterminado'''
+      delete: Eliminar perfil
+      load: Cargar perfil
+      save: Aplica el perfil calibrado a printer.cfg
+      download_image: Descargar imagen de la malla del estrato
   chart:
     label:
-      current: Tª
+      current: Actual
       item: Nombre
-      power: Potencia
+      power: Energía
       rate_of_change: Cambio
       target: Objetivo
       target_temperature: Temperatura objetivo
       turn_off: Apagar
+      fan_breakpoints: Puntos de activación del ventilador
     tooltip:
       help: >-
-        Mantenga presionada la tecla <kbd>Mayús</kbd> para hacer zoom. <br /> Haga
-        clic en un elemento para mostrarlo. <br /> Haga clic en una potencia para
-        mostrarla.
+        Mantenga presionada la tecla <kbd>Mayús</kbd> para hacer zoom. <br />Pulse
+        en un elemento para conmutar en el gráfico.<br />Pulse en una potencia para
+        conmutar en el gŕafico.
+    title:
+      mpc_calibrate: Calibrado MPC {name}
+      pid_calibrate: Calibrado PID {name}
   console:
     label:
-      hide_temp_waits: Esconder los mensajes de temperatura
+      hide_temp_waits: Ocultar esperas temporales
     tooltip:
       help: Introduce "help" para los comandos<br />Utiliza <kbd>Tab</kbd> para 
-        autocompletar<br />Utiliza <kbd>&uarr;</kbd> y <kbd>&darr;</kbd> para el
-        historial
+        auto‐completar<br />Utiliza <kbd>&uarr;</kbd> y <kbd>&darr;</kbd> para 
+        el historial
   endpoint:
     error:
       cant_connect: >-
-        Se ha producido un error y Fluidd no puede comunicarse con el destino.
-        ¿Está seguro de que la dirección es correcta?
-      cors_error: bloqueado por la configuración de CORS
+        Algo salió mal y fluidd no puede llegar al destino. ¿Está seguro que la dirección
+        es correcta?
+      cors_error: bloqueado por la directiva CORS
       cors_note: >-
-        Esto puede indicar que necesita modificar su configuración de Moonraker.
-        Consulte la documentación sobre las configuraciones con varias
-        impresoras <a href="%{url}" target="_blank">aquí</a>.
+        Esto podría significar que necesitas modificar tu configuración de Moonraker.
+        Consulte la documentación sobre las configuraciones con varias impresoras
+        <a href="%{url}" target="_blank">aquí</a>.
       mixed_content: Fluidd esta funcionando a través de HTTPS pero la dirección
         web utiliza HTTP. Los navegadores web bloquean la conexiones mixtas 
         (inseguras). Utiliza una dirección segura/HTTPS o configure Fluidd por 
@@ -61,80 +66,86 @@ app:
         WebSocket falló. Si está utilizando un proxy inverso, asegúrese de que 
         está configurado para actualizar y reenviar conexiones WebSocket.
     hint:
-      add_printer: 'Ex., http://fluidd.local'
+      add_printer: 'P. ej., http://fluidd.local'
     msg:
       trouble: >-
-        ¿Tienes problemas? <a href="%{url}" target="_blank">Haga clic aquí</a>
-        para más información.
+        ¿Tienes problemas? <a href="%{url}" target="_blank">Consulte aquí</a> para
+        más información.
     tooltip:
       endpoint_examples: >-
-        Ingrese la URL de la API. <br />Por ejemplo:<br
-        /><blockquote>fluidd.local, https://192.168.1.150</blockquote>
+        Ingrese su URL de API.<br />Algunos ejemplos serían:<br /><blockquote>fluidd.local,
+        https://192.168.1.150</blockquote>
   endstop:
     states:
       label:
         open: ABIERTO
-        triggered: ACTIVADO
+        triggered: MOTIVADO
     msg:
-      subtitle: Presione el botón 'Actualizar' para actualizar el estado.
+      subtitle: Utiliza el botón de actualizar para poner al día el estado de 
+        los finales de carrera.
+    label:
+      endstop: Final de carrera %{name}
   file_system:
     filters:
       label:
         print_start_time: Filtrar ya impresos
         hidden_files: Filtrar archivos y carpetas ocultos
-        klipper_backup_files: Filtar archivos de backup de Klipper
-        rolled_log_files: Filtrar archivos de log rotados
-        moonraker_backup_files: Filtrar archivos de backup de Moonraker
-        crowsnest_backup_files: Filtrar archivos de backup de Crowsnest
+        klipper_backup_files: Filtrar archivos de respaldo de Klipper
+        rolled_log_files: Filtrar bitácoras rotadas
+        moonraker_backup_files: Filtrar archivos de respaldo de Moonraker
+        crowsnest_backup_files: Filtrar archivos de respaldo de Crowsnest
+        moonraker_temporary_upload_files: Filtrar archivos de subida temporales 
+          de Moonraker
     label:
-      dir_name: Nombre de la carpeta
+      dir_name: Nombre del directorio
       disk_usage: Uso del disco
       diskinfo: Información del disco
       downloaded: Descargado
       file_name: Nombre del archivo
-      transfer_rate: Tasa de transferencia
+      transfer_rate: Proporción de transferencia
       uploaded: Subido
       view_section_documentation: 'Ver documentación sobre ''%{section}'''
       sd_card_info: Información de la Tarjeta SD
     msg:
       not_found: No se encontraron archivos
-      processing: Procesando...
+      processing: Procesando
+      upload_failed: Imposible subir {filepath}
     title:
-      add_dir: Agregar una carpeta
-      add_file: Agregar un archivo
-      download_file: Recuperando el archivo
-      rename_dir: Cambiar el nombre de la carpeta
-      rename_file: Cambiar el nombre del archivo
+      add_dir: Agregar Directorio
+      add_file: Agregar Archivo
+      download_file: Recuperando archivo
+      rename_dir: Renombrar Directorio
+      rename_file: Renombrar Archivo
       upload_file: Subiendo archivo | Subiendo archivos
       devices: Dispositivos
-      command_palette: Paleta de comandos
-      duplicate_dir: Directorio duplicado
-      go_to_file: Ir al archivo
-      duplicate_file: Archivo duplicado
-      save_as: Guardar Cómo
+      command_palette: Paleta de Comando
+      duplicate_dir: Directorio Duplicado
+      go_to_file: Ir a archivo
+      duplicate_file: Archivo Duplicado
+      save_as: Guardar como
     tooltip:
-      low_on_space: Espacio en disco limitado
-      root_disabled: '{root} root no esta disponible. Por favor chequear los registros.'
+      low_on_space: Espacio en disco bajo
+      root_disabled: '{root} root no esta disponible. Compruebe sus bitácoras.'
       items_count: '{count} elemento | {count} elementos'
     url:
       klipper_config: '%{klipperDomain}/Config_Reference.html#%{hash}'
       crowsnest_config: 
         https://crowsnest.mainsail.xyz/configuration/%{hash}-section
       moonraker_config: 
-        https://moonraker.readthedocs.io/en/latest/configuration/#%{hash}
+        https://moonraker.readthedocs.io/es/latest/configuration/#%{hash}
       moonraker_telegram_bot_config: 
         https://github.com/nlef/moonraker-telegram-bot/wiki/Sample-config#%{hash}
     overlay:
-      drag_files_enqueue: <strong>Arrastrar</strong> archivos aqui para encolar
+      drag_files_enqueue: <strong>Arrastrar</strong> archivos aquí para encolar
       drag_files_folders_upload: <strong>Arrastrar</strong> archivos y carpetas 
-        aqui para subir
+        aquí para subir
   gcode:
     btn:
-      load_current_file: Cargar archivo actual
+      load_current_file: Cargar Archivo Actual
     label:
-      current_layer_height: Altura de capa actual
-      exclude_object: Excluir objeto
-      follow_progress: Seguir el progreso
+      current_layer_height: Altura de Capa Actual
+      exclude_object: Excluir Objeto
+      follow_progress: Seguir progreso
       layer: Capa
       layers: Capas
       parsed: Analizado
@@ -146,6 +157,11 @@ app:
       show_previous_layer: Mostrar capa anterior
       show_retractions: Mostrar retracciones
       show_parts: Mostrar partes
+      color_by_fan: Velocidad de ventilador (%)
+      color_by_feature: Tipo de característica
+      color_by_speed: Velocidad (mm/s)
+      color_by_temp: Temperatura (ºC)
+      color_by_tool: Herramienta
     msg:
       confirm: >-
         El archivo "%{filename}" pesa %{size}. Esto podría usar muchos recursos
@@ -153,14 +169,30 @@ app:
     overlay:
       drag_file_load: <strong>Arrastra</strong> un archivo gcode aqui para 
         cargar
+    role:
+      bridge_infill: Relleno de puente
+      custom: Personal
+      external_perimeter: Perímetro externo
+      gap_fill: Completar espacios
+      internal_infill: Relleno interno
+      ironing: Planchado
+      none: Desconocido
+      overhang_perimeter: Perímetro del voladizo
+      perimeter: Perímetro
+      skirt: Faldón/Borde
+      solid_infill: Relleno sólido
+      support_material: Material de mantenimiento
+      support_material_interface: Interfaz de material de mantenimiento
+      top_solid_infill: Relleno sólido superior
+      wipe_tower: Torre de purga
   general:
     btn:
       abort: Abortar
       accept: Aceptar
-      add: Añadir
-      add_dir: Añadir una carpeta
-      add_file: Añadir un archivo
-      add_printer: Añadir una impresora
+      add: Agregar
+      add_dir: Agregar Directorio
+      add_file: Agregar Archivo
+      add_printer: Agregar impresora
       adjust_layout: Ajustar la disposición del tablero
       adjusted: Ajustado
       all: Todo
@@ -169,7 +201,7 @@ app:
       cancel: Cancelar
       clear_profile: Limpar Perfil
       close: Cerrar
-      config_reference: Referencia de configuración
+      config_reference: Referencia de Config
       download: Descargar
       edit: Editar
       extrude: Extrudir
@@ -177,25 +209,25 @@ app:
       forgot_password: Olvido su contraseña?
       heaters_off: Apagar calentadores
       load_all: Cargar todos
-      login: Ingresar
+      login: Iniciar sesión
       more_information: Más información
-      pause: Pausa
+      pause: Pausar
       preheat: Precalentar
       presets: Preajustes
       preview_gcode: Previsualizar Gcode
       reboot: Reiniciar
-      refresh: Actualizar
-      remove: Borrar
-      remove_all: Borrar todos
+      refresh: Refrescar
+      remove: Suprimir
+      remove_all: Suprimir todos
       rename: Renombrar
       reprint: Reimprimir
-      reset_file: Despejar archivo
-      reset_layout: Restablecer la disposición
+      reset_file: Vaciar Archivo
+      reset_layout: Restablecer
       reset_stats: Restablecer Estadísticas
-      restart_firmware: Reiniciar firmware
-      restart_service: 'Reinciar %{service}'
+      restart_firmware: Reiniciar Firmware
+      restart_service: 'Reiniciar %{service}'
       restart_service_klipper: Reiniciar Klipper
-      resume: Retomar
+      resume: Continuar
       retract: Retraer
       save: Guardar
       save_as: Guardar como
@@ -206,11 +238,11 @@ app:
       shutdown: Apagar
       snooze: Posponer
       socket_reconnect: Reconectar
-      socket_refresh: Forzar actualización
+      socket_refresh: Forzar refresco
       upload: Subir
       upload_print: Subir e imprimir
-      view: Ver
-      add_to_queue: Agregar a la cola
+      view: Vista
+      add_to_queue: Agregar a cola
       delete: Eliminar
       create_zip_archive: Crear archivo ZIP
       duplicate: Duplicado
@@ -219,62 +251,66 @@ app:
       reload: Recargar
       copied: Copiado
       copy: Copiar
-      exit_layout: Salir del modo diseño
+      exit_layout: Salir
       logout: Cerrar sesión
       print: Imprimir
       retry: Reintentar
       filter: Filtro
       recover: Recuperar
-      reset_default_layout: Restaurar diseño predeterminado
+      reset_default_layout: Restaurar predeterminado
       select_columns: Seleccionar columnas
-      set_default_layout: Seleccionar el diseño por defecto
-      thumbnail_size: Tamaño de vista previa
+      set_default_layout: Guardar como predeterminado
+      thumbnail_size: Tamaño de miniatura
       upload_folder: Subir carpeta
-      refresh_metadata: Actualizar metadatos
+      refresh_metadata: Refrescar Metadatos
       upload_files: Subir archivos
       return_dashboard: Volver al panel de control
       clear: Limpiar
-      power_on_printer: Encender la impresora
-      reset_to_default: Resetear de fábrica
+      power_on_printer: Encender Impresora
+      reset_to_default: Restablecer a predeterminado
       scroll_to_latest: Desplazar a la más nueva
+      export_csv: Exportar a CSV
+      open_online_docs: Abrir Docs En Línea
+      socket_retry_now: Reintentar ahora
+      perform_time_analysis: Realiza Análisis de Tiempo
     error:
       app_setup_link: >-
-        Las instrucciones de instalación de Fluidd están disponibles <a
-        target="_blank" href="%{url}">aquí.</a>
+        Los requisitos para la configuración de Fluidd se pueden encontrar <a target="_blank"
+        href="%{url}">aquí</a>.
       app_warnings_found: '%{appName} advertencias encontradas.'
       components_config: >-
         La configuración de complementos de Moonraker está disponible <a
         target="_blank" href="%{url}">aquí.</a>
       failed_components: >-
-        Moonraker ha fallado en los complementos. Verifique los registros,
-        actualice su configuración y reinicie Moonraker.
+        Moonraker tiene complementos incorrectos. Verifique sus bitácoras, actualice
+        su configuración y reinicie Moonraker.
       printer_powered_off: |-
         La impresora está ahora mismo apagada.
 
-        Para encender la impresora presione el botón en la izquierda.
+        Para encender la impresora, presione el botón en la izquierda.
     label:
       accel_to_decel: Aceleración a deceleración
       acceleration: Aceleración
       accepted_screws: Tornillos aceptados
       actual_time: Real
-      add_camera: Añadir cámara
+      add_camera: Agregar Cámara
       add_category: Agregar categoría
       add_filter: Agregar Filtro
       add_preset: Añadir preajuste
       add_user: Añadir usuario
       alias: Alias
-      api_key: Clave de la API
-      api_url: URL de la API
+      api_key: Clave de Api
+      api_url: URL de API
       apply_z_offset: Aplicar y guardar Z_Offset
       category: Categoría
       change_password: Cambiar contraseña
-      clear_all: Despejar todos
+      clear_all: Vaciar todo
       color: Color
       confirm: Confirmar
       current_password: Contraseña actual
       current_user: Usuario actual
       disabled_while_printing: Desactivado durante la impresión
-      edit_camera: Editar cámara
+      edit_camera: Editar Cámara
       edit_category: Editar Cateogria
       edit_filter: Editar Filtro
       edit_preset: Editar preajustes
@@ -290,7 +326,7 @@ app:
         La impresora está ocupada. Apagar los calentadores puede resultar en una
         impresión fallida.
       high: Alto
-      host: Anfitrión
+      host: Host
       layer: Capa
       layout: Disposición
       longest_job: Tarea más larga
@@ -298,7 +334,7 @@ app:
       m117: M117
       name: Nombre
       new_password: Nueva contraseña
-      no_notifications: Ninguna notificación
+      no_notifications: Sin notificaciones
       'off': Apagado
       'on': Encendido
       partial_of_total: '%{partial} de %{total}'
@@ -314,44 +350,44 @@ app:
       screw_name: Nombre del Tornillo
       screw_number: 'Tornillo %{index}'
       services: Servicios
-      slicer: Slicer
+      slicer: Cortadora
       speed: Velocidad
-      sqv: Square Corner Velocity
+      sqv: Velocidad en Esquinas en Cuadrado
       total: Total
       total_filament: Filamento total usado
       total_filament_avg: Promedio por impresión
-      total_jobs: Impresiones totales
-      total_print_time: Tiempo total de impresión
-      total_print_time_avg: Promedio por impresion
+      total_jobs: Tareas de impresión en total
+      total_print_time: Tiempo de impresión total
+      total_print_time_avg: Promedio por impresión
       total_time: Tiempo total
       total_time_avg: Promedio por impresión
       turn_device_off: 'Apagar %{device}'
       turn_device_on: 'Encender %{device}'
-      uncategorized: Sin categorizar
+      uncategorized: No categorizado
       unretract_extra_length: Longitud extra al des-retraer
-      unretract_speed: Velocidad de des-retracción
-      unsaved_changes: Cambios sin guardar
-      used: Usado
+      unretract_speed: Velocidad de retractación
+      unsaved_changes: Cambios No Guardados
+      used: usado
       username: Usuario
       velocity: Velocidad
       visible: Visible
-      z_offset: Z Offset
+      z_offset: Desplazamiento Z
       range: Rango
-      synced_extruder: Extrusor sincronizado
+      synced_extruder: Extrusor Sincronizado
       upload_and_print: Subir e imprimir
-      stepper_enabled: Stepper habilitado
+      stepper_enabled: Paso a paso habilitado
       unknown: Desconocido
-      thumbnail_size: Tamaño de la miniatura
+      thumbnail_size: Tamaño de Miniatura
       file_time: Archivo
-      pause_at_next_layer: Pausar en la siguiente capa
-      pause_at_layer_number: Pausar en el número siguiente
+      pause_at_next_layer: Pausar en siguiente capa
+      pause_at_layer_number: Pausar en siguiente número
       pressure_advance: Avance de Presión
       circle: Círculo
       numeric_prefix_sort: Ordenar Prefijo Numérico
-      auth_source: Fuente de autenticación
+      auth_source: Origen de Autenticación
       command: Comando
-      default: Defecto
-      pause_at_layer: Pausar en la Capa
+      default: Predeterminado
+      pause_at_layer: Pausar en Capa
       compact: Compactar
       all: Todo
       manage_accounts: Gestionar Cuentas
@@ -366,16 +402,26 @@ app:
       length_in_kilometers: Longitud en kilómetros
       load_filament: Cargar Filamento
       disconnected: Desconectado
-      no_data: No hay informacion
+      no_data: Sin datos
       time_in_days: Tiempo en días
       unload_filament: Descargar Filamento
+      environment_facing: Orientado de Entorno
+      minimum_cruise_ratio: Relación Mínima de Crucero
+      user_managed_source: Usuario gestionado mediante autenticación de 
+        %{source}
+      park_toolhead: Cabezal Park
+      smooth_time: Tiempo Fluido
+      toolchange: Cambio de herramienta
+      user_facing: Orientado al usuario
+      z_hop_height: Altura de salto en Z
+      stepper_driver: Unidad %{name}
     msg:
       bed_screws_adjust: >-
-        Haga click en <b>Ajustado</b> si fue necesario un ajuste significativo
-        en el tornillo actual, de lo contrario haga click en <b>Aceptar</b> para
-        continuar.
+        Pulse en <b>Ajustado</b> si fue necesario un ajuste significativo en el tornillo
+        actual, de lo contrario pulse sobre <b>Aceptar</b> para continuar.
       password_changed: Contraseña cambiada
-      fluidd_settings_restore_failed: Fallo al restaurar los Ajustes de Fluid!
+      fluidd_settings_restore_failed: ¡No fue posible restaurar los ajustes de 
+        Fluidd!
       offline_ready: Fluidd se encuentra listo para trabajar fuera de línea.
       welcome_back: |-
         Bienvenido de nuevo.
@@ -384,39 +430,44 @@ app:
         <b>Actualizar</b> para ver los cambios.
       pending_configuration_sections_deleted: Las siguientes secciones se 
         encuentran marcadas para ser eliminadas
-      not_valid_fluidd_backup_file: No es un archivo de respaldo de Fluidd 
+      not_valid_fluidd_backup_file: ¡No es un archivo de respaldo de Fluidd 
         válido!
-      fluidd_settings_backup_failed: Fallo al restaurar los Ajustes de Fluid!
+      fluidd_settings_backup_failed: ¡Ha fallado al restaurar los ajustes de 
+        Fluidd!
       gcode_preview_failed: ¡No se pudo generar la vista previa del archivo 
         G-code!
       gcode_preview_truncated: El archivo G-code es demasiado grande; solo se 
-        previsualiza una parte.
+        pre‐visualiza una parte
+      rolledover_logs: 'Las bitćoras de la aplicación siguiente ha sido dada la vuelta:
+        %{applications}'
+      throttled_warning: Esto puede provocar una limitación del rendimiento y 
+        dar lugar a un fallo en la impresión
     simple_form:
       error:
         arrayofnums: Solo números
-        credentials: Credenciales inválidas
+        credentials: Credenciales no válidas
         exists: Ya existe
-        invalid_number: Número inválido
+        invalid_number: Número No Válido
         invalid_url: URL no válida
         max: 'Máx. %{max}'
         min: 'Mín. %{min}'
         min_or_0: 'Mín. %{min} o 0'
         password_username: No se puede emparejar con el nombre de usuario
-        required: Obligatorio
+        required: Requerido
         invalid_expression: Expresión no valida
         invalid_aspect: Relación de aspecto no válida
       msg:
         confirm: ¿Está seguro?
         confirm_power_device_toggle: ¿Está seguro? Esto alternará la 
-          alimentación del dispositivo.
+          alimentación de este dispositivo.
         confirm_reboot_host: ¿Está seguro? Esto reiniciará el sistema anfitrión.
         confirm_shutdown_host: ¿Está seguro? Esto apagará el sistema anfitrión.
         confirm_cancel_print: ¿Estás seguro que quieres cancelar la impresión 
           actual?
-        confirm_change_beacon_model: La impresora está actualmente ocupada. 
-          ¿Estás seguro que quieres cambiar el modelo beacon?
+        confirm_change_beacon_model: La impresora está ocupada ahora. ¿Seguro 
+          que quieres cambiar el modelo de guía?
         confirm_clear_mesh: La impresora está actualmente ocupada. ¿Seguro que 
-          quieres limpiar la malla de la cama?
+          quieres vaciar la malla del estrato?
         confirm_delete: ¿Estás seguro? Esto va a eliminar los objetos 
           seleccionados. | ¿Estás seguro? Esto va a eliminar los {count} objetos
           seleccionados.
@@ -429,6 +480,25 @@ app:
           ¿Estás seguro que quieres cargar el perfil %{name}?
         confirm_remove_camera: ¿Estás seguro que quieres eliminar la cámara 
           %{name}?
+        confirm_remove_console_filter: ¿Seguro que deseas quitar el filtro 
+          %{name} de la consola?
+        confirm_remove_macro_category: ¿Seguro que deseas retirar la categoría 
+          de macro %{name}?
+        confirm_remove_printer: ¿Seguro que quieres retirar la impresora 
+          %{name}?
+        confirm_remove_thermal_preset: ¿Seguro que quieres retirar la 
+          preselección termal %{name}?
+        confirm_remove_user: ¿Seguro que quiere retirar el usuario %{username}?
+        confirm_restore_backup: ¿Seguro que desea restaurar este respaldo? 
+          Moonraker reiniciará inmediatamente tras que esta solicitud sea 
+          procesada.
+        confirm_service_start: ¿Seguro que desea iniciar el servicio %{name}?
+        confirm_service_restart: ¿Seguro que desea restablecer el servicio 
+          %{name}?
+        confirm_service_stop: ¿Seguro que desea detener el servicio %{name}?
+        unsaved_changes: Tiene cambios no guardados. ¿Seguro que desea cerrar 
+          este archivo?
+        no_file_preview: '%{name} actualmente no puede ser previsualizado.'
     table:
       header:
         actions: Acciones
@@ -437,55 +507,100 @@ app:
         filament: Filamento
         filament_used: Filamento usado
         filament_weight_total: Peso del filamento
-        first_layer_bed_temp: Temperatura de la cama de la primera capa
-        first_layer_extr_temp: Temperatura de extrusión de la primera capa
-        first_layer_height: Altura de capa de la primera capa
+        first_layer_bed_temp: Tº de estrato de primera capa
+        first_layer_extr_temp: Tª de extrusión de la primera capa
+        first_layer_height: Altura de primera capa
         height: Altura
-        last_printed: Última impresión
+        last_printed: Última impresa
         layer_height: Altura de capa
         modified: Modificado
         name: Nombre
         print_duration: Duración de la impresión
         size: Tamaño
-        slicer: Slicer
-        slicer_version: Versión del slicer
+        slicer: Cortadora
+        slicer_version: Versión de cortadora
         start_time: Iniciado
         status: Estado
         total_duration: Duración total
+        chamber_temp: Temp. de cámara
+        extruder_colors: Colores del extrusor
+        filament_change_count: Cambios de filamento
+        filament_colors: Colores de filamento
+        filament_name: Nombre de filamento
+        filament_temps: Temp. de filamento
+        filament_type: Tipo de filamento
+        filament_weights: Pesos de filamentos
+        file_processors: Procesadores de archivo
+        mmu_print: Impresión MMU
+        nozzle_diameter: Diámetro de boquilla
+        printer_model: Modelo de impresora
+        printer_variant: Variante de impresora
+        printer_vendor: Proveedor de impresora
+        profile_version: Versión de perfil
+        referenced_tools: Herr. referenciadas
+        time_added: Tiempo Agregado
+        time_in_queue: Tiempo en Cola
+        user: Usuario
+      footer:
+        item_range: '%{pageStart}-%{pageStop} de %{itemsLength}'
+        item_range_loaded: '%{pageStart}-%{pageStop} de %{itemsLength} cargado'
     title:
       add_chart: Agregar gráfico
       add_printer: Añadir impresora
-      bedmesh: Malla de la cama
-      bedmesh_controls: Controles de la malla de la cama
+      bedmesh: Malla de estrato
+      bedmesh_controls: Controles de malla de estrato
       camera: Cámara | Cámaras
       config_files: Archivos de configuración
       configure: Configuración
       console: Consola
-      endstops: Endstops
+      endstops: Finales de carrera
       fans_outputs: Ventiladores y salidas
       gcode_preview: Previsualización de Gcode
       history: Historial
       home: Inicio
       jobs: Tareas
-      limits: Límites de la impresora
+      limits: Límites de impresora
       macros: Macros
       other_files: Otros Archivos
       retract: Retracción por firmware
-      runout_sensors: Sensores de filamento
+      runout_sensors: Sensores de fin de material
       settings: Opciones
-      stats: Estatísticas de la impresora
+      stats: Estadísticas de impresora
       system: Sistema
       system_overview: Información del sistema
       temperature: Térmicas
       tool: Herramienta
       tune: Calibrar
+      beacon: Guía
+      diagnostics: Diagnósticos
+      edit_chart: Editar Gráfico
+      job_queue: Cola de Tarea
+      login: Inicio de sesión
+      metrics_explorer: Explorador métrico
+      not_found: 404 No Encontrado
+      pending_configuration_changes: Cambios de configuración pendientes
+      rollover_logs: Rotación de bitácoras
+      macro_category_settings: Macro de Opciones de Categoría
+      timelapse: Lapso de tiempo
     tooltip:
       estop: Parada de Emergencia
       notifications: Notificaciones
-      reload_klipper: Recarga la configuración de Klipper.
+      reload_klipper: Recarga la configuración de Klipper
       reload_restart_klipper: Recarga la configuración de Klipper y reinicia los
-        MCUs.
-      restart_klipper: Reinicia el servicio de sistema de Klipper.
+        MCU
+      restart_klipper: Reinicia el servicio de sistema de Klipper
+      browse_metrics: Explorar métricas disponibles
+      exit_layout: Salir del modo de diseño
+      managed_by_moonraker: Gestionado por tu configuración de Moonraker
+      power_on_printer: Enciende la impresora
+      run_collector: Ejecutar acumulador
+      reset_default_layout: Restablecer el diseño actual al predeterminado de 
+        factoría para todo el servidor
+      rollover_logs: Rotación de bitácoras
+      reset_layout: Restablecer el diseño actual al diseño predeterminado para 
+        todo el servidor
+      set_default_layout: Establecer el diseño actual como diseño predeterminado
+        para todo el servidor
   printer:
     state:
       busy: Ocupada
@@ -495,27 +610,47 @@ app:
       loading: Cargando
       paused: Pausada
       printing: Imprimiendo
-      ready: Lista
-      standby: Stand-by
+      ready: Disponible
+      standby: En espera
+    title:
+      printer_status: Estado de Impresora
+      stepper_driver_overheating: Unidad '%{name}' paso a paso se está 
+        sobrecalentando
+    msg:
+      possible_print_failure: Esto puede provocar un fallo en la impresión
   setting:
     btn:
-      add_camera: Añadir cámara
-      add_thermal_preset: Añadir preajuste
-      add_user: Añadir usuario
-      reset: Resetear
-      select_theme: Seleccionar tema
+      add_camera: Añadir Cámara
+      add_thermal_preset: Añadir Preajuste
+      add_user: Añadir Usuario
+      reset: Restablecer
+      select_theme: Seleccionar Tema
+      add_category: Añadir Categoría
+      add_filter: Añadir Filtro
+      add_metric: Añadir Métrica
+      backup: Respaldar
+      restore: Restaurar
     camera_type_options:
-      mjpegadaptive: MJPEG Adaptative
-      mjpegstream: MJPEG Stream
+      mjpegadaptive: MJPEG Adaptativo
+      mjpegstream: Flujo MJPEG
+      hlsstream: Flujo HLS
+      webrtc_camera_streamer: WebRTC (cámara-flujo)
+      html_video: Vídeo HTML
+      jmuxer_stream: Flujo H.264 Crudo (jMuxer)
+      iframe: Página HTTP
+      uv4l_mjpeg_stream: Flujo UV4L-MJPEG
+      webrtc_go2rtc: WebRTC (go2rtc)
+      webrtc_mediamtx: WebRTC (MediaMTX)
     label:
       all_off: Apagar todo
       all_on: Encender todo
       axes: Ejes
       camera_flip_x: Voltear horizontalmente
       camera_flip_y: Voltear verticalmente
-      camera_stream_type: Tipo de stream
+      camera_stream_type: Tipo de flujo
       confirm_on_estop: Requerir confirmación para la Parada de Emergencia
       confirm_on_power_device_change: Requiere confirmar cambios de alimentación
+        de dispositivo
       dark_mode: Modo oscuro
       default_extrude_length: Longitud de extrusión por defecto
       default_extrude_speed: Velocidad de extrusión por defecto
@@ -524,17 +659,17 @@ app:
       default_toolhead_xy_speed: Velocidad XY por defecto del cabezal
       default_toolhead_z_speed: Velocidad Z por defecto del cabezal
       draw_background: Dibujar fondo
-      enable: Activar
-      enable_notifications: Activar notificaciones
-      extrusion_line_width: Ancho de línea de la extrusión
+      enable: Habilitar
+      enable_notifications: Habilitar notificaciones
+      extrusion_line_width: Ancho de línea de extrusión
       flip_horizontal: Volteo horizontal
       flip_vertical: Volteo vertical
-      fps_target: Objetivo de FPS
+      fps_target: Destino de FPS
       gcode_coords: Usar Coordenadas GCode
       invert_x_control: Invertir control X
       invert_y_control: Invertir control Y
       invert_z_control: Invertir control Z
-      language: Idioma
+      language: Idioma de Pantalla
       max: Máximo
       metrics: Métricas
       min: Mínimo
@@ -542,32 +677,124 @@ app:
       name: Nombre
       none: Ninguno
       optional: Opcional
-      primary_color: Color principal
-      printer_name: Nombre de la impresora
+      primary_color: Color primario
+      printer_name: Nombre de Impresora
       reset: Restablecer opciones
-      retraction_icon_size: Tamaño del icono de retracción
+      retraction_icon_size: Tamaño del Icono de Retracción
       show_animations: Mostrar animaciones
       show_bed_screws_adjust_dialog_automatically: Mostrar diálogo de ajuste de 
-        tornillos de cama automáticamente
-      show_rate_of_change: Mostrar tasa de cambio de temperatura
+        tornillos de estrato automáticamente
+      show_rate_of_change: Muestra tasa de cambio de temperatura
       solid: Sólido
       starts_with: Comienza con
-      theme_preset: Preajustes de la comunidad
+      theme_preset: Pre‐ajustes de comunidad
       thermal_preset_gcode: GCode
       thermal_preset_name: Nombre del preajuste
       title: Título
-      toolhead_move_distances: Valores de distancia de la herramienta
+      toolhead_move_distances: Valores de distancia de la cabecera de 
+        herramienta
       type: Tipo
       unit: Unidad
-      z_adjust_values: Valores de ajuste de Z
-      show_logo_on_background: Mostrar logotipo en el fondo
+      z_adjust_values: Valores de ajuste Z
+      show_logo_on_background: Muestra logotipo en el fondo
       drag_and_drop_functionality_for_files_and_folders: Función de arrastrar y 
         soltar archivos y carpetas
       force_move_toggle_warning: Requerir confirmación al activar FORCE_MOVE
+      aspect_ratio: Relación de Aspecto
+      aspect_ratio_format: '[anchura : altura]'
+      auto_edit_extensions: Extensiones que se abren automáticamente en modo de 
+        edición
+      auto_follow_on_file_load: Seguir automáticamente el progreso al cargar el 
+        archivo
+      auto_load_on_print_start: Cargar archivo automáticamente al iniciar la 
+        impresión
+      auto_load_mobile_on_print_start: Cargar el archivo automáticamente en 
+        dispositivos móviles
+      auto: Auto
+      camera_fullscreen_action:
+        title: Acción a pantalla completa
+        embed: Empotrar
+        rawstream: Flujo sin formato
+      camera_rotate_by: Rotar por
+      camera_url_snapshot: Url de captura de la cámara
+      camera_url_stream: Url de flujo de la cámara
+      card: Tarjeta
+      collector: Acumulador
+      confirm_on_save_config_and_restart: Revisar cambios de configuración 
+        pendientes antes de guardar y reiniciar
+      confirm_dirty_editor_close: Requerir confirmación al cerrar el editor con 
+        cambios sin guardar
+      contains: Contiene
+      dashed: Discontinuo
+      default_min_layer_height: Altura de capa mínima predeterminada
+      dotted: Puntuado
+      draw_origin: Dibujar origen
+      enable_diagnostics: Habilitar diagnósticos
+      enable_xy_homing: Habilitar el retorno al origen en XY
+      expression: Expresión
+      firmware_restart: Reinicio de Firmware
+      fill_color: Color de relleno
+      fill_opacity: Opacidad de relleno
+      filter: Filtro | Filtros
+      fluidd_settings_in_moonraker_db: Ajustes de Fluidd en la base de datos de 
+        Moonraker
+      fps_idle_target: Destino FPS cuando no en foco
+      height: Altura
+      hide_single_part_bounding_box: Ocultar el cuadro delimitador de la pieza 
+        al imprimir una sola pieza
+      host_restart: Reinicio del host
+      icon: Icono
+      keyboard_shortcuts: Atajos de teclado
+      klipper_save_and_restart_action: Acción de guardar y reiniciar de Klipper
+      last_result: Último resultado
+      left_y: Izquierda Eje-Y
+      line_color: Color de línea
+      line_style: Estilo de línea
+      never: Nunca
+      power_toggle_in_top_nav: Interruptor de encendido en la navegación 
+        superior
+      print_eta_calculation: Imprimir cálculo Tel
+      print_in_progress_layout: Imprimir en distribución de progreso
+      print_progress_calculation: Imprimir cálculo de progreso
+      printer_power_device: Dispositivo de energía de la impresora
+      right_y: Eje-Y Derecho
+      save_and_restore_view_state: Guarda y restablece estado de vista
+      sections_to_ignore_pending_configuration_changes: Secciones a ignorar en 
+        Cambios de Configuración Pendientes
+      sensor_color: Color de Sensor
+      service_restart: Reinicio de Servicio
+      show_barometric_pressure: Muestra presión barométrica
+      show_chart: Muestra gráfico
+      show_code_lens: Mostrar Lente de Código
+      show_gas_resistance: Muestra resistencia a gases
+      show_legend: Muestra leyenda
+      show_relative_humidity: Muestra humedad relativa
+      show_save_config_and_restart: Guarda el botón Config y Reiniciar en el 
+        navegador a la cima
+      show_upload_and_print: Muestra el botón Subir e Imprimir en el navegador 
+        de cima
+      to_browser_local_storage: Al almacén local del explorador
+      to_browser_session_storage: Al almacén de sesión del explorador
+      toolhead_control_style: Estilo de control de cabecera de herramienta
+      toolhead_xy_move_distances: Valores de distancia XY de cabecera de 
+        herramienta
+      toolhead_z_move_distances: Valor de distancia Z en cabecera de herramienta
+      warn_on_cpu_throttled: Avisar si es detectado la limitación de CPU
+      warn_on_stepper_driver_overheating: Avisar si la unidad de paso a paso se 
+        está sobrecalentando
+      date_format: Formato de fecha
+      time_format: Formato de hora
+      thermal_chart_smoothing: Suavizado de gráficos térmicos
+      text_sort_order: Orden de clasificación del texto
+      show_manual_probe_dialog_automatically: Mostrar automáticamente el cuadro 
+        de diálogo de palpado manual
     timer_options:
-      filament: Estimación por filamento
-      file: Estimación por archivo
+      filament: Filamento
+      file: Archivo
       slicer: Slicer
+      absolute_file_position: Posición de archivo absoluta
+      relative_file_position: Posición de archivo relativa
+      slicer_m73: Cortador (M73)
     title:
       authentication: Autentificación
       camera: Cámara | Cámaras
@@ -579,10 +806,25 @@ app:
       theme: Tema
       thermal_presets: Preajustes térmicos
       tool: Herramienta
+      file_browser: Explorador de Archivo
+      warnings: Avisos
     tooltip:
       gcode_coords: >-
         Usar la posición del GCode en lugar de la posición del cabezal en el
         tablero
+      average_calculation: Si está seleccionada más de una opción, será 
+        calculado un promedio
+      diagnostics_performance: '[BETA] Información de diagnóstico de bitácora puede
+        afectar el rendimiento'
+      keyboard_shortcuts: "[BETA] Activar y presionar '?' para ver la lista de atajos
+        de teclado disponibles"
+      show_manual_probe_dialog_automatically: Muestra automáticamente el diálogo
+        del asistente si se ejecuta una herramienta de Sondeo Manual
+    camera_rotate_options:
+      '90': 90°
+      '180': 180°
+      '270': 270°
+      none: Ninguno
   socket:
     msg:
       connecting: Conectando con Moonraker...
@@ -614,13 +856,31 @@ app:
       system_memory: Memoria del sistema
       system_utilization: Utilización del sistema
       total_memory: Memoria total
+      application: Aplicación
+      awake_time: tiempo de vigilia
+      constants: Constante
+      devices: Dispositivos
+      load: cargar
+      memory_used: memoria utilizada
+      network: Red
+      last_stats: Últ. estadística
+      build_configuration: Configuración de Creación
+      non_critical_connection: Conexión no crítica
+      mcu_information: '{mcu} Información'
+      operating_system: Sistema operativo
+      version: Versión
+      virtualization: Virtualización
+    msg:
+      no_devices_found: Ningún dispositivo encontrado
+      no_devices_searched: Utiliza el botón de refresco para buscar dispositivos
   tool:
     btn:
       home_all: Todos
       home_x: X
       home_y: 'Y'
     title:
-      bed_screws_adjust: Ajustar tornillos de la cama
+      bed_screws_adjust: Ajustar tornillos de estrato
+      manual_probe: Prueba Manual
     tooltip:
       absolute_positioning: Posicionamiento Absoluto
       extruder_disabled: >-
@@ -630,10 +890,15 @@ app:
       home_z: Origen Z
       motors_off: Apagar Motores
       relative_positioning: Posicionamiento Relativo
+      extruding: Extrusión
+      tools: Herramientas
+      manual_probe: Prueba Manual
+      select_tool: Seleccionar herramienta %{tool}
+      retracting: Retractándose
   version:
     btn:
-      check_for_updates: Buscar actualizaciones
-      finish: Terminar
+      check_for_updates: Comprobar actualizaciones
+      finish: Finalizar
       update: Actualizar
       update_all: Actualizar todo
       view_versions: Ver versiones
@@ -645,6 +910,9 @@ app:
       package_list: Lista de paquetes
       up_to_date: ACTUALIZADO
       updates_available: Hay actualizaciones disponibles
+      committed: Efectuado
+      commits_on: efectúa en
+      packages: '{count} paquete | {count} paquetes'
     status:
       finished: Atualizaciones terminadas
       updating: Actualizando...
@@ -658,7 +926,7 @@ app:
       packages: Paquetes
       release_notes: Notas de lanzamiento
   afc:
-    BedTemp: Temperatura de cama
+    BedTemp: Temperatura de estrato
     Calibrate: Calibrar
     Cancel: Cancelar
     Detected: Detectado
@@ -679,20 +947,32 @@ app:
       StartJob: Empezar trabajo
       SpoolWeightRemaining: '{remaining}g restante ({used}g utilizado)'
       Question: ¿Quieres empezar a imprimir {filename}?
-      QuestionWithSpool: Quieres empezar a imprimir {filename} con el rollo 
-        activo?
+      QuestionWithSpool: ¿Deseas comenzar a imprimir {filename} con la cola de 
+        impresión activa?
       SpoolId: 'ID #{id}'
       LaneWeightRemaining: 'Peso restante: {weight}g'
+      AutoMap: Asignación automática
+      AutoMapNoLanes: Ninguna vía con filamento cargado
+      AutoMapUnchanged: Los carriles ya coinciden con el archivo
+      AutoMapUnmapped: No queda ningún carril cargado para {tools}
+      Title: Asignación de carriles AFC
+      NoLane: Sin carril
+      NoLaneMapped: No hay ningún carril asignado a {tool}
+      NoFilamentLoaded: No hay filamento cargado en {lane}
+      FilamentTypeMismatch: 'Incompatibilidad en el tipo de material del filamento:
+        el archivo requiere {file}, la línea tiene {lane}'
+      FilamentWeightNotEnough: 'No hay suficiente filamento en la línea {lane}: se
+        requieren {required}, hay {available} disponibles'
     Restoring: Restaurando
     SelectTool: Seleccione la herramienta
     SetSpool: Seleccione rollo de filamento
     Settings: Configuración
     SettingsDialog:
-      BowdenLength: Longitud del arco
-      BowdenLengthDescription: Esta es la longitud del tubo de Bowden entre el 
-        Hub y el Toolhead.
+      BowdenLength: Longitud de Arco
+      BowdenLengthDescription: Esta es la longitud del tubo de Arco entre el Hub
+        y el Toolhead.
       Help: Ayuda
-      Length: Duración
+      Length: Longitud
       LoadUnloadLaneDescription: Haga click en los botones para cargar o 
         descargar el filamento del rollo al extrusor
       SaveExtruderValues: Guardar valores del extrusor
@@ -705,13 +985,25 @@ app:
         al sensor tool_end en mm. Esto se utiliza para descargar el filamento de
         los engranajes de extrusor después de que el sensor tool_end ya no se 
         activa.
-      ToolStn: Herramienta de longitud de carga
+      ToolStn: Longitud de carga de la herramienta
       ToolStnDescriptionWithEndSensor: Distancia del sensor tool_end al inicio 
         de la zona de fundición en mm.
       ToolStnDescriptionWithRamming: Distancia de los engranajes extrusores al 
         inicio de la zona de fundición en mm.
       ToolStnUnload: Herramienta de longitud de descarga
-    BedTempSubtitle: Temperatura de la cama para este filamento en °C.
+      DistHub: Distancia al centro
+      DistHubDescription: Distancia, en mm, desde los engranajes de la extrusora
+        hasta el cubo.
+      LoadUnloadLane: Carril de carga / descarga
+      SaveHubDist: Guardar valores de carril
+      SaveHubDistDescription: Guarda los valores del carril específico en el 
+        archivo de configuración.
+      ToolStnDescriptionWithoutEndSensor: Distancia desde el sensor tool_start 
+        hasta el inicio de la zona de fusión, en mm.
+      ToolStnUnloadDescription: Distancia de retracción del filamento para 
+        extraerlo de la herramienta (en mm).
+      WriteToFile: Escribir al archivo
+    BedTempSubtitle: Temperatura de estrato para este filamento en °C.
     BufferDisabled: Buffer No Activo
     CaptureTd: Capturar TD
     DebugJson: Debuggear JSON
@@ -723,8 +1015,407 @@ app:
     Headline: AFC
     RammingSensor: Sensor de regulación
     FilamentForLane: Filamento para {name}
-    ShowTool: Mostrar la herramienta "{name}"
-    AfcSettings: Configuración-AFC
+    ShowTool: Mostrar herramienta "{name}"
+    AfcSettings: Opciones‐AFC
+    BrushNozzle: Boquilla con cepillo
+    BypassActive: ¡Los cambios de herramienta con filamento cargado en el bypass
+      están desactivados!
+    ClearSpoolId: Vaciar ID de bobina asignada
+    Hub: Centro
+    HubLoad: Cargar Centro
+    Idle: Inactivo
+    InfiniteSpoolDescription: Siguiente carril a cargar si {name} se queda sin 
+      existencias
+    InfiniteSpoolHeadline: Bobina infinita
+    LaneControls: Controles de carril
+    LaneLoaded: Carril cargado
+    LaneMapping: Mapeo de carriles
+    LaneMappingToCommand: Reasignar {name} a un comando de herramienta
+    LoadedInLane: Cargado en {lane}
+    LoadLane: Carril de carga
+    ParkNozzle: Boquilla de estacionamiento
+    PostExtruderSensor: Sensor posterior a la extrusora
+    PreExtruderSensor: Sensor previo a la extrusora
+    SettingsForLane: Ajustes para {lane}
+    ShowFilamentName: Mostrar nombre del filamento
+    ShowLaneInfinite: Mostrar botón infinito
+    ShowUnit: Mostrar unidad «{name}»
+    ShowUnitIcons: Mostrar Iconos de Unidad
+    ShowTd1Color: Mostrar color TD-1
+    ToolSwap: Intercambio de cabezales
+    ToolPickup: Recogiendo el cabezal de herramientas
+    ToolDock: Cabezal de Acoplamiento
+    Unloading: Descarga
+    UnloadLane: Carril de descarga
+    Unknown: Desconocido
+    UnselectTool: Herramienta de deselección
+    Weight: Peso
+    WeightRemaining: '{weight} g restantes'
+    WeightSubtitle: El peso del filamento en gramos (sin la bobina).
+    WeightUsed: '{weight} g utilizado'
   database:
     tooltip:
-      delete_backup: Eliminar Copia de Seguridad
+      delete_backup: Eliminar Respaldo
+      restore_backup: Restaurar Respaldo
+    btn:
+      compact_database: Base de Datos Compacta
+      create_backup: Crear Respaldo
+    label:
+      moonraker_database: Base de datos de Moonraker
+    msg:
+      not_found: No existe respaldo de base de datos encontrado.
+  job_queue:
+    label:
+      number_of_copies: Número de copias
+      print_time: Hora de impresión
+      unknown_jobs: Tareas desconocidas
+      eta: T.e.L.
+      filament: Filamento
+    title:
+      multiply_job: Múltiple tarea | Múltiples tareas
+    tooltip:
+      help: Añade tareas a la cola arrastrando archivos desde «Tareas» y 
+        soltándolos aquí.<br>Ajusta el orden de las tareas en la cola 
+        arrastrándolas hacia arriba o hacia abajo
+  spoolman:
+    label:
+      bed_temp: Temp. de Estrato
+      colors: Colores
+      comment: Comentario
+      density: Densidad
+      device_camera: Dispositivo
+      diameter: Diámetro
+      extruder_temp: Temp. Extrusora
+      filament_name: Filamento
+      first_used: Prim. Utilizado
+      id: ID
+      initial_length: Longitud Inicial
+      initial_weight: Peso Inicial
+      last_used: Últ. Utilizado
+      length: Longitud
+      location: Lugar
+      lot_nr: Lote Nº
+      material: Material
+      price: Precio
+      remaining_length: Long. Restante
+      remaining_weight: Carga Restante
+      remaining: Restante
+      used_length: Longitud Utilizada
+      used_weight: Peso Utilizado
+      used: Utilizado
+      vendor: Proveedor
+      weight: Carga
+    btn:
+      manage_spools: Gestionar Bobinas
+      scan_code: Otear Código
+      select: Selecciona | Seleccionar para {macro}
+    msg:
+      no_required_length: Se desconoce la cantidad de filamento necesaria para 
+        imprimir el archivo seleccionado. ¿Desea continuar?
+      mismatched_filament: El material del filamento seleccionado no coincide 
+        con el material elegido en el software de laminado. ¿Seguro que deseas 
+        continuar?
+      tracking_inactive: El seguimiento del filamento está inactivo. Para 
+        comenzar, selecciona una bobina.
+      warning:
+        code_not_recognized: Este código no parece ser un código QR compatible.
+      error:
+        cors: Se produjo un error al acceder a la transmisión de las cámaras. 
+          Asegúrate de que el servidor de tu cámara web permita el acceso CORS.
+        spool_not_existant: La bobina que escaneaste no existe en la base de 
+          datos.
+        no_image_data: Se produjo un error al acceder a la transmisión de las 
+          cámaras. Por favor, revisa la configuración de tu cámara o prueba con 
+          otra fuente de cámara.
+    setting:
+      auto_open_qr_camera: Abrir automáticamente la cámara para la detección de 
+        códigos QR
+      auto_select_spool_on_match: Confirmar automáticamente la selección de 
+        bobina al detectar una coincidencia con el código QR
+      card_fields: Campos a mostrar en la tarjeta de Spoolman
+      prefer_device_camera: Utiliza la cámara del dispositivo para detectar 
+        códigos QR, si está disponible
+      show_spool_selection_dialog_on_print_start: Mostrar el cuadro de diálogo 
+        de selección de cola al iniciar la impresión
+      warn_on_not_enough_filament: Muestra una advertencia cuando a la bobina 
+        seleccionada no le quede suficiente filamento para completar la 
+        impresión
+      warn_on_filament_type_mismatch: Muestra una advertencia cuando el tipo de 
+        filamento de la bobina no coincida con el seleccionado en el software de
+        laminado
+      remaining_filament_unit: Mostrar el filamento restante como
+  history:
+    msg:
+      confirm_stats: ¿Estás seguro? Esto vaciará todas las estadísticas.
+      confirm_jobs: ¿Estás seguro? Esto vaciará todas las tareas.
+      export_failed: Ha fallado al exportar el historial de la impresión
+    tooltip:
+      help: Sólo los trabajos más recientes están cargados encima conectar. El 
+        uso Carga todo a fetch la historia completa.
+  firmware:
+    btn:
+      refresh: Refrescar
+      update: Actualizar
+      update_all: Actualizar todo
+      view: Vista de firmware
+    label:
+      enable_notifications: Habilitar notificación
+      host: Servicio Klipper
+      updates_available: Actualizaciones del firmware disponibles
+      unknown_version: desconocido
+      unsupported_api: Esta versión de Fluidd no es compatible con la versión de
+        la API de aldis %{version}.
+      loading: Comprobando el firmware…
+      malformed_status: El agente de firmware envió un estado que Fluidd no pudo
+        leer.
+      not_running: El agente de firmware aldis no se está ejecutando. Inicie el 
+        servicio aldis desde la lista de servicios en el menú Host.
+      restart_pending_hint: Reinicia Klipper desde la lista de servicios en el 
+        menú Host.
+      status_error: 'No se pudo leer el estado del firmware: %{message}. Recargue
+        para volver a intentarlo.'
+      host_hint: El firmware de la MCU se compara con esta versión
+    state:
+      externally_managed: EXTERNO
+      indeterminate: INDETERMINADO
+      not_identified: NO IDENTIFICADO
+      not_responding: NO RESPONDIENDO
+      unsupported_legacy: HEREDADA
+      unsupported_mcu: SIN MANTENIMIENTO
+      update_available: ACTUALIZACIÓN DISPONIBLE
+      current: AL DÍA
+    status:
+      finished: Actualizaciones de firmware finalizadas
+      updating: Actualizando firmware…
+      lost_run: Se ha perdido el rastro de la ejecución; consulta el registro de
+        ejecución en bitácoras/aldis.
+    title: Actualizaciones de Firmware
+  timelapse:
+    btn:
+      save_frames: Guardar Fotogramas
+    error:
+      newframe: Error al capturar un fotograma de secuencia temporal
+    label:
+      length: 'Longitud estimada: %{length}'
+      frame: Fotograma | Fotogramas
+    title:
+      timelapse_settings: Ajustes de Secuencia Temporal
+      timelapse_status: Estados de Secuencia Temporal
+      render_settings: Opciones de Renderizado
+    setting:
+      enable: Habilitado
+      auto_render: Auto Renderizado
+      crf: Factor de Proporción Constante
+      duplicatelastframe: Duplicar últimos fotogramas
+      fw_retract: Utilizar Retracción de Firmware
+      gcode_verbose: Verborrea de Gcode
+      mode: Modo
+      mode_layermacro: Macro de Capa
+      mode_hyperlapse: Hiperlapso
+      hyperlapse_cycle: Ciclo de Hiperlapso
+      output_framerate: Proporción de Fotograma Saliente
+      park_retract_distance: Distancia de Retracción de Terreno
+      park_retract_speed: Velocidad de Retracción de Terreno
+      park_extrude_distance: Distancia de Exclusión de Terreno
+      park_extrude_speed: Velocidad de Extrusión en Terreno
+      parkhead: Cabecera de Terreno
+      park_time: Hora de Terreno
+      park_travel_speed: Velocidad de desplazamiento en terreno
+      park_custom_pos_x: Posición X de Terreno
+      park_custom_pos_y: Posición Y de Terreno
+      park_custom_pos_dz: Posición Z-Hueco de Terreno
+      parkpos:
+        label: Posición Terreno
+        custom: Personalizado
+        front_left: Frontal Izquierdo
+        front_right: Frontal Derecho
+        center: Central
+        back_left: Trasero Izquierdo
+        back_right: Trasero Derecho
+        x_only: Solo Mover X
+        y_only: Solo Mover Y
+      previewimage: Genera Miniatura
+      saveframes: Guardar Fotogramas
+      stream_delay_compensation: Compensación Retardada
+      targetlength: Longitud Objetivo
+      variable_fps: FPS Variable
+      variable_fps_min: Prop. Fotograma Mínimo
+      variable_fps_max: Prop. Fotograma Máximo
+  mmu:
+    btn:
+      change_tool: Herramienta de cambio
+      check_all_gates: Revisar todas las puertas
+      check_gate: Puerta de Control
+      select: Seleccionar
+      eject: Expulsar
+      load: Cargar
+      load_ext: Cargar Ext
+      unload: Subir
+      unload_ext: Subir Ext
+      preload: Precargar
+      print_stats: Imprimir Estadíst
+      recover: Recuperar
+      unlock: Desbloquear
+      cancel: Cancelar
+      edit_gate_map: Editar Filamentos
+      sync: Sinc
+      unsync: No Sinc
+      off: Desconectar
+      on: Conectar
+      home: Inicio
+      up: Arriba
+      down: Abajo
+      move: Trasladar
+      grip: Cuadrícula
+      release: Lanzamiento
+      reset: Restablecer
+    title:
+      mmu_maintenance: Mantenimiento MMU
+      recover_state: Repara Estado MMU (Error Recuperacion)
+      edit_gate_map: Editar Filamentos (Editar Mapa de Portal)
+      edit_ttg_map: Relación Herramientas / Filamentos (Edita Map TTG)
+    label:
+      clog_tangle_detection: Detección Clog/Tangle
+      tool_mapping: Relación Herramienta
+      filament_name: Nombre de Filamento
+      load_speed: Cargar anulación de velocidad
+      material: Material
+      reset: Restablecer
+      temperature: Temperatura
+      motor_sync: Sincr. motor del extrusor
+      extruder_only: Solo extrusor
+      mmu_motors: Motores MMU
+      extruder_tx: Herramientas Tx
+      selector: Selector
+      leds: LED
+      ui_visual: IU Visual
+      animation: Animación
+      config: Config
+      enable: Habilitar
+      unknown: Desconocido
+      skip_automap: Omitir Automap
+      all_tools: Todas las Herramientas
+      ok: Ok
+      save: Guardar
+      cancel: Cancelar
+      gate: Portón
+      endless_spool: ES ∞
+      filament_info: Información del Filamento
+      spoolman_last_used: Últ. Utilizado
+      spoolman_never: Nunca
+      spoolman_today: Hoy
+      spoolman_yesterday: Ayer
+      spoolman_days_ago: Hace %{days} días
+      drying: Secado
+      heater: Calentador
+      drying_queued: Secado encolado
+      drying_complete: Secado completo
+      drying_cancelled: Secado cancelado
+      active: ACTIVO
+      auto: Auto
+      bypass: DERIVACIÓN
+      clog: ATASCO
+      compression: Compresión
+      encoder: Codificador
+      entry: Apunte
+      exit: Salir
+      extruder: Extrusora
+      filament_position: Posición de Filamento
+      flow: CHORRO
+      gear: Engranaje
+      last_error: Últ. Error
+      neutral: Neutral
+      pre_gate: Prepuerta
+      status: Estado
+      tangle: MARAÑA
+      tension: Tensión
+      tool: Herramienta
+      toolhead: Herr. de Cabecera
+      tools: Herramientas
+    tooltip:
+      empty: Vacío
+      color: Color
+    msg:
+      reset_gate_map_confirmation: Esto restablecerá todo el mapa de puertas a 
+        la configuración predeterminada definida en 'mmu_parameters.cfg', o bien
+        dejará el mapa vacío si no hay valores predeterminados disponibles
+      reset_ttg_map_confirmation: Esto restablecerá toda la asignación de 
+        herramientas a entradas (tool-to-gate) y los grupos de bobinas continuas
+        (endless spool groups) a los valores predeterminados definidos en 
+        'mmu_parameters.cfg', o bien a una asignación 1:1 por defecto si no hay 
+        valores predeterminados disponibles
+      select_gate: Seleccione la información de la compuerta/bobina que desea 
+        editar
+      no_matching_spool: No se encontró ninguna cola coincidente
+      are_you_sure: ¿Está seguro?
+      bad_temperature: Temperatura fuera de rango
+      filament_available: Filamento disponible dentro de compuerta
+      filament_unknown: Estado del filamento desconocido (por favor, 
+        configúralo)
+      filament_empty: Filamento no disponible
+      maintenance_intro: Gestionar directamente funciones específicas de la MMU 
+        y realizar una configuración selectiva.
+      recover_intro: Este es un procedimiento de recuperación de bajo nivel, 
+        destinado a situaciones en las que Happy Hare pierde la sincronización 
+        con tu MMU. Se recomienda intentar primero la recuperación automática; 
+        no obstante, este procedimiento será necesario para corregir la 
+        herramienta o la ranura (gate) actual (alternativamente, en las MMU de 
+        tipo A, puedes realizar una descarga del filamento y llevar el selector 
+        a su posición de origen).
+      no_custom_controls: Sin Controles Personalizados
+      filament_loaded: ¿El filamento está completamente cargado en el extrusor o
+        completamente descargado?
+      gate_bypass: ¡La compuerta está establecida en modo de derivación!
+      no_gate: Se debe seleccionar una compuerta
+      no_position: Intentar recuperar la posición
+      no_tool: Debe ser seleccionada una herramienta
+      remap: Esto reasignará la compuerta a %{tool}
+      set_gate: Ajustar a la compuerta actual
+      set_tool: Establecer en la herramienta actual
+      tool_bypass: ¡La herramienta está configurada en modo de derivación 
+        (Bypass)!
+      warning_prefix: Aviso-
+      recover_filament_position: Recuperar Posición del Filamento
+      multi_color: Esto es similar a una impresión con Múltiples Materiales de 
+        Extrusor Única y %{numTools} herramientas. Probablemente deberías 
+        revisar la asignación de herramientas
+      single_color: Parece una impresión de un solo color, pero no tienes 
+        seleccionada la opción de derivación (bypass) en tu MMU. Quizás debas 
+        revisar la herramienta seleccionada
+      map_slicer_tools: Asignar herramientas del software de laminado los 
+        portones de la MMU para la impresión
+      color: Color
+      material: Material
+      temperature: Temperatura
+    setting:
+      show_name: Mostrar Nombre de Unidad
+      show_logos: Mostrar Logotipos
+      show_climate: Mostrar Informe Climático
+  sensors:
+    title:
+      sensors: Sensores
+  keyboard_shortcuts:
+    title:
+      keyboard_shortcuts: Atajos de Teclado
+    label:
+      actions: Acciones
+      cancel: Cancelar
+      emergency_stop: Detener emergencia
+      home_all: Iniciar todo
+      navigation: Navegación
+      open_keyboard_shortcut_help: Abre la ayuda de enlace del teclado
+      pause: Pausa
+      printing: Imprimiendo
+      tool: Herramienta
+  beacon:
+    label:
+      active: activo
+      model_name: Nombre de modelo
+      remove_model: Retirar modelo %{name}
+    msg:
+      hint: Si guarda como algo distinto que %{name}, puede elegir además 
+        retirar el modelo %{name}
+      not_found: Sin modelos de baliza existentes encontrados.
+    tooltip:
+      delete: Eliminar Modelo
+      load: Cargar Modelo
