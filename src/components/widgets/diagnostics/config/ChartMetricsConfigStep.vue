@@ -151,8 +151,8 @@
 
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator'
-import type { DiagnosticsCardConfig } from '@/store/diagnostics/types'
-import { createDiagnosticsCardState } from '@/store/layout/state'
+import type { DiagnosticsChartConfig } from '@/store/diagnostics/types'
+import { createDiagnosticsChartCardState } from '@/store/layout/state'
 import MetricsCollectorConfig from './MetricsCollectorConfig.vue'
 
 @Component({
@@ -160,9 +160,9 @@ import MetricsCollectorConfig from './MetricsCollectorConfig.vue'
     MetricsCollectorConfig
   }
 })
-export default class MetricsConfigStep extends Vue {
+export default class ChartMetricsConfigStep extends Vue {
   @Prop({ type: Object, required: true })
-  readonly config!: DiagnosticsCardConfig
+  readonly config!: DiagnosticsChartConfig
 
   currentStep = 1
   steps = [this.$t('app.setting.label.left_y'), this.$t('app.setting.label.right_y')]
@@ -174,7 +174,7 @@ export default class MetricsConfigStep extends Vue {
   ]
 
   addMetric(axis: number) {
-    const defaultMetric = createDiagnosticsCardState().axes[0].metrics[0]
+    const defaultMetric = createDiagnosticsChartCardState().axes[0].metrics[0]
 
     this.config.axes[axis].metrics.push(defaultMetric)
   }
