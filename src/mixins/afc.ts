@@ -214,7 +214,6 @@ export default class AfcMixin extends Vue {
       material,
       filamentVendor: spool?.filament?.vendor?.name || laneObj?.spool_vendor || undefined,
       filamentName: spool?.filament?.name || laneObj?.filament_name || undefined,
-      filamentId: laneObj?.filament_id || undefined,
       remainingWeight,
       fullWeight,
       spoolPercent,

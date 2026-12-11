@@ -777,7 +777,6 @@ declare namespace Klipper {
     | 'ToolPickup'
 
   export interface AfcState {
-    version?: string
     current_load: string | null
     current_lane: string | null
     next_lane: string | null
@@ -1887,7 +1886,6 @@ declare namespace Klipper {
     material: string
     filamentVendor: string | undefined
     filamentName: string | undefined
-    filamentId: string | undefined
     remainingWeight: number | undefined
     fullWeight: number | undefined
     spoolPercent: number

@@ -20,8 +20,7 @@ app:
     ExtruderTempSubtitle: "Extruder temperature for this filament, in °C."
     FilamentForLane: "Filament for {name}"
     FilamentId: "Orca Filament ID"
-    FilamentIdSubtitle: "The OrcaSlicer filament preset ID for this filament, for example
-      OFDSrzZ8."
+    FilamentIdSubtitle: "The OrcaSlicer filament preset ID for this filament, for example OFDSrzZ8."
     FilamentName: "Filament Name"
     FilamentNameSubtitle: "The name of this filament, for example PolyTerra PLA."
     Functions: "Functions"
