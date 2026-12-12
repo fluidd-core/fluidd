@@ -121,6 +121,7 @@ export const actions = {
    * Reset our store
    */
   async reset({ commit }) {
+    clearTimeout(retryTimeout)
     commit('setReset')
   },
 
@@ -161,6 +162,10 @@ export const actions = {
     const prev = state.status
     consola.debug(`Socket status: ${prev} → ${next}`)
     commit('setStatus', next)
+
+    if (next !== 'ready' && next !== 'identifying') {
+      clearTimeout(retryTimeout)
+    }
 
     switch (next) {
       case 'connecting':
@@ -314,7 +319,11 @@ export const actions = {
       )
       clearTimeout(retryTimeout)
       retryTimeout = setTimeout(() => {
-        SocketActions.serverInfo()
+        if (state.status === 'ready' || state.status === 'identifying') {
+          SocketActions.serverInfo().catch(error => {
+            consola.debug('Error retrying server info', error)
+          })
+        }
       }, Globals.KLIPPY_RETRY_DELAY)
     }
   },
@@ -361,14 +370,18 @@ export const actions = {
 
     dispatch('extensions/onKlippyStateChanged', undefined, { root: true })
 
-    SocketActions.serverInfo()
+    await SocketActions.serverInfo().catch(error => {
+      consola.debug('Error requesting server info after Klippy disconnect', error)
+    })
   },
 
   /**
    * This is fired when, for example - an estop is emitted.
    */
   async notifyKlippyShutdown() {
-    SocketActions.serverInfo()
+    await SocketActions.serverInfo().catch(error => {
+      consola.debug('Error requesting server info after Klippy shutdown', error)
+    })
   },
 
   async notifyKlippyReady() {
