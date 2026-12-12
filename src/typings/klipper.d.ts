@@ -867,6 +867,8 @@ declare namespace Klipper {
     color_mode?: 'gradient' | 'coaxial' | ''
     weight: number
     filament_name?: string
+    spool_vendor?: string
+    filament_id?: string
     extruder_temp: number | null
     bed_temp?: number | null
     runout_lane: string | null
