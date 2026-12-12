@@ -160,6 +160,14 @@ export default class ToolheadMixin extends Vue {
     this.$typedDispatch('printer/screwsTiltAdjustDialogOpen', value)
   }
 
+  get probeAccuracyDialogOpen(): boolean {
+    return this.$typedState.printer.probeAccuracyDialogOpen
+  }
+
+  set probeAccuracyDialogOpen(value: boolean) {
+    this.$typedDispatch('printer/probeAccuracyDialogOpen', value)
+  }
+
   get forceMoveEnabled(): boolean {
     return this.$typedState.printer.forceMoveEnabled
   }

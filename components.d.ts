@@ -70,6 +70,7 @@ declare module 'vue' {
     Login: typeof import('./src/components/common/Login.vue')['default']
     ManualProbeDialog: typeof import('./src/components/common/ManualProbeDialog.vue')['default']
     PeripheralsDialog: typeof import('./src/components/common/PeripheralsDialog.vue')['default']
+    ProbeAccuracyDialog: typeof import('./src/components/common/ProbeAccuracyDialog.vue')['default']
     PromiseWrapper: typeof import('./src/components/common/PromiseWrapper.vue')['default']
     RegisterServiceWorker: typeof import('./src/components/common/RegisterServiceWorker.vue')['default']
     RolloverLogsDialog: typeof import('./src/components/common/RolloverLogsDialog.vue')['default']

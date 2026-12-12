@@ -930,6 +930,8 @@ app:
         automatically
       show_screws_tilt_adjust_dialog_automatically: Show Screws Tilt Adjust
         dialog automatically
+      show_probe_accuracy_dialog_automatically: Show Probe Accuracy dialog
+        automatically
     timer_options:
       absolute_file_position: Absolute file position
       filament: Filament
@@ -963,6 +965,8 @@ app:
         dialog if running BED_SCREWS_ADJUST tool
       show_screws_tilt_adjust_dialog_automatically: Automatically shows helper
         dialog if running SCREWS_TILT_CALCULATE tool
+      show_probe_accuracy_dialog_automatically: Automatically shows results
+        dialog after running PROBE_ACCURACY tool
       theme_disclaimer: >-
         These themes feature brand names and logos that are the intellectual property
         of their respective owners.<br>
@@ -1039,6 +1043,7 @@ app:
     title:
       bed_screws_adjust: Bed Screws Adjust
       manual_probe: Manual Probe
+      probe_accuracy: Probe Accuracy
       screws_tilt_adjust: Screws Tilt Adjust
     tooltip:
       absolute_positioning: Absolute Positioning
@@ -1054,6 +1059,12 @@ app:
       select_tool: Select tool %{tool}
       tools: Tools
     label:
+      average: Average
+      maximum: Maximum
+      median: Median
+      minimum: Minimum
+      range: Range
+      standard_deviation: Standard deviation
       stats_active_extruder: >-
         <span class="secondary--text">The active extruder configuration is set for</span>
         %{filamentDiameter} mm diameter filament

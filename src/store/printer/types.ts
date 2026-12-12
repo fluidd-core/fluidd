@@ -5,6 +5,7 @@ export interface PrinterState {
   manualProbeDialogOpen: boolean
   bedScrewsAdjustDialogOpen: boolean
   screwsTiltAdjustDialogOpen: boolean
+  probeAccuracyDialogOpen: boolean
   forceMoveEnabled: boolean
   printer: Klipper.PrinterState
 }
