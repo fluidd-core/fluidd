@@ -12,7 +12,31 @@ import type { AppPushNotification } from '../notifications/types'
 import type { RootState } from '../types'
 import type { Peripherals, ServerState } from './types'
 
-let retryTimeout: ReturnType<typeof setTimeout>
+let retryTimeout: ReturnType<typeof setTimeout> | undefined
+
+const scheduleServerInfoRetry = (rootState: RootState) => {
+  clearTimeout(retryTimeout)
+
+  const timeout = setTimeout(async () => {
+    if (rootState.socket.status !== 'ready' && rootState.socket.status !== 'identifying') {
+      if (retryTimeout === timeout) retryTimeout = undefined
+      return
+    }
+
+    try {
+      await SocketActions.serverInfo()
+    } catch (error) {
+      consola.debug('Error retrying server info', error)
+
+      // A newer response or a full reset may have cancelled this retry.
+      if (retryTimeout === timeout) {
+        scheduleServerInfoRetry(rootState)
+      }
+    }
+  }, Globals.KLIPPY_RETRY_DELAY)
+
+  retryTimeout = timeout
+}
 
 export const actions = {
   /**
@@ -20,12 +44,18 @@ export const actions = {
    */
   async reset({ commit }) {
     clearTimeout(retryTimeout)
+    retryTimeout = undefined
     commit('setReset')
   },
 
-  async resetKlippy({ commit }) {
-    clearTimeout(retryTimeout)
+  async resetKlippy({ commit, rootState }) {
     commit('setResetKlippy')
+
+    // Klippy can restart without losing the Moonraker connection.
+    // Keep recovery active even if the restart or immediate refresh fails.
+    if (retryTimeout === undefined) {
+      scheduleServerInfoRetry(rootState)
+    }
   },
 
   /**
@@ -91,6 +121,7 @@ export const actions = {
     const klippyStateChanged = payload.klippy_state !== state.info.klippy_state
 
     clearTimeout(retryTimeout)
+    retryTimeout = undefined
 
     if (payload.klippy_connected) {
       // Klippy can be connected before Moonraker registers its RPC methods.
@@ -124,13 +155,7 @@ export const actions = {
     dispatch('checkMoonrakerMinVersion')
 
     if (payload.klippy_state !== 'ready') {
-      retryTimeout = setTimeout(() => {
-        if (rootState.socket.status === 'ready' || rootState.socket.status === 'identifying') {
-          SocketActions.serverInfo().catch(error => {
-            consola.debug('Error retrying server info', error)
-          })
-        }
-      }, Globals.KLIPPY_RETRY_DELAY)
+      scheduleServerInfoRetry(rootState)
     }
   },
 

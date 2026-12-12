@@ -384,8 +384,14 @@ export const actions = {
     })
   },
 
-  async notifyKlippyReady() {
+  async notifyKlippyReady({ rootState }) {
     consola.debug('Klippy Ready')
+
+    if (rootState.server.info.klippy_state !== 'ready') {
+      await SocketActions.serverInfo().catch(error => {
+        consola.debug('Error requesting server info after Klippy ready', error)
+      })
+    }
   },
 
   async notifyFilelistChanged(

@@ -26,9 +26,13 @@ const createContext = () => {
 
   return {
     state,
-    rootState: { socket: { status: 'ready' } },
+    rootState: { socket: { status: 'ready' }, server: state },
     commit: vi.fn((mutation: string, payload: Moonraker.Server.InfoResponse) => {
       if (mutation === 'setServerInfo') state.info = payload
+      if (mutation === 'setResetKlippy') {
+        state.info.klippy_connected = false
+        state.info.klippy_state = 'disconnected'
+      }
     }),
     dispatch: vi.fn(async () => {}),
     getters: {},
@@ -43,9 +47,16 @@ interface TestedActions {
     payload: Moonraker.Server.InfoResponse
   ): Promise<void>
   reset(context: ReturnType<typeof createContext>): Promise<void>
+  resetKlippy(context: ReturnType<typeof createContext>): Promise<void>
 }
 
 const { actions } = await vi.importActual<{ actions: TestedActions }>('../actions')
+
+const { actions: socketActions } = await vi.importActual<{
+  actions: {
+    notifyKlippyReady(context: ReturnType<typeof createContext>): Promise<void>
+  }
+}>('../../socket/actions')
 
 const info = (klippyState: Moonraker.Server.KlippyState): Moonraker.Server.InfoResponse => ({
   ...createState().info,
@@ -61,7 +72,8 @@ describe('onServerInfo during Klippy restart', () => {
     vi.clearAllMocks()
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    await actions.reset(createContext())
     vi.clearAllTimers()
     vi.useRealTimers()
   })
@@ -134,11 +146,94 @@ describe('onServerInfo during Klippy restart', () => {
     expect(SocketActions.serverInfo).not.toHaveBeenCalled()
   })
 
-  it('handles a connection loss during a retry', async () => {
-    vi.mocked(SocketActions.serverInfo).mockRejectedValueOnce(new Error('Socket disconnected'))
+  it('keeps the pending poll after a Klippy-only reset during startup', async () => {
+    const context = createContext()
 
-    await actions.onServerInfo(createContext(), info('startup'))
+    await actions.onServerInfo(context, info('startup'))
+    await vi.advanceTimersByTimeAsync(retryDelay / 2)
+    await actions.resetKlippy(context)
+    await vi.advanceTimersByTimeAsync(retryDelay / 2)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts a recovery poll when Klippy resets from ready', async () => {
+    const context = createContext()
+
+    await actions.onServerInfo(context, info('ready'))
+    await actions.resetKlippy(context)
     await vi.advanceTimersByTimeAsync(retryDelay)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a rejected recovery request until server info arrives', async () => {
+    const context = createContext()
+
+    vi.mocked(SocketActions.serverInfo).mockRejectedValueOnce(notFound)
+
+    await actions.onServerInfo(context, info('startup'))
+    await actions.resetKlippy(context)
+    await vi.advanceTimersByTimeAsync(retryDelay * 2)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(2)
+
+    await actions.onServerInfo(context, info('ready'))
+    await vi.advanceTimersByTimeAsync(retryDelay)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(2)
+    expect(SocketActions.printerObjectsList).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not rearm recovery after a full reset during a pending request', async () => {
+    const context = createContext()
+    let rejectRequest: (error: Error) => void = () => {}
+
+    vi.mocked(SocketActions.serverInfo).mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectRequest = reject
+        })
+    )
+
+    await actions.onServerInfo(context, info('startup'))
+    await vi.advanceTimersByTimeAsync(retryDelay)
+    await actions.reset(context)
+    rejectRequest(new Error('Socket disconnected'))
+    await vi.advanceTimersByTimeAsync(retryDelay)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(1)
+  })
+
+  it('refreshes server info when Klippy becomes ready after a reset', async () => {
+    const context = createContext()
+
+    await actions.onServerInfo(context, info('ready'))
+    await actions.resetKlippy(context)
+    await socketActions.notifyKlippyReady(context)
+
+    expect(SocketActions.serverInfo).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not refresh server info on an already observed ready state', async () => {
+    const context = createContext()
+
+    await actions.onServerInfo(context, info('ready'))
+    await socketActions.notifyKlippyReady(context)
+
+    expect(SocketActions.serverInfo).not.toHaveBeenCalled()
+  })
+
+  it('handles a connection loss during a retry', async () => {
+    const context = createContext()
+
+    vi.mocked(SocketActions.serverInfo).mockImplementationOnce(async () => {
+      context.rootState.socket.status = 'connecting'
+      throw new Error('Socket disconnected')
+    })
+
+    await actions.onServerInfo(context, info('startup'))
+    await vi.advanceTimersByTimeAsync(retryDelay * 2)
 
     expect(SocketActions.serverInfo).toHaveBeenCalledTimes(1)
   })
