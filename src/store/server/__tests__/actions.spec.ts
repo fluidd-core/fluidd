@@ -191,7 +191,7 @@ describe('onServerInfo during Klippy restart', () => {
 
     vi.mocked(SocketActions.serverInfo).mockImplementationOnce(
       () =>
-        new Promise<void>((_, reject) => {
+        new Promise<void>((_resolve, reject) => {
           rejectRequest = reject
         })
     )
