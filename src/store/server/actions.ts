@@ -6,6 +6,7 @@ import { EventBus } from '@/eventBus'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 import type { AppPushNotification } from '../notifications/types'
 import type { RootState } from '../types'
 import type { Peripherals, ServerState } from './types'
@@ -17,6 +18,7 @@ export const actions = {
    * Reset our store
    */
   async reset({ commit }) {
+    clearTimeout(retryTimeout)
     commit('setReset')
   },
 
@@ -86,10 +88,19 @@ export const actions = {
     clearTimeout(retryTimeout)
 
     if (payload.klippy_connected) {
-      SocketActions.printerInfo()
+      // Klippy can be connected before Moonraker registers its RPC methods. The state
+      // is still `disconnected` right after connecting, and then moves to `startup`.
+      const options = {
+        suppressError:
+          payload.klippy_state === 'disconnected' || payload.klippy_state === 'startup'
+            ? isMoonrakerNotFoundError
+            : undefined
+      }
 
-      if (payload.klippy_state !== state.info.klippy_state) {
-        SocketActions.printerObjectsList()
+      SocketActions.printerInfo(options)
+
+      if (klippyStateChanged) {
+        SocketActions.printerObjectsList(options)
       }
     }
 

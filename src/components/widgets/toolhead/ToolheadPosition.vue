@@ -123,15 +123,15 @@ const axisIndexMap: Record<Axis, number> = {
 
 @Component({})
 export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) {
-  get gcodePosition(): [number, number, number, ...number[]] {
+  get gcodePosition(): Klipper.Coord {
     return this.$typedState.printer.printer.gcode_move.gcode_position
   }
 
-  get toolheadPosition(): [number, number, number, ...number[]] {
+  get toolheadPosition(): Klipper.Coord {
     return this.$typedState.printer.printer.toolhead.position
   }
 
-  get livePosition(): [number, number, number, ...number[]] {
+  get livePosition(): Klipper.Coord {
     return this.$typedState.printer.printer.motion_report?.live_position ?? [0, 0, 0]
   }
 

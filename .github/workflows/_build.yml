@@ -32,12 +32,12 @@ jobs:
 
       - name: Run lint check
         run: |
-          pnpm run lint --no-fix
+          pnpm run lint:check
 
       - name: Run format check
         if: ${{ !cancelled() }}
         run: |
-          pnpm run format --check
+          pnpm run format:check
 
       - name: Run type check
         if: ${{ !cancelled() }}

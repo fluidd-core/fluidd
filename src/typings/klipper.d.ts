@@ -15,6 +15,8 @@ declare namespace Klipper {
   export type AfcUnitKey =
     `${'AFC_BoxTurtle' | 'AFC_NightOwl' | 'AFC_QuattroBox' | 'AFC_HTLF'} ${string}`
 
+  export type Coord = [x: number, y: number, z: number, ...extraAxes: number[]]
+
   type PrinterStateBaseType = {
     // These keys are always available
 
@@ -98,6 +100,8 @@ declare namespace Klipper {
       smart_effector: ProbeState
 
       [key: `probe_eddy_current ${string}`]: ProbeState
+
+      probe_accuracy: ProbeAccuracyState
 
       [key: `pwm_cycle_time ${string}`]: PwmCycleTimeState
 
@@ -204,9 +208,9 @@ declare namespace Klipper {
     extrude_factor: number
     absolute_coordinates: boolean
     absolute_extrude: boolean
-    homing_origin: [number, number, number]
-    position: [number, number, number, ...number[]]
-    gcode_position: [number, number, number, ...number[]]
+    homing_origin: Coord
+    position: Coord
+    gcode_position: Coord
     axis_map?: Record<string, number>
   }
 
@@ -223,13 +227,13 @@ declare namespace Klipper {
 
   export interface ToolheadState {
     homed_axes: string
-    axis_minimum: [number, number, number]
-    axis_maximum: [number, number, number]
+    axis_minimum: Coord
+    axis_maximum: Coord
     print_time: number
     stalls: number
     estimated_print_time: number
     extruder: '' | ExtruderKey
-    position: [number, number, number, ...number[]]
+    position: Coord
     max_velocity: number
     max_accel: number
     max_accel_to_decel?: number | null
@@ -420,7 +424,7 @@ declare namespace Klipper {
   }
 
   export interface MotionReportState {
-    live_position: [number, number, number, ...number[]]
+    live_position: Coord
     live_velocity: number
     live_extruder_velocity: number
     steppers?: (`extruder_stepper ${string}` | `stepper_${string}` | ExtruderKey)[]
@@ -452,7 +456,11 @@ declare namespace Klipper {
     name?: string
     last_query: number
     last_z_result?: number
-    last_probe_position?: [number, number, number]
+    last_probe_position?: Coord
+  }
+
+  export interface ProbeAccuracyState {
+    samples: Coord[]
   }
 
   export interface PwmCycleTimeState {
@@ -583,16 +591,8 @@ declare namespace Klipper {
   }
 
   export interface KalicoToolsCalibrateState {
-    sensor_location: {
-      x: number
-      y: number
-      z: number
-    } | null
-    last_result: {
-      x: number
-      y: number
-      z: number
-    } | null
+    sensor_location: [x: number, y: number, z: number] | null
+    last_result: [x: number, y: number, z: number] | null
     calibration_probe_inactive: boolean
   }
 
@@ -867,6 +867,8 @@ declare namespace Klipper {
     color_mode?: 'gradient' | 'coaxial' | ''
     weight: number
     filament_name?: string
+    spool_vendor?: string
+    filament_id?: string
     extruder_temp: number | null
     bed_temp?: number | null
     runout_lane: string | null

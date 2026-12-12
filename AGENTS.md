@@ -99,8 +99,10 @@ pnpm run prepare        # Install git hooks (runs automatically on `pnpm i`)
 pnpm run dev            # Start development server (port 8080)
 pnpm run build          # Production build
 pnpm run type-check     # TypeScript validation (vue-tsc)
-pnpm run lint           # oxlint (incl. circular imports), then ESLint (Vue templates only)
-pnpm run format         # oxfmt (`--check` in CI)
+pnpm run lint           # oxlint (incl. circular imports), then ESLint (Vue templates only); fixes what it can
+pnpm run lint:check     # Same, report only (used in CI)
+pnpm run format         # oxfmt, rewrites files in place
+pnpm run format:check   # Same, report only (used in CI)
 pnpm run test           # Vitest unit tests
 ```
 

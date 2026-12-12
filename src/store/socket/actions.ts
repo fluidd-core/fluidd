@@ -122,6 +122,7 @@ export const actions = {
    * Reset our store
    */
   async reset({ commit }) {
+    clearTimeout(retryTimeout)
     commit('setReset')
   },
 
@@ -162,6 +163,10 @@ export const actions = {
     const prev = state.status
     consola.debug(`Socket status: ${prev} → ${next}`)
     commit('setStatus', next)
+
+    if (next !== 'ready' && next !== 'identifying') {
+      clearTimeout(retryTimeout)
+    }
 
     switch (next) {
       case 'connecting':
