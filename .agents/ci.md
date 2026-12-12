@@ -6,7 +6,7 @@ Read before touching `.github/` or `tools/bundle-size.mjs`.
   installs pnpm and Node from `devEngines`. `bundle-baseline` uses it too, so its
   `sparse-checkout` lists `.github/actions` alongside `tools` (cone mode checks out root files but
   no other directory)
-- Pipeline: `pnpm i --frozen-lockfile` → `lint --no-fix` → `format --check` → `type-check` →
+- Pipeline: `pnpm i --frozen-lockfile` → `lint:check` → `format:check` → `type-check` →
   `test:unit` → `build`. The three middle checks carry `if: ${{ !cancelled() }}` so one run reports
   all four; `build` and the artifact upload deliberately don't
 - `_build.yml`, `_publish-docker.yml`, `_publish-web.yml` are `workflow_call` workflows, called by

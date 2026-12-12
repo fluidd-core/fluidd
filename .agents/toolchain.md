@@ -20,10 +20,13 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
   by absolute path, so it accepts any path form. lint-staged hides
   unstaged hunks of partially staged files while tasks run — never go back to re-staging whole
   files
-- oxlint's rule set is a port of the old neostandard + typescript-eslint + regexp config, with
-  `categories.correctness: 'off'` so nothing beyond it is enabled. `eslint-plugin-regexp` runs
-  inside oxlint as a `jsPlugins` entry. Both oxc configs are `.ts` and type-checked through
-  `tsconfig.config.json`
+- oxlint enables the `correctness`, `suspicious` and `perf` categories as errors; the explicit
+  `rules` are the rest of the old neostandard + typescript-eslint + regexp config, plus opt-outs.
+  `eslint-plugin-regexp` runs inside oxlint as a `jsPlugins` entry. Both oxc configs are `.ts` and
+  type-checked through `tsconfig.config.json`
+- `lint` and `format` fix files in place; `lint:check` and `format:check` only report, and are what
+  CI runs. Both lint scripts fail on warnings from either linter, as the pre-commit hook does. Don't
+  pass flags to the lint scripts: they only reach ESLint, the last command
 - Specs (`src/**/__tests__/**`) also get oxlint's `vitest` plugin (its `correctness` rules:
   focused/disabled tests, missing or conditional `expect`, un-awaited async assertions).
   `require-mock-type-parameters` is off — typing a `fetch` mock as `typeof fetch` would force
