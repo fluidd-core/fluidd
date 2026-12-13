@@ -214,6 +214,10 @@ export interface AxisConfig {
 export interface DashboardConfig {
   tempPresets: TemperaturePreset[]
   sensorColors: Record<string, string>
+  sensorCharts: {
+    selectedMetrics: string[]
+    hiddenSeries: string[]
+  }
 }
 
 export interface SaveByPath {
