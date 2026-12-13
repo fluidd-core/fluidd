@@ -106,6 +106,7 @@
 import { TinyColor } from '@ctrl/tinycolor'
 import type { EChartsInitOpts, EChartsOption, LineSeriesOption, SetOptionOpts } from 'echarts'
 import { Component, Prop, Vue } from 'vue-property-decorator'
+import { Globals } from '@/globals'
 import { ColorSet } from '@/plugins/colorSet'
 import { chartBufferSource } from '@/util/chart-buffer'
 
@@ -130,7 +131,10 @@ export default class CombinedSensorsCard extends Vue {
   readonly narrow?: boolean
 
   readonly initOptions: EChartsInitOpts = Object.freeze({ renderer: 'canvas' })
-  readonly updateOptions: SetOptionOpts = Object.freeze({ replaceMerge: ['series', 'yAxis'] })
+  readonly updateOptions: SetOptionOpts = Object.freeze({
+    notMerge: false,
+    replaceMerge: ['series', 'yAxis']
+  })
 
   pausedData: Record<string, SeriesData> | null = null
 
@@ -364,7 +368,7 @@ export default class CombinedSensorsCard extends Vue {
     const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
     const compact = this.$vuetify.breakpoint.mobile || this.narrow
     const fontSize = compact ? 13 : 14
-    const retention = this.$typedGetters['charts/getChartRetention']
+    const retention = Globals.CHART_SYSTEM_RETENTION
     const metrics = this.selectedMetrics
     const series = this.series
 
