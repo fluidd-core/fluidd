@@ -8,8 +8,8 @@ allowBuilds:
 catalog:
   dompurify: ^3.5.1
   echarts: ^6.1.0
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2
-  vite: ^8.4.1
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  vite: ^8.4.2
   vue: ^2.7.16
 
 overrides:
@@ -20,7 +20,4 @@ overrides:
   vue: 'catalog:'
   glob@>=9.0.0 <=14.0.1: ^14.0.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
-
-peerDependencyRules:
-  allowedVersions:
-    '@vue/tsconfig>typescript': '*'
+  '@vue/tsconfig>typescript:peer': '*'
