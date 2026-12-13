@@ -172,7 +172,9 @@ export default class MmuSpool extends Mixins(StateMixin, MmuMixin) {
 
   get spoolStatus(): number {
     if (this.gateIndex === this.TOOL_GATE_BYPASS) {
-      if (this.filamentPos === this.FILAMENT_POS_LOADED) return this.GATE_AVAILABLE
+      if (this.gate === this.gateIndex && this.filamentPos === this.FILAMENT_POS_LOADED) {
+        return this.GATE_AVAILABLE
+      }
       return this.GATE_EMPTY
     }
     return this.details.status

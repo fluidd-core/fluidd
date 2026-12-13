@@ -91,12 +91,12 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
     return 'Spool ID: #' + this.details.spoolId
   }
 
-  // Only available with Spoolman...
-
   get vendorText() {
     const spoolmanSpool = this.spoolmanSpool(this.details.spoolId)
-    return spoolmanSpool?.filament?.vendor?.name ?? 'Unknown'
+    return this.details.vendor || spoolmanSpool?.filament?.vendor?.name || 'Unknown'
   }
+
+  // Only available with Spoolman...
 
   get weightText() {
     const spoolmanSpool = this.spoolmanSpool(this.details.spoolId)
