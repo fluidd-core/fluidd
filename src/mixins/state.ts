@@ -168,11 +168,7 @@ RESTORE_GCODE_STATE NAME=_ui_retract`
 
     const result =
       !confirmOnEstop ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_emergency_stop'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$error'
-      }))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_emergency_stop')))
 
     if (result) {
       SocketActions.printerEmergencyStop()
@@ -180,10 +176,7 @@ RESTORE_GCODE_STATE NAME=_ui_retract`
   }
 
   async cancelPrint() {
-    const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_cancel_print'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
-    )
+    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_cancel_print'))
 
     if (result) {
       SocketActions.printerPrintCancel()

@@ -306,9 +306,6 @@ importers:
       vuetify:
         specifier: ^2.7.2
         version: 2.7.2(vue@2.7.16)
-      vuetify-confirm:
-        specifier: ^2.0.6
-        version: 2.0.6(vue@2.7.16)(vuetify@2.7.2(vue@2.7.16))
       vuex:
         specifier: ^3.6.2
         version: 3.6.2(vue@2.7.16)
@@ -4555,12 +4552,6 @@ packages:
     resolution: {integrity: sha512-4gCtFXaAA3zYZdTp5s4Hl2sozuySsgz4jy1EnpBHNfpMa9dK1ZCG7viqBPCwXtmgc8nHqUsAu3G4gtmXkkY3Sw==}
     deprecated: Vue 2 has reached EOL and is no longer actively maintained. See https://v2.vuejs.org/eol/ for more details.
 
-  vuetify-confirm@2.0.6:
-    resolution: {integrity: sha512-WXgcj95kFbTAU0/On28iedSb71VjK0SfB6Q+MZIV/py3tAB3Yuq5PfPtT4lYYNvYHP4v3hmx4YyvdWE00Ea6DQ==}
-    peerDependencies:
-      vue: ^2.7.16
-      vuetify: '*'
-
   vuetify@2.7.2:
     resolution: {integrity: sha512-qr04ww7uzAPQbpk751x4fSdjsJ+zREzjQ/rBlcQGuWS6MIMFMXcXcwvp4+/tnGsULZxPMWfQ0kmZmg5Yc/XzgQ==}
     peerDependencies:
@@ -8606,11 +8597,6 @@ snapshots:
     dependencies:
       '@vue/compiler-sfc': 2.7.16
       csstype: 3.2.4
-
-  vuetify-confirm@2.0.6(vue@2.7.16)(vuetify@2.7.2(vue@2.7.16)):
-    dependencies:
-      vue: 2.7.16
-      vuetify: 2.7.2(vue@2.7.16)
 
   vuetify@2.7.2(vue@2.7.16):
     dependencies:

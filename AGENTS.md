@@ -136,6 +136,11 @@ pnpm run test           # Vitest unit tests
 
 - Cross-component: Vuex store or `EventBus` (`src/eventBus.ts`)
 - Flash messages: `EventBus.$emit(text, { timeout })` — displayed by `FlashMessage` component
+- Confirmations: `await this.$confirm(message)` or `$confirm({ message, title, type, buttons, signal })`
+  (`src/plugins/confirm.ts`) resolves to `true`/`false`, the clicked button's `value` when `buttons`
+  is set, or `undefined` if dismissed, aborted through `signal`, or the button has no `value`. The
+  icon comes from `type` (default `warning`); messages render as plain text. Buttons show in array
+  order, the last one being the primary action
 
 ### Dynamic Imports
 

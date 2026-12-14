@@ -438,9 +438,6 @@ app:
         confirm_service_stop: Möchten Sie den Dienst %{name} wirklich beenden?
         confirm_shutdown_host: Sind Sie sicher? Das Host-System wird 
           heruntergefahren.
-        unsaved_changes: >-
-          Sie haben ungespeicherte Änderungen. Sind Sie sicher, dass Sie den
-          Editor schließen möchten?
         confirm_forcemove_toggle: Sind Sie sicher? Dies kann Schäden am Drucker 
           verursachen.
         confirm_service_start: Sind Sie sicher, dass Sie den %{name}-Dienst 

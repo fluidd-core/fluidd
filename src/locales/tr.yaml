@@ -435,8 +435,6 @@ app:
           %{name} hizmetini durdurmak istediğinizden emin misiniz?
         confirm_power_device_toggle: Emin misiniz? Bu, cihazın gücünü açıp 
           kapatır.
-        unsaved_changes: Kaydedilmemiş değişiklikleriniz var. Bu dosyayı 
-          kapatmak istediğinizden emin misiniz?
         no_file_preview: >-
           Şu anda %{name} önizlenemiyor.
         confirm_remove_camera: Kamerayı %{name} kaldırmak istediğinizden emin 

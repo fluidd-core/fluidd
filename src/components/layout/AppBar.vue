@@ -451,11 +451,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 
     const result =
       !confirmOnPowerDeviceChange ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_power_device_toggle'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$error'
-      }))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_power_device_toggle')))
 
     if (result) {
       switch (type) {

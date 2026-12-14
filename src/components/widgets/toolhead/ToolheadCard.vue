@@ -486,11 +486,7 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
     const result =
       this.forceMoveEnabled ||
       !this.$typedState.config.uiSettings.general.forceMoveToggleWarning ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_forcemove_toggle'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$warning'
-      }))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_forcemove_toggle')))
 
     if (result) {
       this.$typedDispatch('printer/forceMoveEnabled', !this.forceMoveEnabled)

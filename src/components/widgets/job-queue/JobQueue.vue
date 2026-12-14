@@ -179,11 +179,7 @@ export default class JobQueue extends Vue {
   }
 
   async handleRemoveAll() {
-    const result = await this.$confirm(this.$tc('app.job_queue.msg.confirm'), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.job_queue.msg.confirm'))
 
     if (result) {
       SocketActions.serverJobQueueDeleteJobs(['all'])

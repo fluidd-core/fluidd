@@ -111,8 +111,7 @@ export default class MoonrakerDatabaseCard extends Mixins(StateMixin) {
 
   async handleRestoreBackup(filename: string) {
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_restore_backup'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_restore_backup')
     )
 
     if (result) {
@@ -121,11 +120,7 @@ export default class MoonrakerDatabaseCard extends Mixins(StateMixin) {
   }
 
   async handleDeleteBackup(filename: string) {
-    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1))
 
     if (result) {
       SocketActions.serverDatabaseDeleteBackup(filename)
