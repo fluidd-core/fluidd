@@ -179,6 +179,11 @@ export class WebSocketClient {
             consola.debug(`${LOG_PREFIX} Response:`, result)
 
             if (request.dispatch) {
+              // Discard pending updates from before the new subscription.
+              if (request.dispatch === 'printer/onPrinterObjectsSubscribe') {
+                this.cache = null
+              }
+
               this.store.dispatch(request.dispatch, result)
             }
 
@@ -202,17 +207,29 @@ export class WebSocketClient {
           // ...However, status notifications come through thick and fast,
           // so we cache these and send them through every second.
           const [params, eventtime] = socketResponse.params
+          const cputimeEventtime = params.system_stats?.cputime != null ? eventtime : undefined
+
+          // Preserve the timestamp of the CPU sample when coalescing status updates.
+          if (this.cache && params.system_stats?.cputime != null) {
+            this.cache.cputimeEventtime = cputimeEventtime
+          }
 
           if (!this.cache) {
             // First status update since connecting, send it immediately
-            this.store.typedDispatch('socket/notifyStatusUpdate', params)
+            this.store.typedDispatch('socket/notifyStatusUpdate', {
+              status: params,
+              cputimeEventtime
+            })
 
             this.cache = { eventtime, params: {} }
           } else if (eventtime - this.cache.eventtime >= 1) {
             // A second or more has passed, so flush the cache
             mergeWith(this.cache.params, params, mergeCustomizer)
 
-            this.store.typedDispatch('socket/notifyStatusUpdate', this.cache.params)
+            this.store.typedDispatch('socket/notifyStatusUpdate', {
+              status: this.cache.params,
+              cputimeEventtime: this.cache.cputimeEventtime
+            })
 
             this.cache = { eventtime, params: {} }
           } else {
@@ -506,5 +523,6 @@ type SocketResponse = SocketApiResponse | SocketApiErrorResponse | SocketNotific
 
 interface CachedParams {
   eventtime: number // Klipper's eventtime, in seconds
+  cputimeEventtime?: number
   params: Record<string, any>
 }

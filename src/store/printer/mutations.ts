@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import type { MutationTree } from 'vuex'
+import type { CpuSample } from '../charts/klipper-cpu-load'
 import { createState } from './state'
 import type { PrinterState } from './types'
 
@@ -51,6 +52,10 @@ export const mutations = {
     screwsTiltAdjust.error = false
     screwsTiltAdjust.max_deviation = null
     screwsTiltAdjust.results = Object.freeze({})
+  },
+
+  setLastCpuSample(state, payload: CpuSample | null) {
+    state.lastCpuSample = payload
   },
 
   setSocketNotify(state, payload: Partial<Klipper.PrinterState>) {

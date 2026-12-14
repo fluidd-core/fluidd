@@ -11,6 +11,7 @@ export const createState = (): PrinterState => {
     bedScrewsAdjustDialogOpen: false,
     screwsTiltAdjustDialogOpen: false,
     forceMoveEnabled: false,
+    lastCpuSample: null,
     printer: {
       configfile: {
         warnings: [],

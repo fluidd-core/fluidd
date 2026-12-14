@@ -2,6 +2,7 @@ import type { Commit } from 'vuex'
 import { chartBufferLastTime, chartBufferLastValue } from '@/util/chart-buffer'
 import decimalRound from '@/util/decimal-round'
 import getMcusFromConfig from '@/util/get-klipper-mcus-from-config'
+import { updateKlipperCpuLoad } from './charts/klipper-cpu-load'
 import { thermalColumn } from './charts/thermal-columns'
 import type { RootState } from './types'
 
@@ -73,7 +74,8 @@ export const handleMcuStatsChange = (
 export const handleSystemStatsChange = (
   payload: Partial<Klipper.PrinterState>,
   state: RootState,
-  commit: Commit
+  commit: Commit,
+  cputimeEventtime?: number
 ) => {
   if (payload.system_stats != null) {
     // Combine existing with the update.
@@ -105,11 +107,18 @@ export const handleSystemStatsChange = (
       )
     }
 
+    const { sample, load } = updateKlipperCpuLoad(
+      state.printer.lastCpuSample,
+      payload.system_stats.cputime,
+      cputimeEventtime
+    )
+
+    if (sample !== state.printer.lastCpuSample) {
+      commit('printer/setLastCpuSample', sample, { root: true })
+    }
+
     // Add an entry for the cpu time and sysload.
     if (stats.cputime != null && stats.sysload != null) {
-      const cputime = stats.cputime
-      const last_cputime = state.printer.printer.system_stats?.cputime || stats.cputime || 0
-
       // Commit the formatted result to our chart data.
       commit(
         'charts/setChartEntry',
@@ -118,7 +127,7 @@ export const handleSystemStatsChange = (
           time,
           values: {
             load: decimalRound(stats.sysload, 2),
-            cputime_change: decimalRound((cputime - last_cputime) * 100, 2)
+            cputime_change: decimalRound(load, 2)
           }
         },
         { root: true }

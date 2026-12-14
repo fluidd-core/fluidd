@@ -17,7 +17,7 @@ import {
   handleTrinamicDriversChange
 } from '../helpers'
 import type { RootState } from '../types'
-import type { KlippyApp, PrinterState } from './types'
+import type { KlippyApp, PrinterState, StatusUpdate } from './types'
 
 const evalCollectors = async (
   printer: Klipper.PrinterState,
@@ -232,7 +232,8 @@ export const actions = {
 
     // Accept notifications, and commit the first subscribe.
     commit('socket/setAcceptNotifications', true, { root: true })
-    await dispatch('onNotifyStatusUpdate', status)
+    commit('setLastCpuSample', null)
+    await dispatch('onNotifyStatusUpdate', { status })
 
     SocketActions.serverGcodeStore()
     SocketActions.printerGcodeHelp()
@@ -250,7 +251,7 @@ export const actions = {
   /** Automated notify events via socket */
   async onNotifyStatusUpdate(
     { rootState, commit, getters, dispatch, rootGetters },
-    payload: Partial<Klipper.PrinterState>
+    { status: payload, cputimeEventtime }: StatusUpdate
   ) {
     // TODO: We potentially get many updates here.
     // Consider caching the updates and sending them every <interval>.
@@ -266,7 +267,7 @@ export const actions = {
       // compare the before and after.
       handleCurrentFileChange(payload, rootState)
       handlePrintStateChange(payload, rootState, dispatch)
-      handleSystemStatsChange(payload, rootState, commit)
+      handleSystemStatsChange(payload, rootState, commit, cputimeEventtime)
       handleMcuStatsChange(payload, rootState, commit)
       handleTrinamicDriversChange(payload, rootState, dispatch, getters)
 

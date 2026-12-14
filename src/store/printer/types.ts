@@ -1,4 +1,5 @@
 import type { Globals } from '@/globals'
+import type { CpuSample } from '../charts/klipper-cpu-load'
 
 export interface PrinterState {
   info: Moonraker.KlippyApis.Info | null
@@ -7,6 +8,12 @@ export interface PrinterState {
   screwsTiltAdjustDialogOpen: boolean
   forceMoveEnabled: boolean
   printer: Klipper.PrinterState
+  lastCpuSample: CpuSample | null
+}
+
+export interface StatusUpdate {
+  status: Partial<Klipper.PrinterState>
+  cputimeEventtime?: number
 }
 
 export type PrinterStatus =
