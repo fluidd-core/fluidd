@@ -307,7 +307,7 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
       buttons: [
         { text: this.$tc('app.general.btn.cancel') },
         { text: this.$tc('app.general.btn.discard'), value: 'discard', color: 'error' },
-        ...(this.ready ? [{ text: this.$tc('app.general.btn.save'), value: 'save' as const }] : [])
+        { text: this.$tc('app.general.btn.save'), value: 'save' }
       ]
     })
 
