@@ -1045,6 +1045,10 @@ app:
       manual_probe: Manual Probe
       probe_accuracy: Probe Accuracy
       screws_tilt_adjust: Screws Tilt Adjust
+    msg:
+      probe_accuracy_error: Not accurate enough for bed leveling
+      probe_accuracy_success: Good repeatability
+      probe_accuracy_warning: Acceptable repeatability
     tooltip:
       absolute_positioning: Absolute Positioning
       extruder_disabled: extruder disabled, below min_extrude_temp

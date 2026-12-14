@@ -9,6 +9,15 @@
       v-if="stats"
       class="pa-0"
     >
+      <v-alert
+        :type="rangeRating"
+        text
+        dense
+        class="mx-4 mt-4 mb-0"
+      >
+        {{ $t(`app.tool.msg.probe_accuracy_${rangeRating}`) }}
+      </v-alert>
+
       <app-chart
         class="px-4 pt-4"
         :data="chartData"
@@ -18,18 +27,6 @@
 
       <v-simple-table>
         <tbody>
-          <tr>
-            <td>{{ $t('app.tool.label.range') }}</td>
-            <td class="text-right">
-              <v-chip
-                :color="rangeColor"
-                small
-                label
-              >
-                {{ formatValue(stats.range) }}
-              </v-chip>
-            </td>
-          </tr>
           <tr
             v-for="item in items"
             :key="item.key"
@@ -129,7 +126,7 @@ export default class ProbeAccuracyDialog extends Mixins(StateMixin, ToolheadMixi
 
   // Limits from Klipper's documentation: a range of one Z step or up to 0.005 mm is normal,
   // over 0.025 mm is not accurate enough
-  get rangeColor(): string {
+  get rangeRating(): 'success' | 'warning' | 'error' {
     const range = this.stats?.range ?? 0
 
     if (range > 0.025) {
@@ -144,11 +141,12 @@ export default class ProbeAccuracyDialog extends Mixins(StateMixin, ToolheadMixi
       return []
     }
 
-    const { maximum, minimum, average, median, standardDeviation } = this.stats
+    const { maximum, minimum, range, average, median, standardDeviation } = this.stats
 
     return [
       { key: 'maximum', value: maximum },
       { key: 'minimum', value: minimum },
+      { key: 'range', value: range },
       { key: 'average', value: average },
       { key: 'median', value: median },
       { key: 'standard_deviation', value: standardDeviation }
