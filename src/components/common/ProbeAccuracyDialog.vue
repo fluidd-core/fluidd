@@ -45,7 +45,6 @@
         color="primary"
         type="submit"
         :disabled="!klippyReady || printerPrinting || !allHomed"
-        :loading="hasWait($waits.onProbeAccuracy)"
       >
         {{ $t('app.general.btn.retry') }}
       </app-btn>
@@ -261,12 +260,12 @@ export default class ProbeAccuracyDialog extends Mixins(StateMixin, ToolheadMixi
     return value.toFixed(6)
   }
 
-  // Klipper sends no update when the new samples are identical, so the dialog must stay open
   retry() {
     this.sendGcode(
       `PROBE_ACCURACY SAMPLES=${this.samples?.length ?? 10}`,
       this.$waits.onProbeAccuracy
     )
+    this.probeAccuracyDialogOpen = false
   }
 }
 </script>
