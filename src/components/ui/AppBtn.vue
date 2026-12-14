@@ -1,5 +1,6 @@
 <template>
   <v-btn
+    v-intersect="handleIntersect"
     v-bind="$attrs"
     :color="colorToApply"
     :fab="fab"
@@ -46,27 +47,6 @@ export default class AppBtn extends Vue {
   @Prop({ type: Boolean })
   readonly autofocus?: boolean
 
-  mounted() {
-    if (!this.autofocus) {
-      return
-    }
-
-    // Focusing on mount would break v-dialog's focus restoration
-    const observer = new IntersectionObserver(entries => {
-      if (
-        this.autofocus &&
-        this.$el instanceof HTMLElement &&
-        entries.some(entry => entry.isIntersecting)
-      ) {
-        this.$el.focus()
-      }
-    })
-
-    observer.observe(this.$el)
-
-    this.$once('hook:beforeDestroy', () => observer.disconnect())
-  }
-
   get colorToApply() {
     if (this.color != null) {
       return this.color
@@ -92,6 +72,17 @@ export default class AppBtn extends Vue {
     const resolvedColor = new TinyColor(themeColor?.toString() ?? color)
 
     return resolvedColor.isValid && resolvedColor.isLight()
+  }
+
+  // Focusing on mount would break v-dialog's focus restoration
+  handleIntersect(
+    _entries: IntersectionObserverEntry[],
+    _observer: IntersectionObserver,
+    isIntersecting: boolean
+  ) {
+    if (isIntersecting && this.autofocus && this.$el instanceof HTMLElement) {
+      this.$el.focus()
+    }
   }
 }
 </script>

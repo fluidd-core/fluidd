@@ -16,7 +16,7 @@ class IntersectionObserverStub {
     setTimeout(() => this.callback([{ isIntersecting: true }]))
   }
 
-  disconnect() {}
+  unobserve() {}
 }
 
 describe('$confirm', () => {
