@@ -333,6 +333,7 @@ app:
       copy: Copy
       create_zip_archive: Create ZIP Archive
       delete: Delete
+      discard: Discard
       download: Download
       duplicate: Duplicate
       edit: Edit
@@ -349,6 +350,7 @@ app:
       logout: Logout
       more_information: More information
       multiply: Multiply
+      no: 'No'
       open_online_docs: Open Online Docs
       pause: Pause
       power_on_printer: Power On Printer
@@ -398,6 +400,7 @@ app:
       upload_print: Upload & Print
       view: View
       reset_stats: Reset Stats
+      yes: 'Yes'
     error:
       app_setup_link: >-
         Fluidd setup requirements can be found <a target="_blank" href="%{url}">here</a>.
@@ -615,8 +618,8 @@ app:
         confirm_service_stop: Are you sure you want to stop the %{name} service?
         confirm_power_device_toggle: Are you sure? This will toggle the power of
           this device.
-        unsaved_changes: You have unsaved changes. Are you sure you want to
-          close this file?
+        save_unsaved_changes: You have unsaved changes. Do you want to save them
+          before closing?
         no_file_preview: >-
           %{name} cannot currently be previewed.
     table:

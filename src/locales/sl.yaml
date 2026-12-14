@@ -495,8 +495,6 @@ app:
           %{name}?
         confirm_power_device_toggle: Ste prepričani? To dejanje bo ugasnilo 
           napajanje naprave.
-        unsaved_changes: Imate ne shranjene spremembe. Ste prepričani, da želite
-          zapreti to datoteko?
         no_file_preview: >-
           Predogled za %{name} trenutno ni na voljo.
     table:

@@ -417,8 +417,6 @@ app:
         confirm_service_stop: Biztos, hogy leállítod a %{name} szolgáltatást?
         confirm_power_device_toggle: Biztos vagy benne? Ez átkapcsolja az eszköz
           teljesítményét.
-        unsaved_changes: Nem mentett módosításaid vannak. Biztosan bezárod ezt a
-          fájlt?
         no_file_preview: >-
           %{name} jelenleg nem tekinthető meg.
         confirm_remove_user: Biztosan eltávolítod a felhasználót %{username}?

@@ -1014,7 +1014,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
       isFile: true,
       value: this.fileEditorDialogState.filename,
       handler: (filename: string) => {
-        this.handleSaveFileChanges(contents, serviceToRestart, filename)
+        this.handleSaveFileChanges(contents, serviceToRestart, false, filename)
       }
     }
   }
@@ -1022,6 +1022,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
   async handleSaveFileChanges(
     contents: string,
     serviceToRestart?: string,
+    close = false,
     filename: string = this.fileEditorDialogState.filename
   ) {
     const file = new File([contents], filename)
@@ -1041,7 +1042,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     this.fileEditorDialogState.filename = filename
     this.fileEditorDialogState.contents = contents
 
-    if (serviceToRestart) {
+    if (close) {
       this.fileEditorDialogState.open = false
     }
 
@@ -1146,8 +1147,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     const items = Array.isArray(file) ? file : [file]
 
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_delete', items.length),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_delete', items.length)
     )
 
     if (result) {

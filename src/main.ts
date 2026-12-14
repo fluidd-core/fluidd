@@ -15,7 +15,6 @@ import store from './store'
 import { InlineSvgPlugin } from 'vue-inline-svg'
 import VueMeta from 'vue-meta'
 import Vue2TouchEvents from 'vue2-touch-events'
-import VuetifyConfirm from 'vuetify-confirm'
 import vuetify from './plugins/vuetify'
 
 // Init.
@@ -23,6 +22,7 @@ import { appInit } from './init'
 
 // Import plugins
 import { ColorSetPlugin } from './plugins/colorSet'
+import { ConfirmPlugin } from './plugins/confirm'
 import { FiltersPlugin } from './plugins/filters'
 import { SocketPlugin } from './plugins/socketClient'
 
@@ -42,9 +42,7 @@ Vue.component('EChart', () => import('./vue-echarts-chunk'))
 Vue.use(FiltersPlugin)
 Vue.use(VueMeta)
 Vue.use(ColorSetPlugin)
-Vue.use(VuetifyConfirm, {
-  vuetify
-})
+Vue.use(ConfirmPlugin)
 Vue.use(InlineSvgPlugin)
 Vue.use(Vue2TouchEvents)
 

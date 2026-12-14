@@ -77,7 +77,6 @@
     "vue-router": "^3.6.5",
     "vue2-touch-events": "^3.2.3",
     "vuetify": "^2.7.2",
-    "vuetify-confirm": "^2.0.6",
     "vuex": "^3.6.2"
   },
   "devDependencies": {

@@ -59,8 +59,7 @@ export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
 
   async cancelObject(name: string) {
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_exclude_object'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_exclude_object')
     )
 
     if (result) {
