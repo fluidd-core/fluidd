@@ -104,8 +104,7 @@ export default class ConsoleSettings extends Mixins(StateMixin) {
     const result = await this.$confirm(
       this.$t('app.general.simple_form.msg.confirm_remove_console_filter', {
         name: filter.name
-      }).toString(),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      }).toString()
     )
 
     if (result) {

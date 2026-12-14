@@ -181,8 +181,7 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
       (await this.$confirm(
         this.$t(`app.general.simple_form.msg.confirm_service_${action}`, {
           name: service.name
-        })?.toString(),
-        { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+        })?.toString()
       ))
 
     if (result) {
@@ -204,10 +203,7 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
   }
 
   async handleHostReboot() {
-    const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_reboot_host'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
-    )
+    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_reboot_host'))
 
     if (result) {
       this.$emit('click')
@@ -217,8 +213,7 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
 
   async handleHostShutdown() {
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_shutdown_host'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_shutdown_host')
     )
 
     if (result) {
@@ -233,11 +228,7 @@ export default class SystemCommands extends Mixins(StateMixin, ServicesMixin) {
 
     const result =
       !confirmOnPowerDeviceChange ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_power_device_toggle'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$error'
-      }))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_power_device_toggle')))
 
     if (result) {
       const state = device.status === 'on' ? 'off' : 'on'
