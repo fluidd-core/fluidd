@@ -76,6 +76,10 @@ export const actions = {
     commit('setScrewsTiltAdjustDialogOpen', payload)
   },
 
+  async probeAccuracyDialogOpen({ commit }, payload: boolean) {
+    commit('setProbeAccuracyDialogOpen', payload)
+  },
+
   async forceMoveEnabled({ commit }, payload: boolean) {
     commit('setForceMoveEnabled', payload)
   },
@@ -212,6 +216,13 @@ export const actions = {
         error: false,
         max_deviation: null,
         results: {}
+      }
+    }
+
+    if (status.probe_accuracy != null) {
+      status.probe_accuracy = {
+        ...status.probe_accuracy,
+        samples: []
       }
     }
 

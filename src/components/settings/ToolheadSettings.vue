@@ -345,6 +345,19 @@
 
       <v-divider />
 
+      <app-setting
+        :title="$t('app.setting.label.show_probe_accuracy_dialog_automatically')"
+        :sub-title="$t('app.setting.tooltip.show_probe_accuracy_dialog_automatically')"
+      >
+        <v-switch
+          v-model="showProbeAccuracyDialogAutomatically"
+          hide-details
+          class="mt-0 mb-4"
+        />
+      </app-setting>
+
+      <v-divider />
+
       <template v-if="printerSupportsForceMove">
         <app-setting :title="$t('app.setting.label.force_move_toggle_warning')">
           <v-switch
@@ -688,6 +701,18 @@ export default class ToolheadSettings extends Mixins(ToolheadMixin) {
   set showScrewsTiltAdjustDialogAutomatically(value: boolean) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.general.showScrewsTiltAdjustDialogAutomatically',
+      value,
+      server: true
+    })
+  }
+
+  get showProbeAccuracyDialogAutomatically(): boolean {
+    return this.$typedState.config.uiSettings.general.showProbeAccuracyDialogAutomatically
+  }
+
+  set showProbeAccuracyDialogAutomatically(value: boolean) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.general.showProbeAccuracyDialogAutomatically',
       value,
       server: true
     })

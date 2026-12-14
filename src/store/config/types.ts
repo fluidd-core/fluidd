@@ -143,6 +143,7 @@ export interface GeneralConfig {
   showManualProbeDialogAutomatically: boolean
   showBedScrewsAdjustDialogAutomatically: boolean
   showScrewsTiltAdjustDialogAutomatically: boolean
+  showProbeAccuracyDialogAutomatically: boolean
   forceMoveToggleWarning: boolean
   printInProgressLayout: PrintInProgressLayout
   printProgressCalculation: PrintProgressCalculation[]
