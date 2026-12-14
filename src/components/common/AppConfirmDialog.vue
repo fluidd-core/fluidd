@@ -23,10 +23,10 @@
       <app-btn
         v-for="(button, index) in buttonsToShow"
         :key="`button:${button.text}`"
-        ref="buttons"
         :color="button.color || (index === 0 && !isLastButton(index) ? 'warning' : 'primary')"
         :text="!isLastButton(index)"
         type="button"
+        :autofocus="open && isLastButton(index)"
         @click="close(button.value)"
       >
         {{ button.text }}
@@ -36,7 +36,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Ref, Vue } from 'vue-property-decorator'
+import { Component, Prop, Vue } from 'vue-property-decorator'
 
 export type ConfirmType = 'info' | 'success' | 'warning' | 'error'
 
@@ -61,9 +61,6 @@ export default class AppConfirmDialog extends Vue {
   @Prop({ type: Array })
   readonly buttons?: ConfirmButton<string | boolean>[]
 
-  @Ref('buttons')
-  readonly buttonRefs?: Vue[]
-
   open = true
 
   get buttonsToShow(): ConfirmButton<string | boolean>[] {
@@ -73,17 +70,6 @@ export default class AppConfirmDialog extends Vue {
         { text: this.$tc('app.general.btn.yes'), value: true }
       ]
     )
-  }
-
-  mounted() {
-    // Let v-dialog take the focus first, so it can restore it to the previous element on close
-    setTimeout(() => {
-      const element = this.buttonRefs?.[this.buttonsToShow.length - 1]?.$el
-
-      if (element instanceof HTMLElement) {
-        element.focus()
-      }
-    })
   }
 
   isLastButton(index: number) {

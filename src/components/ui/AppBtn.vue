@@ -43,6 +43,30 @@ export default class AppBtn extends Vue {
   @Prop({ type: Boolean })
   plain?: boolean
 
+  @Prop({ type: Boolean })
+  readonly autofocus?: boolean
+
+  mounted() {
+    if (!this.autofocus) {
+      return
+    }
+
+    // Focusing on mount would break v-dialog's focus restoration
+    const observer = new IntersectionObserver(entries => {
+      if (
+        this.autofocus &&
+        this.$el instanceof HTMLElement &&
+        entries.some(entry => entry.isIntersecting)
+      ) {
+        this.$el.focus()
+      }
+    })
+
+    observer.observe(this.$el)
+
+    this.$once('hook:beforeDestroy', () => observer.disconnect())
+  }
+
   get colorToApply() {
     if (this.color != null) {
       return this.color

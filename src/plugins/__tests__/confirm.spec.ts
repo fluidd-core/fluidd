@@ -8,6 +8,17 @@ import vuetify from '../vuetify'
 
 Vue.use(ConfirmPlugin)
 
+// Not implemented by jsdom
+class IntersectionObserverStub {
+  constructor(private readonly callback: (entries: { isIntersecting: boolean }[]) => void) {}
+
+  observe() {
+    setTimeout(() => this.callback([{ isIntersecting: true }]))
+  }
+
+  disconnect() {}
+}
+
 describe('$confirm', () => {
   let root: Vue
 
@@ -23,6 +34,7 @@ describe('$confirm', () => {
 
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.stubGlobal('IntersectionObserver', IntersectionObserverStub)
 
     document.body.innerHTML = '<div data-app="true"><div id="root"></div></div>'
 
@@ -31,6 +43,7 @@ describe('$confirm', () => {
 
   afterEach(() => {
     root.$destroy()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
@@ -143,6 +156,17 @@ describe('$confirm', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(document.activeElement?.textContent?.trim()).toBe('Yes')
+  })
+
+  it('does not focus a button when aborted right after opening', async () => {
+    const abortController = new AbortController()
+
+    const result = root.$confirm({ message: 'message', signal: abortController.signal })
+    abortController.abort()
+    await result
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(document.activeElement).toBe(document.body)
   })
 
   it('removes the dialog after it closes', async () => {
