@@ -4,22 +4,20 @@ import AppConfirmDialog, {
   type ConfirmType
 } from '@/components/common/AppConfirmDialog.vue'
 
-export interface ConfirmOptions {
+export interface ConfirmOptions<T extends string | boolean = boolean> {
   message: string
   title?: string
   type?: ConfirmType
+  buttons?: ConfirmButton<T>[]
   signal?: AbortSignal
 }
 
 /**
- * Both forms resolve to `undefined` when the dialog is dismissed.
+ * Resolves to `undefined` when the dialog is dismissed.
  */
-export interface ConfirmFunction {
-  <T extends string>(
-    options: ConfirmOptions & { buttons: ConfirmButton<T>[] }
-  ): Promise<T | undefined>
-  (messageOrOptions: string | ConfirmOptions): Promise<boolean | undefined>
-}
+export type ConfirmFunction = <T extends string | boolean = boolean>(
+  messageOrOptions: string | ConfirmOptions<T>
+) => Promise<T | undefined>
 
 /** Long enough for the v-dialog close transition to finish. */
 const DESTROY_DELAY = 500
@@ -28,11 +26,10 @@ export const ConfirmPlugin = {
   install(Vue: typeof _Vue) {
     Vue.prototype.$confirm = function (
       this: _Vue,
-      messageOrOptions: string | (ConfirmOptions & { buttons?: ConfirmButton[] })
+      messageOrOptions: string | ConfirmOptions<string | boolean>
     ) {
-      const options =
+      const { signal, ...propsData } =
         typeof messageOrOptions === 'string' ? { message: messageOrOptions } : messageOrOptions
-      const { signal, ...propsData }: ConfirmOptions & { buttons?: ConfirmButton[] } = options
 
       if (signal?.aborted) {
         return Promise.resolve(undefined)

@@ -1042,7 +1042,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     this.fileEditorDialogState.filename = filename
     this.fileEditorDialogState.contents = contents
 
-    if (serviceToRestart || close) {
+    if (close) {
       this.fileEditorDialogState.open = false
     }
 

@@ -59,7 +59,7 @@ export default class AppConfirmDialog extends Vue {
   readonly type!: ConfirmType
 
   @Prop({ type: Array })
-  readonly buttons?: ConfirmButton[]
+  readonly buttons?: ConfirmButton<string | boolean>[]
 
   @Ref('buttons')
   readonly buttonRefs?: Vue[]

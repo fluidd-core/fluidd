@@ -333,12 +333,12 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
         close = false
       } = typeof options === 'boolean' ? { restart: options } : options
 
-      if (restart && this.canSaveAndRestart) {
-        this.$emit('save', this.updatedContent, this.configMap?.service, close)
-      } else if (saveAs) {
+      if (saveAs) {
         this.$emit('save-as', this.updatedContent)
       } else {
-        this.$emit('save', this.updatedContent, undefined, close)
+        const service = restart && this.canSaveAndRestart ? this.configMap?.service : undefined
+
+        this.$emit('save', this.updatedContent, service, close || !!service)
       }
     }
   }
