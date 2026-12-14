@@ -45,6 +45,7 @@
         color="primary"
         type="submit"
         :disabled="!klippyReady || printerPrinting || !allHomed"
+        :loading="hasWait($waits.onProbeAccuracy)"
       >
         {{ $t('app.general.btn.retry') }}
       </app-btn>
