@@ -17,3 +17,7 @@ Read before adding a spec that needs a DOM, `location`, `fetch`, or typed-array 
 - Stub `fetch` with `vi.stubGlobal('fetch', …)` and restore with `vi.unstubAllGlobals()` in
   `afterEach` (see `parseGcode.spec.ts` for a `ReadableStream` body)
 - `Float32Array` reads are inexact — use `toBeCloseTo` or exactly-representable fixtures
+- `vitest.config.ts` merges `vite.config.ts`, so every Vite plugin runs under Vitest. Guard
+  dev-only plugins with `!process.env.VITEST`: `checker()` spawned vue-tsc, oxlint and ESLint on
+  every run (cold runs timed out), and `Components()`'s `dts` rewrote `components.d.ts` with most
+  entries missing

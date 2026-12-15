@@ -35,7 +35,8 @@ advanced options (custom repositories, pinned branches, etc.), see the
 ## Recovery
 
 If an update fails and a component shows an **INVALID** status, Fluidd
-provides a recovery button — click it to attempt automatic repair. If
+provides a recovery button — click it to attempt automatic repair. Like the
+update buttons, it is unavailable while printing or refreshing. If
 recovery does not resolve the issue, you can update the component manually
 via SSH (see [Manual Updates](#manual-updates) below) or reach out on
 [Discord](https://discord.gg/GZ3D5tqfcF).
