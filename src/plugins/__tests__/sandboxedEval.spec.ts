@@ -1,6 +1,10 @@
 /**
  * @vitest-environment jsdom
  */
+// warm the transform cache for loadPlugin
+import '../sandboxedEval'
+import '@/workers/sandboxedEval'
+
 type WorkerScope = Parameters<typeof import('@/workers/sandboxedEval').sandboxedEvalWorkerMain>[0]
 type WorkerPort = Parameters<NonNullable<WorkerScope['onmessage']>>[0]['data']
 
