@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import Vuetify from 'vuetify/lib'
-import { Ripple } from 'vuetify/lib/directives'
+import { Intersect, Ripple } from 'vuetify/lib/directives'
 import colors from 'vuetify/lib/util/colors'
 import type { VuetifyLocale } from 'vuetify/types/services/lang'
 import { Icons } from '@/globals'
@@ -35,7 +35,7 @@ const locales: Record<string, () => Promise<{ default: VuetifyLocale }>> = {
 }
 
 Vue.use(Vuetify, {
-  directives: { Ripple }
+  directives: { Intersect, Ripple }
 })
 
 const vuetify = new Vuetify({

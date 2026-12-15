@@ -8,7 +8,8 @@ Read before using `v-safe-html`, rendering user/macro/Moonraker text, or touchin
   `pre-wrap` doesn't reveal template whitespace. Not `v-text` (lint rejects it on components).
   Not `v-safe-html`: it parses HTML, so `<none>` vanishes and an unterminated `<min` eats the rest
 - Plain-text renderers: `AppNamedSwitch`/`Select`/`Slider`/`TextField`, `StatusLabel`,
-  `CollapsableCard`'s `subTitle`. Put markup in their `label` slot instead (see `OutputFan`)
+  `CollapsableCard`'s `subTitle`. Put markup in their `label` slot instead (see `OutputFan`).
+  `$confirm` titles, messages and buttons are plain text too, with no slot for markup
 - HTML renderers (their locale strings carry markup): `AppInlineHelp` tooltips, `AppDragOverlay`
   messages, `ExtruderStats` strings
 - Store raw newlines, never `<br>`; plain-text locale strings use real newlines

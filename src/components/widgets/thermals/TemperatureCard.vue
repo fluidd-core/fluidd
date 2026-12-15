@@ -248,10 +248,9 @@ export default class TemperatureCard extends Mixins(StateMixin, BrowserMixin) {
   async handleApplyOff() {
     const result =
       !this.printerBusy ||
-      (await this.$confirm(this.$tc('app.general.label.heaters_busy'), {
+      (await this.$confirm({
         title: this.$tc('app.general.simple_form.msg.confirm'),
-        color: 'card-heading',
-        icon: '$error'
+        message: this.$tc('app.general.label.heaters_busy')
       }))
 
     if (result) {

@@ -70,17 +70,13 @@ export default class FilesMixin extends Vue {
 
     const result =
       sizeInMB < 100 ||
-      (await this.$confirm(
-        this.$t('app.gcode.msg.confirm', {
+      (await this.$confirm({
+        title: this.$tc('app.general.title.gcode_preview'),
+        message: this.$t('app.gcode.msg.confirm', {
           filename: file.filename,
           size: this.$filters.getReadableFileSizeString(file.size)
-        }).toString(),
-        {
-          title: this.$tc('app.general.title.gcode_preview'),
-          color: 'card-heading',
-          icon: '$error'
-        }
-      ))
+        }).toString()
+      }))
 
     if (result) {
       const path = file.path ? `gcodes/${file.path}` : 'gcodes'

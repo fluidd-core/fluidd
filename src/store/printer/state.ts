@@ -10,6 +10,7 @@ export const createState = (): PrinterState => {
     manualProbeDialogOpen: false,
     bedScrewsAdjustDialogOpen: false,
     screwsTiltAdjustDialogOpen: false,
+    probeAccuracyDialogOpen: false,
     forceMoveEnabled: false,
     printer: {
       configfile: {

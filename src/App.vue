@@ -89,6 +89,7 @@
         <manual-probe-dialog />
         <bed-screws-adjust-dialog />
         <screws-tilt-adjust-dialog />
+        <probe-accuracy-dialog />
         <mmu-edit-ttg-map-dialog />
         <afc-print-start-dialog />
       </template>

@@ -320,7 +320,6 @@ app:
         confirm_service_restart: '你確定要重啟 %{name} 服務嗎?'
         confirm_service_stop: '你確定要停止 %{name} 服務嗎?'
         confirm_power_device_toggle: 確認繼續？這會切換設備開關狀態。
-        unsaved_changes: 這會丟失未保存的更改！是否確認？
         no_file_preview: '現在無法預覽%{name} 。'
     table:
       header:

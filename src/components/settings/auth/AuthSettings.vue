@@ -126,8 +126,7 @@ export default class AuthSettings extends Vue {
     const result = await this.$confirm(
       this.$t('app.general.simple_form.msg.confirm_remove_user', {
         username: user.username
-      }).toString(),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      }).toString()
     )
 
     if (result) {

@@ -59,6 +59,8 @@ export const actions = {
    * Reset our store
    */
   async reset({ commit }) {
+    diagnoseSocketFailureAbortController?.abort()
+
     commit('setReset')
   },
 

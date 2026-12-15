@@ -64,6 +64,7 @@ export const createState = (): ConfigState => {
         showManualProbeDialogAutomatically: true,
         showBedScrewsAdjustDialogAutomatically: true,
         showScrewsTiltAdjustDialogAutomatically: true,
+        showProbeAccuracyDialogAutomatically: true,
         forceMoveToggleWarning: true,
         printInProgressLayout: 'default',
         printProgressCalculation: ['file'],

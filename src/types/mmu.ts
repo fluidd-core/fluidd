@@ -3,6 +3,7 @@ export interface MmuGateDetails {
   status: number
   filamentName: string
   material: string
+  vendor: string
   color: string
   temperature: number
   spoolId: number | null

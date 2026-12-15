@@ -415,7 +415,6 @@ app:
         confirm_service_stop: '%{name} サービスを停止してよろしいですか？'
         confirm_shutdown_host: よろしいですか？ホストシステムをシャットダウンします。
         no_file_preview: '%{name} は現在プレビューできません。'
-        unsaved_changes: 未保存の変更があります。本当にこのファイルを閉じますか？
         confirm_restore_backup: このバックアップを復元しますか？この操作が完了すると、Moonraker はすぐに再起動します。
     table:
       header:

@@ -85,18 +85,13 @@ export default class FileSystemUploadDialog extends Mixins(StateMixin) {
 
   handleCancelUpload(file: FileUpload) {
     if (!file.complete) {
-      // Hasn't started uploading...
-      if (file.loaded === 0) {
-        this.$typedDispatch('files/updateFileUpload', {
-          uid: file.uid,
-          cancelled: true
-        })
-      }
+      // Not set while the file is still queued
+      file.abortController?.abort()
 
-      // Started uploading, but not complete.
-      if (file.loaded > 0 && file.loaded < file.size) {
-        file.abortController?.abort()
-      }
+      this.$typedDispatch('files/updateFileUpload', {
+        uid: file.uid,
+        cancelled: true
+      })
     }
   }
 }

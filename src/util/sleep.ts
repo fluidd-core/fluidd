@@ -1,11 +1,12 @@
 import { consola } from 'consola'
+import abortSignalAny from './abort-signal-any'
 
 const sleep = (ms: number, signal?: AbortSignal): Promise<void> => {
   const debug = (message: string, ...args: unknown[]) =>
     consola.debug(`[sleep] ${message}`, ...args)
 
   const timeoutSignal = AbortSignal.timeout(ms)
-  const combinedSignal = AbortSignal.any([timeoutSignal, ...(signal !== undefined ? [signal] : [])])
+  const combinedSignal = abortSignalAny([timeoutSignal, ...(signal !== undefined ? [signal] : [])])
 
   return new Promise<void>((resolve, reject) => {
     const onAbort = () => {

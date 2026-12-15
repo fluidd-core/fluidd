@@ -436,8 +436,6 @@ app:
         confirm_service_stop: Czy na pewno chcesz zatrzymać usługę %{name}?
         confirm_power_device_toggle: Czy na pewno? Spowoduje to przełączenie 
           zasilania tego urządzenia.
-        unsaved_changes: Zmiany nie zostały zapisane. Czy na pewno chcesz 
-          zamknąć ten plik?
         no_file_preview: Nie można obecnie wyświetlić podglądu %{name}.
         confirm_service_restart: Czy na pewno chcesz zrestartować usługę 
           %{name}?

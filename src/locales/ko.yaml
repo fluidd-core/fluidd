@@ -351,7 +351,6 @@ app:
         confirm_reboot_host: 확실합니까? 호스트 시스템이 재부팅됩니다.
         confirm_shutdown_host: 확실합니까? 호스트 시스템이 종료됩니다.
         confirm_exclude_object: 이 개체를 인쇄에서 제외하시겠습니까?
-        unsaved_changes: 저장하지 않은 변경 내용이 있습니다. 이 파일을 닫으시겠습니까?
         confirm_forcemove_toggle: 확실합니까? 프린터가 손상될 수 있습니다.
         confirm_service_stop: '%{name} 서비스를 중지하시겠습니까?'
         confirm_service_start: '%{name} 서비스를 시작하시겠습니까?'
