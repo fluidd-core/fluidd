@@ -471,8 +471,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   get maxFilamentTemperature(): number {
-    const gate = this.editGateMap[this.editGateSelected]?.index ?? this.editGateSelected
-    return this.gateExtruder(gate)?.config?.max_temp ?? 500
+    const extruderName = this.gateExtruderName(this.editGateSelected)
+    return this.$typedState.printer.printer.configfile.settings[extruderName]?.max_temp ?? 500
   }
 
   get temperature(): number {
