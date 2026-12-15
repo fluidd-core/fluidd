@@ -113,6 +113,8 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
     // probe, so Save stays disabled until the new url is verified.
     this.abortController?.abort()
     this.status = 'unverified'
+    this.error = null
+    this.note = null
 
     if (this.valid) this.handleUrlChange(value)
   }
@@ -121,8 +123,6 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
   async handleUrlChange(value: string) {
     if (this.valid) {
       this.status = 'verifying'
-      this.error = null
-      this.note = null
 
       const { apiUrl, socketUrl } = this.$filters.getApiUrls(value)
 
