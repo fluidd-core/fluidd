@@ -2,7 +2,7 @@
   <app-dialog
     v-model="open"
     max-width="320"
-    :save-button-disabled="!verified"
+    :save-button-disabled="status !== 'verified'"
     :valid.sync="valid"
     :title="$t('app.general.title.add_printer')"
     :help-tooltip="$t('app.endpoint.tooltip.endpoint_examples')"
@@ -19,25 +19,25 @@
         :label="$t('app.general.label.api_url')"
         persistent-hint
         :hint="$t('app.endpoint.hint.add_printer')"
-        :loading="verifying"
+        :loading="status === 'verifying'"
         :rules="[$rules.required, customRules.url]"
       >
         <template #append-outer>
           <v-icon
-            v-if="verifying"
+            v-if="status === 'verifying'"
             class="spin"
             color="primary"
           >
             $loading
           </v-icon>
           <v-icon
-            v-if="!verified && !verifying"
+            v-if="status === 'unverified'"
             color="error"
           >
             $cloudAlert
           </v-icon>
           <v-icon
-            v-if="verified && !verifying"
+            v-if="status === 'verified'"
             color="success"
           >
             $cloudCheck
@@ -77,8 +77,7 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
   open?: boolean
 
   valid = true
-  verifying = false
-  verified = false
+  status: 'unverified' | 'verifying' | 'verified' = 'unverified'
   error: string | null = null
   note: string | null = null
 
@@ -109,16 +108,22 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
   @Watch('url')
   onUrlChange(value: string, oldVal: string) {
     if (value === oldVal) return
-    if (this.valid) this.handleUrlChange(value)
+
+    // The previous result belongs to the previous url: drop it, and cancel its
+    // probe, so Save stays disabled until the new url is verified.
+    this.abortController?.abort()
+    this.status = 'unverified'
+    this.error = null
+    this.note = null
+
+    // `valid` lags behind `url` here, so the debounced handler checks it instead.
+    this.handleUrlChange(value)
   }
 
   @Debounce(750)
   async handleUrlChange(value: string) {
     if (this.valid) {
-      this.verified = false
-      this.error = null
-      this.note = null
-      this.verifying = true
+      this.status = 'verifying'
 
       const { apiUrl, socketUrl } = this.$filters.getApiUrls(value)
 
@@ -133,18 +138,22 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
         signal
       })
 
+      // Superseded by a newer url while awaiting; it owns the UI state now.
+      if (signal.aborted) return
+
       if (result.ok) {
-        this.verified = true
-      } else if (result.reason === 'error') {
+        this.status = 'verified'
+        return
+      }
+
+      if (result.reason === 'error') {
         await this.diagnoseError(apiUrl, result.message, signal)
       } else if (result.reason === 'timeout') {
         this.note = this.$t('app.endpoint.error.cant_connect').toString()
       }
 
-      // A newer probe may have superseded this one while awaiting; if so, leave
-      // the spinner for it to own.
       if (!signal.aborted) {
-        this.verifying = false
+        this.status = 'unverified'
       }
     }
   }
@@ -154,6 +163,8 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
       timeout: 3000,
       signal
     })
+
+    if (signal.aborted) return
 
     switch (diagnostic.kind) {
       case 'mixed-content':

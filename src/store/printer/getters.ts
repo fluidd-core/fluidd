@@ -914,12 +914,13 @@ export const getters = {
         const name = config[`screw${index}_name`] ?? ''
         const prettyName = name
           ? Vue.$filters.prettyCase(name)
-          : i18n.t('app.general.label.screw_number', { index: index + 1 }).toString()
+          : i18n.t('app.general.label.screw_number', { index }).toString()
 
         screws.push({
           key,
           name,
           prettyName,
+          hasFineAdjust: config[`screw${index}_fine_adjust`] != null,
           x: coords[0],
           y: coords[1]
         })
@@ -951,7 +952,7 @@ export const getters = {
         const name = config[`${key}_name`] ?? ''
         const prettyName = name
           ? Vue.$filters.prettyCase(name)
-          : i18n.t('app.general.label.screw_number', { index: index + 1 }).toString()
+          : i18n.t('app.general.label.screw_number', { index }).toString()
         const [hours, minutes] = result.adjust.split(':').map(Number)
         const adjustMinutes = hours * 60 + minutes
 

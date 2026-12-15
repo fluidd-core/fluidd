@@ -71,6 +71,8 @@
       <app-btn
         color="primary"
         type="submit"
+        :disabled="!klippyReady || printerPrinting || !allHomed || isManualProbeActive"
+        :loading="hasWait($waits.onBedScrewsCalculate)"
       >
         {{ $t('app.general.btn.retry') }}
       </app-btn>
