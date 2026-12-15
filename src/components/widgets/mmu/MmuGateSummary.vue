@@ -53,7 +53,7 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   }
 
   get title(): string {
-    return [this.showGate ? this.gateText(this.gate) : null, this.vendorText]
+    return [this.showGate ? this.gateText(this.gate) : null, this.details.vendor]
       .filter(v => v !== null)
       .join(' | ')
   }
@@ -89,10 +89,6 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   get spoolIdText(): string | null {
     if (!this.details.spoolId || this.details.spoolId <= 0) return null
     return 'Spool ID: #' + this.details.spoolId
-  }
-
-  get vendorText(): string {
-    return this.details.vendor
   }
 
   // Only available with Spoolman...
