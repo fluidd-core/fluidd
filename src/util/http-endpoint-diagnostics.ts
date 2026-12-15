@@ -1,4 +1,5 @@
 import consola from 'consola'
+import { anySignal } from './abort-signal'
 
 export type HttpDiagnosticResult =
   | { kind: 'mixed-content' }
@@ -33,7 +34,7 @@ const diagnoseHttpEndpoint = async (
 
   const timeoutSignal = timeout !== undefined ? AbortSignal.timeout(timeout) : undefined
 
-  const combinedSignal = AbortSignal.any([timeoutSignal, signal].filter(Boolean))
+  const combinedSignal = anySignal([timeoutSignal, signal].filter(Boolean))
 
   const baseUrl = apiUrl.endsWith('/') ? apiUrl.slice(0, -1) : apiUrl
   const path = probePath.startsWith('/') ? probePath : `/${probePath}`
