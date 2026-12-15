@@ -187,7 +187,7 @@
                     <v-col cols="2" />
                     <v-col cols="4">
                       <v-text-field
-                        v-model="temperature"
+                        v-model="editGateMap[editGateSelected].temperature"
                         type="number"
                         :label="$t('app.mmu.label.temperature')"
                         :disabled="useSpoolman || spoolmanSupport === SPOOLMAN_PULL"
@@ -472,18 +472,9 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
   get maxFilamentTemperature(): number {
     const extruderName = this.gateExtruderName(this.editGateSelected)
-    return this.$typedState.printer.printer.configfile.settings[extruderName]?.max_temp ?? 500
-  }
-
-  get temperature(): number {
-    return this.editGateMap[this.editGateSelected].temperature
-  }
-
-  set temperature(newTemperatureStr: string) {
-    const newTemperature = newTemperatureStr ? parseInt(newTemperatureStr, 10) : -1
-    this.editGateMap[this.editGateSelected].temperature = Number.isNaN(newTemperature)
-      ? -1
-      : newTemperature
+    return Math.floor(
+      this.$typedState.printer.printer.configfile.settings[extruderName]?.max_temp ?? 500
+    )
   }
 
   private temperatureRules() {
@@ -498,12 +489,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   private adjustTemperature() {
-    const temp = this.editGateMap[this.editGateSelected].temperature
-    if (temp < 100) {
-      this.editGateMap[this.editGateSelected].temperature = 100
-    } else if (temp > this.maxFilamentTemperature) {
-      this.editGateMap[this.editGateSelected].temperature = this.maxFilamentTemperature
-    }
+    const gate = this.editGateMap[this.editGateSelected]
+    // The field stores the input text, which Happy Hare can't parse as an integer
+    const temp = Math.floor(parseFloat(String(gate.temperature)))
+    gate.temperature = Number.isNaN(temp)
+      ? 100
+      : Math.min(Math.max(temp, 100), this.maxFilamentTemperature)
   }
 
   get useSpoolman(): boolean {

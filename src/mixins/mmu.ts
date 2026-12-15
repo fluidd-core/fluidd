@@ -97,18 +97,16 @@ export default class MmuMixin extends Vue {
     return -1
   }
 
-  // Happy Hare 4.x: `extruder_name` in `[mmu_unit <name>]`
+  // Happy Hare 4.x: `extruder_name` in `[mmu_unit <name>]`; 3.x: `extruder` in `[mmu]`
   gateExtruderName(gateIndex: number): string {
     const printer = this.$typedState.printer.printer
+    const settings = printer.configfile.settings
     const unitIndex = this.gateUnitIndex(gateIndex)
     const unit =
       unitIndex >= 0 ? printer.mmu_machine?.[`unit_${unitIndex}` as Klipper.MmuUnitKey] : undefined
+    const unitSettings = unit ? settings[`mmu_unit ${unit.name}`.toLowerCase()] : undefined
 
-    if (unit == null) {
-      return printer.toolhead.extruder || 'extruder'
-    }
-
-    return printer.configfile.settings[`mmu_unit ${unit.name}`]?.extruder_name ?? 'extruder'
+    return (unitSettings ? unitSettings.extruder_name : settings.mmu?.extruder) ?? 'extruder'
   }
 
   /*
