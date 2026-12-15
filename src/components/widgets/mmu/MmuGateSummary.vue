@@ -53,7 +53,7 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   }
 
   get title(): string {
-    return [this.showGate ? this.gateText(this.gate) : null, this.details.vendor]
+    return [this.showGate ? this.gateText(this.gate) : null, this.vendorText]
       .filter(v => v !== null)
       .join(' | ')
   }
@@ -89,6 +89,16 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   get spoolIdText(): string | null {
     if (!this.details.spoolId || this.details.spoolId <= 0) return null
     return 'Spool ID: #' + this.details.spoolId
+  }
+
+  // gateMap must not depend on Spoolman (the gate map editor would lose its draft), so the
+  // Spoolman vendor fallback lives here rather than in gateDetails()
+  get vendorText(): string {
+    return (
+      this.details.vendor ||
+      this.spoolmanSpool(this.details.spoolId)?.filament?.vendor?.name ||
+      this.$t('app.mmu.label.unknown').toString()
+    )
   }
 
   // Only available with Spoolman...
