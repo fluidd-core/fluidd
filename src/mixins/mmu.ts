@@ -239,7 +239,7 @@ export default class MmuMixin extends Vue {
 
   gateDetails(gateIndex: number): MmuGateDetails {
     const gd: MmuGateDetails = {
-      index: -1,
+      index: gateIndex,
       status: -1,
       filamentName: this.$t('app.mmu.label.unknown').toString(),
       material: this.$t('app.mmu.label.unknown').toString(),
@@ -252,8 +252,6 @@ export default class MmuMixin extends Vue {
     }
 
     if (gateIndex === this.TOOL_GATE_BYPASS) {
-      gd.index = gateIndex
-
       // While the selector moves to the bypass, `gate` already reports it but `active_filament` still
       // describes the previous gate. `tool` only changes once the bypass is actually selected.
       if (this.gate === gateIndex && this.tool === gateIndex) {
@@ -272,13 +270,9 @@ export default class MmuMixin extends Vue {
         gd.spoolId = spoolId
       }
     } else {
-      gd.index = gateIndex
       gd.status = this.mmuState?.gate_status?.[gateIndex] ?? -1
-      gd.filamentName =
-        this.mmuState?.gate_filament_name?.[gateIndex] ||
-        this.$t('app.mmu.label.unknown').toString()
-      gd.material =
-        this.mmuState?.gate_material?.[gateIndex] || this.$t('app.mmu.label.unknown').toString()
+      gd.filamentName = this.mmuState?.gate_filament_name?.[gateIndex] || gd.filamentName
+      gd.material = this.mmuState?.gate_material?.[gateIndex] || gd.material
       gd.vendor = this.mmuState?.gate_vendor?.[gateIndex] || gd.vendor
       gd.color = this.fromColorString(this.mmuState?.gate_color[gateIndex] ?? '')
       gd.temperature = this.mmuState?.gate_temperature?.[gateIndex] ?? -1
