@@ -643,7 +643,10 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   commit() {
-    if (this.editGateSelected !== -1) this.adjustSpoolId() // Get rid of null possibility
+    if (this.editGateSelected !== -1) {
+      this.adjustSpoolId() // Get rid of null possibility
+      this.adjustTemperature() // Enter submits without blurring the field
+    }
     const mapStr = this.generateMapString(this.editGateMap)
     const cmd = `MMU_GATE_MAP MAP="${mapStr}" QUIET=1`
     this.sendGcode(cmd)
