@@ -3,6 +3,8 @@
     v-model="open"
     :title="$t('app.afc.PrintStartDialog.Title')"
     width="600"
+    :persistent="printStartPending"
+    :disabled="printStartPending"
     @save="handlePrint"
   >
     <!-- Thumbnail preview -->
@@ -41,12 +43,14 @@
       />
     </v-card-text>
 
+    <app-print-start-options v-model="printStartOptions" />
+
     <template #actions>
       <app-btn
         text
         color="primary"
         type="button"
-        :disabled="!currentFile || !usedTools.length"
+        :disabled="printStartPending || !currentFile || !usedTools.length"
         @click="handleAutoMap"
       >
         {{ $t('app.afc.PrintStartDialog.AutoMap') }}
@@ -58,6 +62,7 @@
         text
         color="warning"
         type="button"
+        :disabled="printStartPending"
         @click="open = false"
       >
         {{ $t('app.general.btn.cancel') }}
@@ -65,6 +70,8 @@
       <app-btn
         color="primary"
         type="submit"
+        :loading="printStartPending"
+        :disabled="printStartPending"
       >
         {{ $t('app.general.btn.print') }}
       </app-btn>
@@ -78,6 +85,7 @@ import { SocketActions } from '@/api/socketActions'
 import { EventBus } from '@/eventBus'
 import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import { autoMap, type AutoMapLane, type AutoMapTool } from '@/util/afc-auto-map'
@@ -90,7 +98,12 @@ import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
     AfcPrintStartDialogTool: () => import('./AfcPrintStartDialogTool.vue')
   }
 })
-export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, FilesMixin) {
+export default class AfcPrintStartDialog extends Mixins(
+  StateMixin,
+  AfcMixin,
+  FilesMixin,
+  PrintStartMixin
+) {
   get open(): boolean {
     return this.$typedState.afc.dialog.show
   }
@@ -221,9 +234,9 @@ export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, Fi
     }
   }
 
-  handlePrint() {
+  async handlePrint() {
     if (this.filename) {
-      SocketActions.printerPrintStart(this.filename)
+      if (!(await this.startPrint(this.filename))) return
 
       if (this.$route.name !== 'home') {
         this.$router.push({ name: 'home' })
@@ -234,6 +247,9 @@ export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, Fi
 
   @Watch('open')
   onOpenChange(val: boolean) {
+    if (val) this.loadPrintStartOptions()
+    else this.printStartOptions = []
+
     if (val && this.filename && this.currentFile == null) {
       SocketActions.serverFilesMetadata(this.filename, { suppressError: isMoonrakerNotFoundError })
     }

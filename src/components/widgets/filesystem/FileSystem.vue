@@ -143,6 +143,7 @@ import type { DataTableHeader } from 'vuetify'
 import { SocketActions } from '@/api/socketActions'
 import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
+import PrintStartMixin from '@/mixins/print-start'
 import ServicesMixin from '@/mixins/services'
 import StateMixin from '@/mixins/state'
 import type { KlipperSaveAndRestartAction } from '@/store/config/types'
@@ -189,7 +190,13 @@ import FileSystemToolbar from './FileSystemToolbar.vue'
     FilePreviewDialog
   }
 })
-export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesMixin, AfcMixin) {
+export default class FileSystem extends Mixins(
+  StateMixin,
+  FilesMixin,
+  ServicesMixin,
+  AfcMixin,
+  PrintStartMixin
+) {
   // Can be a list of roots, or a single root.
   @Prop({ type: [String, Array], required: true })
   readonly roots!: string | string[]
@@ -951,7 +958,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
    * Core file handling.
    * ===========================================================================
    */
-  handlePrint(file: AppFile | AppFileWithMeta) {
+  async handlePrint(file: AppFile | AppFileWithMeta) {
     if (this.disabled) return
 
     const filename = file.path ? `${file.path}/${file.filename}` : file.filename
@@ -998,7 +1005,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
       return
     }
 
-    SocketActions.printerPrintStart(filename)
+    if (!(await this.startPrint(filename, true))) return
 
     // If we aren't on the dashboard, push the user back there.
     if (this.$route.name !== 'home') {

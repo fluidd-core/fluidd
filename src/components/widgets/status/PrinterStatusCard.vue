@@ -64,8 +64,8 @@
 
 <script lang="ts">
 import { Component, Mixins, Watch } from 'vue-property-decorator'
-import { SocketActions } from '@/api/socketActions'
 import AfcMixin from '@/mixins/afc'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { TimeEstimates } from '@/store/printer/types'
 import getFilePaths from '@/util/get-file-paths'
@@ -80,7 +80,7 @@ import StatusTab from './StatusTab.vue'
     ReprintTab
   }
 })
-export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin) {
+export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin, PrintStartMixin) {
   tab = 0
 
   // If the user has no history plugin, and there's no print running..
@@ -166,7 +166,7 @@ export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin) {
       return
     }
 
-    SocketActions.printerPrintStart(filename)
+    this.startPrint(filename, true)
   }
 }
 </script>
