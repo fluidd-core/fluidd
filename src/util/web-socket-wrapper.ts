@@ -1,5 +1,5 @@
 import consola from 'consola'
-import { anySignal } from './abort-signal'
+import abortSignalAny from './abort-signal-any'
 
 export type WebSocketCheckResult =
   | { ok: true }
@@ -22,7 +22,7 @@ const webSocketWrapper = (
 
   const timeoutSignal = timeout !== undefined ? AbortSignal.timeout(timeout) : undefined
 
-  const combinedSignal = anySignal([timeoutSignal, signal].filter(Boolean))
+  const combinedSignal = abortSignalAny([timeoutSignal, signal].filter(Boolean))
 
   const getAbortResult = (): WebSocketCheckResult => {
     if (timeoutSignal?.aborted) {
