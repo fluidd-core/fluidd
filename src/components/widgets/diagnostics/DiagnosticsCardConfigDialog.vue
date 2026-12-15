@@ -5,6 +5,7 @@
       config.id !== '' ? $t('app.general.title.edit_chart') : $t('app.general.title.add_chart')
     "
     max-width="800"
+    @save="handleSave"
   >
     <v-card-text>
       <v-stepper
@@ -69,7 +70,7 @@
       </app-btn>
       <app-btn
         color="primary"
-        @click="handleSave"
+        type="submit"
       >
         {{ config.id !== '' ? $t('app.general.btn.save') : $t('app.general.btn.add') }}
       </app-btn>
