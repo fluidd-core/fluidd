@@ -920,6 +920,7 @@ export const getters = {
           key,
           name,
           prettyName,
+          hasFineAdjust: config[`screw${index}_fine_adjust`] != null,
           x: coords[0],
           y: coords[1]
         })
