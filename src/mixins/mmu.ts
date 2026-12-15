@@ -243,6 +243,7 @@ export default class MmuMixin extends Vue {
       status: -1,
       filamentName: this.$t('app.mmu.label.unknown').toString(),
       material: this.$t('app.mmu.label.unknown').toString(),
+      vendor: this.$t('app.mmu.label.unknown').toString(),
       color: this.NO_FILAMENT_COLOR,
       temperature: -1,
       spoolId: -1,
@@ -265,7 +266,7 @@ export default class MmuMixin extends Vue {
         const spoolFilament = this.spoolmanSpool(spoolId)?.filament
         gd.filamentName = filament?.filament_name || spoolFilament?.name || gd.filamentName
         gd.material = filament?.material || spoolFilament?.material || gd.material
-        gd.vendor = filament?.vendor
+        gd.vendor = filament?.vendor || spoolFilament?.vendor?.name || gd.vendor
         gd.color = this.fromColorString(filament?.color || spoolFilament?.color_hex || null)
         gd.temperature = filament?.temperature ?? spoolFilament?.settings_extruder_temp ?? -1
         gd.spoolId = spoolId
@@ -281,6 +282,10 @@ export default class MmuMixin extends Vue {
       gd.color = this.fromColorString(this.mmuState?.gate_color[gateIndex] ?? '')
       gd.temperature = this.mmuState?.gate_temperature?.[gateIndex] ?? -1
       gd.spoolId = this.mmuState?.gate_spool_id?.[gateIndex] ?? -1
+      gd.vendor =
+        this.mmuState?.gate_vendor?.[gateIndex] ||
+        this.spoolmanSpool(gd.spoolId)?.filament?.vendor?.name ||
+        gd.vendor
       gd.speedOverride = this.mmuState?.gate_speed_override?.[gateIndex] ?? 100
       gd.endlessSpoolGroup = this.mmuState?.endless_spool_groups?.[gateIndex] ?? gateIndex
     }
