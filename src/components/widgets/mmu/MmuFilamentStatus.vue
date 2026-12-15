@@ -900,12 +900,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   }
 
   get currentGateColor(): string {
-    const color =
-      this.gate === this.TOOL_GATE_BYPASS
-        ? (this.$typedGetters['spoolman/getActiveSpool']?.filament.color_hex ?? null)
-        : (this.$typedState.printer.printer.mmu?.gate_color[this.gate] ?? '')
-
-    return this.fromColorString(color)
+    return this.gateDetails(this.gate).color
   }
 
   get isGripped(): boolean {
