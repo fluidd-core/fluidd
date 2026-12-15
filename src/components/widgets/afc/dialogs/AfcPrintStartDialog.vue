@@ -39,6 +39,7 @@
         :key="toolIndex"
         :file="currentFile"
         :tool-index="toolIndex"
+        :disabled="printStartPending"
         :class="{ 'border-top': index > 0 }"
       />
     </v-card-text>
@@ -170,6 +171,8 @@ export default class AfcPrintStartDialog extends Mixins(
 
   // Map used tools to loaded lanes with the lowest total cost (see util/afc-auto-map)
   handleAutoMap() {
+    if (this.printStartPending) return
+
     const file = this.currentFile
     if (!file || !this.usedTools.length) return
 

@@ -36,6 +36,11 @@ Cancelling the dialog does not write these variables. The print start macro
 can read them through
 `printer["gcode_macro _VALUE_START_PRINT"].leveling`, for example.
 
+These are shared macro settings, not job-specific parameters. Confirmed
+values remain in Klipper even if the subsequent print start fails. Fluidd
+does not roll them back automatically. Simultaneous print requests from
+different clients can overwrite each other's choices before a print starts.
+
 The macro author is responsible for using these values and, if desired,
 persisting them across Klipper restarts. No changes are made to the sliced
 G-code file. Without the macro, the existing print workflow is unchanged.

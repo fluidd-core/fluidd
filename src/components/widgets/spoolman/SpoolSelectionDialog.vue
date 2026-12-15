@@ -773,14 +773,22 @@ export default class SpoolSelectionDialog extends Mixins(
       }
     }
 
-    await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
+    if (this.printStartPending || !this.open) return
+
+    const spoolId = this.selectedSpoolId ?? undefined
 
     if (this.filename) {
-      if (!(await this.startPrint(this.filename))) return
+      const started = await this.startPrint(this.filename, false, () =>
+        SocketActions.serverSpoolmanPostSpoolId(spoolId)
+      )
+
+      if (!started) return
 
       if (this.$route.name !== 'home') {
         this.$router.push({ name: 'home' })
       }
+    } else {
+      await SocketActions.serverSpoolmanPostSpoolId(spoolId)
     }
 
     this.open = false

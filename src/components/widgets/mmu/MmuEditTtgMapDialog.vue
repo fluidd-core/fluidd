@@ -140,6 +140,7 @@
               color="secondary"
               class="small-font"
               :loading="hasWait($waits.onMmuTtgMap)"
+              :disabled="printStartPending"
               @click="resetTtgMap()"
             >
               {{ $t('app.mmu.label.reset') }}
@@ -288,6 +289,7 @@
 import Vue from 'vue'
 import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
+import { SocketActions } from '@/api/socketActions'
 import MmuGateDialogRow from '@/components/widgets/mmu/MmuGateDialogRow.vue'
 import MmuSpool from '@/components/widgets/mmu/MmuSpool.vue'
 import MmuTtgMap from '@/components/widgets/mmu/MmuTtgMap.vue'
@@ -573,12 +575,16 @@ export default class MmuEditTtgMapDialog extends Mixins(
   // Actions...
 
   async resetTtgMap() {
+    if (this.printStartPending) return
+
     const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1))
 
-    if (result) this.executeResetTtgMap()
+    if (result && this.open && !this.printStartPending) this.executeResetTtgMap()
   }
 
   executeResetTtgMap() {
+    if (this.printStartPending) return
+
     this.initialize()
     this.sendGcode('MMU_TTG_MAP RESET=1')
   }
@@ -601,14 +607,20 @@ export default class MmuEditTtgMapDialog extends Mixins(
 MMU_TTG_MAP MAP="${mapStr}" QUIET=1
 MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 
-    this.sendGcode(gcode)
-
-    // Mimick Fluidd workflow: If called prior to print, start print now
+    // If called prior to print, validate options before committing the tool map.
     if (this.filename) {
-      if (!(await this.startPrint(this.filename))) return
+      const started = await this.startPrint(this.filename, false, () => {
+        this.addConsoleEntry(gcode)
+        return SocketActions.printerGcodeScript(gcode)
+      })
+
+      if (!started) return
+
       if (this.$route.name !== 'home') {
         this.$router.push({ name: 'home' })
       }
+    } else {
+      this.sendGcode(gcode)
     }
     this.close()
   }

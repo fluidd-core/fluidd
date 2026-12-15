@@ -69,7 +69,11 @@ export default class PrintStartMixin extends Vue {
     return ready
   }
 
-  async startPrint(filename: string, showOptionsDialog = false): Promise<boolean> {
+  async startPrint(
+    filename: string,
+    showOptionsDialog = false,
+    prepare?: () => Promise<unknown>
+  ): Promise<boolean> {
     if (this.printStartPending) return false
 
     this.printStartPending = true
@@ -85,9 +89,19 @@ export default class PrintStartMixin extends Vue {
 
       if (!options) return false
 
-      if (options.length) {
-        if (!this.canApplyPrintStartOptions(options, apiUrl)) return false
+      const canStart = () =>
+        (!options.length && !this.currentPrintStartOptions.length) ||
+        this.canApplyPrintStartOptions(options, apiUrl)
 
+      if (!canStart()) return false
+
+      if (prepare) {
+        await prepare()
+
+        if (!canStart()) return false
+      }
+
+      if (options.length) {
         await SocketActions.printerGcodeScript(getPrintStartOptionsGcode(options))
 
         if (!this.canApplyPrintStartOptions(options, apiUrl)) return false
