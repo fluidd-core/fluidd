@@ -6,11 +6,11 @@
     layout-path="dashboard.toolhead-card"
     menu-breakpoint="lg"
   >
-    <template #title>
+    <template #title="{ inLayout }">
       <v-icon left> $printer3dNozzle </v-icon>
       <span class="font-weight-light">{{ $t('app.general.title.tool') }}</span>
 
-      <template v-if="klippyReady && hasExtruder">
+      <template v-if="klippyReady && hasExtruder && !inLayout">
         <v-tooltip
           v-if="extruderDisconnected"
           bottom
