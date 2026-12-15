@@ -187,7 +187,7 @@
                     <v-col cols="2" />
                     <v-col cols="4">
                       <v-text-field
-                        v-model="editGateMap[editGateSelected].temperature"
+                        v-model="temperature"
                         type="number"
                         :label="$t('app.mmu.label.temperature')"
                         :disabled="useSpoolman || spoolmanSupport === SPOOLMAN_PULL"
