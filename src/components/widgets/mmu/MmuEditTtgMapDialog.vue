@@ -557,11 +557,7 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
   // Actions...
 
   async resetTtgMap() {
-    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1))
 
     if (result) this.executeResetTtgMap()
   }

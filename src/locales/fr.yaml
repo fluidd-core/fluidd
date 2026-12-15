@@ -436,8 +436,6 @@ app:
           l'imprimante.
         confirm_power_device_toggle: Êtes-vous sûr ? Cela va basculer l'état de 
           cet appareil.
-        unsaved_changes: Vous avez des modifications non enregistrées. Êtes-vous
-          sûr de vouloir fermer ce fichier ?
         confirm_service_restart: Êtes-vous sûr de vouloir redémarrer le service 
           %{name} ?
         confirm_cancel_print: Êtes-vous sûr de vouloir annuler l'impression en 

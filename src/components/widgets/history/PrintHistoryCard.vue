@@ -59,11 +59,7 @@ export default class PrintHistoryCard extends Vue {
   }
 
   async handleRemoveAll() {
-    const result = await this.$confirm(this.$tc('app.history.msg.confirm_jobs'), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.history.msg.confirm_jobs'))
 
     if (result) {
       SocketActions.serverHistoryDeleteJob('all')

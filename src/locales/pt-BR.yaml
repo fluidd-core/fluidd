@@ -365,8 +365,6 @@ app:
           impressão?
         confirm_power_device_toggle: Tem certeza? Isso alternará a energia deste
           dispositivo.
-        unsaved_changes: Você tem alterações não salvas. Tem certeza de que 
-          deseja fechar este arquivo?
         confirm_remove_camera: Tem certeza que deseja remover a camera %{name}?
         confirm_remove_printer: Tem certeza que deseja remover a impressora 
           %{name}?

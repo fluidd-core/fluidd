@@ -380,7 +380,6 @@ app:
         confirm_service_restart: '你确定要重启 %{name} 服务吗?'
         confirm_service_stop: '你确定要停止 %{name} 服务吗?'
         confirm_power_device_toggle: 这会切换设备开关状态！是否确认？
-        unsaved_changes: 这会丢失未保存的更改！是否确认？
         no_file_preview: '当前无法预览%{name} 。'
         confirm_cancel_print: 确定要取消当前打印吗？
         confirm_remove_camera: 确定移除摄像头 %{name}？

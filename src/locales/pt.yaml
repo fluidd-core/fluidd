@@ -376,8 +376,6 @@ app:
         confirm_power_device_toggle: Tem certeza? Isto alternará a energia deste
           dispositivo.
         confirm_forcemove_toggle: Tem certeza? Isto pode danificar a impressora.
-        unsaved_changes: Tem alterações não gravadas. Tem certeza que deseja 
-          fechar este ficheiro?
         no_file_preview: '%{name} não pode ser visualizado no momento.'
         confirm_emergency_stop: Tem certeza de que deseja parar a impressora em 
           emergência?

@@ -629,11 +629,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   // Actions...
 
   async resetGateMap() {
-    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_gate_map_confirmation', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_gate_map_confirmation', 1))
 
     if (result) this.executeResetGateMap()
   }

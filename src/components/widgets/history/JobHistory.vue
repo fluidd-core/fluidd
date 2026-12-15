@@ -481,11 +481,7 @@ export default class JobHistory extends Mixins(StateMixin, FilesMixin) {
   }
 
   async handleRemoveJob(job: HistoryItem) {
-    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1))
 
     if (result) {
       SocketActions.serverHistoryDeleteJob(job.job_id)
