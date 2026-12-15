@@ -2,6 +2,7 @@ import { TinyColor } from '@ctrl/tinycolor'
 import Vue from 'vue'
 import Component from 'vue-class-component'
 import type { AppFileWithMeta } from '@/store/files/types'
+import type { Extruder, KnownExtruder } from '@/store/printer/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { MmuGateDetails, SlicerToolDetails, MmuUnitDetails } from '@/types'
 
@@ -77,6 +78,29 @@ export default class MmuMixin extends Vue {
       environmentSensors: mmuMachine?.[unitRef]?.environment_sensors,
       filamentHeaters: mmuMachine?.[unitRef]?.filament_heaters
     }
+  }
+
+  // Happy Hare 4.x feeds each unit to its own extruder (`extruder_name` in `[mmu_unit <name>]`).
+  // Falls back to the active extruder when that can't be resolved (e.g. Happy Hare 3.x)
+  gateExtruder(gateIndex: number): Extruder | undefined {
+    const mmuMachine = this.$typedState.printer.printer.mmu_machine
+    const unit = Array.from(
+      { length: this.numUnits },
+      (_, i) => mmuMachine?.[`unit_${i}` as Klipper.MmuUnitKey]
+    ).find(
+      unit =>
+        unit != null && gateIndex >= unit.first_gate && gateIndex < unit.first_gate + unit.num_gates
+    )
+    const extruderName: unknown = unit
+      ? (this.$typedState.printer.printer.configfile.settings[`mmu_unit ${unit.name}`]
+          ?.extruder_name ?? 'extruder')
+      : undefined
+    const extruders: KnownExtruder[] = this.$typedGetters['printer/getExtruders']
+    const extruderKey = extruders.find(extruder => extruder.key === extruderName)?.key
+
+    return extruderKey
+      ? this.$typedGetters['printer/getExtruderByName'](extruderKey)
+      : this.$typedGetters['printer/getActiveExtruder']
   }
 
   /*
