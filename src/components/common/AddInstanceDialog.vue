@@ -116,7 +116,8 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
     this.error = null
     this.note = null
 
-    if (this.valid) this.handleUrlChange(value)
+    // `valid` lags behind `url` here, so the debounced handler checks it instead.
+    this.handleUrlChange(value)
   }
 
   @Debounce(750)
