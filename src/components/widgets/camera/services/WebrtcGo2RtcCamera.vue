@@ -124,6 +124,8 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       // a stop or restart closes `pc`, which rejects any pending call on it
       if (this.pc === pc) {
         consola.error('[WebrtcGo2RtcCamera] failed to create offer', e)
+
+        this.onError()
       }
     }
   }
