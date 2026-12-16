@@ -19,10 +19,8 @@ import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 import type { RTCConfigurationWithSdpSemantics } from '@/types'
 
-type Go2RtcReceivedMessageType = 'webrtc/candidate' | 'webrtc/offer' | 'webrtc/answer' | 'error'
-
 type Go2RtcMessage = {
-  type: Go2RtcReceivedMessageType
+  type: 'webrtc/candidate' | 'webrtc/offer' | 'webrtc/answer' | 'error'
   value?: string
 }
 
@@ -56,7 +54,6 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
       socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
 
       this.ws = markRaw(new WebSocket(socketUrl))
-      this.ws.binaryType = 'arraybuffer'
       this.ws.onopen = this.onWebSocketOpen
       this.ws.onmessage = this.onWebSocketMessage
       this.ws.onclose = this.onWebSocketClose
@@ -133,19 +130,20 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
   async onWebSocketMessage(ev: MessageEvent) {
     const msg = JSON.parse(ev.data) as Go2RtcMessage
+    const pc = this.pc
 
     switch (msg.type) {
       case 'webrtc/candidate':
         try {
-          await this.pc?.addIceCandidate({ candidate: msg.value, sdpMid: '0' })
+          await pc?.addIceCandidate({ candidate: msg.value, sdpMid: '0' })
         } catch (error) {
-          consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.addIceCandidate() error', error)
+          if (this.pc === pc) {
+            consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.addIceCandidate() error', error)
+          }
         }
         break
 
-      case 'webrtc/answer': {
-        const pc = this.pc
-
+      case 'webrtc/answer':
         try {
           await pc?.setRemoteDescription({ type: 'answer', sdp: msg.value })
         } catch (error) {
@@ -156,7 +154,6 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
           }
         }
         break
-      }
 
       case 'error':
         consola.error(`[WebrtcGo2RtcCamera] ${msg.value}`)
