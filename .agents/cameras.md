@@ -21,8 +21,9 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   destroys the items; there is no off-screen pausing
 - A service the browser cannot play overrides `isPlaybackSupported` (default `true`), e.g.
   `typeof RTCPeerConnection !== 'undefined'`, or `!this.isWebKitBrowser` (`BrowserMixin`) for
-  MJPEG Stream. When it is `false` the mixin never calls `startPlayback` / `stopPlayback` and the
-  status is `unsupported`: keep it a cheap, constant browser check, not a probe of the stream
+  MJPEG Stream. When it is `false` the mixin never calls `startPlayback` / `stopPlayback`, runs
+  no animation-frame loop (no `cameraStyle`, no `frame` events) and the status is `unsupported`:
+  keep it a cheap, constant browser check, not a probe of the stream
 - Report state through the mixin, not local fields: `updateStatus`, `updateRawCameraUrl` (only
   services that set it get the "Raw stream" fullscreen action; others fall back to the embedded
   page — set it only to a URL a browser tab can open, never a `ws(s):` one),

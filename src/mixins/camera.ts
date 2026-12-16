@@ -101,6 +101,10 @@ export default class CameraMixin extends Vue {
   }
 
   created() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
     this.animating = true
     this.updateCameraTransformStyle()
   }

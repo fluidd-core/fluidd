@@ -159,8 +159,9 @@ connect:
 Safari, and every browser on iPhone and iPad (all of which use Apple's WebKit
 engine), have long-standing bugs with continuous MJPEG streams:
 
-- **MJPEG Stream** does not load — WebKit cancels the stream as Fluidd
-  fetches it (`Load failed`), so Fluidd shows the camera as unsupported.
+- **MJPEG Stream** does not load — WebKit cancels the stream as it is
+  fetched (`Load failed`), so Fluidd doesn't try it and shows the camera as
+  unsupported.
 - **UV4L-MJPEG Stream** plays, but WebKit keeps the connection open after the
   camera is closed. Each time a camera is shown again another connection is
   left open, until new camera streams — and other requests to the printer —
