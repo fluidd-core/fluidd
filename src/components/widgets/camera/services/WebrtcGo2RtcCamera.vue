@@ -35,7 +35,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
   ws: WebSocket | null = null
   playbackAbortController: AbortController | null = null
 
-  // adapted from https://github.com/AlexxIT/go2rtc/blob/d7cdc8b3b07f6fbff7daae2736377de98444b962/www/video-rtc.js
+  // adapted from https://github.com/AlexxIT/go2rtc/blob/a0a2f820c30aae04e434d82e0c2ce50b43d61498/www/video-rtc.js
 
   loadStream() {
     try {
@@ -72,21 +72,17 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
     const config: RTCConfigurationWithSdpSemantics = {
       bundlePolicy: 'max-bundle',
-      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+      iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }],
       sdpSemantics: 'unified-plan'
     }
 
     const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
     pc.onicecandidate = ev => {
-      if (this.pc !== pc || !ev.candidate) return
+      if (this.pc !== pc) return
 
-      const msg: Go2RtcMessage = {
-        type: 'webrtc/candidate',
-        value: ev.candidate.toJSON().candidate
-      }
-
-      this.ws?.send(JSON.stringify(msg))
+      // an empty candidate signals the end of candidates
+      this.send({ type: 'webrtc/candidate', value: ev.candidate?.candidate ?? '' })
     }
 
     pc.onconnectionstatechange = () => {
@@ -96,10 +92,13 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
         case 'connected': {
           const tracks = pc
             .getTransceivers()
-            .filter(tr => tr.direction === 'recvonly')
+            .filter(tr => tr.currentDirection === 'recvonly')
             .map(tr => tr.receiver.track)
 
           this.cameraVideo.srcObject = new MediaStream(tracks)
+
+          // signaling is done; go2rtc keeps the WebRTC session without the socket
+          this.closeSocket()
 
           break
         }
@@ -123,12 +122,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
         return
       }
 
-      const msg: Go2RtcMessage = {
-        type: 'webrtc/offer',
-        value: offer.sdp
-      }
-
-      this.ws?.send(JSON.stringify(msg))
+      this.send({ type: 'webrtc/offer', value: offer.sdp })
     } catch (e) {
       // a stop or restart closes `pc`, which rejects any pending call on it
       if (this.pc === pc) {
@@ -149,13 +143,20 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
         }
         break
 
-      case 'webrtc/answer':
+      case 'webrtc/answer': {
+        const pc = this.pc
+
         try {
-          this.pc?.setRemoteDescription({ type: 'answer', sdp: msg.value })
+          await pc?.setRemoteDescription({ type: 'answer', sdp: msg.value })
         } catch (error) {
-          consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.setRemoteDescription() error', error)
+          if (this.pc === pc) {
+            consola.error('[WebrtcGo2RtcCamera] failed to set remote description', error)
+
+            this.onError()
+          }
         }
         break
+      }
 
       case 'error':
         consola.error(`[WebrtcGo2RtcCamera] ${msg.value}`)
@@ -164,14 +165,17 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
+  // our own closes detach this handler first, so this close came from the server or network
   onWebSocketClose(ev: CloseEvent) {
-    if (ev.wasClean) {
-      return
-    }
-
-    consola.error('[WebrtcGo2RtcCamera] socket close was not clean', ev)
+    consola.error('[WebrtcGo2RtcCamera] socket closed', ev)
 
     this.onError()
+  }
+
+  send(msg: Go2RtcMessage) {
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(msg))
+    }
   }
 
   onError() {
@@ -211,7 +215,6 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     this.playbackAbortController = null
     this.updateStatus('disconnected')
     this.closeStream()
-    this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }
 }
