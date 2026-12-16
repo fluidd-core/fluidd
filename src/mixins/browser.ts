@@ -1,5 +1,4 @@
 import { Vue, Component } from 'vue-property-decorator'
-import isUserAgentDataMobileSupported from '@/util/is-user-agent-data-mobile-supported'
 
 @Component
 export default class BrowserMixin extends Vue {
@@ -8,8 +7,14 @@ export default class BrowserMixin extends Vue {
   }
 
   get isMobileUserAgent(): boolean {
-    if (isUserAgentDataMobileSupported(navigator)) {
-      return navigator.userAgentData.mobile
+    const { userAgentData } = navigator
+
+    if (
+      userAgentData != null &&
+      'mobile' in userAgentData &&
+      typeof userAgentData.mobile === 'boolean'
+    ) {
+      return userAgentData.mobile
     }
 
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -24,6 +29,10 @@ export default class BrowserMixin extends Vue {
       ) ||
       (navigator.userAgent.includes('Mac') && 'ontouchend' in document)
     )
+  }
+
+  get isWebKitBrowser(): boolean {
+    return navigator.vendor === 'Apple Computer, Inc.'
   }
 
   get isAppleDevice(): boolean {

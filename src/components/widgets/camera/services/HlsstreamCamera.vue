@@ -24,6 +24,13 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return (
+      Hls.isSupported() ||
+      document.createElement('video').canPlayType('application/vnd.apple.mpegurl') !== ''
+    )
+  }
+
   hls: Hls | null = null
   playbackAbortController: AbortController | null = null
 
