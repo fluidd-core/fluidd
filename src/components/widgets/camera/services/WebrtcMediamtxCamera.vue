@@ -346,6 +346,16 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
+  // `URL` keeps a literal `%` in credentials (e.g. `100%pass`), which `decodeURIComponent`
+  // rejects: use those as typed
+  decodeCredential(value: string) {
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+
   // UTF-8 safe, unlike a bare `btoa`, which throws on characters outside Latin-1
   encodeBasicCredentials(username: string, password: string) {
     const bytes = new TextEncoder().encode(`${username}:${password}`)
@@ -367,8 +377,8 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       username || password
         ? {
             Authorization: `Basic ${this.encodeBasicCredentials(
-              decodeURIComponent(username),
-              decodeURIComponent(password)
+              this.decodeCredential(username),
+              this.decodeCredential(password)
             )}`
           }
         : {}
