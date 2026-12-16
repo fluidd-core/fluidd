@@ -41,5 +41,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     stopping clears `src`, which fires `error` of its own
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves
+- `fetch` throws on a URL with `user:pass@` credentials. Only `WebrtcMediamtxCamera` handles them,
+  stripping them from the URL into a Basic `Authorization` header; the stream URL's query (e.g.
+  `?jwt=`) is kept on every WHEP request
 - `jmuxer`'s bundle imports Node's `stream` (Vite externalizes it, with a build warning); it is
   only used by `createStream()`, which must not be called
