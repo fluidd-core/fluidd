@@ -133,7 +133,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       return
     }
 
-    // aborted by `closeStream`, so work from a failed attempt can't touch the retry replacing it
+    // aborted by `closeStream`, isolating this attempt from its retry
     const attemptAbortController = (this.attemptAbortController = new AbortController())
     const signal = abortSignalAny([playbackSignal, attemptAbortController.signal])
 
@@ -172,8 +172,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         }
       }
 
-      // `disconnected` is transient and can recover on its own; `closed` arrives without our
-      // `close()` when the server ends the session (e.g. a DTLS CloseNotify)
+      // `disconnected` can recover; `closed` also means the server ended the session
       pc.onconnectionstatechange = () => {
         if (signal.aborted) {
           return
@@ -222,13 +221,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         return
       }
 
-      // candidates gathered before the answer arrived
       if (this.queuedCandidates.length !== 0) {
         this.sendLocalCandidates(this.queuedCandidates, signal)
         this.queuedCandidates = []
       }
     } catch (err: unknown) {
-      // stopped, or a retry already started: the abort (or the closed `pc`) rejected a pending call
+      // stopped or retried: the abort rejected a pending call
       if (signal.aborted) {
         return
       }
@@ -239,8 +237,6 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  // callers check their attempt's signal first: `closeStream` aborts it, so one failure
-  // schedules a single retry
   onError() {
     this.updateStatus('error')
 
@@ -248,8 +244,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
     this.closeStream()
 
-    // as upstream does: closing the connection ends a healthy session on the server, but one
-    // that failed (e.g. on a rejected PATCH) may still be there
+    // a failed session may still be alive on the server
     if (sessionUrl) {
       fetch(sessionUrl, {
         method: 'DELETE',
@@ -260,7 +255,6 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
-  // closing the connection is enough to end the session on the server
   closeStream() {
     this.attemptAbortController?.abort()
     this.attemptAbortController = null
@@ -279,7 +273,6 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       throw new Error('stream not found')
     }
 
-    // MediaMTX explains a rejected request in a JSON body
     if (res.status === 400) {
       const body: unknown = await res.json().catch(() => undefined)
 
@@ -331,8 +324,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
     // Servers behind a reverse proxy (e.g. spyglass under /webcam/webrtc/) return a
     // root-absolute Location that omits the proxy prefix, so only take the session id
-    // from it and append that to the WHEP url. Newer servers add the request query to it,
-    // which `whepSearch` already carries
+    // from it and append that to the WHEP url
     const location = res.headers.get('location')
     const sessionId = location ? new URL(location, this.whepUrl).pathname.split('/').pop() : ''
 
@@ -346,8 +338,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  // `URL` keeps a literal `%` in credentials (e.g. `100%pass`), which `decodeURIComponent`
-  // rejects: use those as typed
+  // a literal `%` (e.g. `100%pass`) can't be decoded
   decodeCredential(value: string) {
     try {
       return decodeURIComponent(value)
@@ -356,7 +347,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  // UTF-8 safe, unlike a bare `btoa`, which throws on characters outside Latin-1
+  // UTF-8 safe, unlike a bare `btoa`
   encodeBasicCredentials(username: string, password: string) {
     const bytes = new TextEncoder().encode(`${username}:${password}`)
 
@@ -370,7 +361,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       url.pathname += '/'
     }
 
-    // `fetch` refuses URLs with credentials: send them as a header instead
+    // `fetch` refuses URLs with credentials
     const { username, password } = url
 
     this.authHeaders =
@@ -383,10 +374,9 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
           }
         : {}
 
-    // MediaMTX reads auth (e.g. `?jwt=`) from the query, so it goes on every WHEP request
+    // may carry auth, e.g. `?jwt=`
     this.whepSearch = url.search
 
-    // resolving `whep` against it drops the query and hash, but not the credentials
     url.username = ''
     url.password = ''
 
