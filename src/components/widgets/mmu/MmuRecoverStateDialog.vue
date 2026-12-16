@@ -91,7 +91,6 @@ import { Mixins, VModel, Watch } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
-import isKeyOf from '@/util/is-key-of'
 
 @Component({})
 export default class MmuRecoverStateDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
@@ -193,28 +192,11 @@ export default class MmuRecoverStateDialog extends Mixins(BrowserMixin, StateMix
   }
 
   private gateIndexText(gateIndex: number): string {
-    const mmuMachine = this.$typedState.printer.printer?.mmu_machine
+    const unitIndex = this.gateUnitIndex(gateIndex)
 
-    if (mmuMachine != null && mmuMachine.num_units > 1) {
-      for (let i = 0; i < mmuMachine.num_units; i++) {
-        const unitRef = `unit_${i}` as Klipper.MmuUnitKey
-
-        if (isKeyOf(unitRef, mmuMachine)) {
-          const unit = mmuMachine[unitRef]
-
-          if (
-            i > 0 &&
-            unit != null &&
-            gateIndex >= unit.first_gate &&
-            gateIndex < unit.first_gate + unit.num_gates
-          ) {
-            return `${gateIndex} (unit #${i + 1})`
-          }
-        }
-      }
-    }
-
-    return `${gateIndex}`
+    return this.numUnits > 1 && unitIndex > 0
+      ? `${gateIndex} (unit #${unitIndex + 1})`
+      : `${gateIndex}`
   }
 
   get selectedPos(): string {
