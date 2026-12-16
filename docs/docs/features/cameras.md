@@ -45,7 +45,10 @@ Not sure which type to use? Here's a quick guide:
   hardware, not just Raspberry Pi. A good alternative when camera-streamer
   is not available.
 - **WebRTC (MediaMTX)** — similar to go2rtc. Useful if you already run
-  [MediaMTX](https://github.com/bluenviron/mediamtx) for other purposes.
+  [MediaMTX](https://github.com/bluenviron/mediamtx) for other purposes. If
+  MediaMTX requires authentication, put the credentials in the stream URL
+  (`http://user:pass@host:8889/cam/`) or pass a token as a query parameter
+  (`http://host:8889/cam/?jwt=...`).
 - **HLS Stream** — delivers high-resolution video with moderate latency.
   Suitable for high-quality monitoring where a few seconds of delay is
   acceptable.
