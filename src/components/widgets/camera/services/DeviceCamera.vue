@@ -22,6 +22,10 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof navigator.mediaDevices?.getUserMedia === 'function'
+  }
+
   playbackAbortController: AbortController | null = null
 
   async startPlayback() {

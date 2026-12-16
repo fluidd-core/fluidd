@@ -30,6 +30,10 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof RTCPeerConnection !== 'undefined'
+  }
+
   pc: RTCPeerConnection | null = null
   remoteId: string | null = null
   playbackAbortController: AbortController | null = null

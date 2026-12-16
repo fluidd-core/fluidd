@@ -19,6 +19,11 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   them on mount, on `visibilitychange` (stopped while the tab is hidden), on destroy, and on a
   `camera` prop change as **stop then start in the same tick**. Collapsing the dashboard card
   destroys the items; there is no off-screen pausing
+- A service the browser cannot play overrides `isPlaybackSupported` (default `true`), e.g.
+  `typeof RTCPeerConnection !== 'undefined'`, or `!this.isWebKitBrowser` (`BrowserMixin`) for
+  MJPEG Stream. When it is `false` the mixin never calls `startPlayback` / `stopPlayback`, runs
+  no animation-frame loop (no `cameraStyle`, no `frame` events) and the status is `unsupported`:
+  keep it a cheap, constant browser check, not a probe of the stream
 - Report state through the mixin, not local fields: `updateStatus`, `updateRawCameraUrl` (only
   services that set it get the "Raw stream" fullscreen action; others fall back to the embedded
   page — set it only to a URL a browser tab can open, never a `ws(s):` one),
@@ -41,5 +46,9 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     stopping clears `src`, which fires `error` of its own
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves
+- `fetch` throws on a URL with `user:pass@` credentials. Only `WebrtcMediamtxCamera` handles them:
+  it sends `getUrlBasicAuthorization(url)` (`src/util/url-basic-auth.ts`) as the `Authorization`
+  header and clears them from the URL; the stream URL's query (e.g. `?jwt=`) is kept on every
+  WHEP request
 - `jmuxer`'s bundle imports Node's `stream` (Vite externalizes it, with a build warning); it is
   only used by `createStream()`, which must not be called
