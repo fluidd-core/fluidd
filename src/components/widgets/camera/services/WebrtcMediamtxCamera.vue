@@ -19,6 +19,7 @@ import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 import type { RTCConfigurationWithSdpSemantics } from '@/types'
 import abortSignalAny from '@/util/abort-signal-any'
+import getUrlBasicAuthorization from '@/util/url-basic-auth'
 
 type RTCIceServerWithCredentialType = RTCIceServer & {
   credentialType?: 'password'
@@ -207,13 +208,11 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         return
       }
 
-      const { sessionUrl, sdp } = await this.sendOffer(offer.sdp, signal)
+      const sdp = await this.sendOffer(offer.sdp, signal)
 
       if (signal.aborted) {
         return
       }
-
-      this.sessionUrl = sessionUrl
 
       await pc.setRemoteDescription({ type: 'answer', sdp })
 
@@ -332,26 +331,12 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       throw new Error('missing session location')
     }
 
-    return {
-      sessionUrl: `${this.whepUrl}/${sessionId}${this.whepSearch}`,
-      sdp: await res.text()
+    // before reading the answer, so `onError` can still DELETE the session if that fails
+    if (!signal.aborted) {
+      this.sessionUrl = `${this.whepUrl}/${sessionId}${this.whepSearch}`
     }
-  }
 
-  // a literal `%` (e.g. `100%pass`) can't be decoded
-  decodeCredential(value: string) {
-    try {
-      return decodeURIComponent(value)
-    } catch {
-      return value
-    }
-  }
-
-  // UTF-8 safe, unlike a bare `btoa`
-  encodeBasicCredentials(username: string, password: string) {
-    const bytes = new TextEncoder().encode(`${username}:${password}`)
-
-    return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))
+    return res.text()
   }
 
   startPlayback() {
@@ -361,18 +346,9 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       url.pathname += '/'
     }
 
-    // `fetch` refuses URLs with credentials
-    const { username, password } = url
+    const authorization = getUrlBasicAuthorization(url)
 
-    this.authHeaders =
-      username || password
-        ? {
-            Authorization: `Basic ${this.encodeBasicCredentials(
-              this.decodeCredential(username),
-              this.decodeCredential(password)
-            )}`
-          }
-        : {}
+    this.authHeaders = authorization ? { Authorization: authorization } : {}
 
     // may carry auth, e.g. `?jwt=`
     this.whepSearch = url.search
