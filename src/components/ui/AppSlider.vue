@@ -6,19 +6,16 @@
     @pointerdown.native="handlePointerDown"
   >
     <template
-      v-for="(_, name) in $slots"
-      #[name]
+      v-if="$scopedSlots.prepend"
+      #prepend
     >
-      <slot :name="name" />
+      <slot name="prepend" />
     </template>
     <template
-      v-for="scopedName in getScopedOnlySlotNames()"
-      #[scopedName]="data"
+      v-if="$scopedSlots.append"
+      #append
     >
-      <slot
-        :name="scopedName"
-        v-bind="data"
-      />
+      <slot name="append" />
     </template>
   </v-slider>
 </template>
@@ -30,11 +27,6 @@ import { Component, Vue } from 'vue-property-decorator'
   inheritAttrs: false
 })
 export default class AppSlider extends Vue {
-  // VInput reads prepend/append only from $slots
-  getScopedOnlySlotNames() {
-    return Object.keys(this.$scopedSlots).filter(name => !(name in this.$slots))
-  }
-
   // Keep VSlider's mouseup when released outside the window
   handlePointerDown(event: PointerEvent) {
     const target = event.target
