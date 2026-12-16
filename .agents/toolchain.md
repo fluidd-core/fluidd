@@ -38,7 +38,9 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
   Vite's `?worker` imports
 - oxlint **skips `no-unused-vars` in `.vue` files** (the template may use them), so ESLint keeps
   `@typescript-eslint/no-unused-vars` for `.vue` — a disable comment for it there must be an
-  `eslint-disable` one; everything oxlint reports uses `oxlint-disable`
+  `eslint-disable` one; everything oxlint reports uses `oxlint-disable`. For the same reason
+  `no-unused-private-class-members` is off in `.vue` — since 1.98 it also checks TS `private`
+  members, which templates use
 - ESLint turns off every `eslint-plugin-vue` rule of type `layout` — those are formatting, and
   fight oxfmt
 - `.vue` files format with `singleAttributePerLine` and `htmlWhitespaceSensitivity: 'strict'`.
