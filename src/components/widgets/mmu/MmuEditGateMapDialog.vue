@@ -254,7 +254,7 @@
                       </v-subheader>
 
                       <v-card-text class="pb-0 pe-0 pt-1 d-flex align-center">
-                        <v-slider
+                        <app-slider
                           v-model="editGateMap[editGateSelected].speedOverride"
                           :min="10"
                           :max="150"
@@ -266,7 +266,7 @@
                           <template #append>
                             <v-icon @click="incrementSpeed"> $mmuIncrementSpeed </v-icon>
                           </template>
-                        </v-slider>
+                        </app-slider>
                       </v-card-text>
                     </v-col>
                   </v-row>
