@@ -1070,6 +1070,8 @@ app:
       tools: Tools
     label:
       average: Average
+      coarse_adjustment: Coarse adjustment
+      fine_adjustment: Fine adjustment
       maximum: Maximum
       median: Median
       minimum: Minimum
@@ -1456,7 +1458,6 @@ app:
       set_tool: Set to the current tool
       tool_bypass: Tool is set to Bypass!
       warning_prefix: Warning-
-      no_active_spool: No active spool
       no_spool_id: No spool ID
       recover_filament_position: Recover Filament Position
       multi_color: This looks like a Multi Material Single Extruder print using

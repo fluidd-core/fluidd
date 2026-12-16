@@ -2,6 +2,7 @@
   <app-dialog
     v-model="bedScrewsAdjustDialogOpen"
     :title="$t('app.tool.title.bed_screws_adjust')"
+    :sub-title="phase"
     max-width="450"
     @save="sendAccept"
   >
@@ -31,7 +32,7 @@
             :value="
               $t('app.general.label.partial_of_total', {
                 partial: currentScrewIndex + 1,
-                total: totalScrews
+                total: currentScrews.length
               })
             "
           />
@@ -74,6 +75,7 @@
         color="warning"
         text
         type="button"
+        :disabled="!klippyReady || printerPrinting"
         @click="sendAbort"
       >
         {{ $t('app.general.btn.abort') }}
@@ -84,6 +86,7 @@
         color="primary"
         text
         type="button"
+        :disabled="!klippyReady || printerPrinting"
         @click="sendAdjusted"
       >
         {{ $t('app.general.btn.adjusted') }}
@@ -93,6 +96,7 @@
         :loading="hasWait($waits.onBedScrewsAdjust)"
         color="primary"
         type="submit"
+        :disabled="!klippyReady || printerPrinting"
       >
         {{ $t('app.general.btn.accept') }}
       </app-btn>
@@ -104,7 +108,7 @@
 import { Component, Mixins, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-import type { BedScrews } from '@/store/printer/types'
+import type { BedScrews, BedScrewsScrew } from '@/store/printer/types'
 
 @Component({})
 export default class BedScrewsAdjustDialog extends Mixins(StateMixin, ToolheadMixin) {
@@ -112,12 +116,29 @@ export default class BedScrewsAdjustDialog extends Mixins(StateMixin, ToolheadMi
     return this.$typedGetters['printer/getBedScrews']
   }
 
+  // In the fine phase, Klipper only goes through the screws that have a fine adjust position
+  get currentScrews(): BedScrewsScrew[] {
+    const { screws, state } = this.bedScrews
+
+    return state === 'fine' ? screws.filter(screw => screw.hasFineAdjust) : screws
+  }
+
+  get phase(): string | undefined {
+    if (!this.bedScrews.screws.some(screw => screw.hasFineAdjust)) {
+      return undefined
+    }
+
+    return this.bedScrews.state === 'fine'
+      ? this.$tc('app.tool.label.fine_adjustment')
+      : this.$tc('app.tool.label.coarse_adjustment')
+  }
+
   get currentScrewIndex() {
     return this.bedScrews.current_screw ?? 0
   }
 
   get currentScrewName() {
-    return this.bedScrews.screws[this.currentScrewIndex]?.prettyName ?? ''
+    return this.currentScrews[this.currentScrewIndex]?.prettyName ?? ''
   }
 
   get acceptedScrews() {

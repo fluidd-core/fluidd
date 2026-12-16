@@ -64,15 +64,17 @@ editor.
 The built-in [file editor](file-editor.md) has its own set of
 shortcuts:
 
-| Shortcut                                  | Action            |
-| ----------------------------------------- | ----------------- |
-| ++ctrl+s++ / ++cmd+s++                    | Save              |
-| ++ctrl+shift+s++ / ++cmd+shift+s++        | Save As           |
-| ++ctrl+alt+s++ / ++cmd+alt+s++            | Save and Restart  |
-| ++ctrl+shift+e++ / ++cmd+shift+e++        | Emergency Stop    |
-| ++ctrl+g++                                | Go to Line        |
-| ++ctrl+shift+o++ / ++cmd+shift+o++        | Go to Symbol      |
-| ++f1++                                    | Command Palette   |
+| Shortcut                                    | Action              |
+| ------------------------------------------- | ------------------- |
+| ++ctrl+s++ / ++cmd+s++                      | Save                |
+| ++ctrl+shift+s++ / ++cmd+shift+s++          | Save As             |
+| ++ctrl+alt+s++ / ++cmd+alt+s++              | Save and Restart    |
+| ++ctrl+shift+e++ / ++cmd+shift+e++          | Emergency Stop      |
+| ++ctrl+g++                                  | Go to Line          |
+| ++ctrl+shift+o++ / ++cmd+shift+o++          | Go to Symbol        |
+| ++ctrl+k++ ++ctrl+c++ / ++cmd+k++ ++cmd+c++ | Add Line Comment    |
+| ++ctrl+k++ ++ctrl+u++ / ++cmd+k++ ++cmd+u++ | Remove Line Comment |
+| ++f1++                                      | Command Palette     |
 
 ## Console
 

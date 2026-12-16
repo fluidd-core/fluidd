@@ -2,6 +2,7 @@ import { consola } from 'consola'
 import Vue from 'vue'
 import { Component, Emit, Prop, Ref, Watch } from 'vue-property-decorator'
 import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
+import abortSignalAny from '@/util/abort-signal-any'
 import sleep from '@/util/sleep'
 
 @Component
@@ -164,7 +165,7 @@ export default class CameraMixin extends Vue {
     const reconnectAbortController = (this.reconnectAbortController = new AbortController())
 
     try {
-      await sleep(2000, AbortSignal.any([signal, reconnectAbortController.signal]))
+      await sleep(2000, abortSignalAny([signal, reconnectAbortController.signal]))
 
       reload()
     } catch {}
