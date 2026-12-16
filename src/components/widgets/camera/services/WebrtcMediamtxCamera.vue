@@ -36,6 +36,10 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof RTCPeerConnection !== 'undefined'
+  }
+
   // webrtc player methods
   // adapted from https://github.com/bluenviron/mediamtx/blob/main/internal/servers/webrtc/reader.js
 

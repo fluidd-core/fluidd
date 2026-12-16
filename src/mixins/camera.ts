@@ -27,7 +27,10 @@ export default class CameraMixin extends Vue {
 
   @Watch('camera')
   onCamera() {
-    this.stopPlayback()
+    if (this.isPlaybackSupported) {
+      this.stopPlayback()
+    }
+
     this.checkPlayback()
   }
 
@@ -38,6 +41,11 @@ export default class CameraMixin extends Vue {
   }
 
   get autoRaiseFrameEvent() {
+    return true
+  }
+
+  // when `false`, playback never starts and the status is `unsupported`
+  get isPlaybackSupported() {
     return true
   }
 
@@ -105,11 +113,16 @@ export default class CameraMixin extends Vue {
   beforeDestroy() {
     this.animating = false
     document.removeEventListener('visibilitychange', this.checkPlayback)
-    this.stopPlayback()
+
+    if (this.isPlaybackSupported) {
+      this.stopPlayback()
+    }
   }
 
   checkPlayback() {
-    if (!document.hidden) {
+    if (!this.isPlaybackSupported) {
+      this.updateStatus('unsupported')
+    } else if (!document.hidden) {
       this.startPlayback()
     } else {
       this.stopPlayback()
