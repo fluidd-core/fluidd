@@ -174,6 +174,15 @@ pnpm run test           # Vitest unit tests
 - `src/components/ui/` components put a kebab-case class named after the component on their main
   element (`AppInlineChart` → `app-inline-chart`), with BEM `__element` classes for inner parts
   (`app-inline-chart__label`). Their scoped styles target these classes, not Vuetify's
+- Wrappers forward only the slots they need, each explicitly, as in `AppTextField` and
+  `AppSlider`: `<template v-if="$scopedSlots.x" #x><slot name="x" /></template>`. Check
+  `$scopedSlots` (it holds every slot) and never add a binding (`#x="scope"`): Vuetify 2 reads
+  `prepend`, `append`, `label`, `append-outer` and `prepend-inner` from `$slots`, which never
+  holds a slot with a binding, so those slots silently vanish
+- Don't read `$slots`/`$scopedSlots` in a class getter: it becomes a cached computed and slots
+  aren't reactive, so it goes stale. Check in the template (`v-if="$scopedSlots.x"`). When the
+  content is conditional, callers put the `v-if` on the slot's `<template>`, not inside it, so the
+  slot is absent when empty (see `CollapsableCard`'s `collapsed-content`)
 - `<app-icon :loading>` is for standalone icons (list items, menus, cards). Never put it inside a
   button: use the button's own loading state (`<app-btn :loading>`) instead
 - To focus a button when its dialog opens, use `<app-btn autofocus>`, not `.focus()` on mount, which

@@ -15,7 +15,7 @@
         <v-icon
           v-if="icon"
           :small="smallIcon"
-          :class="{ 'mr-1': hasDefaultSlot }"
+          :class="{ 'mr-1': $scopedSlots.default }"
         >
           {{ icon }}
         </v-icon>
@@ -45,9 +45,5 @@ export default class AppBtnToolheadMove extends Vue {
 
   @Prop({ type: Boolean })
   readonly smallIcon?: boolean
-
-  get hasDefaultSlot() {
-    return !!this.$slots.default || !!this.$scopedSlots.default
-  }
 }
 </script>

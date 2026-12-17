@@ -28,7 +28,7 @@
         {{ title }}
       </slot>
       <div
-        v-if="hasSubTitle"
+        v-if="$scopedSlots['sub-title'] || subTitle"
         class="text-body-2 secondary--text"
       >
         <slot name="sub-title">
@@ -73,10 +73,6 @@ export default class AppSetting extends Vue {
 
   get hasClick(): boolean {
     return !!this.$listeners.click
-  }
-
-  get hasSubTitle() {
-    return this.$slots['sub-title'] || this.$scopedSlots['sub-title'] || this.subTitle
   }
 }
 </script>
