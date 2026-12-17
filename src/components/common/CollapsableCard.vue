@@ -1,6 +1,13 @@
 <template>
   <v-card
-    :class="_cardClasses"
+    class="collapsable-card"
+    :class="[
+      cardClasses,
+      {
+        collapsed:
+          (isCollapsed || !$scopedSlots.default || inLayout) && !$scopedSlots['collapsed-content']
+      }
+    ]"
     :rounded="rounded"
     :loading="isLoading"
     :color="color"
@@ -61,6 +68,7 @@
 
     <v-expand-transition>
       <div v-show="isCollapsed && !inLayout">
+        <!-- Callers put v-if on the slot template: its presence drives the collapsed style -->
         <slot name="collapsed-content" />
       </div>
     </v-expand-transition>
@@ -68,11 +76,11 @@
     <v-expand-transition v-if="!lazy">
       <div
         v-if="!isCollapsed && !inLayout"
-        id="card-content"
-        :class="_contentClasses"
+        class="overflow-hidden"
+        :class="contentClasses"
         :style="_contentStyles"
       >
-        <template v-if="subTitle || hasSubTitleSlot">
+        <template v-if="subTitle || $scopedSlots['sub-title']">
           <v-card-subtitle class="py-2">
             <slot name="sub-title">
               <span class="text-pre-wrap">{{ subTitle }}</span>
@@ -89,11 +97,11 @@
     <v-expand-transition v-else>
       <div
         v-show="!isCollapsed && !inLayout"
-        id="card-content"
-        :class="_contentClasses"
+        class="overflow-hidden"
+        :class="contentClasses"
         :style="_contentStyles"
       >
-        <template v-if="subTitle || hasSubTitleSlot">
+        <template v-if="subTitle || $scopedSlots['sub-title']">
           <v-card-subtitle class="py-2">
             <slot name="sub-title">
               <span class="text-pre-wrap">{{ subTitle }}</span>
@@ -196,13 +204,6 @@ export default class CollapsableCard extends Vue {
   readonly height?: number | string
 
   /**
-   * Breakpoint at which to condense the menu buttons to a hamburger.
-   * xs, sm, md, lg, xl.
-   */
-  @Prop({ type: String, default: 'lg' })
-  readonly menuBreakpoint!: string
-
-  /**
    * Define any optional classes for the card itself.
    */
   @Prop({ type: String })
@@ -214,41 +215,6 @@ export default class CollapsableCard extends Vue {
   @Prop({ type: String })
   readonly contentClasses?: string
 
-  /**
-   * Base classes.
-   */
-  baseCardClasses = { 'collapsable-card': true }
-  baseContentClasses = { 'overflow-hidden': true }
-
-  get _cardClasses() {
-    // If user defined, format to an object based on the input.
-    const classes: Record<string, unknown> = {}
-    if (this.cardClasses) {
-      this.cardClasses.split(' ').forEach(s => {
-        classes[s] = true
-      })
-    }
-    return {
-      ...classes,
-      ...this.baseCardClasses,
-      collapsed:
-        (this.isCollapsed || !this.hasDefaultSlot || this.inLayout) && !this.hasCollapsedContentSlot
-    }
-  }
-
-  get _contentClasses() {
-    const classes: Record<string, unknown> = {}
-    if (this.contentClasses) {
-      this.contentClasses.split(' ').forEach(s => {
-        classes[s] = true
-      })
-    }
-    return {
-      ...classes,
-      ...this.baseContentClasses
-    }
-  }
-
   // height can not be applied to the card, otherwise
   // it will not collapse properly.
   // Instead we assign the height to the content area
@@ -259,8 +225,7 @@ export default class CollapsableCard extends Vue {
   }
 
   get _collapsable() {
-    if (!this.collapsable) return false
-    return this.layout ? this.collapsable : false
+    return this.collapsable && !!this.layout
   }
 
   get _layoutPath() {
@@ -284,13 +249,6 @@ export default class CollapsableCard extends Vue {
     if (this._layoutPath) {
       return this.$typedGetters['layout/getConfig'](this._layoutPath.name, this._layoutPath.id)
     }
-  }
-
-  /**
-   * The menu classes associated with the btns not inside a dropdown.
-   */
-  get menuClasses() {
-    return `d-none d-${this.menuBreakpoint}-flex`
   }
 
   get isLoading(): boolean | string {
@@ -342,42 +300,6 @@ export default class CollapsableCard extends Vue {
 
   get inLayout(): boolean {
     return this.$typedState.config.layoutMode && !!this.draggable
-  }
-
-  /**
-   * Main content.
-   */
-  get hasDefaultSlot() {
-    return !!this.$slots.default || !!this.$scopedSlots.default
-  }
-
-  /**
-   * To override the title.
-   */
-  get hasTitleSlot() {
-    return !!this.$slots.title || !!this.$scopedSlots.title
-  }
-
-  /**
-   * To override the sub title.
-   */
-  get hasSubTitleSlot() {
-    return !!this.$slots['sub-title'] || !!this.$scopedSlots['sub-title']
-  }
-
-  /**
-   * To override the collapse button.
-   */
-  get hasCollapseButtonSlot() {
-    return !!this.$slots['collapse-button'] || !!this.$scopedSlots['collapse-button']
-  }
-
-  get hasCollapsedContentSlot() {
-    // no idea if the slot has children, so we assume it does
-    if (this.$scopedSlots['collapse-button']) return true
-
-    // return true if slot is defined and has child elements
-    return !!this.$slots['collapsed-content']?.length
   }
 
   mounted() {

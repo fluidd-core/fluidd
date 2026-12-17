@@ -1,4 +1,4 @@
-<template v-if="hasDefaultSlot">
+<template>
   <!-- not collapsed -->
   <div
     v-if="!collapsed"
@@ -52,9 +52,5 @@ export default class AppBtnCollapseGroup extends Vue {
 
   @Prop({ type: Boolean })
   readonly disabled?: boolean
-
-  get hasDefaultSlot() {
-    return !!this.$slots.default
-  }
 }
 </script>

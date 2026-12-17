@@ -207,9 +207,11 @@
       </v-row>
     </v-card-text>
 
-    <template #collapsed-content>
+    <template
+      v-if="activeSpool"
+      #collapsed-content
+    >
       <v-progress-linear
-        v-if="activeSpool"
         :value="activeSpool.progress"
         :height="6"
         :color="getSpoolColor(activeSpool)"

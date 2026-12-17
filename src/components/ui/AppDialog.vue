@@ -63,7 +63,7 @@
         </v-card-title>
 
         <v-card-subtitle
-          v-if="subTitle || hasSubTitleSlot"
+          v-if="subTitle || $scopedSlots['sub-title']"
           class="card-heading pb-2 secondary--text"
         >
           <slot name="sub-title">
@@ -172,10 +172,6 @@ export default class AppDialog extends Mixins(BrowserMixin) {
 
   @Ref('form')
   readonly form!: VForm
-
-  get hasSubTitleSlot() {
-    return !!this.$slots['sub-title'] || !!this.$scopedSlots['sub-title']
-  }
 
   validate() {
     return this.form.validate()
