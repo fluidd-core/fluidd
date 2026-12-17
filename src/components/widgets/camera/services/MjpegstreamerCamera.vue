@@ -13,6 +13,7 @@
 import { consola } from 'consola'
 import { markRaw } from 'vue'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
+import BrowserMixin from '@/mixins/browser'
 import CameraMixin from '@/mixins/camera'
 
 import type {
@@ -28,9 +29,13 @@ const TIME_SMOOTHING = 0.6
 const WATCHDOG_TIMEOUT = 10000
 
 @Component({})
-export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
+export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixin) {
   @Ref('streamingElement')
   readonly cameraImage!: HTMLImageElement
+
+  get isPlaybackSupported() {
+    return !this.isWebKitBrowser
+  }
 
   startTime = 0
   time = 0

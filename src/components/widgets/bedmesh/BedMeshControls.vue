@@ -241,7 +241,7 @@
 
       <v-row>
         <v-col>
-          <v-slider
+          <app-slider
             v-model="mapScale"
             :label="$t('app.bedmesh.label.scale')"
             :disabled="!meshLoaded"
@@ -253,7 +253,7 @@
             tick-size="4"
           />
 
-          <v-slider
+          <app-slider
             v-model="boxScale"
             :label="$t('app.bedmesh.label.box_scale')"
             :disabled="!meshLoaded"

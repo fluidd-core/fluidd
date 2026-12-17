@@ -24,6 +24,12 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return (
+      'MediaSource' in window || 'ManagedMediaSource' in window || 'WebKitMediaSource' in window
+    )
+  }
+
   jmuxer: JMuxer | null = null
   ws: WebSocket | null = null
   playbackAbortController: AbortController | null = null
