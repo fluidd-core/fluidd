@@ -17,11 +17,18 @@
       @focus="handleFocus"
       @blur="handleBlur"
     >
-      <slot
-        v-for="slot in Object.keys($slots)"
-        :slot="slot"
-        :name="slot"
-      />
+      <template
+        v-if="$scopedSlots.prepend"
+        #prepend
+      >
+        <slot name="prepend" />
+      </template>
+      <template
+        v-if="$scopedSlots['append-outer']"
+        #append-outer
+      >
+        <slot name="append-outer" />
+      </template>
     </v-text-field>
   </v-form>
 </template>

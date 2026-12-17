@@ -4,7 +4,6 @@
     icon="$printer3dNozzle"
     draggable
     layout-path="dashboard.toolhead-card"
-    menu-breakpoint="lg"
   >
     <template #title="{ inLayout }">
       <v-icon left> $printer3dNozzle </v-icon>
