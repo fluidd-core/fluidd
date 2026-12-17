@@ -4,7 +4,8 @@
     :class="[
       cardClasses,
       {
-        collapsed: (isCollapsed || !$scopedSlots.default || inLayout) && !hasCollapsedContentSlot
+        collapsed:
+          (isCollapsed || !$scopedSlots.default || inLayout) && !$scopedSlots['collapsed-content']
       }
     ]"
     :rounded="rounded"
@@ -67,6 +68,7 @@
 
     <v-expand-transition>
       <div v-show="isCollapsed && !inLayout">
+        <!-- Callers put v-if on the slot template: its presence drives the collapsed style -->
         <slot name="collapsed-content" />
       </div>
     </v-expand-transition>
@@ -298,11 +300,6 @@ export default class CollapsableCard extends Vue {
 
   get inLayout(): boolean {
     return this.$typedState.config.layoutMode && !!this.draggable
-  }
-
-  get hasCollapsedContentSlot() {
-    // Rendering the slot tracks its v-if, and empty content returns undefined
-    return !!this.$scopedSlots['collapsed-content']?.({})
   }
 
   mounted() {
