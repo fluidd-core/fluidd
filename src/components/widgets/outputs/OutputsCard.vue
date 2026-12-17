@@ -4,7 +4,6 @@
     icon="$motion"
     draggable
     layout-path="dashboard.outputs-card"
-    menu-breakpoint="lg"
   >
     <outputs />
   </collapsable-card>

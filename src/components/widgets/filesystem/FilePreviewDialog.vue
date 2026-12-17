@@ -129,8 +129,9 @@ export default class FilePreviewDialog extends Mixins(StateMixin) {
   abortController: AbortController | null = null
 
   get calculatedWidth() {
-    const defaultWidth = window.innerWidth * (this.$vuetify.breakpoint.mdAndDown ? 1 : 0.75)
-    return Math.min(window.innerWidth * 0.9, Math.max(this.width ?? defaultWidth, defaultWidth / 2))
+    const { width: viewportWidth, mdAndDown } = this.$vuetify.breakpoint
+    const defaultWidth = viewportWidth * (mdAndDown ? 1 : 0.75)
+    return Math.min(viewportWidth * 0.9, Math.max(this.width ?? defaultWidth, defaultWidth / 2))
   }
 
   get isVideo() {

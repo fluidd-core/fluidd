@@ -35,9 +35,11 @@
       />
     </template>
 
-    <template #collapsed-content>
+    <template
+      v-if="printerPrinting || printerPaused || filename"
+      #collapsed-content
+    >
       <v-progress-linear
-        v-if="printerPrinting || printerPaused || filename"
         :height="6"
         :value="estimates.progress"
         color="primary"
