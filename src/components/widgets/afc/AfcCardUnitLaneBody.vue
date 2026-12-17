@@ -240,7 +240,7 @@ export default class AfcCardUnitLaneBody extends Mixins(StateMixin, AfcMixin) {
         return
       }
 
-      if (dialog.selectedSpoolId !== this.spoolId) {
+      if (!dialog.spoolSelectionOnly && dialog.selectedSpoolId !== this.spoolId) {
         this.sendGcode(`SET_SPOOL_ID LANE=${this.name} SPOOL_ID=${dialog.selectedSpoolId ?? ''}`)
       }
     }
