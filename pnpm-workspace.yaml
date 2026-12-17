@@ -9,7 +9,7 @@ catalog:
   dompurify: ^3.5.1
   echarts: ^6.1.0
   typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
-  vite: ^8.4.2
+  vite: ^8.4.4
   vue: ^2.7.16
 
 overrides:

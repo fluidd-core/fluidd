@@ -45,7 +45,10 @@ Not sure which type to use? Here's a quick guide:
   hardware, not just Raspberry Pi. A good alternative when camera-streamer
   is not available.
 - **WebRTC (MediaMTX)** — similar to go2rtc. Useful if you already run
-  [MediaMTX](https://github.com/bluenviron/mediamtx) for other purposes.
+  [MediaMTX](https://github.com/bluenviron/mediamtx) for other purposes. If
+  MediaMTX requires authentication, put the credentials in the stream URL
+  (`http://user:pass@host:8889/cam/`) or pass a token as a query parameter
+  (`http://host:8889/cam/?jwt=...`).
 - **HLS Stream** — delivers high-resolution video with moderate latency.
   Suitable for high-quality monitoring where a few seconds of delay is
   acceptable.
@@ -137,13 +140,28 @@ when you return.
 If the camera keeps showing an error, check the streamer as described in
 [Camera feed not loading](#camera-feed-not-loading).
 
+### Camera shows "unsupported"
+
+The browser lacks something the camera type needs, so Fluidd does not try to
+connect:
+
+- **WebRTC** types need WebRTC, which some embedded browsers (such as the one
+  in some slicers on Linux) do not provide. Use an MJPEG type instead.
+- **HLS Stream** and **Raw H.264 Stream (jMuxer)** need Media Source
+  Extensions (HLS also plays where the browser supports HLS natively).
+- **MJPEG Stream** does not work in Safari or on iPhone or iPad — see
+  [Safari, iPhone and iPad](#safari-iphone-and-ipad).
+- The browser's own camera, used by the Spoolman QR code scanner, is only
+  available when Fluidd is opened over HTTPS or from `localhost`.
+
 ### Safari, iPhone and iPad
 
 Safari, and every browser on iPhone and iPad (all of which use Apple's WebKit
 engine), have long-standing bugs with continuous MJPEG streams:
 
-- **MJPEG Stream** does not load — WebKit cancels the stream as Fluidd
-  fetches it (`Load failed`), so the camera only shows an error.
+- **MJPEG Stream** does not load — WebKit cancels the stream as it is
+  fetched (`Load failed`), so Fluidd doesn't try it and shows the camera as
+  unsupported.
 - **UV4L-MJPEG Stream** plays, but WebKit keeps the connection open after the
   camera is closed. Each time a camera is shown again another connection is
   left open, until new camera streams — and other requests to the printer —

@@ -18,6 +18,8 @@ import { markRaw } from 'vue'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 import type { RTCConfigurationWithSdpSemantics } from '@/types'
+import abortSignalAny from '@/util/abort-signal-any'
+import getUrlBasicAuthorization from '@/util/url-basic-auth'
 
 type RTCIceServerWithCredentialType = RTCIceServer & {
   credentialType?: 'password'
@@ -34,14 +36,20 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof RTCPeerConnection !== 'undefined'
+  }
+
   // webrtc player methods
-  // adapted from https://github.com/bluenviron/mediamtx/blob/main/internal/servers/webrtc/read_index.html
+  // adapted from https://github.com/bluenviron/mediamtx/blob/main/internal/servers/webrtc/reader.js
 
   whepUrl: string = ''
+  whepSearch: string = ''
+  authHeaders: Record<string, string> = {}
   sessionUrl: string = ''
   pc: RTCPeerConnection | null = null
   playbackAbortController: AbortController | null = null
-  restartTimeout: ReturnType<typeof setTimeout> | null = null
+  attemptAbortController: AbortController | null = null
   offerData: MediamtxOffer | null = null
   queuedCandidates: RTCIceCandidate[] = []
 
@@ -119,20 +127,33 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     return frag
   }
 
-  async loadStream() {
-    const abortControllerSignal = this.playbackAbortController?.signal
+  get whepRequestUrl() {
+    return `${this.whepUrl}${this.whepSearch}`
+  }
 
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
+  async loadStream() {
+    const playbackSignal = this.playbackAbortController?.signal
+
+    if (!playbackSignal || playbackSignal.aborted) {
       return
     }
+
+    // aborted by `closeStream`, isolating this attempt from its retry
+    const attemptAbortController = (this.attemptAbortController = new AbortController())
+    const signal = abortSignalAny([playbackSignal, attemptAbortController.signal])
 
     try {
       this.updateStatus('connecting')
 
-      const res = await fetch(this.whepUrl, {
+      const res = await fetch(this.whepRequestUrl, {
         method: 'OPTIONS',
-        signal: abortControllerSignal
+        headers: this.authHeaders,
+        signal
       })
+
+      if (signal.aborted) {
+        return
+      }
 
       const config: RTCConfigurationWithSdpSemantics = {
         iceServers: this.linkToIceServers(res.headers.get('Link')),
@@ -145,43 +166,41 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       pc.addTransceiver('video', { direction: 'recvonly' })
 
       pc.onicecandidate = evt => {
-        if (this.pc !== pc || this.restartTimeout !== null) {
+        if (signal.aborted || evt.candidate === null) {
           return
         }
 
-        if (evt.candidate !== null) {
-          if (this.sessionUrl === '') {
-            this.queuedCandidates.push(evt.candidate)
-          } else {
-            this.sendLocalCandidates([evt.candidate], abortControllerSignal)
-          }
+        if (this.sessionUrl === '') {
+          this.queuedCandidates.push(evt.candidate)
+        } else {
+          this.sendLocalCandidates([evt.candidate], signal)
         }
       }
 
-      pc.oniceconnectionstatechange = () => {
-        if (this.pc !== pc || this.restartTimeout !== null) {
+      // `disconnected` can recover; `closed` also means the server ended the session
+      pc.onconnectionstatechange = () => {
+        if (signal.aborted) {
           return
         }
 
-        if (pc.iceConnectionState === 'disconnected') {
-          consola.warn('[WebrtcMediamtxCamera] peer connection disconnected')
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          consola.warn(`[WebrtcMediamtxCamera] peer connection ${pc.connectionState}`)
 
           this.onError()
         }
       }
 
       pc.ontrack = evt => {
-        if (this.pc !== pc) {
+        if (signal.aborted) {
           return
         }
 
-        this.cameraVideo.srcObject = evt.streams[0]
+        this.cameraVideo.srcObject = evt.streams[0] ?? new MediaStream([evt.track])
       }
 
       const offer = await pc.createOffer()
 
-      // stopped or restarted while negotiating
-      if (abortControllerSignal.aborted || this.pc !== pc) {
+      if (signal.aborted) {
         return
       }
 
@@ -189,14 +208,29 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
       await pc.setLocalDescription(offer)
 
-      if (abortControllerSignal.aborted || this.pc !== pc) {
+      if (signal.aborted) {
         return
       }
 
-      this.sendOffer(pc, offer, abortControllerSignal)
+      const sdp = await this.sendOffer(offer.sdp, signal)
+
+      if (signal.aborted) {
+        return
+      }
+
+      await pc.setRemoteDescription({ type: 'answer', sdp })
+
+      if (signal.aborted) {
+        return
+      }
+
+      if (this.queuedCandidates.length !== 0) {
+        this.sendLocalCandidates(this.queuedCandidates, signal)
+        this.queuedCandidates = []
+      }
     } catch (err: unknown) {
-      // stopped or restarted: the abort (or the closed `pc`) rejected a pending call
-      if (abortControllerSignal.aborted) {
+      // stopped or retried: the abort rejected a pending call
+      if (signal.aborted) {
         return
       }
 
@@ -209,54 +243,66 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   onError() {
     this.updateStatus('error')
 
-    if (this.restartTimeout !== null) {
-      return
+    const { sessionUrl } = this
+
+    this.closeStream()
+
+    // a failed session may still be alive on the server
+    if (sessionUrl) {
+      fetch(sessionUrl, {
+        method: 'DELETE',
+        headers: this.authHeaders
+      }).catch(() => {})
     }
 
-    if (this.pc !== null) {
-      this.pc.close()
-      this.pc = null
-    }
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
 
-    this.restartTimeout = setTimeout(() => {
-      this.restartTimeout = null
-      this.loadStream()
-    }, 2000)
-
-    if (this.sessionUrl) {
-      fetch(this.sessionUrl, {
-        method: 'DELETE'
-      })
-
-      this.sessionUrl = ''
-    }
-
+  closeStream() {
+    this.attemptAbortController?.abort()
+    this.attemptAbortController = null
+    this.pc?.close()
+    this.pc = null
+    this.sessionUrl = ''
     this.queuedCandidates = []
   }
 
-  ensureStatus(res: Response, expectedStatus: number) {
+  async ensureStatus(res: Response, expectedStatus: number) {
     if (res.status === expectedStatus) {
       return
     }
 
-    throw new Error(res.status === 404 ? 'stream not found' : `bad status code ${res.status}`)
+    if (res.status === 404) {
+      throw new Error('stream not found')
+    }
+
+    if (res.status === 400) {
+      const body: unknown = await res.json().catch(() => undefined)
+
+      if (body && typeof body === 'object' && 'error' in body && typeof body.error === 'string') {
+        throw new Error(body.error)
+      }
+    }
+
+    throw new Error(`bad status code ${res.status}`)
   }
 
-  async sendLocalCandidates(candidates: RTCIceCandidate[], abortControllerSignal: AbortSignal) {
+  async sendLocalCandidates(candidates: RTCIceCandidate[], signal: AbortSignal) {
     try {
       const res = await fetch(this.sessionUrl, {
-        signal: abortControllerSignal,
+        signal,
         method: 'PATCH',
         headers: {
+          ...this.authHeaders,
           'Content-Type': 'application/trickle-ice-sdpfrag',
           'If-Match': '*'
         },
         body: this.generateSdpFragment(this.offerData!, candidates)
       })
 
-      this.ensureStatus(res, 204)
+      await this.ensureStatus(res, 204)
     } catch (err: unknown) {
-      if (abortControllerSignal.aborted) {
+      if (signal.aborted) {
         return
       }
 
@@ -266,86 +312,57 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onRemoteAnswer(pc: RTCPeerConnection, sdp: string, abortControllerSignal: AbortSignal) {
-    // a retry or restart replaced `pc` while its offer was in flight
-    if (this.pc !== pc || this.restartTimeout !== null) {
-      return
+  async sendOffer(offerSdp: string | undefined, signal: AbortSignal) {
+    const res = await fetch(this.whepRequestUrl, {
+      signal,
+      method: 'POST',
+      headers: {
+        ...this.authHeaders,
+        'Content-Type': 'application/sdp'
+      },
+      body: offerSdp
+    })
+
+    await this.ensureStatus(res, 201)
+
+    // Servers behind a reverse proxy (e.g. spyglass under /webcam/webrtc/) return a
+    // root-absolute Location that omits the proxy prefix, so only take the session id
+    // from it and append that to the WHEP url
+    const location = res.headers.get('location')
+    const sessionId = location ? new URL(location, this.whepUrl).pathname.split('/').pop() : ''
+
+    if (!sessionId) {
+      throw new Error('missing session location')
     }
 
-    pc.setRemoteDescription(
-      new RTCSessionDescription({
-        type: 'answer',
-        sdp
-      })
-    )
-
-    if (this.queuedCandidates.length !== 0) {
-      this.sendLocalCandidates(this.queuedCandidates, abortControllerSignal)
-      this.queuedCandidates = []
-    }
-  }
-
-  async sendOffer(
-    pc: RTCPeerConnection,
-    offer: RTCSessionDescriptionInit,
-    abortControllerSignal: AbortSignal
-  ) {
-    try {
-      const res = await fetch(this.whepUrl, {
-        signal: abortControllerSignal,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/sdp'
-        },
-        body: offer.sdp
-      })
-
-      // `onError` retries without aborting: a slow answer can arrive after the retry started
-      if (this.pc !== pc) {
-        return
-      }
-
-      this.ensureStatus(res, 201)
-
-      // Servers behind a reverse proxy (e.g. spyglass under /webcam/webrtc/) return a
-      // root-absolute Location that omits the proxy prefix, so only take the session id
-      // from it and append that to the WHEP url
-      const location = res.headers.get('location') ?? ''
-      const sessionId = location.slice(location.lastIndexOf('/') + 1)
-
-      if (sessionId === '') {
-        throw new Error('missing session location')
-      }
-
-      this.sessionUrl = `${this.whepUrl}/${sessionId}`
-
-      const sdp = await res.text()
-
-      this.onRemoteAnswer(pc, sdp, abortControllerSignal)
-    } catch (err: unknown) {
-      if (abortControllerSignal.aborted) {
-        return
-      }
-
-      consola.error('[WebrtcMediamtxCamera] error on sendOffer', err)
-
-      this.onError()
-    }
-  }
-
-  get baseUrl() {
-    const baseUrl = this.buildAbsoluteUrl(this.camera.stream_url || '')
-
-    if (!baseUrl.pathname.endsWith('/')) {
-      baseUrl.pathname += '/'
+    // before reading the answer, so `onError` can still DELETE the session if that fails
+    if (!signal.aborted) {
+      this.sessionUrl = `${this.whepUrl}/${sessionId}${this.whepSearch}`
     }
 
-    return baseUrl
+    return res.text()
   }
 
   startPlayback() {
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+
+    if (!url.pathname.endsWith('/')) {
+      url.pathname += '/'
+    }
+
+    const authorization = getUrlBasicAuthorization(url)
+
+    this.authHeaders = authorization ? { Authorization: authorization } : {}
+
+    // may carry auth, e.g. `?jwt=`
+    this.whepSearch = url.search
+
+    url.username = ''
+    url.password = ''
+
+    this.whepUrl = new URL('whep', url).toString()
+
     this.playbackAbortController = new AbortController()
-    this.whepUrl = new URL('whep', this.baseUrl).toString()
 
     this.loadStream()
   }
@@ -354,18 +371,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     this.playbackAbortController?.abort()
     this.playbackAbortController = null
     this.updateStatus('disconnected')
-    this.sessionUrl = ''
-    this.queuedCandidates = []
-
-    if (this.restartTimeout) {
-      clearTimeout(this.restartTimeout)
-      this.restartTimeout = null
-    }
-    if (this.pc) {
-      this.pc.close()
-      this.pc = null
-    }
-    this.cameraVideo.src = ''
+    this.closeStream()
     this.cameraVideo.srcObject = null
   }
 }

@@ -86,6 +86,7 @@
                 text
                 type="button"
                 :loading="cancelButtonLoading"
+                :disabled="cancelButtonDisabled"
                 @click="handleCancel"
               >
                 {{ cancelButtonText || $t('app.general.btn.cancel') }}
@@ -138,6 +139,9 @@ export default class AppDialog extends Mixins(BrowserMixin) {
 
   @Prop({ type: Boolean })
   readonly cancelButtonLoading?: boolean
+
+  @Prop({ type: Boolean })
+  readonly cancelButtonDisabled?: boolean
 
   @Prop({ type: String })
   readonly saveButtonText?: string

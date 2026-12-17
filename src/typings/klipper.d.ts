@@ -633,6 +633,17 @@ declare namespace Klipper {
     model?: string | null
   }
 
+  // Fields may be missing, and it is `{}` when the filament is unknown
+  export interface MmuActiveFilament {
+    filament_name?: string
+    material?: string
+    vendor?: string
+    color?: string
+    td?: number | null
+    spool_id?: number
+    temperature?: number
+  }
+
   export interface MmuState {
     enabled: boolean
     num_gates: number
@@ -644,7 +655,7 @@ declare namespace Klipper {
     unit: number
     tool: number
     gate: number
-    active_filament: unknown
+    active_filament: MmuActiveFilament
     num_toolchanges: number
     last_tool: number
     next_tool: number
@@ -661,6 +672,7 @@ declare namespace Klipper {
     gate_status: number[]
     gate_filament_name: string[]
     gate_material: string[]
+    gate_vendor?: string[] // Happy Hare 4.0+
     gate_color: string[]
     gate_temperature: number[]
     gate_spool_id: number[]

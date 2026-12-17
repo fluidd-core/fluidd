@@ -79,6 +79,36 @@ export default class MmuMixin extends Vue {
     }
   }
 
+  gateUnitIndex(gateIndex: number): number {
+    const mmuMachine = this.$typedState.printer.printer.mmu_machine
+
+    for (let i = 0; i < this.numUnits; i++) {
+      const unit = mmuMachine?.[`unit_${i}` as Klipper.MmuUnitKey]
+
+      if (
+        unit != null &&
+        gateIndex >= unit.first_gate &&
+        gateIndex < unit.first_gate + unit.num_gates
+      ) {
+        return i
+      }
+    }
+
+    return -1
+  }
+
+  // Happy Hare 4.x: `extruder_name` in `[mmu_unit <name>]`; 3.x: `extruder` in `[mmu]`
+  gateExtruderName(gateIndex: number): string {
+    const printer = this.$typedState.printer.printer
+    const settings = printer.configfile.settings
+    const unitIndex = this.gateUnitIndex(gateIndex)
+    const unit =
+      unitIndex >= 0 ? printer.mmu_machine?.[`unit_${unitIndex}` as Klipper.MmuUnitKey] : undefined
+    const unitSettings = unit ? settings[`mmu_unit ${unit.name}`.toLowerCase()] : undefined
+
+    return (unitSettings ? unitSettings.extruder_name : settings.mmu?.extruder) ?? 'extruder'
+  }
+
   /*
    * All Happy Hare mmu printer variables
    */
@@ -239,11 +269,12 @@ export default class MmuMixin extends Vue {
 
   gateDetails(gateIndex: number): MmuGateDetails {
     const gd: MmuGateDetails = {
-      index: -1,
+      index: gateIndex,
       status: -1,
-      filamentName: this.$t('app.mmu.msg.no_active_spool').toString(),
+      filamentName: this.$t('app.mmu.label.unknown').toString(),
       material: this.$t('app.mmu.label.unknown').toString(),
-      color: '',
+      vendor: '',
+      color: this.NO_FILAMENT_COLOR,
       temperature: -1,
       spoolId: -1,
       speedOverride: 100,
@@ -251,34 +282,28 @@ export default class MmuMixin extends Vue {
     }
 
     if (gateIndex === this.TOOL_GATE_BYPASS) {
-      gd.index = -2
-      gd.status = -1
-
-      if (this.gate === gateIndex) {
-        const activeSpool = this.$typedGetters['spoolman/getActiveSpool']
-        gd.filamentName =
-          activeSpool?.filament?.name ?? this.$t('app.mmu.msg.no_active_spool').toString()
-        gd.material = activeSpool?.filament?.material ?? this.$t('app.mmu.label.unknown').toString()
-        gd.color = this.fromColorString(activeSpool?.filament?.color_hex ?? null)
-        gd.temperature = activeSpool?.filament?.settings_extruder_temp ?? -1
-        gd.spoolId = activeSpool?.id ?? -1
-      } else {
-        gd.filamentName = this.$t('app.mmu.label.unknown').toString()
-        gd.material = this.$t('app.mmu.label.unknown').toString()
-        gd.color = this.fromColorString(null)
-        gd.temperature = -1
-        gd.spoolId = -1
+      // While the selector moves to the bypass, `gate` already reports it but `active_filament` still
+      // describes the previous gate. `tool` only changes once the bypass is actually selected.
+      if (this.gate === gateIndex && this.tool === gateIndex) {
+        const filament = this.mmuState?.active_filament
+        // Moonraker's active spool is a separate selection, so only use it as a last resort
+        const spoolId =
+          (this.supportsBypassFilament
+            ? filament?.spool_id
+            : this.$typedState.spoolman.activeSpool) ?? -1
+        const spoolFilament = this.spoolmanSpool(spoolId)?.filament
+        gd.filamentName = filament?.filament_name || spoolFilament?.name || gd.filamentName
+        gd.material = filament?.material || spoolFilament?.material || gd.material
+        gd.vendor = filament?.vendor || gd.vendor
+        gd.color = this.fromColorString(filament?.color || spoolFilament?.color_hex || null)
+        gd.temperature = filament?.temperature ?? spoolFilament?.settings_extruder_temp ?? -1
+        gd.spoolId = spoolId
       }
-      gd.speedOverride = 100
-      gd.endlessSpoolGroup = null
     } else {
-      gd.index = gateIndex
       gd.status = this.mmuState?.gate_status?.[gateIndex] ?? -1
-      gd.filamentName =
-        this.mmuState?.gate_filament_name?.[gateIndex] ||
-        this.$t('app.mmu.label.unknown').toString()
-      gd.material =
-        this.mmuState?.gate_material?.[gateIndex] || this.$t('app.mmu.label.unknown').toString()
+      gd.filamentName = this.mmuState?.gate_filament_name?.[gateIndex] || gd.filamentName
+      gd.material = this.mmuState?.gate_material?.[gateIndex] || gd.material
+      gd.vendor = this.mmuState?.gate_vendor?.[gateIndex] || gd.vendor
       gd.color = this.fromColorString(this.mmuState?.gate_color[gateIndex] ?? '')
       gd.temperature = this.mmuState?.gate_temperature?.[gateIndex] ?? -1
       gd.spoolId = this.mmuState?.gate_spool_id?.[gateIndex] ?? -1
@@ -382,6 +407,11 @@ export default class MmuMixin extends Vue {
 
   get hasBypass(): boolean {
     return this.mmuState?.has_bypass ?? false
+  }
+
+  // Happy Hare 3.x never reports the bypass filament. `gate_vendor` was added in 4.0.
+  get supportsBypassFilament(): boolean {
+    return this.mmuState?.gate_vendor != null
   }
 
   get syncDrive(): boolean {

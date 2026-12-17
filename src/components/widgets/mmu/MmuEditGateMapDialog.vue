@@ -254,7 +254,7 @@
                       </v-subheader>
 
                       <v-card-text class="pb-0 pe-0 pt-1 d-flex align-center">
-                        <v-slider
+                        <app-slider
                           v-model="editGateMap[editGateSelected].speedOverride"
                           :min="10"
                           :max="150"
@@ -266,7 +266,7 @@
                           <template #append>
                             <v-icon @click="incrementSpeed"> $mmuIncrementSpeed </v-icon>
                           </template>
-                        </v-slider>
+                        </app-slider>
                       </v-card-text>
                     </v-col>
                   </v-row>
@@ -470,22 +470,18 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     return spools.some(spool => spool.id === this.spoolId)
   }
 
-  get temperature(): number {
-    return this.editGateMap[this.editGateSelected].temperature
-  }
-
-  set temperature(newTemperatureStr: string) {
-    const newTemperature = newTemperatureStr ? parseInt(newTemperatureStr, 10) : -1
-    this.editGateMap[this.editGateSelected].temperature = Number.isNaN(newTemperature)
-      ? -1
-      : newTemperature
+  get maxFilamentTemperature(): number {
+    const extruderName = this.gateExtruderName(this.editGateSelected)
+    return Math.floor(
+      this.$typedState.printer.printer.configfile.settings[extruderName]?.max_temp ?? 500
+    )
   }
 
   private temperatureRules() {
     return [
       (v: string | number) => {
         const num = parseFloat(String(v))
-        return !Number.isNaN(num) && num >= 100 && num <= 290
+        return !Number.isNaN(num) && num >= 100 && num <= this.maxFilamentTemperature
           ? true
           : this.$t('app.mmu.msg.bad_temperature')
       }
@@ -493,12 +489,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   private adjustTemperature() {
-    const temp = this.editGateMap[this.editGateSelected].temperature
-    if (temp < 100) {
-      this.editGateMap[this.editGateSelected].temperature = 100
-    } else if (temp > 290) {
-      this.editGateMap[this.editGateSelected].temperature = 290
-    }
+    const gate = this.editGateMap[this.editGateSelected]
+    // The field stores the input text, which Happy Hare can't parse as an integer
+    const temp = Math.floor(parseFloat(String(gate.temperature)))
+    gate.temperature = Number.isNaN(temp)
+      ? 100
+      : Math.min(Math.max(temp, 100), this.maxFilamentTemperature)
   }
 
   get useSpoolman(): boolean {
@@ -647,7 +643,10 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   commit() {
-    if (this.editGateSelected !== -1) this.adjustSpoolId() // Get rid of null possibility
+    if (this.editGateSelected !== -1) {
+      this.adjustSpoolId() // Get rid of null possibility
+      this.adjustTemperature() // Enter submits without blurring the field
+    }
     const mapStr = this.generateMapString(this.editGateMap)
     const cmd = `MMU_GATE_MAP MAP="${mapStr}" QUIET=1`
     this.sendGcode(cmd)
