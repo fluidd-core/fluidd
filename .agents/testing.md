@@ -20,4 +20,4 @@ Read before adding a spec that needs a DOM, `location`, `fetch`, or typed-array 
 - `vitest.config.ts` merges `vite.config.ts`, so every Vite plugin runs under Vitest. Guard
   dev-only plugins with `!process.env.VITEST`: `checker()` spawned vue-tsc, oxlint and ESLint on
   every run (cold runs timed out), and `Components()`'s `dts` rewrote `components.d.ts` with most
-  entries missing
+  entries missing. Build-only plugins use `apply: 'build'` instead (`vite.config.jmuxer-stream.ts`)

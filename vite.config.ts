@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
 import { VitePWA } from 'vite-plugin-pwa'
 import version from './vite.config.inject-version.ts'
+import jmuxerStream from './vite.config.jmuxer-stream.ts'
 import yaml from './vite.config.yaml.ts'
 
 export default defineConfig({
@@ -17,7 +18,22 @@ export default defineConfig({
       includeAssets: ['**/*.svg', '**/*.png', '**/*.ico'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,wasm}'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2
+        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2,
+        buildPlugins: {
+          vite: [
+            {
+              // vite-plugin-pwa 2.0.0 sets Rolldown's deprecated `inlineDynamicImports`
+              name: 'fluidd:sw-code-splitting',
+              outputOptions(options) {
+                if (typeof options.inlineDynamicImports === 'boolean') {
+                  const { inlineDynamicImports, ...rest } = options
+                  return { ...rest, codeSplitting: !inlineDynamicImports }
+                }
+                return options
+              }
+            }
+          ]
+        }
       },
       manifest: {
         name: 'fluidd',
@@ -83,6 +99,7 @@ export default defineConfig({
     vue(),
     version(),
     yaml(),
+    jmuxerStream(),
     !process.env.VITEST &&
       checker({
         enableBuild: false,

@@ -50,5 +50,6 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   it sends `getUrlBasicAuthorization(url)` (`src/util/url-basic-auth.ts`) as the `Authorization`
   header and clears them from the URL; the stream URL's query (e.g. `?jwt=`) is kept on every
   WHEP request
-- `jmuxer`'s bundle imports Node's `stream` (Vite externalizes it, with a build warning); it is
-  only used by `createStream()`, which must not be called
+- `jmuxer`'s bundle imports Node's `stream`, which the build resolves to an empty stub
+  (`vite.config.jmuxer-stream.ts`); it is only used by `createStream()`, which must
+  not be called
