@@ -4,6 +4,7 @@ import Vue from 'vue'
 import { Globals } from './globals'
 import store from './store'
 import type { ApiConfig, HostConfig, InstanceConfig } from './store/config/types'
+import abortSignalAny from './util/abort-signal-any'
 import promiseAny from './util/promise-any'
 import sanitizeEndpoint from './util/sanitize-endpoint'
 import webSocketWrapper from './util/web-socket-wrapper'
@@ -109,6 +110,36 @@ const getApiConfig = async (
       })
     )
   } catch {
+    if (endpoints.length > 0) {
+      const authAbortController = new AbortController()
+
+      try {
+        const { signal } = authAbortController
+
+        return await promiseAny(
+          endpoints.map(async endpoint => {
+            const apiEndpoints = Vue.$filters.getApiUrls(endpoint)
+            const baseUrl = apiEndpoints.apiUrl.replace(/\/+$/, '')
+
+            const response = await fetch(`${baseUrl}/server/info`, {
+              credentials: 'same-origin',
+              signal: abortSignalAny([AbortSignal.timeout(1200), signal])
+            })
+
+            if (response.status === 401 || response.status === 403) {
+              return apiEndpoints
+            }
+
+            throw new Error(`Unexpected status ${response.status}`)
+          })
+        )
+      } catch {
+        // No auth-gated endpoint found; fall through to empty config.
+      } finally {
+        authAbortController.abort()
+      }
+    }
+
     return {
       apiUrl: '',
       socketUrl: ''

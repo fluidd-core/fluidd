@@ -197,6 +197,7 @@ app:
     hint:
       add_printer: E.g., http://fluidd.local
     msg:
+      auth_required: Authentication is required for this printer. Save to continue.
       trouble: >-
         Having trouble? <a href="%{url}" target="_blank">See here</a> for more
         information.
