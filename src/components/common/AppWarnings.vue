@@ -22,7 +22,11 @@
 
     <template v-if="klipperWarnings.length > 0">
       <div class="mb-2">
-        {{ $t('app.general.error.app_warnings_found', { appName: 'Klipper' }) }}
+        {{
+          $t('app.general.error.app_warnings_found', {
+            appName: $filters.prettyCase(klippyApp.name)
+          })
+        }}
       </div>
       <ul class="mb-4">
         <li
@@ -75,6 +79,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import { Globals } from '@/globals'
 import StateMixin from '@/mixins/state'
+import type { KlippyApp } from '@/store/printer/types'
 import { linkExternalUrls } from '@/util/html-helpers'
 
 @Component({
@@ -103,6 +108,10 @@ export default class AppWarnings extends Mixins(StateMixin) {
 
   get appName() {
     return Globals.APP_NAME
+  }
+
+  get klippyApp(): KlippyApp {
+    return this.$typedGetters['printer/getKlippyApp']
   }
 
   get printerWarnings(): string[] {

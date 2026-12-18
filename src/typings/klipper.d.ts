@@ -1170,7 +1170,8 @@ declare namespace Klipper {
   export interface FanSettings {
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number
@@ -1182,7 +1183,8 @@ declare namespace Klipper {
     heater_temp: number
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number
@@ -1193,7 +1195,8 @@ declare namespace Klipper {
   export interface ControllerFanSettings {
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number
