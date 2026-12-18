@@ -46,7 +46,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import StateMixin from '@/mixins/state'
-import type { Fan } from '@/store/printer/types'
+import type { Fan, KlippyApp } from '@/store/printer/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 
 @Component({})
@@ -58,7 +58,16 @@ export default class OutputFan extends Mixins(StateMixin, BrowserMixin) {
     return this.value === 0 ? this.$t('app.general.label.off') : `${this.value} %`
   }
 
+  get klippyApp(): KlippyApp {
+    return this.$typedGetters['printer/getKlippyApp']
+  }
+
   get value() {
+    // Kalico reports the requested speed as `value`, and plans to drop `speed`
+    if (this.fan.value != null) {
+      return Math.round(this.fan.value * 100)
+    }
+
     if (!this.fan.speed) return 0
     const speed = this.fan.speed / (this.fan.config?.max_power || 1)
     return Math.round(speed * 100)
@@ -86,6 +95,9 @@ export default class OutputFan extends Mixins(StateMixin, BrowserMixin) {
   get customRules() {
     return {
       minFan: (v: string | number) => {
+        // Kalico deprecated `off_below` for `min_power`, which rescales instead of cutting off
+        if (this.klippyApp.isKalico) return true
+
         const off_below = (this.fan.config?.off_below || 0) * 100
 
         if (!off_below) return true
