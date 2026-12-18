@@ -81,7 +81,7 @@
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
-    "@pedrolamas/plugin-vue2": "^2.5.2",
+    "@pedrolamas/plugin-vue2": "^2.5.3",
     "@tsconfig/node26": "^26.0.2",
     "@types/jmuxer": "^2.0.7",
     "@types/jsdom": "^30.0.0",
