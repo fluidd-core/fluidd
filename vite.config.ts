@@ -17,7 +17,22 @@ export default defineConfig({
       includeAssets: ['**/*.svg', '**/*.png', '**/*.ico'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,wasm}'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2
+        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2,
+        buildPlugins: {
+          vite: [
+            {
+              // vite-plugin-pwa 2.0.0 sets Rolldown's deprecated `inlineDynamicImports`
+              name: 'fluidd:sw-code-splitting',
+              outputOptions(options) {
+                if ('inlineDynamicImports' in options) {
+                  const { inlineDynamicImports, ...rest } = options
+                  return { ...rest, codeSplitting: !inlineDynamicImports }
+                }
+                return options
+              }
+            }
+          ]
+        }
       },
       manifest: {
         name: 'fluidd',
@@ -123,7 +138,8 @@ export default defineConfig({
     // not `resolve.tsconfigPaths`: tsconfig.app.json `paths` holds type-only
     // redirects (vuex, monaco-editor) that would break runtime resolution
     alias: {
-      '@': path.resolve(import.meta.dirname, './src')
+      '@': path.resolve(import.meta.dirname, './src'),
+      stream: path.resolve(import.meta.dirname, './src/util/empty-stream.ts')
     }
   },
 
