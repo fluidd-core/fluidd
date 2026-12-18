@@ -8,13 +8,13 @@ app:
       profile_name: Nombre del perfil
       remove_profile: 'Retirar perfil de %{name}'
       scale: Escala de color
-      wireframe: Esquema estructural
+      wireframe: Estructura alámbrica
       base: base
       active: activo
     msg:
       hint: >-
-        Si guarda el perfil con un nombre que no sea %{name}, también puede
-        elegir eliminar el perfil %{name}.
+        Si guarda como algo distinto que %{name}, puede elegir para además retirar
+        el perfil %{name}
       not_found: No se ha encontrado ninguna malla del estrato.
       not_loaded: No se ha cargado ninguna malla
     tooltip:
@@ -37,7 +37,7 @@ app:
       help: >-
         Mantenga presionada la tecla <kbd>Mayús</kbd> para hacer zoom. <br />Pulse
         en un elemento para conmutar en el gráfico.<br />Pulse en una potencia para
-        conmutar en el gŕafico.
+        conmutar en el gráfico.
     title:
       mpc_calibrate: Calibrado MPC {name}
       pid_calibrate: Calibrado PID {name}
@@ -56,8 +56,8 @@ app:
       cors_error: bloqueado por la directiva CORS
       cors_note: >-
         Esto podría significar que necesitas modificar tu configuración de Moonraker.
-        Consulte la documentación sobre las configuraciones con varias impresoras
-        <a href="%{url}" target="_blank">aquí</a>.
+        Consulte la documentación sobre las preferencias con varias impresoras <a
+        href="%{url}" target="_blank">aquí</a>
       mixed_content: Fluidd esta funcionando a través de HTTPS pero la dirección
         web utiliza HTTP. Los navegadores web bloquean la conexiones mixtas 
         (inseguras). Utiliza una dirección segura/HTTPS o configure Fluidd por 
@@ -148,8 +148,8 @@ app:
       follow_progress: Seguir progreso
       layer: Capa
       layers: Capas
-      parsed: Analizado
-      parsing_file: Procesando archivo
+      parsed: Interpretado
+      parsing_file: Interpretando archivo
       show_current_layer: Mostrar capa actual
       show_extrusions: Mostrar extrusiones
       show_moves: Mostrar movimientos
@@ -235,7 +235,7 @@ app:
       save_restart: Guardar y reiniciar
       send: Enviar
       set_color: Elegir color
-      shutdown: Apagar
+      shutdown: Detener
       snooze: Posponer
       socket_reconnect: Reconectar
       socket_refresh: Forzar refresco
@@ -273,6 +273,9 @@ app:
       open_online_docs: Abrir Docs En Línea
       socket_retry_now: Reintentar ahora
       perform_time_analysis: Realiza Análisis de Tiempo
+      discard: Descartar
+      no: No
+      yes: Sí
     error:
       app_setup_link: >-
         Los requisitos para la configuración de Fluidd se pueden encontrar <a target="_blank"
@@ -368,7 +371,7 @@ app:
       unretract_speed: Velocidad de retractación
       unsaved_changes: Cambios No Guardados
       used: usado
-      username: Usuario
+      username: Id de usuario
       velocity: Velocidad
       visible: Visible
       z_offset: Desplazamiento Z
@@ -436,8 +439,8 @@ app:
         Fluidd!
       gcode_preview_failed: ¡No se pudo generar la vista previa del archivo 
         G-code!
-      gcode_preview_truncated: El archivo G-code es demasiado grande; solo se 
-        pre‐visualiza una parte
+      gcode_preview_truncated: El archivo G-code es demasiado grande; solo está 
+        pre‐visualizada una parte
       rolledover_logs: 'Las bitćoras de la aplicación siguiente ha sido dada la vuelta:
         %{applications}'
       throttled_warning: Esto puede provocar una limitación del rendimiento y 
@@ -499,6 +502,8 @@ app:
         unsaved_changes: Tiene cambios no guardados. ¿Seguro que desea cerrar 
           este archivo?
         no_file_preview: '%{name} actualmente no puede ser previsualizado.'
+        save_unsaved_changes: Tienes cambios no guardados. ¿Deseas guardarlos 
+          antes de cerrar?
     table:
       header:
         actions: Acciones
@@ -592,7 +597,7 @@ app:
       browse_metrics: Explorar métricas disponibles
       exit_layout: Salir del modo de diseño
       managed_by_moonraker: Gestionado por tu configuración de Moonraker
-      power_on_printer: Enciende la impresora
+      power_on_printer: Enciende la energía de la impresora
       run_collector: Ejecutar acumulador
       reset_default_layout: Restablecer el diseño actual al predeterminado de 
         factoría para todo el servidor
@@ -601,6 +606,11 @@ app:
         todo el servidor
       set_default_layout: Establecer el diseño actual como diseño predeterminado
         para todo el servidor
+      file_browser_help: Arrastre y suelte archivos o carpetas desde fuera del 
+        navegador para subirlos aquí<br>Mueva archivos y carpetas arrastrándolos
+        y soltándolos a subcarpetas o ".."
+      file_browser_configuration_help: Copie archivos y carpetas a los Archivos 
+        de Configuración arrastrándolos desde aquí y dejándolos allí
   printer:
     state:
       busy: Ocupada
@@ -618,6 +628,8 @@ app:
         sobrecalentando
     msg:
       possible_print_failure: Esto puede provocar un fallo en la impresión
+    url:
+      stepper_driver_overheating: '%{klipperDomain}/TMC_Drivers.html#tmc-reports-error-ot1overtemperror'
   setting:
     btn:
       add_camera: Añadir Cámara
@@ -649,8 +661,8 @@ app:
       camera_flip_y: Voltear verticalmente
       camera_stream_type: Tipo de flujo
       confirm_on_estop: Requerir confirmación para la Parada de Emergencia
-      confirm_on_power_device_change: Requiere confirmar cambios de alimentación
-        de dispositivo
+      confirm_on_power_device_change: Requiere confirmar cambios en el 
+        Dispositivo de Energía
       dark_mode: Modo oscuro
       default_extrude_length: Longitud de extrusión por defecto
       default_extrude_speed: Velocidad de extrusión por defecto
@@ -751,8 +763,8 @@ app:
       line_color: Color de línea
       line_style: Estilo de línea
       never: Nunca
-      power_toggle_in_top_nav: Interruptor de encendido en la navegación 
-        superior
+      power_toggle_in_top_nav: Interruptor de encendido en la cima del 
+        navegación
       print_eta_calculation: Imprimir cálculo Tel
       print_in_progress_layout: Imprimir en distribución de progreso
       print_progress_calculation: Imprimir cálculo de progreso
@@ -788,10 +800,14 @@ app:
       text_sort_order: Orden de clasificación del texto
       show_manual_probe_dialog_automatically: Mostrar automáticamente el cuadro 
         de diálogo de palpado manual
+      show_screws_tilt_adjust_dialog_automatically: Mostrar diálogo de Ajuste de
+        Tornillos de Inclinación automáticamente
+      show_probe_accuracy_dialog_automatically: Mostrar automáticamente el 
+        diálogo de Precisión de Sonda
     timer_options:
       filament: Filamento
       file: Archivo
-      slicer: Slicer
+      slicer: Cortadora
       absolute_file_position: Posición de archivo absoluta
       relative_file_position: Posición de archivo relativa
       slicer_m73: Cortador (M73)
@@ -820,6 +836,24 @@ app:
         de teclado disponibles"
       show_manual_probe_dialog_automatically: Muestra automáticamente el diálogo
         del asistente si se ejecuta una herramienta de Sondeo Manual
+      show_bed_screws_adjust_dialog_automatically: Muestra autom. el diálogo del
+        ayudante si se ejecuta la herr. BED_SCREWS_ADJUST
+      show_screws_tilt_adjust_dialog_automatically: Muestra autom. diálogo de 
+        ayudante si ejecuta la herr. SCREWS_TILT_CALCULATE
+      show_probe_accuracy_dialog_automatically: Muestra autom. el diálogo de 
+        resultados tras ejecutar la herr. PROBE_ACCURACY
+      theme_disclaimer: Estos temas incluyen nombres y logotipos de marcas que 
+        son propiedad intelectual de sus respectivos titulares.<br>La inclusión 
+        de estos nombres y logotipos se realiza con el permiso de las 
+        marcas.<br>Sin embargo, tenga en cuenta que estos temas no son 
+        mantenidos oficialmente por las marcas correspondientes.<br>Cualquier 
+        incidencia o consulta relacionada con los temas debe dirigirse al equipo
+        de Fluidd.<br>El uso de nombres y logotipos de marcas es solo para fines
+        decorativos y estéticos, y no implica ninguna asociación oficial ni 
+        respaldo por parte de las marcas.
+      warn_on_cpu_throttled: La oscilación de la CPU puede causar que las 
+        impresiones fallen
+      warn_on_stepper_driver_overheating: Solo unidades Trimatic
     camera_rotate_options:
       '90': 90°
       '180': 180°
@@ -827,10 +861,14 @@ app:
       none: Ninguno
   socket:
     msg:
-      connecting: Conectando con Moonraker...
+      connecting: Conectando a Moonraker…
       no_connection: >-
-        No hay conexión con Moonraker. Compruebe el estado de Moonraker y/o
-        actualice la página.
+        Ninguna conexión con Moonraker. Compruebe el estado de Moonraker y/o actualice
+        la página.
+      retrying_in: No es capaz de conectar a Moonraker. Reintente en {seconds} 
+        segundos…
+      stalled: Esperando respuesta de Moonraker…
+      unable_to_connect: No es posible conectar a Moonraker.
   system_info:
     label:
       capacity: Capacidad
@@ -870,9 +908,15 @@ app:
       operating_system: Sistema operativo
       version: Versión
       virtualization: Virtualización
+      micro_controller: Microcontrolador
     msg:
       no_devices_found: Ningún dispositivo encontrado
       no_devices_searched: Utiliza el botón de refresco para buscar dispositivos
+      canbus_warning: Solo pueden ser detectados los nodos del bus CAN no 
+        asignados.<br>Está recomendado tener solo un dispositivo sin firma 
+        conectado al bus CAN para evitar incidencias de comunicación.<br>Más 
+        información puede encontrarse <a target="_blank" 
+        href="https://moonraker.readthedocs.io/en/latest/external_api/machine/#query-unassigned-canbus-uuids">aquí.</a>
   tool:
     btn:
       home_all: Todos
@@ -881,6 +925,8 @@ app:
     title:
       bed_screws_adjust: Ajustar tornillos de estrato
       manual_probe: Prueba Manual
+      probe_accuracy: Exactitud de Sonda
+      screws_tilt_adjust: Ajuste de inclinación del tornillo
     tooltip:
       absolute_positioning: Posicionamiento Absoluto
       extruder_disabled: >-
@@ -895,6 +941,34 @@ app:
       manual_probe: Prueba Manual
       select_tool: Seleccionar herramienta %{tool}
       retracting: Retractándose
+    msg:
+      probe_accuracy_error: No es lo suficientemente preciso para nivelar el 
+        estrato
+      probe_accuracy_success: Repetibilidad buena
+      probe_accuracy_warning: Repetibilidad aceptable
+    label:
+      average: Mediano
+      coarse_adjustment: Ajuste grueso
+      fine_adjustment: Ajuste fino
+      maximum: Máximo
+      median: Mediana
+      minimum: Mínimo
+      range: Alcance
+      standard_deviation: Desviación estándar
+      stats_active_extruder: <span class="secondary--text">La configuración 
+        activa de extrusores se establece para</span> %{filamentDiameter} mm del
+        diámetro del filamento <span class="secondary--text">y</span> 
+        %{nozzleDiameter} mm de tobera
+      stats_volumetric_flow: Extrusión en %{extrudeSpeed} mm/s<span 
+        class="secondary--text">, el extrusor sería capaz de proporcionar 
+        un</span> flujo volumétrico estimado de %{estimatedVolumetricFlow} mm³/s
+      stats_extruded_length: Extrusión de %{extrudeLength} mm de filamento en 
+        %{extrudeFactor} % flujo<span class="secondary--text">, proporcionará 
+        una</span> longitud de salida estimada de %{estimatedExtrudedLength} mm
+      stats_max_speed: <span class="secondary--text">Suponiendo una altura de 
+        capa de</span> %{layerHeight} mm<span class="secondary--text">, 
+        la</span> velocidad máxima estimada de impresión es %{estimatedMaxSpeed}
+        mm/s
   version:
     btn:
       check_for_updates: Comprobar actualizaciones
@@ -913,6 +987,9 @@ app:
       committed: Efectuado
       commits_on: efectúa en
       packages: '{count} paquete | {count} paquetes'
+      old_component_version: |-
+        Estás usando una versión antigua de %{name} que no mantiene todas las características de Fluidd.
+        Actualizar %{name} al menos a %{version}.
     status:
       finished: Atualizaciones terminadas
       updating: Actualizando...
@@ -973,8 +1050,8 @@ app:
         y el Toolhead.
       Help: Ayuda
       Length: Longitud
-      LoadUnloadLaneDescription: Haga click en los botones para cargar o 
-        descargar el filamento del rollo al extrusor
+      LoadUnloadLaneDescription: Pulse en los botones para cargar o descargar el
+        filamento del rollo al extrusor.
       SaveExtruderValues: Guardar valores del extrusor
       SaveExtruderValuesDescription: Esto escribirá los valores actuales de 
         extrusor al archivo de configuración del extrusor actual.
@@ -1003,7 +1080,7 @@ app:
       ToolStnUnloadDescription: Distancia de retracción del filamento para 
         extraerlo de la herramienta (en mm).
       WriteToFile: Escribir al archivo
-    BedTempSubtitle: Temperatura de estrato para este filamento en °C.
+    BedTempSubtitle: Temperatura de estrato para este filamento, en °C.
     BufferDisabled: Buffer No Activo
     CaptureTd: Capturar TD
     DebugJson: Debuggear JSON
@@ -1053,6 +1130,13 @@ app:
     WeightRemaining: '{weight} g restantes'
     WeightSubtitle: El peso del filamento en gramos (sin la bobina).
     WeightUsed: '{weight} g utilizado'
+    FilamentId: ID filamentoso de orca
+    FilamentIdSubtitle: El ID de filamento OrcaSlicer preestablecido para este 
+      filamento, p.ej., OFDSrzZ8.
+    FilamentName: Nombre de Filamento
+    FilamentNameSubtitle: El nombre de este filamento, p.ej., PolyTerra PLA.
+    Vendor: Proveedor
+    VendorSubtitle: El proveedor del filamento o marca, por ejemplo Polymaker.
   database:
     tooltip:
       delete_backup: Eliminar Respaldo
@@ -1077,6 +1161,8 @@ app:
       help: Añade tareas a la cola arrastrando archivos desde «Tareas» y 
         soltándolos aquí.<br>Ajusta el orden de las tareas en la cola 
         arrastrándolas hacia arriba o hacia abajo
+    msg:
+      confirm: ¿Estás seguro? Esto vaciará toda la cola de la impresora
   spoolman:
     label:
       bed_temp: Temp. de Estrato
@@ -1105,6 +1191,8 @@ app:
       used: Utilizado
       vendor: Proveedor
       weight: Carga
+      active_spool: Bobina Activa
+      change_spool: Cambiar Bobina
     btn:
       manage_spools: Gestionar Bobinas
       scan_code: Otear Código
@@ -1119,6 +1207,8 @@ app:
         comenzar, selecciona una bobina.
       warning:
         code_not_recognized: Este código no parece ser un código QR compatible.
+        invalid_spool_id: El ID de bobina contenido en este código QR no es 
+          válido.
       error:
         cors: Se produjo un error al acceder a la transmisión de las cámaras. 
           Asegúrate de que el servidor de tu cámara web permita el acceso CORS.
@@ -1127,6 +1217,26 @@ app:
         no_image_data: Se produjo un error al acceder a la transmisión de las 
           cámaras. Por favor, revisa la configuración de tu cámara o prueba con 
           otra fuente de cámara.
+      no_spool: No ha seleccionado una bobina. ¿Seguro que desea imprimir sin 
+        seguimiento del filamento?
+      no_filament: La bobina que seleccionó puede no tener suficiente filamento 
+        dejándolo para finalizar correctamente la tarea de impresión. ¿Seguro 
+        que quieres continuar?
+      not_connected: Servidor Spoolman no disponible.
+      live_updates:
+        cors: Las actualizaciones en directo de Spoolman no funcionan. Spoolman 
+          está bloqueando el origen del explorador de Fluidd; compruebe su 
+          configuración de Spoolman para concederlo.
+        mixed_content: Las actualizaciones en vivo de Spoolman no funcionan. 
+          Fluidd se sirve sobre HTTPS pero la dirección de Spoolman utiliza 
+          HTTP, por lo que el navegador bloquea la conexión directa.
+        unreachable: Las actualizaciones en vivo de Spoolman no funcionan. El 
+          navegador de Fluidd no puede llegar directamente al servidor Spoolman.
+        failed: Las actualizaciones en vivo de Spoolman no funcionan. La 
+          conexión directa a Spoolman fallaba por una razón desconocida.
+      info:
+        howto: Muestre el código QR de su bobina a la cámara. Esta ventana se 
+          cerrará tan pronto como sea detectada una bobina.
     setting:
       auto_open_qr_camera: Abrir automáticamente la cámara para la detección de 
         códigos QR
@@ -1144,14 +1254,21 @@ app:
         filamento de la bobina no coincida con el seleccionado en el software de
         laminado
       remaining_filament_unit: Mostrar el filamento restante como
+    title:
+      spoolman: Enrolador
+      spool_selection: Selección de bobina | Selección de bobinas para macro 
+        {macro}
+      scan_spool: Representar Bobina
   history:
     msg:
       confirm_stats: ¿Estás seguro? Esto vaciará todas las estadísticas.
       confirm_jobs: ¿Estás seguro? Esto vaciará todas las tareas.
       export_failed: Ha fallado al exportar el historial de la impresión
+      confirm: ¿Estás seguro? Esto purgará todo el historial y estadísticas de 
+        la impresora
     tooltip:
-      help: Sólo los trabajos más recientes están cargados encima conectar. El 
-        uso Carga todo a fetch la historia completa.
+      help: Sólo las tareas más recientes son cargadas en la conexión. Utilice 
+        Cargar todo para obtener el historial completo.
   firmware:
     btn:
       refresh: Refrescar
@@ -1193,6 +1310,7 @@ app:
   timelapse:
     btn:
       save_frames: Guardar Fotogramas
+      render: Interpretador
     error:
       newframe: Error al capturar un fotograma de secuencia temporal
     label:
@@ -1250,7 +1368,7 @@ app:
       eject: Expulsar
       load: Cargar
       load_ext: Cargar Ext
-      unload: Subir
+      unload: Vaciar
       unload_ext: Subir Ext
       preload: Precargar
       print_stats: Imprimir Estadíst
@@ -1269,11 +1387,16 @@ app:
       grip: Cuadrícula
       release: Lanzamiento
       reset: Restablecer
+      sync_spoolman: Sincronizar Spoolman
+      mmu_maintenance: Mantenimiento MMU
+      recover_state: Reparar Estado de MMU
+      edit_ttg_map: Herramientas de mapa / Filamentos
     title:
       mmu_maintenance: Mantenimiento MMU
       recover_state: Repara Estado MMU (Error Recuperacion)
       edit_gate_map: Editar Filamentos (Editar Mapa de Portal)
       edit_ttg_map: Relación Herramientas / Filamentos (Edita Map TTG)
+      headline: Mmu
     label:
       clog_tangle_detection: Detección Clog/Tangle
       tool_mapping: Relación Herramienta
@@ -1332,9 +1455,14 @@ app:
       tool: Herramienta
       toolhead: Herr. de Cabecera
       tools: Herramientas
+      spoolman: Bobinador
+      spoolman_id: ID Bobinador
+      choose_spool: Elegir Bobina
+      slicer_expects: Espera Bobinador
     tooltip:
       empty: Vacío
       color: Color
+      spoolid: ID Bobina
     msg:
       reset_gate_map_confirmation: Esto restablecerá todo el mapa de puertas a 
         la configuración predeterminada definida en 'mmu_parameters.cfg', o bien
@@ -1387,10 +1515,33 @@ app:
       color: Color
       material: Material
       temperature: Temperatura
+      spoolman_off: El soporte de Bobinador es «%{mode}» en Happy Hare. La 
+        asignación de un id de bobina a una puerta está inhabilitada
+      spoolman_other: El soporte de Spoolman es «%{mode}». Puede asignar 
+        opcionalmente un id de bobina o editar atributos de portón directamente
+      spoolman_pull: El soporte de Spoolman está en modo «%{mode}». La edición 
+        local de la mayoría de las propiedades del portón está inhabilitada. 
+        Asigne bobina/portón relacionando la BD de spoolman directamente o 
+        utilice la instrucción MMU_SPOOLMAN
+      no_spool_id: Ningún ID de bobina
+      map_tools: Herramientas de mapa a los portones MMU
+      tool_not_used: Herramienta %{tool} no utilizado en esta impresión, elija 
+        asignación predeterminada
+      mismatch: Desajuste del filamento posible
+      no_gate_data: Sin datos de portón
+      no_slicer_info: Sin información del rebanador, elija la relación 
+        predeterminada para %{tool}
+      select_tool: Seleccione Herramienta para relacionar entonces el portón 
+        desde listado
     setting:
       show_name: Mostrar Nombre de Unidad
       show_logos: Mostrar Logotipos
       show_climate: Mostrar Informe Climático
+      large_filament_status: Estado de Filamento Grande
+      show_clog_detection: Mostrar Detección de Obstrucción/Enmarañado
+      show_details: Mostrar detalles del filamento
+      show_ttg_map: Mostrar Mapa TTG
+      show_unavailable_spool_color: Mostrar Bobinas Indisponibles
   sensors:
     title:
       sensors: Sensores
