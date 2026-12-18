@@ -63,11 +63,6 @@ export default class OutputFan extends Mixins(StateMixin, BrowserMixin) {
   }
 
   get value() {
-    // Kalico reports the requested speed as `value`, and plans to drop `speed`
-    if (this.fan.value != null) {
-      return Math.round(this.fan.value * 100)
-    }
-
     if (!this.fan.speed) return 0
     const speed = this.fan.speed / (this.fan.config?.max_power || 1)
     return Math.round(speed * 100)
