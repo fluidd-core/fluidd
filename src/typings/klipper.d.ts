@@ -319,7 +319,7 @@ declare namespace Klipper {
   }
 
   export interface FanState {
-    speed?: number
+    speed: number
     rpm: number | null
     power?: number
     value?: number

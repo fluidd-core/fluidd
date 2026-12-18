@@ -746,12 +746,8 @@ export const getters = {
           }
 
           if (fans.includes(type)) {
-            const { speed, value } = state.printer[key] ?? {}
-
             output = {
               ...output,
-              // Kalico plans to drop `speed` in favour of `value` (the requested speed, before `max_power`)
-              speed: speed ?? (value != null ? value * (config?.max_power ?? 1) : undefined),
               minTemp: config?.min_temp,
               maxTemp: config?.max_temp
             }
