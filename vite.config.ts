@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
 import { VitePWA } from 'vite-plugin-pwa'
 import version from './vite.config.inject-version.ts'
+import jmuxerStream from './vite.config.jmuxer-stream.ts'
 import yaml from './vite.config.yaml.ts'
 
 export default defineConfig({
@@ -24,7 +25,7 @@ export default defineConfig({
               // vite-plugin-pwa 2.0.0 sets Rolldown's deprecated `inlineDynamicImports`
               name: 'fluidd:sw-code-splitting',
               outputOptions(options) {
-                if ('inlineDynamicImports' in options) {
+                if (typeof options.inlineDynamicImports === 'boolean') {
                   const { inlineDynamicImports, ...rest } = options
                   return { ...rest, codeSplitting: !inlineDynamicImports }
                 }
@@ -98,6 +99,7 @@ export default defineConfig({
     vue(),
     version(),
     yaml(),
+    jmuxerStream(),
     !process.env.VITEST &&
       checker({
         enableBuild: false,
@@ -138,8 +140,7 @@ export default defineConfig({
     // not `resolve.tsconfigPaths`: tsconfig.app.json `paths` holds type-only
     // redirects (vuex, monaco-editor) that would break runtime resolution
     alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-      stream: path.resolve(import.meta.dirname, './src/util/empty-stream.ts')
+      '@': path.resolve(import.meta.dirname, './src')
     }
   },
 

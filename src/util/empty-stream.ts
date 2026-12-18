@@ -1,3 +1,3 @@
-// Stand-in for Node's `stream`, aliased in vite.config.ts. jmuxer's UMD build requires it
-// only for `createStream()` (a Node `Duplex`), which Fluidd never calls.
+// Stand-in for Node's `stream` in jmuxer's build (see `vite.config.jmuxer-stream.ts`).
+// jmuxer requires it only for `createStream()` (a Node `Duplex`), which Fluidd never calls.
 export default {}
