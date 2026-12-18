@@ -1,8 +1,25 @@
 import { consola } from 'consola'
 import { camelCase, mergeWith } from 'lodash-es'
 import type _Vue from 'vue'
-import type { TypedStore } from '@/store'
+import abortSignalAny from '@/util/abort-signal-any'
 import type { SocketError } from '@/util/is-socket-error'
+
+export interface SocketStore {
+  state: {
+    config: {
+      apiUrl: string
+      socketUrl: string
+    }
+    socket: {
+      status: string
+      retry: unknown
+      stalled: boolean
+    }
+  }
+  typedDispatch: (type: any, payload?: any, options?: any) => Promise<any> | any
+  typedCommit: (type: any, payload?: any, options?: any) => void
+  dispatch: (type: string, payload?: any, options?: any) => Promise<any> | any
+}
 
 const LOG_PREFIX = '[WEBSOCKET]'
 
@@ -13,6 +30,76 @@ const RETRY_SHOW_AFTER = 5000
 
 const PING_AFTER = 10_000
 const DEAD_AFTER = 10_000
+
+const AUTH_REDIRECT_STORAGE_KEY_PREFIX = 'fluidd.authRedirect:'
+const AUTH_REDIRECT_WINDOW_MS = 60_000
+
+const getAuthRedirectKey = (apiUrl: string): string => {
+  try {
+    return `${AUTH_REDIRECT_STORAGE_KEY_PREFIX}${new URL(apiUrl).origin}`
+  } catch {
+    return `${AUTH_REDIRECT_STORAGE_KEY_PREFIX}${apiUrl.replace(/\/+$/, '')}`
+  }
+}
+
+const hasRecentAuthRedirect = (apiUrl: string): boolean => {
+  try {
+    const raw = sessionStorage.getItem(getAuthRedirectKey(apiUrl))
+    if (!raw) return false
+
+    const timestamp = Number(raw)
+    const elapsed = Date.now() - timestamp
+    return Number.isFinite(timestamp) && elapsed >= 0 && elapsed < AUTH_REDIRECT_WINDOW_MS
+  } catch {
+    // Disable auto-redirect when sessionStorage is unavailable so restricted
+    // browsers cannot enter an unbounded redirect loop.
+    return true
+  }
+}
+
+const recordAuthRedirect = (apiUrl: string): boolean => {
+  try {
+    sessionStorage.setItem(getAuthRedirectKey(apiUrl), String(Date.now()))
+    return true
+  } catch {
+    return false
+  }
+}
+
+const clearAuthRedirect = (apiUrl: string): void => {
+  try {
+    sessionStorage.removeItem(getAuthRedirectKey(apiUrl))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const validateAuthLoginUrl = (loginUrl: string, baseUrl: string): string | null => {
+  try {
+    const currentHref = window.location.href
+    const before = new URL(loginUrl, baseUrl)
+    const target = loginUrl.replace(/\{return_url\}/g, encodeURIComponent(currentHref))
+    const after = new URL(target, baseUrl)
+
+    if (before.origin !== after.origin || before.pathname !== after.pathname) {
+      return null
+    }
+
+    if (after.username || after.password) {
+      return null
+    }
+
+    if (window.location.protocol === 'https:') {
+      if (after.protocol !== 'https:') return null
+    } else if (after.protocol !== 'http:' && after.protocol !== 'https:') {
+      return null
+    }
+
+    return after.href
+  } catch {
+    return null
+  }
+}
 
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
@@ -49,17 +136,35 @@ export class WebSocketClient {
   private connection: WebSocket | null = null
   private requests = new Map<number, Request>()
   private requestId = 0
-  private store: TypedStore
+  private store: SocketStore
+  private onRedirect: (url: string) => void
   private cache: CachedParams | null = null
   private retryCount = 0
+  private authCheckedThisOutage = false
+  private authAbortController: AbortController | null = null
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null
   private silenceTimeout: ReturnType<typeof setTimeout> | null = null
 
   constructor(options: SocketPluginOptions) {
     this.store = options.store
+    this.onRedirect = options.onRedirect ?? ((url: string) => window.location.assign(url))
+  }
+
+  clearAuthRedirectCooldown() {
+    const apiUrl = this.store.state.config.apiUrl
+    if (apiUrl) {
+      clearAuthRedirect(apiUrl)
+    }
+  }
+
+  private abortAuthCheck() {
+    this.authAbortController?.abort()
+    this.authAbortController = null
   }
 
   close() {
+    this.abortAuthCheck()
+
     this.clearReconnectTimer()
 
     this.clearSilenceTimer()
@@ -78,6 +183,8 @@ export class WebSocketClient {
     this.clearReconnectTimer()
 
     this.retryCount = 0
+    this.authCheckedThisOutage = false
+    this.store.typedCommit('socket/setExternalAuthUrl', null)
 
     this.openSocket()
   }
@@ -89,6 +196,7 @@ export class WebSocketClient {
   }
 
   private openSocket() {
+    this.abortAuthCheck()
     this.clearCacheAndRequests()
 
     try {
@@ -108,6 +216,13 @@ export class WebSocketClient {
       connection.onopen = () => {
         if (this.connection !== connection) return
 
+        const apiUrl = this.store.state.config.apiUrl
+        if (apiUrl) {
+          clearAuthRedirect(apiUrl)
+        }
+
+        this.authCheckedThisOutage = false
+        this.store.typedCommit('socket/setExternalAuthUrl', null)
         this.retryCount = 0
         this.armPingTimer()
         this.store.typedDispatch('socket/onSetStatus', 'identifying')
@@ -237,7 +352,67 @@ export class WebSocketClient {
     }
   }
 
-  private handleClose() {
+  private async checkAuthRedirect(): Promise<boolean> {
+    const apiUrl = this.store.state.config.apiUrl
+    if (!apiUrl) {
+      this.authCheckedThisOutage = true
+      return false
+    }
+
+    if (window.location.protocol === 'https:' && apiUrl.startsWith('http://')) {
+      this.authCheckedThisOutage = true
+      return false
+    }
+
+    this.abortAuthCheck()
+    const controller = new AbortController()
+    this.authAbortController = controller
+
+    try {
+      const baseUrl = apiUrl.replace(/\/+$/, '')
+      const signal = abortSignalAny([controller.signal, AbortSignal.timeout(3000)])
+      const response = await fetch(`${baseUrl}/server/info`, {
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+        signal
+      })
+
+      if (controller.signal.aborted) return true
+
+      this.authCheckedThisOutage = true
+
+      if (response.status === 401) {
+        const loginUrl = response.headers.get('X-Auth-Login-Url')
+        const validatedUrl = loginUrl
+          ? validateAuthLoginUrl(loginUrl, response.url || baseUrl)
+          : null
+        if (validatedUrl) {
+          this.store.typedCommit('socket/setExternalAuthUrl', validatedUrl)
+
+          if (document.hidden) {
+            consola.debug(`${LOG_PREFIX} Deferring auth redirect while tab is hidden`)
+          } else if (hasRecentAuthRedirect(apiUrl)) {
+            consola.warn(
+              `${LOG_PREFIX} Skipping auth redirect: recent redirect attempt did not succeed`
+            )
+          } else if (recordAuthRedirect(apiUrl)) {
+            this.onRedirect(validatedUrl)
+          }
+        }
+      }
+    } catch {
+      if (controller.signal.aborted) return true
+      // Printer unreachable or CORS error — normal reconnect loop handles it.
+    } finally {
+      if (this.authAbortController === controller) {
+        this.authAbortController = null
+      }
+    }
+
+    return false
+  }
+
+  private async handleClose() {
     // If the socket is already marked disconnected, there is nothing left to do.
     if (this.store.state.socket.status === 'disconnected') return
 
@@ -246,6 +421,19 @@ export class WebSocketClient {
     this.connection = null
 
     this.store.typedDispatch('socket/onSetStatus', 'connecting')
+
+    if (!this.authCheckedThisOutage) {
+      const cancelled = await this.checkAuthRedirect()
+
+      if (
+        cancelled ||
+        this.store.state.socket.status === 'disconnected' ||
+        this.connection !== null ||
+        this.reconnectTimeout !== null
+      ) {
+        return
+      }
+    }
 
     const delay = retryDelay(this.retryCount)
 
@@ -426,7 +614,8 @@ declare module 'vue/types/vue' {
 }
 
 interface SocketPluginOptions {
-  store: TypedStore
+  store: SocketStore
+  onRedirect?: (url: string) => void
 }
 
 export type SuppressError = boolean | ((error: SocketError) => boolean)

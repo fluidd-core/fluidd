@@ -25,5 +25,9 @@ export const mutations = {
 
   setStalled(state, payload: boolean) {
     state.stalled = payload
+  },
+
+  setExternalAuthUrl(state, payload: string | null) {
+    state.externalAuthUrl = payload
   }
 } satisfies MutationTree<SocketState>
