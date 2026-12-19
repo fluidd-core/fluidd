@@ -169,12 +169,14 @@
       <v-menu
         left
         offset-y
+        :disabled="disabled"
       >
         <template #activator="{ on, attrs }">
           <app-btn
             v-bind="attrs"
             icon
             small
+            :disabled="disabled"
             v-on="on"
           >
             <v-icon small> $chevronDown </v-icon>
@@ -185,6 +187,7 @@
             v-for="option in laneOptions"
             :key="option.lane"
             :input-value="option.lane === laneName"
+            :disabled="disabled"
             color="primary"
             @click="changeLaneMapping(option.lane)"
           >
@@ -298,6 +301,9 @@ export default class AfcPrintStartDialogTool extends Mixins(StateMixin, AfcMixin
 
   @Prop({ type: Number, required: true })
   readonly toolIndex!: number
+
+  @Prop({ type: Boolean })
+  readonly disabled?: boolean
 
   get toolName(): string {
     return `T${this.toolIndex}`
@@ -452,7 +458,7 @@ export default class AfcPrintStartDialogTool extends Mixins(StateMixin, AfcMixin
   }
 
   changeLaneMapping(lane: string) {
-    if (lane === this.laneName) return
+    if (this.disabled || lane === this.laneName) return
 
     this.sendGcode(
       `SET_MAP LANE=${encodeGcodeParamValue(lane)} MAP=${encodeGcodeParamValue(this.toolName)}`

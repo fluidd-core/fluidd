@@ -11,6 +11,44 @@ icon: lucide/printer
 Fluidd provides tools to preview, monitor, and manage your prints — from
 G-code visualization to thumbnail previews and print history.
 
+## Print Start Options
+
+Macro authors can add switches to Fluidd's manual print and reprint dialogs
+using a dedicated Klipper macro. For example, add to `printer.cfg`:
+
+```ini title="printer.cfg"
+[gcode_macro _VALUE_START_PRINT]
+variable_leveling: 1
+variable_leveling_label: "Enable bed leveling"
+variable_timelapse: 0
+variable_timelapse_label: "Record timelapse"
+gcode:
+```
+
+Fluidd displays each variable with an integer value of `0` or `1` and a
+matching, non-empty `<variable>_label` string as a switch. The current macro
+values are used when the dialog opens. The labels come from the printer
+configuration and may be written in the user's preferred language.
+
+On confirmation, Fluidd writes the chosen values with
+`SET_GCODE_VARIABLE` and starts the file only after the write succeeds.
+Cancelling the dialog does not write these variables. The print start macro
+can read them through
+`printer["gcode_macro _VALUE_START_PRINT"].leveling`, for example.
+
+These are shared macro settings, not job-specific parameters. Confirmed
+values remain in Klipper even if the subsequent print start fails. Fluidd
+does not roll them back automatically. Simultaneous print requests from
+different clients can overwrite each other's choices before a print starts.
+
+The macro author is responsible for using these values and, if desired,
+persisting them across Klipper restarts. No changes are made to the sliced
+G-code file. Without the macro, the existing print workflow is unchanged.
+
+This applies to manual print and reprint actions, including AFC, Happy Hare,
+and Spoolman print dialogs. Direct upload-and-print, job queue automation,
+and print requests from other clients do not open this dialog.
+
 ## G-code Viewer
 
 Fluidd's G-code viewer provides a 2D visualization of the currently selected
