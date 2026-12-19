@@ -107,12 +107,18 @@ export const mutations = {
         instances.forEach(instance => {
           instance.active = false
         })
-        instances.push({ ...payload, active: true, name: state.uiSettings.general.instanceName })
+        instances.push({
+          ...payload,
+          active: true,
+          name: payload.name || state.uiSettings.general.instanceName
+        })
       }
     } else {
       instances.forEach((instance, index) => {
         instance.active = index === i
-        if (index === i && instance.name !== '') {
+        if (index === i && payload.name) {
+          instance.name = payload.name
+        } else if (index === i && !instance.name) {
           instance.name = state.uiSettings.general.instanceName
         }
       })
@@ -121,12 +127,26 @@ export const mutations = {
     state.instances = instances
   },
 
-  setUpdateInstanceName(state, payload: InstanceConfig) {
+  setUpdateInstanceName(state, payload: Pick<InstanceConfig, 'apiUrl' | 'name'>) {
     const index = state.instances.findIndex(instance => instance.apiUrl === payload.apiUrl)
     if (index > -1) {
       const instance = state.instances[index]
-      Vue.set(state.instances, index, { ...instance, ...payload })
-      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(state.instances))
+      Vue.set(state.instances, index, { ...instance, name: payload.name })
+      try {
+        let instancesToSave = state.instances
+        const stored = localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY)
+        if (stored) {
+          const parsed: unknown = JSON.parse(stored)
+          if (Array.isArray(parsed)) {
+            instancesToSave = (parsed as InstanceConfig[]).map(item =>
+              item.apiUrl === payload.apiUrl ? { ...item, name: payload.name } : item
+            )
+          }
+        }
+        localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(instancesToSave))
+      } catch (e) {
+        consola.debug('Error saving instances to localStorage', e)
+      }
     }
   },
 

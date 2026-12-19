@@ -29,8 +29,22 @@ export const actions = {
   /**
    * Init any file configs we may have.
    */
-  async initUiSettings({ commit, dispatch, state }, payload: Partial<UiSettings>) {
+  async initUiSettings({ commit, dispatch, state, getters }, payload: Partial<UiSettings>) {
     commit('setInitUiSettings', payload)
+
+    const instance: InstanceConfig | undefined = getters.getCurrentInstance
+    const loadedName = payload.general?.instanceName
+    if (
+      instance &&
+      typeof loadedName === 'string' &&
+      loadedName !== '' &&
+      instance.name !== loadedName
+    ) {
+      commit('setUpdateInstanceName', {
+        apiUrl: instance.apiUrl,
+        name: loadedName
+      })
+    }
 
     // Vuetify sometimes fails to apply the changes in a single operation but
     // doing it twice fixes it
