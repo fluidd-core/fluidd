@@ -149,7 +149,6 @@ app:
       reprint: Reimprimir
       reset_file: Limpar arquivo
       reset_layout: Reiniciar
-      restart_service_moonraker: Reiniciar Moonraker
       resume: Retomar
       retract: Retração
       retry: Repetir
@@ -166,7 +165,6 @@ app:
       delete: Apagar
       load_all: Carregar tudo
       auth_unsure: Não sabe porque está vendo isto?
-      job_queue: Fila de Trabalho
       login: Login
       logout: Logout
       more_information: Mais informações
@@ -196,7 +194,6 @@ app:
       presets: Predefinições
       refresh: Atualizar
       preview_gcode: Pré-visualizar Gcode
-      quad_gantry_level: QGL
       reload: Recarregar
       print: Imprimir
       reboot: Reiniciar
@@ -368,8 +365,6 @@ app:
           impressão?
         confirm_power_device_toggle: Tem certeza? Isso alternará a energia deste
           dispositivo.
-        unsaved_changes: Você tem alterações não salvas. Tem certeza de que 
-          deseja fechar este arquivo?
         confirm_remove_camera: Tem certeza que deseja remover a camera %{name}?
         confirm_remove_printer: Tem certeza que deseja remover a impressora 
           %{name}?
@@ -499,7 +494,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptativo
       mjpegstream: MJPEG Stream
-      video: IP Câmera
       iframe: Página HTTP
       hlsstream: HLS Stream
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -630,7 +624,6 @@ app:
     timer_options:
       file: Arquivo
       slicer: Fatiador
-      duration: Apenas duração
       filament: Filamento
       absolute_file_position: Posição absoluta do arquivo
       relative_file_position: Posição relativa do arquivo

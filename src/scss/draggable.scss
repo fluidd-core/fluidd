@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 @import 'vuetify/src/styles/styles.sass';
 
 .flip-list-move {
@@ -24,7 +26,7 @@
   }
 }
 
-@media #{map-get($display-breakpoints, 'sm-and-down')} {
+@media #{map.get($display-breakpoints, 'sm-and-down')} {
   .list-group span {
     min-height: auto;
   }
@@ -33,6 +35,6 @@
 .drag {
   .list-group {
     padding: 6px;
-    border: thin dashed rgba(map-get($shades, 'white'), 0.12);
+    border: thin dashed rgba(map.get($shades, 'white'), 0.12);
   }
 }

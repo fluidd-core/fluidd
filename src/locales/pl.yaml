@@ -102,6 +102,7 @@ app:
     msg:
       not_found: Brak plików
       processing: Przetwarzanie
+      upload_failed: Nie można wgrać {filepath}
     title:
       add_dir: Dodaj katalog
       add_file: Dodaj plik
@@ -286,7 +287,6 @@ app:
       clear_profile: Wyczyść profil
       close: Zamknij
       heaters_off: Wyłącz grzałki
-      job_queue: Kolejka
       load_all: Wczytaj wszystko
       go_to_file: Idź do pliku
       forgot_password: Nie pamiętasz hasła?
@@ -319,7 +319,6 @@ app:
       return_dashboard: Wróć do pulpitu sterowania
       save: Zapisz
       save_restart: Zapisz i restartuj
-      restart_service_moonraker: Restartuj Moonraker
       send: Wyślij
       set_color: Ustaw kolor
       set_default_layout: Zapisz jako domyślny
@@ -335,7 +334,6 @@ app:
       upload: Wgraj
       socket_refresh: Wymuś odświeżenie
       thumbnail_size: Rozmiar miniatur
-      quad_gantry_level: QGL
       refresh_metadata: Odśwież metadane
       multiply: Powiel
       retry: Ponów
@@ -438,8 +436,6 @@ app:
         confirm_service_stop: Czy na pewno chcesz zatrzymać usługę %{name}?
         confirm_power_device_toggle: Czy na pewno? Spowoduje to przełączenie 
           zasilania tego urządzenia.
-        unsaved_changes: Zmiany nie zostały zapisane. Czy na pewno chcesz 
-          zamknąć ten plik?
         no_file_preview: Nie można obecnie wyświetlić podglądu %{name}.
         confirm_service_restart: Czy na pewno chcesz zrestartować usługę 
           %{name}?
@@ -565,6 +561,7 @@ app:
       color_by_feature: Typ funkcji
       color_by_speed: Prędkość (mm/s)
       color_by_tool: Narzędzie
+      color_by_temp: Temperatura (°C)
     btn:
       load_current_file: Wczytaj aktualny plik
     msg:
@@ -792,7 +789,6 @@ app:
       mjpegstream: Strumień MJPEG
       mjpegadaptive: Adaptacyjny MJPEG
       hlsstream: Strumień HLS
-      video: Kamera IP
       webrtc_camera_streamer: WebRTC (camera-streamer)
       iframe: Strona HTTP
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -841,7 +837,6 @@ app:
       '270': 270°
       none: Brak
     timer_options:
-      duration: Tylko czas trwania
       filament: Filament
       file: Plik
       slicer: Slicer
@@ -901,8 +896,6 @@ app:
       constants: Stałe
       last_stats: Ostatnie statystyki
       load: obciążenie
-      connected: Połączony
-      disconnected: Odłączony
       application: Aplikacja
       awake_time: czas czuwania
       memory_used: użycie pamięci
@@ -1033,7 +1026,6 @@ app:
     error:
       newframe: Błąd wykonania klatki timelapse
     label:
-      frames: '%{frames} klatka | %{frames} klatek'
       length: 'Szacowana długość: %{length}'
       frame: Klatka | Klatki
   spoolman:

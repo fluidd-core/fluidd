@@ -53,8 +53,8 @@
 </template>
 
 <script lang="ts">
-import type { MCU } from '@/store/printer/types'
 import { Component, Prop, VModel, Vue } from 'vue-property-decorator'
+import type { MCU } from '@/store/printer/types'
 
 @Component({})
 export default class McuInformationDialog extends Vue {
@@ -64,7 +64,7 @@ export default class McuInformationDialog extends Vue {
   @Prop({ type: Object, required: true })
   readonly mcu!: MCU
 
-  get kconfig (): string | null {
+  get kconfig(): string | null {
     return this.mcu.mcu_kconfig?.trim() || null
   }
 }

@@ -14,11 +14,7 @@
           dense
           filled
           hide-details="auto"
-          :rules="[
-            $rules.required,
-            $rules.numberValid,
-            $rules.numberGreaterThan(0)
-          ]"
+          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
           suffix="°C"
         />
       </app-setting>
@@ -27,8 +23,8 @@
 </template>
 
 <script lang="ts">
-import type { Heater } from '@/store/printer/types'
 import { Component, Vue, VModel, Prop } from 'vue-property-decorator'
+import type { Heater } from '@/store/printer/types'
 
 @Component({})
 export default class HeaterPidCalibrateDialog extends Vue {
@@ -40,7 +36,7 @@ export default class HeaterPidCalibrateDialog extends Vue {
   @Prop({ type: Object, required: true })
   readonly heater!: Heater
 
-  handleSave () {
+  handleSave() {
     this.$emit('save', this.heater, this.targetTemperature)
     this.open = false
   }

@@ -1,6 +1,6 @@
 <template>
-  <v-text-field
-    v-model="inputValue"
+  <app-text-field
+    :value="inputValue"
     class="app-text-field-with-copy"
     v-bind="$attrs"
     v-on="$listeners"
@@ -33,7 +33,7 @@
         <span>{{ hasCopied ? $t('app.general.btn.copied') : $t('app.general.btn.copy') }}</span>
       </v-tooltip>
     </template>
-  </v-text-field>
+  </app-text-field>
 </template>
 
 <script lang="ts">
@@ -51,15 +51,17 @@ export default class AppTextFieldWithCopy extends Vue {
   hasCopied = false
   abortController: AbortController | null = null
 
-  async handleCopy () {
-    if (this.inputValue) {
-      if (await clipboardCopy(this.inputValue.toString(), this.$el)) {
+  async handleCopy() {
+    const text = String(this.inputValue ?? '')
+
+    if (text) {
+      if (await clipboardCopy(text, this.$el)) {
         this.abortController?.abort()
 
         this.hasCopied = true
 
         try {
-          const abortController = this.abortController = new AbortController()
+          const abortController = (this.abortController = new AbortController())
 
           await sleep(2000, abortController.signal)
 
@@ -68,18 +70,22 @@ export default class AppTextFieldWithCopy extends Vue {
       }
     }
   }
+
+  beforeDestroy() {
+    this.abortController?.abort()
+  }
 }
 </script>
 
 <style lang="scss" scoped>
-  .app-text-field-with-copy {
-    .app-text-field-with-copy__btn-copy {
-      margin-top: -8px;
-      margin-right: -2px;
-    }
-
-    .app-text-field-with-copy__icon-copy {
-      position: absolute;
-    }
+.app-text-field-with-copy {
+  .app-text-field-with-copy__btn-copy {
+    margin-top: -8px;
+    margin-right: -2px;
   }
+
+  .app-text-field-with-copy__icon-copy {
+    position: absolute;
+  }
+}
 </style>

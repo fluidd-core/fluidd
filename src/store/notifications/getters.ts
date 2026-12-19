@@ -1,6 +1,6 @@
 import type { GetterTree } from 'vuex'
-import type { AppNotification, NotificationsState } from './types'
 import type { RootState } from '../types'
+import type { AppNotification, NotificationsState } from './types'
 
 export const getters = {
   getNotifications: (state, getters) => {
@@ -19,7 +19,8 @@ export const getters = {
   },
 
   getAnnouncementsAsNotifications: (state, getters, rootState, rootGetters) => {
-    const announcements: Moonraker.Announcements.Entry[] = rootGetters['announcements/getAnnouncements']
+    const announcements: Moonraker.Announcements.Entry[] =
+      rootGetters['announcements/getAnnouncements']
 
     return announcements.map((a): AppNotification => ({
       id: a.entry_id,

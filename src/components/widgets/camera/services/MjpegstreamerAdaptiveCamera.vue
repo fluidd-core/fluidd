@@ -6,14 +6,17 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @load="handleImageLoad"
-    @error="updateStatus('error')"
-  >
+    @error="handleImageError"
+  />
 </template>
 
 <script lang="ts">
+import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-import { consola } from 'consola'
+
+const TIME_SMOOTHING = 0.6
+const REQUEST_TIME_SMOOTHING = 0.1
 
 @Component({})
 export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
@@ -26,22 +29,22 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   startTime = 0
   time = 0
   requestTime = 0
-  timeSmoothing = 0.6
-  requestTimeSmoothing = 0.1
+  playbackAbortController: AbortController | null = null
 
-  get autoRaiseFrameEvent () {
+  get autoRaiseFrameEvent() {
     return false
   }
 
-  handleImageLoad () {
+  handleImageLoad() {
     this.updateStatus('connected')
     this.$emit('frame', this.streamingElement)
 
-    const fpsTarget = (!document.hasFocus() && this.camera.target_fps_idle) || this.camera.target_fps || 10
+    const fpsTarget =
+      (!document.hasFocus() && this.camera.target_fps_idle) || this.camera.target_fps || 10
     const endTime = performance.now()
     const currentTime = endTime - this.startTime
 
-    this.time = (this.time * this.timeSmoothing) + (currentTime * (1.0 - this.timeSmoothing))
+    this.time = this.time * TIME_SMOOTHING + currentTime * (1.0 - TIME_SMOOTHING)
 
     this.startTime = endTime
 
@@ -49,16 +52,36 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
     const currentRequestTime = performance.now() - this.requestStartTime
 
-    this.requestTime = (this.requestTime * this.requestTimeSmoothing) + (currentRequestTime * (1.0 - this.requestTimeSmoothing))
+    this.requestTime =
+      this.requestTime * REQUEST_TIME_SMOOTHING +
+      currentRequestTime * (1.0 - REQUEST_TIME_SMOOTHING)
 
     const timeout = Math.max(0, targetTime - this.requestTime)
 
+    // a stop or restart before the timeout ends this refresh loop
+    const abortControllerSignal = this.playbackAbortController?.signal
+
     this.$nextTick(() => {
-      setTimeout(this.handleRefresh, timeout)
+      setTimeout(() => {
+        if (abortControllerSignal && !abortControllerSignal.aborted) {
+          this.handleRefresh()
+        }
+      }, timeout)
     })
   }
 
-  handleRefresh () {
+  // a failed snapshot ends the refresh loop: try again after a delay
+  handleImageError() {
+    if (this.isStreamingElementCleared()) {
+      return
+    }
+
+    this.updateStatus('error')
+
+    this.scheduleReconnect(this.updateCameraImageSource, this.playbackAbortController?.signal)
+  }
+
+  handleRefresh() {
     if (!document.hidden) {
       if (this.time !== 0) {
         this.updateFramesPerSecond(Math.round(1000 / this.time))
@@ -69,7 +92,7 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     }
   }
 
-  updateCameraImageSource () {
+  updateCameraImageSource() {
     const url = this.cameraImageSourceUrl
 
     if (url) {
@@ -81,7 +104,9 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback () {
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
     try {
       this.updateStatus('connecting')
 
@@ -98,11 +123,17 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
       this.updateRawCameraUrl(rawUrl.toString())
     } catch (e) {
-      consola.error(`[MjpegstreamerAdaptiveCamera] failed to start playback "${this.camera.name}"`, e)
+      consola.error(
+        `[MjpegstreamerAdaptiveCamera] failed to start playback "${this.camera.name}"`,
+        e
+      )
     }
   }
 
-  stopPlayback () {
+  stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
     this.cameraImageSourceUrl = null
     this.cameraImageSource = ''

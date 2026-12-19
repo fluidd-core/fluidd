@@ -1,5 +1,8 @@
 ---
 title: FAQ
+description: >-
+  Answers to common questions about Fluidd, Klipper and Moonraker — connection
+  problems, updates, cameras, printing, system and customization.
 icon: lucide/circle-help
 ---
 
@@ -113,6 +116,13 @@ A few suggestions:
 - MJPEG streams can saturate Wi-Fi. Try reducing the frame rate and
   resolution in your streamer configuration (e.g.
   [Crowsnest](https://crowsnest.mainsail.xyz/)). Wired ethernet also helps.
+
+### My camera does not work in Safari or on my iPhone or iPad
+
+Safari and all iPhone and iPad browsers have known issues with the
+**MJPEG Stream** and **UV4L-MJPEG Stream** camera types. Switch the camera
+to **MJPEG Adaptive** — see
+[Safari, iPhone and iPad](features/cameras.md#safari-iphone-and-ipad).
 
 ## Printing
 

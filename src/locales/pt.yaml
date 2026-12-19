@@ -155,7 +155,6 @@ app:
       pause: Pausa
       preheat: Pré aquecer
       presets: Presets
-      quad_gantry_level: QGL
       reboot: Reiniciar
       remove: Remover
       remove_all: Remover todos
@@ -165,7 +164,6 @@ app:
       reset_layout: Reiniciar
       restart_firmware: Reiniciar firmware
       restart_service_klipper: Reiniciar Klipper
-      restart_service_moonraker: Reiniciar Moonraker
       resume: Retomar
       retract: Retração
       save: Salvar
@@ -208,7 +206,6 @@ app:
       filter: Filtrar
       refresh_metadata: Actualizar Metadados
       thumbnail_size: Tamanho da miniatura
-      job_queue: Fila de Trabalhos
       select_columns: Seleccionar colunas
       abort: Abortar
       multiply: Multiplicar
@@ -379,8 +376,6 @@ app:
         confirm_power_device_toggle: Tem certeza? Isto alternará a energia deste
           dispositivo.
         confirm_forcemove_toggle: Tem certeza? Isto pode danificar a impressora.
-        unsaved_changes: Tem alterações não gravadas. Tem certeza que deseja 
-          fechar este ficheiro?
         no_file_preview: '%{name} não pode ser visualizado no momento.'
         confirm_emergency_stop: Tem certeza de que deseja parar a impressora em 
           emergência?
@@ -532,7 +527,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptativo
       mjpegstream: MJPEG Stream
-      video: IP Camera
       iframe: Página HTTP
       hlsstream: HLS Stream
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -660,7 +654,6 @@ app:
         arrastar e soltar para ficheiros e pastas
       force_move_toggle_warning: Exigir confirmação ao ativar FORCE_MOVE
     timer_options:
-      duration: Só duração
       filament: Filamento
       file: Ficheiro
       slicer: Slicer

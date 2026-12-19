@@ -42,34 +42,31 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator'
-import JobHistory from '@/components/widgets/history/JobHistory.vue'
 import { SocketActions } from '@/api/socketActions'
+import JobHistory from '@/components/widgets/history/JobHistory.vue'
 
 @Component({
   components: {
     JobHistory
   }
 })
-export default class PrinterHistoryCard extends Vue {
+export default class PrintHistoryCard extends Vue {
   @Prop({ type: Boolean })
   readonly narrow?: boolean
 
-  get allLoaded (): boolean {
+  get allLoaded(): boolean {
     return this.$typedState.history.allLoaded
   }
 
-  async handleRemoveAll () {
-    const result = await this.$confirm(
-      this.$tc('app.history.msg.confirm_jobs'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
-    )
+  async handleRemoveAll() {
+    const result = await this.$confirm(this.$tc('app.history.msg.confirm_jobs'))
 
     if (result) {
       SocketActions.serverHistoryDeleteJob('all')
     }
   }
 
-  handleLoadAll () {
+  handleLoadAll() {
     SocketActions.serverHistoryList({ limit: 0 })
   }
 }

@@ -17,9 +17,7 @@
             v-bind="attrs"
             v-on="{ ...tooltip, ...menu }"
           >
-            <v-icon>
-              $tableColumn
-            </v-icon>
+            <v-icon> $tableColumn </v-icon>
           </app-btn>
         </template>
         <span>{{ $t('app.general.btn.select_columns') }}</span>
@@ -56,10 +54,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator'
-import type { AppDataTableHeader } from '@/types'
-import type { ConfiguredTableHeader } from '@/store/config/types'
 import type Sortable from 'sortablejs'
+import { Component, Vue, Prop } from 'vue-property-decorator'
+import type { ConfiguredTableHeader } from '@/store/config/types'
+import type { AppDataTableHeader } from '@/types'
 
 @Component({})
 export default class AppColumnPicker extends Vue {
@@ -73,22 +71,21 @@ export default class AppColumnPicker extends Vue {
     group: 'columnPicker'
   })
 
-  get configurableHeaders (): AppDataTableHeader[] {
+  get configurableHeaders(): AppDataTableHeader[] {
     return this.headers
   }
 
-  set configurableHeaders (value: AppDataTableHeader[]) {
-    const headers = value
-      .map(({ value, visible }): ConfiguredTableHeader => ({
-        value,
-        visible
-      }))
+  set configurableHeaders(value: AppDataTableHeader[]) {
+    const headers = value.map(({ value, visible }): ConfiguredTableHeader => ({
+      value,
+      visible
+    }))
 
     this.$typedDispatch('config/updateHeaders', { name: this.keyName, headers })
   }
 
-  handleToggleHeader (value: AppDataTableHeader) {
-    const header : ConfiguredTableHeader = {
+  handleToggleHeader(value: AppDataTableHeader) {
+    const header: ConfiguredTableHeader = {
       value: value.value,
       visible: !(value.visible !== false)
     }

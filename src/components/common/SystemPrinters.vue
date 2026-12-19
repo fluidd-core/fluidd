@@ -6,12 +6,12 @@
       <v-list-item
         :key="instance.apiUrl"
         class="instance-item"
-        :class="{ 'v-item--active v-list-item--active': instance.active }"
+        :input-value="instance.active"
         @click.stop="activateInstance(instance)"
       >
         <v-list-item-content>
           <v-list-item-title>
-            {{ instance.name }}<br>
+            {{ instance.name }}<br />
             <small>{{ instance.apiUrl }}</small>
           </v-list-item-title>
         </v-list-item-content>
@@ -20,9 +20,7 @@
             icon
             @click.stop="removeInstance(instance)"
           >
-            <v-icon dense>
-              $delete
-            </v-icon>
+            <v-icon dense> $delete </v-icon>
           </app-btn>
         </v-list-item-action>
       </v-list-item>
@@ -51,33 +49,34 @@
 
 <script lang="ts">
 import { Component, Mixins, Watch } from 'vue-property-decorator'
-import type { InstanceConfig } from '@/store/config/types'
-import StateMixin from '@/mixins/state'
 import { appInit } from '@/init'
+import StateMixin from '@/mixins/state'
+import type { InstanceConfig } from '@/store/config/types'
 
 @Component({})
 export default class SystemPrinters extends Mixins(StateMixin) {
   instanceDialogOpen = false
 
-  get instanceName (): string {
+  get instanceName(): string {
     return this.$typedState.config.uiSettings.general.instanceName
   }
 
-  get instances (): InstanceConfig[] {
+  get instances(): InstanceConfig[] {
     return this.$typedGetters['config/getInstances']
   }
 
   @Watch('socketInitializing')
-  onSocketInitializingChanged (value: boolean) {
+  onSocketInitializingChanged(value: boolean) {
     if (!value && this.$typedState.config.apiUrl === '') {
       this.instanceDialogOpen = true
     }
   }
 
-  async removeInstance (instance: InstanceConfig) {
+  async removeInstance(instance: InstanceConfig) {
     const result = await this.$confirm(
-      this.$t('app.general.simple_form.msg.confirm_remove_printer', { name: instance.name }).toString(),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$t('app.general.simple_form.msg.confirm_remove_printer', {
+        name: instance.name
+      }).toString()
     )
 
     if (result) {
@@ -85,11 +84,11 @@ export default class SystemPrinters extends Mixins(StateMixin) {
     }
   }
 
-  addInstanceDialog () {
+  addInstanceDialog() {
     this.instanceDialogOpen = true
   }
 
-  async activateInstance (instance: InstanceConfig) {
+  async activateInstance(instance: InstanceConfig) {
     // Close the drawer
     this.$emit('click')
     if (!instance.active) {
@@ -101,10 +100,16 @@ export default class SystemPrinters extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-  :deep(.v-list-item__action) {
-    margin: 6px -6px 6px 0;
+@import 'vuetify/src/styles/styles.sass';
+
+.instance-item .v-list-item__action {
+  margin: 6px -6px 6px 0;
+}
+
+// The active printer gets a subtle highlight, at the theme's hover opacity
+@include theme(v-list-item) using ($material) {
+  &.v-list-item--active::before {
+    opacity: map-deep-get($material, 'states', 'hover');
   }
-  :deep(.v-list-item--active::before) {
-    opacity: 0.08;
-  }
+}
 </style>

@@ -19,6 +19,10 @@ app:
     ExtruderTemp: "Extruder Temp"
     ExtruderTempSubtitle: "Extruder temperature for this filament, in °C."
     FilamentForLane: "Filament for {name}"
+    FilamentId: "Orca Filament ID"
+    FilamentIdSubtitle: "The OrcaSlicer filament preset ID for this filament, for example OFDSrzZ8."
+    FilamentName: "Filament Name"
+    FilamentNameSubtitle: "The name of this filament, for example PolyTerra PLA."
     Functions: "Functions"
     Headline: "AFC"
     Hub: "Hub"
@@ -117,7 +121,10 @@ app:
     ToolDock: "Docking Toolhead"
     Unloading: "Unloading"
     UnloadLane: "Unload Lane"
+    Unknown: "Unknown"
     UnselectTool: "Unselect Tool"
+    Vendor: "Vendor"
+    VendorSubtitle: "The filament vendor or brand, for example Polymaker."
     Weight: "Weight"
     WeightRemaining: "{weight} g remaining"
     WeightSubtitle: "The weight of the filament in grams (without spool)."
@@ -231,6 +238,7 @@ app:
     msg:
       not_found: No files found
       processing: Processing
+      upload_failed: Unable to upload {filepath}
     overlay:
       drag_files_folders_upload: <strong>Drag</strong> files and folders here to
         upload
@@ -325,6 +333,7 @@ app:
       copy: Copy
       create_zip_archive: Create ZIP Archive
       delete: Delete
+      discard: Discard
       download: Download
       duplicate: Duplicate
       edit: Edit
@@ -336,19 +345,19 @@ app:
       forgot_password: Forgotten your password?
       go_to_file: Go to file
       heaters_off: Heaters off
-      job_queue: Job Queue
       load_all: Load all
       login: Login
       logout: Logout
       more_information: More information
       multiply: Multiply
+      no: 'No'
+      open_online_docs: Open Online Docs
       pause: Pause
       power_on_printer: Power On Printer
       preheat: Preheat
       presets: Presets
       preview_gcode: Preview Gcode
       print: Print
-      quad_gantry_level: QGL
       reboot: Reboot
       recover: Recover
       refresh: Refresh
@@ -365,7 +374,6 @@ app:
       restart_firmware: Firmware Restart
       restart_service: Restart %{service}
       restart_service_klipper: Restart Klipper
-      restart_service_moonraker: Restart Moonraker
       resume: Resume
       retract: Retract
       retry: Retry
@@ -392,6 +400,7 @@ app:
       upload_print: Upload & Print
       view: View
       reset_stats: Reset Stats
+      yes: 'Yes'
     error:
       app_setup_link: >-
         Fluidd setup requirements can be found <a target="_blank" href="%{url}">here</a>.
@@ -609,8 +618,8 @@ app:
         confirm_service_stop: Are you sure you want to stop the %{name} service?
         confirm_power_device_toggle: Are you sure? This will toggle the power of
           this device.
-        unsaved_changes: You have unsaved changes. Are you sure you want to
-          close this file?
+        save_unsaved_changes: You have unsaved changes. Do you want to save them
+          before closing?
         no_file_preview: >-
           %{name} cannot currently be previewed.
     table:
@@ -639,6 +648,7 @@ app:
         height: Height
         last_printed: Last printed
         layer_height: Layer height
+        metadata_errors: Metadata errors
         mmu_print: MMU print
         modified: Modified
         name: Name
@@ -776,7 +786,8 @@ app:
       mjpegstream: MJPEG Stream
       hlsstream: HLS Stream
       webrtc_camera_streamer: WebRTC (camera-streamer)
-      video: IP Camera
+      html_video: HTML Video
+      jmuxer_stream: Raw H.264 Stream (jMuxer)
       iframe: HTTP page
       uv4l_mjpeg_stream: UV4L-MJPEG Stream
       webrtc_go2rtc: WebRTC (go2rtc)
@@ -923,9 +934,10 @@ app:
         automatically
       show_screws_tilt_adjust_dialog_automatically: Show Screws Tilt Adjust
         dialog automatically
+      show_probe_accuracy_dialog_automatically: Show Probe Accuracy dialog
+        automatically
     timer_options:
       absolute_file_position: Absolute file position
-      duration: Duration only
       filament: Filament
       file: File
       relative_file_position: Relative file position
@@ -957,6 +969,8 @@ app:
         dialog if running BED_SCREWS_ADJUST tool
       show_screws_tilt_adjust_dialog_automatically: Automatically shows helper
         dialog if running SCREWS_TILT_CALCULATE tool
+      show_probe_accuracy_dialog_automatically: Automatically shows results
+        dialog after running PROBE_ACCURACY tool
       theme_disclaimer: >-
         These themes feature brand names and logos that are the intellectual property
         of their respective owners.<br>
@@ -1033,7 +1047,12 @@ app:
     title:
       bed_screws_adjust: Bed Screws Adjust
       manual_probe: Manual Probe
+      probe_accuracy: Probe Accuracy
       screws_tilt_adjust: Screws Tilt Adjust
+    msg:
+      probe_accuracy_error: Not accurate enough for bed leveling
+      probe_accuracy_success: Good repeatability
+      probe_accuracy_warning: Acceptable repeatability
     tooltip:
       absolute_positioning: Absolute Positioning
       extruder_disabled: extruder disabled, below min_extrude_temp
@@ -1048,6 +1067,14 @@ app:
       select_tool: Select tool %{tool}
       tools: Tools
     label:
+      average: Average
+      coarse_adjustment: Coarse adjustment
+      fine_adjustment: Fine adjustment
+      maximum: Maximum
+      median: Median
+      minimum: Minimum
+      range: Range
+      standard_deviation: Standard deviation
       stats_active_extruder: >-
         <span class="secondary--text">The active extruder configuration is set for</span>
         %{filamentDiameter} mm diameter filament
@@ -1139,7 +1166,6 @@ app:
     error:
       newframe: Error taking timelapse frame
     label:
-      frames: '%{frames} frame | %{frames} frames'
       length: 'Estimated length: %{length}'
       frame: Frame | Frames
     title:
@@ -1430,7 +1456,6 @@ app:
       set_tool: Set to the current tool
       tool_bypass: Tool is set to Bypass!
       warning_prefix: Warning-
-      no_active_spool: No active spool
       no_spool_id: No spool ID
       recover_filament_position: Recover Filament Position
       multi_color: This looks like a Multi Material Single Extruder print using

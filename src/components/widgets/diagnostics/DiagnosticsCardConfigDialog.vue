@@ -1,8 +1,11 @@
 <template>
   <app-dialog
     v-model="open"
-    :title="(config.id !== '') ? $t('app.general.title.edit_chart') : $t('app.general.title.add_chart')"
+    :title="
+      config.id !== '' ? $t('app.general.title.edit_chart') : $t('app.general.title.add_chart')
+    "
     max-width="800"
+    @save="handleSave"
   >
     <v-card-text>
       <v-stepper
@@ -67,9 +70,9 @@
       </app-btn>
       <app-btn
         color="primary"
-        @click="handleSave"
+        type="submit"
       >
-        {{ (config.id !== '') ? $t('app.general.btn.save') : $t('app.general.btn.add') }}
+        {{ config.id !== '' ? $t('app.general.btn.save') : $t('app.general.btn.add') }}
       </app-btn>
     </template>
   </app-dialog>
@@ -77,11 +80,11 @@
 
 <script lang="ts">
 import { Component, Prop, VModel, Mixins } from 'vue-property-decorator'
-import type { DiagnosticsCardConfig } from '@/store/diagnostics/types'
-import CardConfigStep from './config/CardConfigStep.vue'
-import AxesConfigStep from './config/AxesConfigStep.vue'
-import MetricsConfigStep from './config/MetricsConfigStep.vue'
 import BrowserMixin from '@/mixins/browser'
+import type { DiagnosticsCardConfig } from '@/store/diagnostics/types'
+import AxesConfigStep from './config/AxesConfigStep.vue'
+import CardConfigStep from './config/CardConfigStep.vue'
+import MetricsConfigStep from './config/MetricsConfigStep.vue'
 
 @Component({})
 export default class DiagnosticsCardConfigDialog extends Mixins(BrowserMixin) {
@@ -98,12 +101,12 @@ export default class DiagnosticsCardConfigDialog extends Mixins(BrowserMixin) {
     { name: this.$t('app.setting.label.metrics'), component: MetricsConfigStep }
   ]
 
-  handleSave () {
+  handleSave() {
     this.$emit('save', this.config)
     this.open = false
   }
 
-  handleDelete () {
+  handleDelete() {
     this.$emit('delete', this.config.id)
     this.open = false
   }

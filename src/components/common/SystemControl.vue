@@ -104,23 +104,24 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import FilesMixin from '@/mixins/files'
-import StateMixin from '@/mixins/state'
-import ServicesMixin from '@/mixins/services'
 import { SocketActions } from '@/api/socketActions'
+import FilesMixin from '@/mixins/files'
+import ServicesMixin from '@/mixins/services'
+import StateMixin from '@/mixins/state'
 
 @Component({})
 export default class SystemControl extends Mixins(StateMixin, FilesMixin, ServicesMixin) {
-  getKlippyLog () {
+  getKlippyLog() {
     this.downloadFile('klippy.log', '')
   }
 
-  getMoonrakerLog () {
+  getMoonrakerLog() {
     this.downloadFile('moonraker.log', '')
   }
 
-  printerPowerOn () {
-    const printerPowerDevice: string = this.$typedState.config.uiSettings.general.printerPowerDevice ?? 'printer'
+  printerPowerOn() {
+    const printerPowerDevice: string =
+      this.$typedState.config.uiSettings.general.printerPowerDevice ?? 'printer'
 
     SocketActions.machineDevicePowerSetDevice(printerPowerDevice, 'on')
   }

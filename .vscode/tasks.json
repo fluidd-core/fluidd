@@ -5,9 +5,7 @@
       "label": "Serve",
       "type": "shell",
       "command": "pnpm run dev",
-      "problemMatcher": [
-        "$vite"
-      ],
+      "problemMatcher": ["$vite"],
       "isBackground": true
     },
     {
@@ -20,12 +18,6 @@
       "label": "Type check",
       "type": "shell",
       "command": "pnpm run type-check",
-      "problemMatcher": []
-    },
-    {
-      "label": "Circular reference check",
-      "type": "shell",
-      "command": "pnpm run circular-check",
       "problemMatcher": []
     },
     {

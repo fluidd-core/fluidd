@@ -36,6 +36,46 @@
           hide-details
         />
       </app-setting>
+      <template v-if="hasFilamentInfoMacro">
+        <v-divider class="my-3" />
+        <app-setting
+          :title="$t('app.afc.Vendor')"
+          :sub-title="$t('app.afc.VendorSubtitle')"
+        >
+          <v-text-field
+            v-model="vendor"
+            placeholder="Polymaker"
+            dense
+            outlined
+            hide-details
+          />
+        </app-setting>
+        <v-divider class="my-3" />
+        <app-setting
+          :title="$t('app.afc.FilamentName')"
+          :sub-title="$t('app.afc.FilamentNameSubtitle')"
+        >
+          <v-text-field
+            v-model="filamentName"
+            placeholder="PolyTerra PLA"
+            dense
+            outlined
+            hide-details
+          />
+        </app-setting>
+        <v-divider class="my-3" />
+        <app-setting
+          :title="$t('app.afc.FilamentId')"
+          :sub-title="$t('app.afc.FilamentIdSubtitle')"
+        >
+          <v-text-field
+            v-model="filamentId"
+            dense
+            outlined
+            hide-details
+          />
+        </app-setting>
+      </template>
       <template v-if="hasSpoolTempMacro">
         <v-divider class="my-3" />
         <app-setting
@@ -94,12 +134,12 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Prop, Watch, VModel } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
-import AfcMixin from '@/mixins/afc'
 import { Debounce } from 'vue-debounce-decorator'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { Component, Mixins, Prop, Watch, VModel } from 'vue-property-decorator'
+import AfcMixin from '@/mixins/afc'
+import StateMixin from '@/mixins/state'
 import type { GcodeCommands } from '@/store/printer/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMixin) {
@@ -112,53 +152,70 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
   color = '#000000'
   material = ''
   weight = 0
+  vendor = ''
+  filamentName = ''
+  filamentId = ''
   extruderTemp = 0
   bedTemp: number | null = null
   clearSpoolId = false
 
-  get lane () {
+  get lane() {
     return this.getAfcLaneObject(this.name)
   }
 
-  get hasSpoolId (): boolean {
+  get hasSpoolId(): boolean {
     return this.lane?.spool_id != null
   }
 
-  get hasBedTemp (): boolean {
+  get hasBedTemp(): boolean {
     return this.lane?.bed_temp != null
   }
 
-  get availableCommands (): GcodeCommands {
+  get availableCommands(): GcodeCommands {
     return this.$typedGetters['printer/getAvailableCommands']
   }
 
-  get hasSpoolTempMacro (): boolean {
+  get hasSpoolTempMacro(): boolean {
     return 'AFC_SET_SPOOL_TEMP' in this.availableCommands
   }
 
-  get currentColor (): string {
+  get hasFilamentInfoMacro(): boolean {
+    return 'SET_FILAMENT_INFO' in this.availableCommands
+  }
+
+  get currentColor(): string {
     return this.lane?.color ?? '#000000'
   }
 
-  get currentMaterial (): string {
+  get currentMaterial(): string {
     return this.lane?.material ?? ''
   }
 
-  get currentWeight (): number {
+  get currentWeight(): number {
     return Math.round(this.lane?.weight ?? 0)
   }
 
-  get currentExtruderTemp (): number {
+  get currentVendor(): string {
+    return this.lane?.spool_vendor ?? ''
+  }
+
+  get currentFilamentName(): string {
+    return this.lane?.filament_name ?? ''
+  }
+
+  get currentFilamentId(): string {
+    return this.lane?.filament_id ?? ''
+  }
+
+  get currentExtruderTemp(): number {
     return Math.round(this.lane?.extruder_temp ?? 0)
   }
 
-  get currentBedTemp (): number | null {
-    return this.hasBedTemp
-      ? Math.round(this.lane!.bed_temp!)
-      : null
+  get currentBedTemp(): number | null {
+    return this.hasBedTemp ? Math.round(this.lane!.bed_temp!) : null
   }
 
-  get disableSetBtn (): boolean {
+  get disableSetBtn(): boolean {
     return (
       !this.material ||
       !this.weight ||
@@ -171,11 +228,11 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
   }
 
   @Debounce(500)
-  setColor (newColor: { hex: string }) {
+  setColor(newColor: { hex: string }) {
     this.color = newColor.hex
   }
 
-  setSpool () {
+  setSpool() {
     const gcode: string[] = []
 
     if (this.clearSpoolId) {
@@ -184,28 +241,49 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
 
     if (this.clearSpoolId || this.color !== this.currentColor) {
       const cleanedColor = this.color.substring(1)
-      gcode.push(`SET_COLOR LANE=${encodeGcodeParamValue(this.name)} COLOR=${encodeGcodeParamValue(cleanedColor)}`)
+      gcode.push(
+        `SET_COLOR LANE=${encodeGcodeParamValue(this.name)} COLOR=${encodeGcodeParamValue(cleanedColor)}`
+      )
     }
 
     if (this.clearSpoolId || this.material !== this.currentMaterial) {
-      gcode.push(`SET_MATERIAL LANE=${encodeGcodeParamValue(this.name)} MATERIAL=${encodeGcodeParamValue(this.material)}`)
+      gcode.push(
+        `SET_MATERIAL LANE=${encodeGcodeParamValue(this.name)} MATERIAL=${encodeGcodeParamValue(this.material)}`
+      )
     }
 
     if (this.clearSpoolId || this.weight !== this.currentWeight) {
       gcode.push(`SET_WEIGHT LANE=${encodeGcodeParamValue(this.name)} WEIGHT=${this.weight}`)
     }
 
+    if (this.hasFilamentInfoMacro) {
+      const vendorChanged = this.clearSpoolId || this.vendor !== this.currentVendor
+      const filamentNameChanged =
+        this.clearSpoolId || this.filamentName !== this.currentFilamentName
+      const filamentIdChanged = this.clearSpoolId || this.filamentId !== this.currentFilamentId
+
+      if (vendorChanged || filamentNameChanged || filamentIdChanged) {
+        const params = [`LANE=${encodeGcodeParamValue(this.name)}`]
+
+        if (vendorChanged) params.push(`VENDOR=${encodeGcodeParamValue(this.vendor)}`)
+        if (filamentNameChanged) params.push(`NAME=${encodeGcodeParamValue(this.filamentName)}`)
+        if (filamentIdChanged) params.push(`FILAMENT_ID=${encodeGcodeParamValue(this.filamentId)}`)
+
+        gcode.push(`SET_FILAMENT_INFO ${params.join(' ')}`)
+      }
+    }
+
     if (
       this.hasSpoolTempMacro &&
-      (
-        this.clearSpoolId ||
+      (this.clearSpoolId ||
         this.extruderTemp !== this.currentExtruderTemp ||
-        this.bedTemp !== this.currentBedTemp
-      )
+        this.bedTemp !== this.currentBedTemp)
     ) {
       // Only include BED_TEMP parameter if the lane reports a bed_temp
       const bedTempParam = this.bedTemp !== null ? ` BED_TEMP=${this.bedTemp}` : ''
-      gcode.push(`AFC_SET_SPOOL_TEMP LANE=${encodeGcodeParamValue(this.name)}${bedTempParam} EXTRUDER_TEMP=${this.extruderTemp}`)
+      gcode.push(
+        `AFC_SET_SPOOL_TEMP LANE=${encodeGcodeParamValue(this.name)}${bedTempParam} EXTRUDER_TEMP=${this.extruderTemp}`
+      )
     }
 
     if (gcode.length) {
@@ -216,12 +294,15 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
   }
 
   @Watch('show')
-  onShowChange (newValue: boolean) {
+  onShowChange(newValue: boolean) {
     if (!newValue) return
 
     this.color = this.currentColor
     this.material = this.currentMaterial
     this.weight = this.currentWeight
+    this.vendor = this.currentVendor
+    this.filamentName = this.currentFilamentName
+    this.filamentId = this.currentFilamentId
     this.extruderTemp = this.currentExtruderTemp
     this.bedTemp = this.currentBedTemp
     this.clearSpoolId = false

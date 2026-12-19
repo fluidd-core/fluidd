@@ -4,7 +4,6 @@
     icon="$motion"
     draggable
     layout-path="dashboard.outputs-card"
-    menu-breakpoint="lg"
   >
     <outputs />
   </collapsable-card>
@@ -19,6 +18,5 @@ import Outputs from '@/components/widgets/outputs/Outputs.vue'
     Outputs
   }
 })
-export default class OutputsCard extends Vue {
-}
+export default class OutputsCard extends Vue {}
 </script>

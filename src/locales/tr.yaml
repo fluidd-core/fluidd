@@ -185,7 +185,6 @@ app:
       forgot_password: Parolanızı mı unuttunuz?
       go_to_file: Dosyaya git
       heaters_off: Isıtıcılar kapalı
-      job_queue: İş Kuyruğu
       load_all: Tümünü Yükle
       login: Giriş yap
       logout: Çıkış yap
@@ -196,7 +195,6 @@ app:
       presets: Ön ayarlar
       preview_gcode: Gcode Önizle
       print: Yazdır
-      quad_gantry_level: Dört direk düzleme
       reboot: Yeniden başlat
       recover: Kurtar
       refresh: Yenile
@@ -213,7 +211,6 @@ app:
       restart_service: >-
         %{service} Yeniden Başlat
       restart_service_klipper: Klipper'i Yeniden Başlat
-      restart_service_moonraker: Moonraker'ı Yeniden Başlat
       resume: Devam Et
       retract: Geri Çek
       retry: Yeniden Dene
@@ -277,6 +274,7 @@ app:
       cross: Çarpı
       circle: Daire
       compact: Kompakt
+      connected: Bağlandı
       current_password: Mevcut şifre
       current_user: Mevcut kullanıcı
       default: Varsayılan
@@ -306,6 +304,7 @@ app:
       minimum_cruise_ratio: Minimum Seyehat Oranı
       user_managed_source: Kullanıcı %{source} kimlik doğrulamasıyla yönetiliyor
       m117: M117
+      disconnected: Bağlantı kesildi
       moonraker: Moonraker
       name: Ad
       new_password: Yeni şifre
@@ -436,8 +435,6 @@ app:
           %{name} hizmetini durdurmak istediğinizden emin misiniz?
         confirm_power_device_toggle: Emin misiniz? Bu, cihazın gücünü açıp 
           kapatır.
-        unsaved_changes: Kaydedilmemiş değişiklikleriniz var. Bu dosyayı 
-          kapatmak istediğinizden emin misiniz?
         no_file_preview: >-
           Şu anda %{name} önizlenemiyor.
         confirm_remove_camera: Kamerayı %{name} kaldırmak istediğinizden emin 
@@ -608,7 +605,6 @@ app:
       mjpegstream: MJPEG Akışı
       hlsstream: HLS Akışı
       webrtc_camera_streamer: WebRTC (kamera akışı)
-      video: IP Kamera
       iframe: HTTP sayfa
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MedyaMTX)
@@ -753,7 +749,6 @@ app:
       klipper_save_and_restart_action: Klipper Kaydet ve Yeniden Başlat
       service_restart: Servisi Yeniden Başlat
     timer_options:
-      duration: Süre sadece
       filament: Filament
       file: Dosya
       slicer: Dilimleyici
@@ -837,8 +832,6 @@ app:
       version: Sürüm
       virtualization: Sanallaştırma
       application: Uygulama
-      connected: Bağlandı
-      disconnected: Bağlantı kesildi
       non_critical_connection: Kritik olmayan bağlantı
     msg:
       canbus_warning: >-
@@ -926,7 +919,6 @@ app:
     error:
       newframe: Timelapse karesi alınırken hata oluştu
     label:
-      frames: '%{frames} kare | %{frames} kareler'
       length: 'Tahmini uzunluk: %{length}'
       frame: Kare | Kareler
     title:

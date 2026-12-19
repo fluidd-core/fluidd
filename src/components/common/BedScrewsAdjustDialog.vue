@@ -2,6 +2,7 @@
   <app-dialog
     v-model="bedScrewsAdjustDialogOpen"
     :title="$t('app.tool.title.bed_screws_adjust')"
+    :sub-title="phase"
     max-width="450"
     @save="sendAccept"
   >
@@ -28,7 +29,12 @@
             hide-details
             dense
             disabled
-            :value="$t('app.general.label.partial_of_total', {partial: currentScrewIndex + 1, total: totalScrews})"
+            :value="
+              $t('app.general.label.partial_of_total', {
+                partial: currentScrewIndex + 1,
+                total: currentScrews.length
+              })
+            "
           />
         </v-col>
       </v-row>
@@ -41,7 +47,12 @@
             hide-details
             dense
             disabled
-            :value="$t('app.general.label.partial_of_total', {partial: acceptedScrews, total: totalScrews})"
+            :value="
+              $t('app.general.label.partial_of_total', {
+                partial: acceptedScrews,
+                total: totalScrews
+              })
+            "
           />
         </v-col>
       </v-row>
@@ -52,7 +63,7 @@
       </v-row>
 
       <v-progress-linear
-        :value="acceptedScrews / totalScrews * 100"
+        :value="(acceptedScrews / totalScrews) * 100"
         class="mt-2"
       />
     </v-card-text>
@@ -64,6 +75,7 @@
         color="warning"
         text
         type="button"
+        :disabled="!klippyReady || printerPrinting"
         @click="sendAbort"
       >
         {{ $t('app.general.btn.abort') }}
@@ -74,6 +86,7 @@
         color="primary"
         text
         type="button"
+        :disabled="!klippyReady || printerPrinting"
         @click="sendAdjusted"
       >
         {{ $t('app.general.btn.adjusted') }}
@@ -83,6 +96,7 @@
         :loading="hasWait($waits.onBedScrewsAdjust)"
         color="primary"
         type="submit"
+        :disabled="!klippyReady || printerPrinting"
       >
         {{ $t('app.general.btn.accept') }}
       </app-btn>
@@ -94,58 +108,71 @@
 import { Component, Mixins, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-import type { BedScrews } from '@/store/printer/types'
+import type { BedScrews, BedScrewsScrew } from '@/store/printer/types'
 
 @Component({})
 export default class BedScrewsAdjustDialog extends Mixins(StateMixin, ToolheadMixin) {
-  get bedScrews (): BedScrews {
+  get bedScrews(): BedScrews {
     return this.$typedGetters['printer/getBedScrews']
   }
 
-  get currentScrewIndex () {
+  // In the fine phase, Klipper only goes through the screws that have a fine adjust position
+  get currentScrews(): BedScrewsScrew[] {
+    const { screws, state } = this.bedScrews
+
+    return state === 'fine' ? screws.filter(screw => screw.hasFineAdjust) : screws
+  }
+
+  get phase(): string | undefined {
+    if (!this.bedScrews.screws.some(screw => screw.hasFineAdjust)) {
+      return undefined
+    }
+
+    return this.bedScrews.state === 'fine'
+      ? this.$tc('app.tool.label.fine_adjustment')
+      : this.$tc('app.tool.label.coarse_adjustment')
+  }
+
+  get currentScrewIndex() {
     return this.bedScrews.current_screw ?? 0
   }
 
-  get currentScrewName () {
-    return this.bedScrews.screws[this.currentScrewIndex]?.prettyName ?? ''
+  get currentScrewName() {
+    return this.currentScrews[this.currentScrewIndex]?.prettyName ?? ''
   }
 
-  get acceptedScrews () {
+  get acceptedScrews() {
     return this.bedScrews.accepted_screws ?? 0
   }
 
-  get totalScrews () {
+  get totalScrews() {
     return this.bedScrews.screws.length
   }
 
-  get showBedScrewsAdjustDialogAutomatically (): boolean {
+  get showBedScrewsAdjustDialogAutomatically(): boolean {
     return this.$typedState.config.uiSettings.general.showBedScrewsAdjustDialogAutomatically
   }
 
   @Watch('isBedScrewsAdjustActive')
-  onBedScrewsAdjustActive (value: boolean) {
+  onBedScrewsAdjustActive(value: boolean) {
     if (
       !value ||
-      (
-        this.showBedScrewsAdjustDialogAutomatically &&
-        this.klippyReady &&
-        !this.printerPrinting
-      )
+      (this.showBedScrewsAdjustDialogAutomatically && this.klippyReady && !this.printerPrinting)
     ) {
       this.bedScrewsAdjustDialogOpen = value
     }
   }
 
-  sendAbort () {
+  sendAbort() {
     this.sendGcode('ABORT', this.$waits.onBedScrewsAdjust)
     this.bedScrewsAdjustDialogOpen = false
   }
 
-  sendAdjusted () {
+  sendAdjusted() {
     this.sendGcode('ADJUSTED', this.$waits.onBedScrewsAdjust)
   }
 
-  sendAccept () {
+  sendAccept() {
     this.sendGcode('ACCEPT', this.$waits.onBedScrewsAdjust)
   }
 }

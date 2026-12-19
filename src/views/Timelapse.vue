@@ -42,11 +42,11 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
 import FileSystem from '@/components/widgets/filesystem/FileSystem.vue'
-import TimelapseStatusCard from '@/components/widgets/timelapse/TimelapseStatusCard.vue'
-import TimelapseSettingsCard from '@/components/widgets/timelapse/TimelapseSettingsCard.vue'
 import TimelapseRenderSettingsDialog from '@/components/widgets/timelapse/TimelapseRenderSettingsDialog.vue'
+import TimelapseSettingsCard from '@/components/widgets/timelapse/TimelapseSettingsCard.vue'
+import TimelapseStatusCard from '@/components/widgets/timelapse/TimelapseStatusCard.vue'
+import StateMixin from '@/mixins/state'
 
 @Component({
   components: {
@@ -60,7 +60,7 @@ export default class Timelapse extends Mixins(StateMixin) {
   renderDialogOpen = false
   renderDialogRenderable = false
 
-  openRenderDialog (renderable = false) {
+  openRenderDialog(renderable = false) {
     this.renderDialogRenderable = renderable
     this.renderDialogOpen = true
   }
@@ -68,8 +68,8 @@ export default class Timelapse extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-  .full-screen {
-    max-height: calc(100vh - 190px);
-    max-height: calc(100svh - 190px);
-  }
+.full-screen {
+  max-height: calc(100vh - 190px);
+  max-height: calc(100svh - 190px);
+}
 </style>

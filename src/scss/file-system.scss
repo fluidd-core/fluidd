@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 /** File system specific tweaks **/
 .file-system {
   tr.row-select td {
@@ -66,7 +68,11 @@
       background: map-deep-get($material-light, 'table', 'hover');
 
       &:before {
-        background: linear-gradient(90deg, rgba(map-deep-get($material-light, 'table', 'hover'), 0) 0%, rgba(map-deep-get($material-light, 'table', 'hover'), 1) 100%);
+        background: linear-gradient(
+          90deg,
+          rgba(map-deep-get($material-light, 'table', 'hover'), 0) 0%,
+          rgba(map-deep-get($material-light, 'table', 'hover'), 1) 100%
+        );
       }
     }
   }
@@ -76,7 +82,11 @@
       background: map-deep-get($material-dark, 'table', 'hover');
 
       &:before {
-        background: linear-gradient(90deg, rgba(map-deep-get($material-dark, 'table', 'hover'), 0) 0%, rgba(map-deep-get($material-dark, 'table', 'hover'), 1) 100%);
+        background: linear-gradient(
+          90deg,
+          rgba(map-deep-get($material-dark, 'table', 'hover'), 0) 0%,
+          rgba(map-deep-get($material-dark, 'table', 'hover'), 1) 100%
+        );
       }
     }
   }
@@ -102,7 +112,7 @@
     }
 
     div:before {
-      content: "";
+      content: '';
       position: absolute;
       top: 0;
       left: -32px;
@@ -117,17 +127,17 @@
 }
 
 .theme--light.bulk-drag {
-  color: map-get($material-light, 'text-color');
+  color: map.get($material-light, 'text-color');
   background-color: rgba(map-deep-get($material-light, 'table', 'active'), 1);
 }
 
 .theme--dark.bulk-drag {
-  color: map-get($material-dark, 'text-color');
+  color: map.get($material-dark, 'text-color');
   background-color: rgba(map-deep-get($material-dark, 'table', 'active'), 1);
 }
 
 .bulk-drag {
-  font-family: "Roboto", sans-serif;
+  font-family: 'Roboto', sans-serif;
   line-height: 1.5;
   display: flex;
   flex: 1 1 auto;
@@ -140,5 +150,5 @@
   align-items: center;
   padding: 0 16px 0 32px;
   border-radius: 6px;
-  text-wrap: nowrap;
+  white-space: nowrap;
 }

@@ -1,5 +1,8 @@
 ---
 title: System & Notifications
+description: >-
+  Manage your printer host, services, Moonraker database, peripherals and power
+  devices in Fluidd, and stay on top of notifications.
 icon: lucide/bell
 ---
 
@@ -76,9 +79,9 @@ Fluidd has a built-in notification system that warns you of potential issues:
 
 - **Pending updates** — shown when Klipper, Moonraker, Fluidd, or other
   components have updates available.
-- **Outdated Moonraker** — a warning shown when the connected Moonraker is
-  older than the minimum version Fluidd supports, with a link to the versions
-  list in Settings.
+- **Outdated components** — a warning shown when the connected Klipper (or
+  Kalico) or Moonraker is older than the minimum version Fluidd supports, with
+  a link to the versions list in Settings.
 - **Throttle conditions** — fires when the host reports throttling (e.g.
   undervoltage or thermal throttling on a Raspberry Pi via `vcgencmd`).
 - **Moonraker announcements** — important messages from the Fluidd developers

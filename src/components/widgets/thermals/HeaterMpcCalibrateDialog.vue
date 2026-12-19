@@ -14,11 +14,7 @@
           dense
           single-line
           hide-details="auto"
-          :rules="[
-            $rules.required,
-            $rules.numberValid,
-            $rules.numberGreaterThan(0)
-          ]"
+          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
           suffix="°C"
         />
       </app-setting>
@@ -33,10 +29,7 @@
           dense
           single-line
           hide-details="auto"
-          :rules="[
-            $rules.numberValid,
-            $rules.numberGreaterThan(0)
-          ]"
+          :rules="[$rules.numberValid, $rules.numberGreaterThan(0)]"
         />
       </app-setting>
     </v-card-text>
@@ -44,9 +37,9 @@
 </template>
 
 <script lang="ts">
+import { Component, Vue, VModel, Prop } from 'vue-property-decorator'
 import type { Heater } from '@/store/printer/types'
 import type { NullableOrEmpty } from '@/util/is-null-or-empty'
-import { Component, Vue, VModel, Prop } from 'vue-property-decorator'
 
 @Component({})
 export default class HeaterMpcCalibrateDialog extends Vue {
@@ -59,7 +52,7 @@ export default class HeaterMpcCalibrateDialog extends Vue {
   @Prop({ type: Object, required: true })
   readonly heater!: Heater
 
-  handleSave () {
+  handleSave() {
     this.$emit('save', this.heater, this.targetTemperature, this.fanBreakpoints)
     this.open = false
   }

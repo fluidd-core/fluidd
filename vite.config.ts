@@ -1,12 +1,13 @@
-import { defineConfig } from 'vite'
+import path from 'node:path'
 import vue from '@pedrolamas/plugin-vue2'
-import { VitePWA } from 'vite-plugin-pwa'
-import Components from 'unplugin-vue-components/rolldown'
 import { VuetifyResolver } from 'unplugin-vue-components/resolvers'
-import path from 'path'
-import content from '@originjs/vite-plugin-content'
+import Components from 'unplugin-vue-components/rolldown'
+import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
+import { VitePWA } from 'vite-plugin-pwa'
 import version from './vite.config.inject-version.ts'
+import jmuxerStream from './vite.config.jmuxer-stream.ts'
+import yaml from './vite.config.yaml.ts'
 
 export default defineConfig({
   plugins: [
@@ -14,16 +15,25 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       strategies: 'injectManifest',
-      includeAssets: [
-        '**/*.svg',
-        '**/*.png',
-        '**/*.ico',
-      ],
+      includeAssets: ['**/*.svg', '**/*.png', '**/*.ico'],
       injectManifest: {
-        globPatterns: [
-          '**/*.{js,css,html,ttf,woff,woff2,wasm}'
-        ],
-        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2
+        globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,wasm}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2,
+        buildPlugins: {
+          vite: [
+            {
+              // vite-plugin-pwa 2.0.0 sets Rolldown's deprecated `inlineDynamicImports`
+              name: 'fluidd:sw-code-splitting',
+              outputOptions(options) {
+                if (typeof options.inlineDynamicImports === 'boolean') {
+                  const { inlineDynamicImports, ...rest } = options
+                  return { ...rest, codeSplitting: !inlineDynamicImports }
+                }
+                return options
+              }
+            }
+          ]
+        }
       },
       manifest: {
         name: 'fluidd',
@@ -88,27 +98,24 @@ export default defineConfig({
     }),
     vue(),
     version(),
-    content(),
-    checker({
-      enableBuild: false,
-      vueTsc: {
-        tsconfigPath: path.resolve(import.meta.dirname, './tsconfig.app.json')
-      },
-      eslint: {
-        lintCommand: 'eslint .',
-        useFlatConfig: true
-      }
-    }),
+    yaml(),
+    jmuxerStream(),
+    !process.env.VITEST &&
+      checker({
+        enableBuild: false,
+        vueTsc: {
+          tsconfigPath: path.resolve(import.meta.dirname, './tsconfig.app.json')
+        },
+        oxlint: true,
+        eslint: {
+          lintCommand: 'eslint .',
+          useFlatConfig: true
+        }
+      }),
     Components({
-      dts: true,
-      dirs: [
-        'src/components/common',
-        'src/components/layout',
-        'src/components/ui'
-      ],
-      resolvers: [
-        VuetifyResolver()
-      ]
+      dts: !process.env.VITEST,
+      dirs: ['src/components/common', 'src/components/layout', 'src/components/ui'],
+      resolvers: [VuetifyResolver()]
     })
   ],
 
@@ -117,12 +124,12 @@ export default defineConfig({
       scss: {
         silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'if-function'],
         quietDeps: true,
-        additionalData: '@import "@/scss/variables";\n'
+        additionalData: '@use "sass:color";\n@use "sass:map";\n@import "@/scss/variables";\n'
       },
       sass: {
         silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'if-function'],
         quietDeps: true,
-        additionalData: '@import "@/scss/variables.scss"\n'
+        additionalData: '@use "sass:color"\n@use "sass:map"\n@import "@/scss/variables.scss"\n'
       }
     }
   },
@@ -130,6 +137,8 @@ export default defineConfig({
   envPrefix: 'VUE_',
 
   resolve: {
+    // not `resolve.tsconfigPaths`: tsconfig.app.json `paths` holds type-only
+    // redirects (vuex, monaco-editor) that would break runtime resolution
     alias: {
       '@': path.resolve(import.meta.dirname, './src')
     }
@@ -163,7 +172,7 @@ export default defineConfig({
   },
 
   server: {
-    host: '0.0.0.0',
+    host: true,
     port: 8080
   }
 })

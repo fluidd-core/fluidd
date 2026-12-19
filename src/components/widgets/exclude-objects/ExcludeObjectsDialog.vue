@@ -45,22 +45,21 @@
 <script lang="ts">
 import { Component, Mixins, VModel } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import type { ExcludeObjectPart } from '@/store/printer/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 
 @Component({})
-export default class ExcludeObjectDialog extends Mixins(StateMixin) {
+export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
 
-  get parts (): ExcludeObjectPart[] {
+  get parts(): ExcludeObjectPart[] {
     return this.$typedGetters['printer/getExcludeObjectParts']
   }
 
-  async cancelObject (name: string) {
+  async cancelObject(name: string) {
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_exclude_object'),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_exclude_object')
     )
 
     if (result) {
@@ -73,11 +72,11 @@ export default class ExcludeObjectDialog extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-  .partName {
-    word-break: break-all;
-  }
+.partName {
+  word-break: break-all;
+}
 
-  .actions {
-    width: 32px;
-  }
+.actions {
+  width: 32px;
+}
 </style>

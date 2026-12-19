@@ -13,20 +13,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Ref, Mixins } from 'vue-property-decorator'
-import { markRaw } from 'vue'
-import CameraMixin from '@/mixins/camera'
 import { consola } from 'consola'
-import sleep from '@/util/sleep'
-
-type RTCConfigurationWithSdpSemantics = RTCConfiguration & {
-  sdpSemantics: 'unified-plan'
-}
-
-type Go2RtcReceivedMessageType = 'webrtc/candidate' | 'webrtc/offer' | 'webrtc/answer' | 'error'
+import { markRaw } from 'vue'
+import { Component, Ref, Mixins } from 'vue-property-decorator'
+import CameraMixin from '@/mixins/camera'
+import type { RTCConfigurationWithSdpSemantics } from '@/types'
 
 type Go2RtcMessage = {
-  type: Go2RtcReceivedMessageType,
+  type: 'webrtc/candidate' | 'webrtc/offer' | 'webrtc/answer' | 'error'
   value?: string
 }
 
@@ -35,17 +29,19 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof RTCPeerConnection !== 'undefined'
+  }
+
   pc: RTCPeerConnection | null = null
   ws: WebSocket | null = null
   playbackAbortController: AbortController | null = null
-  sleepAbortController: AbortController | null = null
 
-  // adapted from https://github.com/AlexxIT/go2rtc/blob/d7cdc8b3b07f6fbff7daae2736377de98444b962/www/video-rtc.js
+  // adapted from https://github.com/AlexxIT/go2rtc/blob/a0a2f820c30aae04e434d82e0c2ce50b43d61498/www/video-rtc.js
 
-  loadStream () {
+  loadStream() {
     try {
-      this.pc?.close()
-      this.ws?.close()
+      this.closeStream()
 
       const abortControllerSignal = this.playbackAbortController?.signal
 
@@ -59,12 +55,9 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
       const socketUrl = new URL('api/ws' + url.search, url)
 
-      socketUrl.protocol = socketUrl.protocol === 'https:'
-        ? 'wss:'
-        : 'ws:'
+      socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
 
       this.ws = markRaw(new WebSocket(socketUrl))
-      this.ws.binaryType = 'arraybuffer'
       this.ws.onopen = this.onWebSocketOpen
       this.ws.onmessage = this.onWebSocketMessage
       this.ws.onclose = this.onWebSocketClose
@@ -75,137 +68,156 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async onWebSocketOpen () {
+  async onWebSocketOpen() {
     consola.debug('[WebrtcGo2RtcCamera] socket opened')
 
     const config: RTCConfigurationWithSdpSemantics = {
       bundlePolicy: 'max-bundle',
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' }
-      ],
+      iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }],
       sdpSemantics: 'unified-plan'
     }
 
-    this.pc = markRaw(new RTCPeerConnection(config))
+    const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
-    this.pc.onicecandidate = ev => {
-      if (!ev.candidate) return
+    pc.onicecandidate = ev => {
+      if (this.pc !== pc) return
 
-      const msg: Go2RtcMessage = {
-        type: 'webrtc/candidate',
-        value: ev.candidate.toJSON().candidate
-      }
-
-      this.ws?.send(JSON.stringify(msg))
+      // an empty candidate signals the end of candidates
+      this.send({ type: 'webrtc/candidate', value: ev.candidate?.candidate ?? '' })
     }
 
-    this.pc.onconnectionstatechange = () => {
-      switch (this.pc?.connectionState) {
+    pc.onconnectionstatechange = () => {
+      if (this.pc !== pc) return
+
+      switch (pc.connectionState) {
         case 'connected': {
-          const tracks = this.pc.getTransceivers()
-            .filter(tr => tr.direction === 'recvonly')
+          const tracks = pc
+            .getTransceivers()
+            .filter(tr => tr.currentDirection === 'recvonly')
             .map(tr => tr.receiver.track)
 
           this.cameraVideo.srcObject = new MediaStream(tracks)
+
+          // signaling is done; go2rtc keeps the WebRTC session without the socket
+          this.closeSocket()
 
           break
         }
         case 'failed':
         case 'disconnected':
-          this.loadStream()
+          consola.warn(`[WebrtcGo2RtcCamera] peer connection ${pc.connectionState}`)
+
+          this.onError()
       }
     }
 
-    this.pc.addTransceiver('video', { direction: 'recvonly' })
+    pc.addTransceiver('video', { direction: 'recvonly' })
 
-    const offer = await this.pc.createOffer()
+    try {
+      const offer = await pc.createOffer()
 
-    await this.pc.setLocalDescription(offer)
+      await pc.setLocalDescription(offer)
 
-    const msg: Go2RtcMessage = {
-      type: 'webrtc/offer',
-      value: offer.sdp
+      // stopped or restarted while negotiating
+      if (this.pc !== pc) {
+        return
+      }
+
+      this.send({ type: 'webrtc/offer', value: offer.sdp })
+    } catch (e) {
+      // a stop or restart closes `pc`, which rejects any pending call on it
+      if (this.pc === pc) {
+        consola.error('[WebrtcGo2RtcCamera] failed to create offer', e)
+
+        this.onError()
+      }
     }
-
-    this.ws?.send(JSON.stringify(msg))
   }
 
-  async onWebSocketMessage (ev: MessageEvent) {
+  async onWebSocketMessage(ev: MessageEvent) {
     const msg = JSON.parse(ev.data) as Go2RtcMessage
+    const pc = this.pc
 
     switch (msg.type) {
       case 'webrtc/candidate':
         try {
-          await this.pc?.addIceCandidate({ candidate: msg.value, sdpMid: '0' })
+          await pc?.addIceCandidate({ candidate: msg.value, sdpMid: '0' })
         } catch (error) {
-          consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.addIceCandidate() error', error)
+          if (this.pc === pc) {
+            consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.addIceCandidate() error', error)
+          }
         }
         break
 
       case 'webrtc/answer':
         try {
-          this.pc?.setRemoteDescription({ type: 'answer', sdp: msg.value })
+          await pc?.setRemoteDescription({ type: 'answer', sdp: msg.value })
         } catch (error) {
-          consola.warn('[WebrtcGo2RtcCamera] RTCPeerConnection.setRemoteDescription() error', error)
+          if (this.pc === pc) {
+            consola.error('[WebrtcGo2RtcCamera] failed to set remote description', error)
+
+            this.onError()
+          }
         }
         break
 
       case 'error':
         consola.error(`[WebrtcGo2RtcCamera] ${msg.value}`)
-        this.updateStatus('error')
-        this.pc?.close()
+
+        this.onError()
     }
   }
 
-  async onWebSocketClose (ev: CloseEvent) {
-    if (!ev.wasClean) {
-      this.updateStatus('error')
+  // our own closes detach this handler first, so this close came from the server or network
+  onWebSocketClose(ev: CloseEvent) {
+    consola.error('[WebrtcGo2RtcCamera] socket closed', ev)
 
-      consola.error('[WebrtcGo2RtcCamera] socket close was not clean', ev)
+    this.onError()
+  }
 
-      const playbackAbortSignal = this.playbackAbortController?.signal
-
-      if (!playbackAbortSignal || playbackAbortSignal.aborted) {
-        return
-      }
-
-      this.sleepAbortController?.abort()
-
-      const sleepAbortController = this.sleepAbortController = new AbortController()
-
-      try {
-        const signals = [
-          playbackAbortSignal,
-          sleepAbortController.signal,
-        ]
-
-        await sleep(2000, AbortSignal.any(signals))
-
-        this.loadStream()
-      } catch {}
+  send(msg: Go2RtcMessage) {
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(msg))
     }
   }
 
-  startPlayback () {
+  onError() {
+    this.updateStatus('error')
+
+    this.closeStream()
+
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+  }
+
+  closeStream() {
+    this.pc?.close()
+    this.pc = null
+    this.closeSocket()
+  }
+
+  // detach the handlers first, so the old socket's late `close` event can't
+  // report an error or schedule a reconnect for the playback replacing it
+  closeSocket() {
+    if (this.ws) {
+      this.ws.onopen = null
+      this.ws.onmessage = null
+      this.ws.onclose = null
+      this.ws.close()
+      this.ws = null
+    }
+  }
+
+  startPlayback() {
     this.playbackAbortController = new AbortController()
 
     this.loadStream()
   }
 
-  stopPlayback () {
+  stopPlayback() {
     this.playbackAbortController?.abort()
     this.playbackAbortController = null
     this.updateStatus('disconnected')
-    if (this.pc) {
-      this.pc.getSenders().forEach(sender => {
-        sender.track?.stop()
-      })
-      this.pc.close()
-      this.pc = null
-    }
-    this.ws?.close()
-    this.ws = null
-    this.cameraVideo.src = ''
+    this.closeStream()
     this.cameraVideo.srcObject = null
   }
 }

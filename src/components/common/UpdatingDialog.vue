@@ -23,9 +23,7 @@
         icon
         @click="consoleBrowserElement.scrollToLatest()"
       >
-        <v-icon dense>
-          $down
-        </v-icon>
+        <v-icon dense> $down </v-icon>
       </app-btn>
     </template>
 
@@ -46,9 +44,9 @@
 
 <script lang="ts">
 import { Component, Mixins, Prop, Ref, Watch } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
 import ConsoleBrowser from '@/components/widgets/console/ConsoleBrowser.vue'
 import BrowserMixin from '@/mixins/browser'
+import StateMixin from '@/mixins/state'
 import type { ConsoleLogEntry } from '@/store/console/types'
 
 @Component({
@@ -75,7 +73,7 @@ export default class UpdatingDialog extends Mixins(StateMixin, BrowserMixin) {
   invokedDialog = false
   autoScrollPaused = false
 
-  get open (): boolean {
+  get open(): boolean {
     if (this.invokedDialog || this.updating) {
       this.invokedDialog = true
 
@@ -85,19 +83,19 @@ export default class UpdatingDialog extends Mixins(StateMixin, BrowserMixin) {
     return false
   }
 
-  set open (value: boolean) {
+  set open(value: boolean) {
     if (!value) {
       this.invokedDialog = false
       this.$emit('close')
     }
   }
 
-  get endedWithNothingToShow (): boolean {
+  get endedWithNothingToShow(): boolean {
     return !this.updating && this.responses.length === 0
   }
 
   @Watch('endedWithNothingToShow')
-  onEndedWithNothingToShow (ended: boolean) {
+  onEndedWithNothingToShow(ended: boolean) {
     if (ended) {
       this.open = false
     }

@@ -175,7 +175,6 @@ app:
       preheat: Voorverwarmen
       presets: Voorinstellingen
       preview_gcode: Voorbeeld van Gcode
-      quad_gantry_level: QGL
       reboot: Herstart
       refresh: Ververs
       remove: Verwijderen
@@ -187,7 +186,6 @@ app:
       restart_firmware: Firmware herstart
       restart_service: Start %{service} opnieuw
       restart_service_klipper: Klipper herstart
-      restart_service_moonraker: Moonraker herstart
       resume: Verdergaan
       retract: Terugtrekken
       save: Opslaan
@@ -229,7 +227,6 @@ app:
       abort: Afbreken
       recover: Herstel
       multiply: Vermenigvuldig
-      job_queue: Job Wachtrij
       socket_reconnect: Verbind opnieuw
       copied: Gekopieerd
       copy: Kopieer
@@ -262,6 +259,7 @@ app:
       clear_all: Alles verwijderen
       color: Kleur
       confirm: Bevestigen
+      connected: Verbonden
       current_password: Huidig wachtwoord
       disabled_while_printing: Vergrendeld tijdens printen
       edit_camera: Camera wijzigen
@@ -393,8 +391,6 @@ app:
           herstarten.
         confirm_shutdown_host: Weet je dit zeker? Hierdoor zal je host systeem 
           afsluiten.
-        unsaved_changes: Er zijn niet opgeslagen wijzigingen. Weet je zeker dat 
-          je dit bestand wilt sluiten?
         confirm_forcemove_toggle: Weet je het zeker? Dit kan de printer 
           beschadigen.
         confirm_service_stop: Weet je zeker dat je de %{name} service wilt 
@@ -546,7 +542,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptive
       mjpegstream: MJPEG Stream
-      video: IP Camera
       hlsstream: HLS Stream
       iframe: HTTP pagina
       webrtc_camera_streamer: WebRTC (camera-streamer)
@@ -664,7 +659,6 @@ app:
       keyboard_shortcuts: Toetsenbord sneltoetsen
       metrics: Statistieken
     timer_options:
-      duration: Alleen tijdsduur
       filament: Filament
       file: Bestand
       slicer: Slicer
@@ -726,7 +720,6 @@ app:
       memory_used: geheugen gebruikt
       devices: Apparaten
       application: Applicatie
-      connected: Verbonden
       constants: Constanten
       non_critical_connection: Niet-kritieke verbinding
       last_stats: Laatste Statistieken
@@ -881,7 +874,6 @@ app:
       saveframes: Frames Opslaan
       stream_delay_compensation: Vertraging Compensatie
     label:
-      frames: '%{frames} frame | %{frames} frames'
       length: 'Geschatte lengte: %{length}'
     title:
       render_settings: Render Instellingen

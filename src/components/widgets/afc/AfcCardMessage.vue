@@ -16,39 +16,39 @@
           icon
           @click="clearMessage"
         >
-          <v-icon small>
-            $close
-          </v-icon>
+          <v-icon small> $close </v-icon>
         </v-btn>
       </v-col>
     </v-row>
   </v-alert>
 </template>
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
-import AfcMixin from '@/mixins/afc'
 import { consola } from 'consola'
+import { Component, Mixins } from 'vue-property-decorator'
+import AfcMixin from '@/mixins/afc'
+import StateMixin from '@/mixins/state'
 
 @Component
 export default class AfcCardMessage extends Mixins(StateMixin, AfcMixin) {
-  get type (): string {
+  get type(): string {
     const type = this.afc?.message?.type ?? 'error'
     const possibleTypes = ['info', 'warning', 'success', 'error']
 
     if (!possibleTypes.includes(type)) {
-      consola.warn(`AfcCardMessage: Invalid message type "${type}" detected. Defaulting to "error".`)
+      consola.warn(
+        `AfcCardMessage: Invalid message type "${type}" detected. Defaulting to "error".`
+      )
       return 'error'
     }
 
     return type
   }
 
-  get message (): string | undefined | null {
+  get message(): string | undefined | null {
     return this.afc?.message?.message
   }
 
-  clearMessage () {
+  clearMessage() {
     this.sendGcode('AFC_CLEAR_MESSAGE')
   }
 }

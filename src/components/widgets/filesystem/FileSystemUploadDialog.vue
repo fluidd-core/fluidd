@@ -33,15 +33,14 @@
             </div>
             <table v-if="file.percent > 0 && file.percent !== 100">
               <tr>
-                <td class="pr-2">
-                  {{ $t('app.file_system.label.uploaded') }}:
-                </td>
-                <td>{{ file.percent }}% ({{ $filters.getReadableFileSizeString(file.loaded) }} / {{ $filters.getReadableFileSizeString(file.size) }})</td>
+                <td class="pr-2"> {{ $t('app.file_system.label.uploaded') }}: </td>
+                <td
+                  >{{ file.percent }}% ({{ $filters.getReadableFileSizeString(file.loaded) }} /
+                  {{ $filters.getReadableFileSizeString(file.size) }})</td
+                >
               </tr>
               <tr>
-                <td class="pr-2">
-                  {{ $t('app.file_system.label.transfer_rate') }}:
-                </td>
+                <td class="pr-2"> {{ $t('app.file_system.label.transfer_rate') }}: </td>
                 <td>{{ $filters.getReadableDataRateString(file.speed) }}</td>
               </tr>
             </table>
@@ -74,38 +73,32 @@ import type { FileUpload } from '@/store/files/types'
 
 @Component({})
 export default class FileSystemUploadDialog extends Mixins(StateMixin) {
-  get open () {
+  get open() {
     return this.uploads.length > 0
   }
 
-  get uploads (): FileUpload[] {
+  get uploads(): FileUpload[] {
     const uploads: FileUpload[] = this.$typedState.files.uploads
 
-    return uploads
-      .filter(file => !file.cancelled && (file.percent !== 100 || !file.complete))
+    return uploads.filter(file => !file.cancelled && (file.percent !== 100 || !file.complete))
   }
 
-  handleCancelUpload (file: FileUpload) {
+  handleCancelUpload(file: FileUpload) {
     if (!file.complete) {
-      // Hasn't started uploading...
-      if (file.loaded === 0) {
-        this.$typedDispatch('files/updateFileUpload', {
-          uid: file.uid,
-          cancelled: true
-        })
-      }
+      // Not set while the file is still queued
+      file.abortController?.abort()
 
-      // Started uploading, but not complete.
-      if (file.loaded > 0 && file.loaded < file.size) {
-        file.abortController?.abort()
-      }
+      this.$typedDispatch('files/updateFileUpload', {
+        uid: file.uid,
+        cancelled: true
+      })
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
-  .filename {
-    word-break: break-all;
-  }
+.filename {
+  word-break: break-all;
+}
 </style>

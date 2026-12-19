@@ -55,40 +55,51 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { PromptDialog, PromptDialogButton } from '@/store/console/types'
 
 @Component({})
 export default class ActionCommandPromptDialog extends Mixins(StateMixin) {
-  get dialog (): PromptDialog {
+  get dialog(): PromptDialog {
     return this.$typedState.console.promptDialog
   }
 
-  get open (): boolean {
-    return this.dialog.open
+  get open(): boolean {
+    return this.dialog.open && this.klippyConnected
   }
 
-  set open (value: boolean) {
+  set open(value: boolean) {
     if (!value) {
-      this.sendGcode('RESPOND TYPE=command MSG="action:prompt_end"')
+      this.$store.commit('console/setPromptDialogOpen', false)
+
+      if (this.klippyConnected) {
+        this.sendGcode('RESPOND TYPE=command MSG="action:prompt_end"')
+      }
     }
   }
 
-  handleClick (button: PromptDialogButton) {
+  @Watch('klippyConnected')
+  onKlippyConnected(value: boolean) {
+    if (!value) {
+      this.$store.commit('console/setPromptDialogOpen', false)
+    }
+  }
+
+  handleClick(button: PromptDialogButton) {
     this.sendGcode(button.command || button.text)
   }
 }
 </script>
 
 <style lang="scss" scoped>
-  .prompt-button-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
+.prompt-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
 
-    .v-btn {
-      flex: 1 1 0;
-    }
+  .v-btn {
+    flex: 1 1 0;
   }
+}
 </style>

@@ -12,9 +12,9 @@
 </template>
 
 <script lang="ts">
+import { consola } from 'consola'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-import { consola } from 'consola'
 import type { CameraNameMenuItem } from '@/types'
 
 @Component({})
@@ -22,46 +22,83 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
-  async startPlayback () {
+  get isPlaybackSupported() {
+    return typeof navigator.mediaDevices?.getUserMedia === 'function'
+  }
+
+  playbackAbortController: AbortController | null = null
+
+  async startPlayback() {
+    const abortControllerSignal = (this.playbackAbortController = new AbortController()).signal
+
     this.updateStatus('connecting')
 
     try {
       const stream = await this.getUserMedia()
 
+      // stopped while the browser was opening the camera: release it, or it stays on
+      if (abortControllerSignal.aborted) {
+        this.stopTracks(stream)
+
+        return
+      }
+
       this.cameraVideo.srcObject = stream
 
-      this.updateCameraName(await this.getDeviceLabel() ?? '')
+      const deviceLabel = await this.getDeviceLabel()
+
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
+      this.updateCameraName(deviceLabel ?? '')
     } catch (e) {
-      consola.error(`[DeviceCamera] failed to start playback "${this.getSelectedDeviceCamera()}"`, e)
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
+      consola.error(
+        `[DeviceCamera] failed to start playback "${this.getSelectedDeviceCamera()}"`,
+        e
+      )
 
       this.updateStatus('error')
     }
   }
 
-  stopPlayback () {
+  stopPlayback() {
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
     this.updateStatus('disconnected')
 
-    try {
-      const stream = this.cameraVideo.srcObject
+    const stream = this.cameraVideo.srcObject
 
-      if (stream instanceof MediaStream) {
-        for (const track of stream.getTracks()) {
-          track.stop()
-          stream.removeTrack(track)
-        }
-      }
-    } catch (e) {
-      consola.error('[DeviceCamera] failed to stop and remove all tracks', e)
+    if (stream instanceof MediaStream) {
+      this.stopTracks(stream)
     }
 
     this.cameraVideo.srcObject = null
   }
 
-  async getUserMedia () {
+  stopTracks(stream: MediaStream) {
+    try {
+      for (const track of stream.getTracks()) {
+        track.stop()
+        stream.removeTrack(track)
+      }
+    } catch (e) {
+      consola.error('[DeviceCamera] failed to stop and remove all tracks', e)
+    }
+  }
+
+  async getUserMedia() {
     const selectedDeviceCamera = this.getSelectedDeviceCamera()
 
     try {
-      const key: keyof MediaTrackConstraints = ['environment', 'user'].includes(selectedDeviceCamera)
+      const key: keyof MediaTrackConstraints = ['environment', 'user'].includes(
+        selectedDeviceCamera
+      )
         ? 'facingMode'
         : 'deviceId'
 
@@ -83,12 +120,11 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async enumerateDevices () {
+  async enumerateDevices() {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices()
 
-      return devices
-        .filter(device => device.kind === 'videoinput')
+      return devices.filter(device => device.kind === 'videoinput')
     } catch (e) {
       consola.error('[DeviceCamera] failed to enumerate devices', e)
 
@@ -96,7 +132,7 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async getDeviceLabel () {
+  async getDeviceLabel() {
     if (this.cameraNameMenuItems.length === 0) {
       const devices = await this.enumerateDevices()
 
@@ -111,12 +147,11 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
           text: this.$tc('app.general.label.user_facing'),
           value: 'user'
         },
-        ...devices
-          .map(device => ({
-            icon: '$camera',
-            text: device.label,
-            value: device.deviceId
-          }))
+        ...devices.map(device => ({
+          icon: '$camera',
+          text: device.label,
+          value: device.deviceId
+        }))
       ]
 
       this.updateCameraNameMenuItems(cameraNameMenuItems)
@@ -124,15 +159,14 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
 
     const selectedDeviceCamera = this.getSelectedDeviceCamera()
 
-    return this.cameraNameMenuItems
-      .find(item => item.value === selectedDeviceCamera)?.text
+    return this.cameraNameMenuItems.find(item => item.value === selectedDeviceCamera)?.text
   }
 
-  getSelectedDeviceCamera () {
+  getSelectedDeviceCamera() {
     return localStorage.getItem('deviceCamera.selectedCamera') ?? 'environment'
   }
 
-  setSelectedDeviceCamera (value?: string | null) {
+  setSelectedDeviceCamera(value?: string | null) {
     if (value) {
       localStorage.setItem('deviceCamera.selectedCamera', value)
     } else {
@@ -140,7 +174,7 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
     }
   }
 
-  menuItemClick (item: CameraNameMenuItem) {
+  menuItemClick(item: CameraNameMenuItem) {
     if (this.getSelectedDeviceCamera() !== item.value) {
       this.setSelectedDeviceCamera(item.value)
 

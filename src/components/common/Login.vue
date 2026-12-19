@@ -14,9 +14,7 @@
         lg="3"
         xl="2"
       >
-        <v-form
-          @submit.prevent="handleLogin"
-        >
+        <v-form @submit.prevent="handleLogin">
           <div class="text-center">
             <p>
               <span class="text-pre-wrap">{{ $t('app.general.msg.welcome_back') }}</span>
@@ -61,23 +59,20 @@
               dense
               hide-details="auto"
               :disabled="loading"
-              :items="availableSources.map(value => ({ text: $t(`app.general.label.${value}`), value }))"
+              :items="
+                availableSources.map(value => ({ text: $t(`app.general.label.${value}`), value }))
+              "
               class="mb-4"
             />
 
             <app-btn
               type="submit"
               :disabled="loading"
+              :loading="loading"
               large
               block
               class="mb-6"
             >
-              <v-icon
-                v-if="loading"
-                class="spin mr-2"
-              >
-                $loading
-              </v-icon>
               {{ $t('app.general.btn.login') }}
             </app-btn>
 
@@ -108,8 +103,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
 import { consola } from 'consola'
+import { Component, Mixins } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import StateMixin from '@/mixins/state'
 
@@ -122,7 +117,7 @@ export default class Login extends Mixins(StateMixin) {
   source = 'moonraker'
   availableSources = [this.source]
 
-  async mounted () {
+  async mounted() {
     try {
       this.$typedCommit('config/setLayoutMode', false)
 
@@ -139,7 +134,7 @@ export default class Login extends Mixins(StateMixin) {
     }
   }
 
-  async handleLogin () {
+  async handleLogin() {
     this.error = false
     this.loading = true
     try {

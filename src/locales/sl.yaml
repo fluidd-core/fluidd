@@ -110,6 +110,7 @@ app:
     msg:
       not_found: Ni najdenih datotek
       processing: Procesiram
+      upload_failed: Datoteke {filepath} ni mogoče naložiti
     overlay:
       drag_files_folders_upload: <strong>Povlecite</strong> mape in datoteke 
         sem, da jih naložite
@@ -159,6 +160,7 @@ app:
       color_by_feature: Vrsta vsebine
       color_by_speed: Hitrost (mm/s)
       color_by_tool: Orodje
+      color_by_temp: Temperatura (°C)
     msg:
       confirm: >-
         Datoteka "%{filename}" je velika %{size}. To lahko povzroči dodatno obremenitev
@@ -214,7 +216,6 @@ app:
       forgot_password: Ste pozabili geslo?
       go_to_file: Pojdi v datoteko
       heaters_off: Izklopi grelce
-      job_queue: Opravila v vrsti
       load_all: Naloži vse
       login: Prijava
       logout: Odjava
@@ -226,7 +227,6 @@ app:
       presets: Prednastavitve
       preview_gcode: Predogled g-kode
       print: Tiskaj
-      quad_gantry_level: QGL
       reboot: Ponoven zagon
       recover: Obnovi
       refresh: Osveži
@@ -242,7 +242,6 @@ app:
       restart_firmware: Ponovno zaženi MKE
       restart_service: Ponovno zaženi %{service}
       restart_service_klipper: Ponovno zaženi Klipper
-      restart_service_moonraker: Ponovno zaženi Moonraker
       resume: Nadaljuj
       retract: Umik
       retry: Ponovi
@@ -272,6 +271,10 @@ app:
       reset_to_default: Ponastavi na privzete nastavitve
       export_csv: Izvozi CSV
       socket_retry_now: Poskusite znova
+      open_online_docs: Odpri spletno dokumentacijo
+      discard: Zavrzi
+      no: Ne
+      yes: Da
     error:
       app_setup_link: >-
         Zahteve za namestitve Fluidda lahko najdete <a target="_blank" href="%{url}">tukaj</a>.
@@ -495,10 +498,10 @@ app:
           %{name}?
         confirm_power_device_toggle: Ste prepričani? To dejanje bo ugasnilo 
           napajanje naprave.
-        unsaved_changes: Imate ne shranjene spremembe. Ste prepričani, da želite
-          zapreti to datoteko?
         no_file_preview: >-
           Predogled za %{name} trenutno ni na voljo.
+        save_unsaved_changes: Imate ne shranjene spremembe. Ali jih želite 
+          shraniti pred zapiranjem?
     table:
       header:
         actions: Dejanja
@@ -669,11 +672,12 @@ app:
       mjpegstream: MJPEG pretok
       hlsstream: HLS pretok
       webrtc_camera_streamer: WebRTC (pretočnik kamere)
-      video: IP Kamera
       iframe: HTTP stran
       uv4l_mjpeg_stream: UV4L MJPEG pretok
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
+      html_video: HTML video
+      jmuxer_stream: Surovi tok H.264 (jMuxer)
     camera_rotate_options:
       '90': 90°
       '180': 180°
@@ -822,9 +826,10 @@ app:
         nastavitev naklona vijakov
       sensor_color: Barva senzorja
       thermal_chart_smoothing: Glajenje toplotnega grafa
+      show_probe_accuracy_dialog_automatically: Samodejno prikaži pogovorno okno
+        za natančnost sonde
     timer_options:
       absolute_file_position: Absoluten položaj datoteke
-      duration: Samo trajanje
       filament: Filament
       file: Datoteka
       relative_file_position: Relativen položaj datoteke
@@ -868,6 +873,8 @@ app:
         podpore.
       warn_on_cpu_throttled: Opejevanje CPE lahko povzroči neuspele tiske
       warn_on_stepper_driver_overheating: Samo za gonilnike Trinamic
+      show_probe_accuracy_dialog_automatically: Samodejno prikaže pogovorno okno
+        z rezultati po zagonu orodja PROBE_ACCURACY
   socket:
     msg:
       connecting: Povezujem se na Moonraker...
@@ -934,6 +941,7 @@ app:
       bed_screws_adjust: Nastavitev posteljnih vijakov
       manual_probe: Ročna sonda
       screws_tilt_adjust: Nastavitev nagiba vijakov
+      probe_accuracy: Natančnost sonde
     tooltip:
       absolute_positioning: Absolutna pozicija
       extruder_disabled: ekstruder je izklopljen, ker je pod min_extrude_temp 
@@ -964,6 +972,18 @@ app:
         <span class="secondary--text">Pri višini plasti</span> %{layerHeight} mm<span
         class="secondary--text">, je ocenjena</span> najvišja hitrost %{estimatedMaxSpeed}
         mm/s
+      average: Povprečje
+      maximum: Največ
+      median: Mediana
+      minimum: Najmanj
+      range: Razpon
+      standard_deviation: Standardni odklon
+      coarse_adjustment: Groba nastavitev
+      fine_adjustment: Fina nastavitev
+    msg:
+      probe_accuracy_error: Ni dovolj natančno za izravnavo mize
+      probe_accuracy_success: Dobra ponovljivost
+      probe_accuracy_warning: Sprejemljiva ponovljivost
   version:
     btn:
       check_for_updates: Preveri za posodobitve
@@ -1003,7 +1023,6 @@ app:
     error:
       newframe: Napaka pri zajemu sličice časovnega zamika
     label:
-      frames: '%{frames} sličica | %{frames} sličic'
       length: 'Ocenjena dolžina: %{length}'
       frame: Sličica | Sličice
     title:
@@ -1470,6 +1489,10 @@ app:
       SpoolId: ID št. {id}
       SpoolWeightRemaining: 'Preostalo: {remaining} g (porabljeno: {used} g)'
       LaneWeightRemaining: Preostala masa {weight} g
+      AutoMapUnchanged: Proge se že ujemajo z datoteko
+      AutoMapNoLanes: Ni proge z naloženim filamentom
+      AutoMapUnmapped: Za {tools} ni ostala noben naložena proga
+      AutoMap: Samodejno preslikaj
     Initialized: Inicializirano
     SelectTool: Izberi orodje
     ToolSwap: Menjava orodne glave
@@ -1482,3 +1505,48 @@ app:
     ExtruderTemp: Temp. ekstruderja
     ExtruderTempSubtitle: Temperatura ekstruderja za ta filament v °C.
     ManualEntry: Ročni vnos
+    FilamentId: ID filamenta Orca
+    FilamentIdSubtitle: ID prednastavitve filamenta OrcaSlicer za ta filament, 
+      na primer OFDSrzZ8.
+    FilamentName: Ime filamenta
+    FilamentNameSubtitle: Ime tega filamenta, na primer PolyTerra PLA.
+    Vendor: Proizvajalec
+    VendorSubtitle: Proizvajalec ali znamka filamenta, na primer Polymaker.
+  firmware:
+    label:
+      host: Storitev Klipper
+      enable_notifications: Omogoči obvestila
+      updates_available: Na voljo so posodobitve strojne programske opreme
+      malformed_status: Agent strojne programske opreme je poslal stanje, ki ga 
+        Fluidd ni mogel prebrati.
+      status_error: 'Stanja strojne programske opreme ni bilo mogoče prebrati: %{message}.
+        Osvežite za ponovni poskus.'
+      not_running: Agent strojne programske opreme aldis ne deluje. Zaženite 
+        storitev aldis s seznama storitev v meniju gostitelja.
+      unknown_version: neznano
+      loading: Preverjanje strojne programske opreme ...
+      restart_pending_hint: Znova zaženite Klipper s seznama storitev v meniju 
+        gostitelja.
+      host_hint: Strojna programska oprema MKE se primerja s to različico
+      unsupported_api: Ta različica Fluidda ne podpira različice API-ja aldis 
+        %{version}.
+    btn:
+      update_all: Posodobi vse
+      view: Ogled strojne programske opreme
+      update: Posodobi
+      refresh: Osveži
+    title: Posodobitve strojne programske opreme
+    state:
+      unsupported_legacy: ZASTARELO
+      not_identified: NI PREPOZNANO
+      externally_managed: ZUNANJE
+      not_responding: SE NE ODZIVA
+      current: POSODOBLJENO
+      indeterminate: NEDOLOČENO
+      update_available: NA VOLJO JE POSODOBITEV
+      unsupported_mcu: NEPODPRTO
+    status:
+      lost_run: Sledenje izvajanju je bilo izgubljeno; preverite dnevnik 
+        izvajanja v logs/aldis.
+      finished: Posodobitve strojne programske opreme so končane
+      updating: Posodabljanje strojne programske opreme ...

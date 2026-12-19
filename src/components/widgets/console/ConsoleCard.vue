@@ -4,9 +4,7 @@
     icon="$console"
     :help-tooltip="$t('app.console.tooltip.help')"
     card-classes="d-flex flex-column"
-    content-classes="flex-grow-1 flow-shrink-0"
-    menu-breakpoint="none"
-    menu-icon="$cog"
+    content-classes="flex-grow-1 flex-shrink-0"
     :draggable="!fullscreen"
     :collapsable="!fullscreen"
     layout-path="dashboard.console-card"
@@ -18,9 +16,7 @@
         icon
         @click="$filters.routeTo({ name: 'console' })"
       >
-        <v-icon dense>
-          $fullScreen
-        </v-icon>
+        <v-icon dense> $fullScreen </v-icon>
       </app-btn>
     </template>
 
@@ -44,9 +40,9 @@
 
 <script lang="ts">
 import { Component, Vue, Prop, Watch, Ref } from 'vue-property-decorator'
+import type { ConsoleEntry } from '@/store/console/types'
 import ConsoleBrowser from './ConsoleBrowser.vue'
 import ConsoleToolbar from './ConsoleToolbar.vue'
-import type { ConsoleEntry } from '@/store/console/types'
 
 @Component({
   components: {
@@ -63,19 +59,19 @@ export default class ConsoleCard extends Vue {
 
   autoScrollPaused = false
 
-  get search (): string {
+  get search(): string {
     return this.$typedState.console.consoleSearch
   }
 
-  set search (value: string) {
+  set search(value: string) {
     this.$typedCommit('console/setConsoleSearch', value)
   }
 
-  get flipLayout (): boolean {
+  get flipLayout(): boolean {
     return this.$typedState.config.uiSettings.general.flipConsoleLayout
   }
 
-  set flipLayout (value: boolean) {
+  set flipLayout(value: boolean) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.general.flipConsoleLayout',
       value,
@@ -83,28 +79,28 @@ export default class ConsoleCard extends Vue {
     })
   }
 
-  get items (): ConsoleEntry[] {
+  get items(): ConsoleEntry[] {
     return this.$typedGetters['console/getConsoleEntries']
   }
 
-  get inLayout (): boolean {
-    return (this.$typedState.config.layoutMode)
+  get inLayout(): boolean {
+    return this.$typedState.config.layoutMode
   }
 
   @Watch('inLayout')
-  inLayoutChange (inLayout: boolean) {
+  inLayoutChange(inLayout: boolean) {
     if (!inLayout) {
       this.consoleBrowserElement.scrollToLatest()
     }
   }
 
-  handleCollapseChange (collapsed: boolean) {
+  handleCollapseChange(collapsed: boolean) {
     if (!collapsed) {
       this.consoleBrowserElement.scrollToLatest()
     }
   }
 
-  handleClear () {
+  handleClear() {
     this.$typedDispatch('console/onClear')
   }
 }

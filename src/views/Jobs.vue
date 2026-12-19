@@ -18,9 +18,9 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
-import JobsCard from '@/components/widgets/jobs/JobsCard.vue'
 import JobQueueCard from '@/components/widgets/job-queue/JobQueueCard.vue'
+import JobsCard from '@/components/widgets/jobs/JobsCard.vue'
+import StateMixin from '@/mixins/state'
 
 @Component({
   components: {
@@ -28,12 +28,12 @@ import JobQueueCard from '@/components/widgets/job-queue/JobQueueCard.vue'
     JobQueueCard
   }
 })
-export default class Configuration extends Mixins(StateMixin) {
-  get supportsJobQueue (): boolean {
+export default class Jobs extends Mixins(StateMixin) {
+  get supportsJobQueue(): boolean {
     return this.$typedGetters['server/componentSupport']('job_queue')
   }
 
-  get hasQueuedJobs () {
+  get hasQueuedJobs() {
     return this.supportsJobQueue && this.$typedState.jobQueue.queuedJobs.length > 0
   }
 }

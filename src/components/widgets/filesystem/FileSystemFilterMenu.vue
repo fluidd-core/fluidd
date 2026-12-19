@@ -23,11 +23,9 @@
               icon
               text
               v-bind="attrs"
-              v-on="{... menu, ...tooltip}"
+              v-on="{ ...menu, ...tooltip }"
             >
-              <v-icon>
-                $filter
-              </v-icon>
+              <v-icon> $filter </v-icon>
             </app-btn>
           </v-badge>
         </template>
@@ -36,42 +34,32 @@
     </template>
 
     <v-list dense>
-      <v-list-item-group
-        v-model="selectedFilterTypes"
-        multiple
+      <v-list-item
+        v-for="filter in filters"
+        :key="`filter::${filter.type}`"
+        @click="handleToggleFilter(filter.type)"
       >
-        <v-list-item
-          v-for="filter in filters"
-          :key="`filter-${filter.type}`"
-          :value="filter.type"
-        >
-          <template #default="{ active }">
-            <v-list-item-action class="my-0">
-              <v-checkbox :input-value="active" />
-            </v-list-item-action>
-            <v-list-item-content>
-              <v-list-item-title>
-                {{ filter.text }}
-              </v-list-item-title>
-              <v-list-item-subtitle v-if="filter.desc !== undefined">
-                {{ filter.desc }}
-              </v-list-item-subtitle>
-            </v-list-item-content>
-          </template>
-        </v-list-item>
-      </v-list-item-group>
+        <v-list-item-action class="my-0">
+          <v-checkbox :input-value="selectedFilterTypes.includes(filter.type)" />
+        </v-list-item-action>
+        <v-list-item-content>
+          <v-list-item-title>
+            {{ filter.text }}
+          </v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
     </v-list>
   </v-menu>
 </template>
 
 <script lang="ts">
-import type { FileFilterType, RootProperties } from '@/store/files/types'
+import { xor } from 'lodash-es'
 import { Component, Vue, Prop } from 'vue-property-decorator'
+import type { FileFilterType, RootProperties } from '@/store/files/types'
 
 type FileFilter = {
-  type: FileFilterType,
-  text: string,
-  desc?: string,
+  type: FileFilterType
+  text: string
 }
 
 @Component({})
@@ -82,11 +70,11 @@ export default class FileSystemFilterMenu extends Vue {
   @Prop({ type: Boolean })
   readonly disabled?: boolean
 
-  get rootProperties (): RootProperties {
+  get rootProperties(): RootProperties {
     return this.$typedGetters['files/getRootProperties'](this.root)
   }
 
-  get filters (): FileFilter[] {
+  get filters(): FileFilter[] {
     return this.rootProperties.filterTypes
       .filter(filterType => {
         switch (filterType) {
@@ -103,31 +91,20 @@ export default class FileSystemFilterMenu extends Vue {
       }))
   }
 
-  get selectedFilterTypes (): FileFilterType[] {
-    const selectedFilters: FileFilterType[] = this.$typedState.config.uiSettings.fileSystem.activeFilters[this.root] ?? []
-    const filters = new Set(this.filters
-      .map(filter => filter.type))
+  get selectedFilterTypes(): FileFilterType[] {
+    const selectedFilters: FileFilterType[] =
+      this.$typedState.config.uiSettings.fileSystem.activeFilters[this.root] ?? []
+    const filters = new Set(this.filters.map(filter => filter.type))
 
-    return selectedFilters
-      .filter(selectedFilter => filters.has(selectedFilter))
+    return selectedFilters.filter(selectedFilter => filters.has(selectedFilter))
   }
 
-  set selectedFilterTypes (value: FileFilterType[]) {
-    this.$emit('change', value)
+  handleToggleFilter(filterType: FileFilterType) {
+    this.$emit('change', xor(this.selectedFilterTypes, [filterType]))
   }
 
-  get supportsHistoryComponent (): boolean {
+  get supportsHistoryComponent(): boolean {
     return this.$typedGetters['server/componentSupport']('history')
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.v-list-item--active::before) {
-  opacity: 0;
-}
-:deep(.v-list-item--active:hover::before) {
-  opacity: 0.08;
-}
-
-</style>

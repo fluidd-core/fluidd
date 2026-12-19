@@ -17,9 +17,10 @@ rules there are not repeated here.
 | [`.agents/html-rendering.md`](.agents/html-rendering.md) | `v-safe-html`, sanitizing, `html-helpers.ts`, `ConsoleItem`, `AppNamed*` controls                       |
 | [`.agents/sandboxed-eval.md`](.agents/sandboxed-eval.md) | `sandboxedEval`, diagnostics collectors, running user JavaScript                                        |
 | [`.agents/history.md`](.agents/history.md)               | `src/store/history/`, `JobHistory`, CSV export                                                          |
+| [`.agents/cameras.md`](.agents/cameras.md)               | `src/components/widgets/camera/`, `src/mixins/camera.ts`, camera settings, `Moonraker.Webcam.Service`   |
 | [`.agents/i18n.md`](.agents/i18n.md)                     | `src/plugins/i18n.ts`, Vuetify locales, `SupportedLocales`                                              |
 | [`.agents/testing.md`](.agents/testing.md)               | Specs needing jsdom, `location`, `fetch` stubs; `vitest.config.ts`, `tests/unit/setup.ts`               |
-| [`.agents/toolchain.md`](.agents/toolchain.md)           | `package.json`, `pnpm-workspace.yaml`, Vite/Vitest/TS/ESLint config, dependency versions                |
+| [`.agents/toolchain.md`](.agents/toolchain.md)           | `package.json`, `pnpm-workspace.yaml`, Vite/Vitest/TS/oxlint/oxfmt/ESLint config, dependency versions   |
 | [`.agents/ci.md`](.agents/ci.md)                         | `.github/`, `tools/bundle-size.mjs`                                                                     |
 | [`.agents/containers.md`](.agents/containers.md)         | `.devcontainer/`, `Dockerfile`, `server/nginx/`                                                         |
 | [`.agents/docs-site.md`](.agents/docs-site.md)           | anything under `docs/`                                                                                  |
@@ -51,7 +52,7 @@ export default class MyComponent extends Vue {
 // Component needing printer state — extend via Mixins()
 @Component({ components: { /* ... */ } })
 export default class PrinterWidget extends Mixins(StateMixin) {
-  get klippyReady (): boolean {
+  get klippyReady(): boolean {
     return this.$typedGetters['printer/getKlippyReady']
   }
 }
@@ -81,6 +82,8 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 - **Manual import** required: widget components, view components
 - **Lazy-loaded**: `EChart` via `Vue.component('EChart', () => import('./vue-echarts-chunk'))`
 - Generated types: `components.d.ts` at repo root — **auto-generated, do not edit manually**
+- **Vuetify directives** (`v-intersect`, `v-ripple`) are registered globally in
+  `src/plugins/vuetify.ts`; add others there. Not `Touch`: `vue2-touch-events` owns `v-touch`
 
 ## Development Workflow
 
@@ -88,7 +91,7 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 
 - **Node.js 26** + **pnpm**, both pinned via `devEngines` in `package.json` (no Corepack)
 - **Vite 8**, **vitest v5**, **`typescript-native-bridge`** (tsgo) as `typescript`
-- **ES2020 lib target** (`tsconfig.app.json`) — no ES2021+ built-ins without polyfills
+- **ES2022 lib** (inherited from `@vue/tsconfig`), matching Vite's default `baseline-widely-available` build target — no ES2023+ built-ins (`toSorted`, `findLast`, …) without polyfills
 - Details: `.agents/toolchain.md`
 
 ### Essential Commands
@@ -98,9 +101,11 @@ pnpm run prepare        # Install git hooks (runs automatically on `pnpm i`)
 pnpm run dev            # Start development server (port 8080)
 pnpm run build          # Production build
 pnpm run type-check     # TypeScript validation (vue-tsc)
-pnpm run lint           # ESLint with Vue/TS rules
+pnpm run lint           # oxlint (incl. circular imports), then ESLint (Vue templates only); fixes what it can
+pnpm run lint:check     # Same, report only (used in CI)
+pnpm run format         # oxfmt, rewrites files in place
+pnpm run format:check   # Same, report only (used in CI)
 pnpm run test           # Vitest unit tests
-pnpm run circular-check # Check for circular dependencies
 ```
 
 ### File Organization
@@ -133,6 +138,11 @@ pnpm run circular-check # Check for circular dependencies
 
 - Cross-component: Vuex store or `EventBus` (`src/eventBus.ts`)
 - Flash messages: `EventBus.$emit(text, { timeout })` — displayed by `FlashMessage` component
+- Confirmations: `await this.$confirm(message)` or `$confirm({ message, title, type, buttons, signal })`
+  (`src/plugins/confirm.ts`) resolves to `true`/`false`, the clicked button's `value` when `buttons`
+  is set, or `undefined` if dismissed, aborted through `signal`, or the button has no `value`. The
+  icon comes from `type` (default `warning`); messages render as plain text. Buttons show in array
+  order, the last one being the primary action
 
 ### Dynamic Imports
 
@@ -158,11 +168,25 @@ pnpm run circular-check # Check for circular dependencies
 ## Code Style
 
 - Source must pass linting with **zero warnings and zero type errors** — run `pnpm run lint` and `pnpm run type-check` before committing
+- Formatting is owned by oxfmt (`oxfmt.config.ts`) — run `pnpm run format`, never hand-format against it. The pre-commit hook formats staged files
 - `.editorconfig` rules: 2 spaces, LF line endings, UTF-8, trim trailing whitespace, max line 100 (code)
 - camelCase for variables/methods, PascalCase for components
 - `src/components/ui/` components put a kebab-case class named after the component on their main
   element (`AppInlineChart` → `app-inline-chart`), with BEM `__element` classes for inner parts
   (`app-inline-chart__label`). Their scoped styles target these classes, not Vuetify's
+- Wrappers forward only the slots they need, each explicitly, as in `AppTextField` and
+  `AppSlider`: `<template v-if="$scopedSlots.x" #x><slot name="x" /></template>`. Check
+  `$scopedSlots` (it holds every slot) and never add a binding (`#x="scope"`): Vuetify 2 reads
+  `prepend`, `append`, `label`, `append-outer` and `prepend-inner` from `$slots`, which never
+  holds a slot with a binding, so those slots silently vanish
+- Don't read `$slots`/`$scopedSlots` in a class getter: it becomes a cached computed and slots
+  aren't reactive, so it goes stale. Check in the template (`v-if="$scopedSlots.x"`). When the
+  content is conditional, callers put the `v-if` on the slot's `<template>`, not inside it, so the
+  slot is absent when empty (see `CollapsableCard`'s `collapsed-content`)
+- `<app-icon :loading>` is for standalone icons (list items, menus, cards). Never put it inside a
+  button: use the button's own loading state (`<app-btn :loading>`) instead
+- To focus a button when its dialog opens, use `<app-btn autofocus>`, not `.focus()` on mount, which
+  breaks `v-dialog`'s focus restoration on close
 - Any link opening a new tab (`target="_blank"`) **must** also set `rel="noopener noreferrer"` — applies to `<a>`, `<v-btn>`/`<app-btn>` with `:href`, and any HTML strings rendered via `v-safe-html` (e.g. `src/util/html-helpers.ts`)
 - Render plain text as plain text: `<span class="text-pre-wrap">{{ value }}</span>`, on one line, not `v-text` or `v-safe-html` — see `.agents/html-rendering.md`
 - Use `consola` for logging, not `console.log` (configured in `src/setupConsola.ts` — warn in prod, verbose in dev)
@@ -194,15 +218,20 @@ pnpm run circular-check # Check for circular dependencies
 - **PR titles must follow conventional commits** — CI-enforced via `amannn/action-semantic-pull-request` (scope optional)
 - **PR branches** must be off a branch other than `develop` or `master`
 - **Clean develop** preferred: squash and rebase feature branches prior to merge
-- **CHANGELOG visibility**: only `feat`, `fix`, `perf`, `refactor` appear in `CHANGELOG.md` (configured in `.versionrc.json`)
+- **CHANGELOG visibility**: only `feat`, `fix`, `perf`, `refactor`, `i18n` appear in `CHANGELOG.md` (configured in `.versionrc.json`); `i18n` goes in its own "Translations" section
 - CI pipeline, reusable workflows, bundle-size report: see `.agents/ci.md`
 
 ## Common Gotchas
 
-- SCSS deprecation warnings silenced: `import`, `global-builtin`, `slash-div`, `if-function`
-- `@/scss/variables` auto-injected into all SCSS/Sass files via Vite config
+- SCSS deprecation warnings silenced: `import`, `global-builtin`, `slash-div`, `if-function` —
+  still needed because Vuetify 2's Sass emits them (`quietDeps` doesn't catch it). Our own styles
+  must not: use `map.get`, `math.div`, `color.channel`, never `map-get`, `/` division, `alpha()`
+- `@use "sass:color"`, `@use "sass:map"` and `@import "@/scss/variables"` auto-injected into every
+  SCSS/Sass entry file (SFC styles, `global.scss`) via Vite `additionalData`. Partials pulled in by
+  `@import` (e.g. `src/scss/*.scss` from `global.scss`) don't see the importer's `@use` — add their
+  own `@use 'sass:map'` etc.
 - Strict Vuex mode enabled only in dev (`strict: import.meta.env.DEV`)
-- **SVG files auto-optimized on commit** — pre-commit hook runs SVGO on staged `.svg`, `.vue`, and `src/globals.ts` files
+- **SVG files auto-optimized on commit** — the pre-commit hook (lint-staged, `lint-staged.config.ts`) runs SVGO on staged `.svg`, `.vue`, `src/globals.ts` and `src/plugins/afcIcons.ts` files
 - **`VUE_` env prefix required** — only env vars prefixed `VUE_` are exposed to app code via `import.meta.env` (Vite `envPrefix`)
 - **`import.meta.env.VERSION`** and **`import.meta.env.HASH`** (short git hash) are injected at build time
 - **`server/config.json`** is the runtime config source (deployed as `dist/config.json`) — contains theme presets, endpoints, hosted flag

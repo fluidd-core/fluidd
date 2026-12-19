@@ -1,6 +1,10 @@
 /**
  * @vitest-environment jsdom
  */
+// warm the transform cache for loadPlugin
+import '../sandboxedEval'
+import '@/workers/sandboxedEval'
+
 type WorkerScope = Parameters<typeof import('@/workers/sandboxedEval').sandboxedEvalWorkerMain>[0]
 type WorkerPort = Parameters<NonNullable<WorkerScope['onmessage']>>[0]['data']
 
@@ -25,7 +29,13 @@ const loadPlugin = async () => {
       const [message, , transfer] = args
       const port = Array.isArray(transfer) ? transfer[0] : undefined
 
-      if (message && typeof message === 'object' && 'action' in message && message.action === 'create' && port instanceof MessagePort) {
+      if (
+        message &&
+        typeof message === 'object' &&
+        'action' in message &&
+        message.action === 'create' &&
+        port instanceof MessagePort
+      ) {
         const scope: WorkerScope = { onmessage: null }
         const workerPort: WorkerPort = {
           onmessage: null,
@@ -74,7 +84,11 @@ describe('sandboxedEval', () => {
 
     await expect(result).rejects.toThrow()
     await vi.waitFor(() => {
-      expect(postMessage).toHaveBeenLastCalledWith({ action: 'terminate', worker: 'request:1' }, '*', [])
+      expect(postMessage).toHaveBeenLastCalledWith(
+        { action: 'terminate', worker: 'request:1' },
+        '*',
+        []
+      )
     })
   })
 
@@ -83,19 +97,23 @@ describe('sandboxedEval', () => {
 
     const { sandboxedEval, getIframe } = await loadPlugin()
 
-    const first = sandboxedEval('return 1', { timeout: 10_000 })
-    const firstAssertion = expect(first).rejects.toThrow('Sandboxed eval frame failed to load')
-
-    await vi.advanceTimersByTimeAsync(5000)
-    await firstAssertion
+    // Each rejection assertion attaches before the timers advance, so the rejection is never
+    // unhandled
+    await Promise.all([
+      expect(sandboxedEval('return 1', { timeout: 10_000 })).rejects.toThrow(
+        'Sandboxed eval frame failed to load'
+      ),
+      vi.advanceTimersByTimeAsync(5000)
+    ])
 
     expect(getIframe()).toBeNull()
 
-    const second = sandboxedEval('return 1', { timeout: 10_000 })
-    const secondAssertion = expect(second).rejects.toThrow('Sandboxed eval frame failed to load')
-
-    await vi.advanceTimersByTimeAsync(0)
-    await secondAssertion
+    await Promise.all([
+      expect(sandboxedEval('return 1', { timeout: 10_000 })).rejects.toThrow(
+        'Sandboxed eval frame failed to load'
+      ),
+      vi.advanceTimersByTimeAsync(0)
+    ])
 
     expect(getIframe()).toBeNull()
   })

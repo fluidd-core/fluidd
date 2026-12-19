@@ -7,8 +7,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator'
 import QrcodeVue from 'qrcode.vue'
+import { Component, Vue, Prop } from 'vue-property-decorator'
 
 @Component({
   components: {
@@ -25,9 +25,9 @@ export default class AppQrCode extends Vue {
 </script>
 
 <style lang="scss" scoped>
-  :deep(canvas, svg) {
-    display: block;
-    padding: 10px;
-    background: #fff;
-  }
+:deep(canvas, svg) {
+  display: block;
+  padding: 10px;
+  background: #fff;
+}
 </style>

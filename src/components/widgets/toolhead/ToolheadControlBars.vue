@@ -54,11 +54,11 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import ToolheadControlBarsAxis from './ToolheadControlBarsAxis.vue'
-import ToolheadControlBarsStepper from './ToolheadControlBarsStepper.vue'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { Stepper } from '@/store/printer/types'
+import ToolheadControlBarsAxis from './ToolheadControlBarsAxis.vue'
+import ToolheadControlBarsStepper from './ToolheadControlBarsStepper.vue'
 
 @Component({
   components: {
@@ -67,11 +67,10 @@ import type { Stepper } from '@/store/printer/types'
   }
 })
 export default class ToolheadControlBars extends Mixins(StateMixin, ToolheadMixin) {
-  get steppers (): Stepper[] {
+  get steppers(): Stepper[] {
     const steppers: Stepper[] = this.$typedGetters['printer/getSteppers']
 
-    return steppers
-      .filter(stepper => stepper.key.startsWith('stepper_'))
+    return steppers.filter(stepper => stepper.key.startsWith('stepper_'))
   }
 }
 </script>

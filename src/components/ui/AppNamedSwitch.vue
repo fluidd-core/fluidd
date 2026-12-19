@@ -15,6 +15,7 @@
       v-model="inputValue"
       class="mt-0"
       :disabled="disabled || loading"
+      :loading="loading"
       hide-details
       v-bind="$attrs"
       v-on="$listeners"

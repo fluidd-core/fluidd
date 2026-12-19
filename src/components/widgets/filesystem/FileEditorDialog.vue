@@ -11,7 +11,7 @@
     <v-card
       d-flex
       class="fill-height"
-      style="overflow: hidden;"
+      style="overflow: hidden"
     >
       <v-toolbar
         dense
@@ -70,7 +70,9 @@
             >
               $consoleLine
             </v-icon>
-            <span v-if="!$vuetify.breakpoint.smAndDown">{{ $t('app.file_system.title.command_palette') }}</span>
+            <span v-if="!$vuetify.breakpoint.smAndDown">{{
+              $t('app.file_system.title.command_palette')
+            }}</span>
           </app-btn>
           <app-btn
             v-if="!printerPrinting && configMap?.link"
@@ -84,7 +86,9 @@
             >
               $help
             </v-icon>
-            <span v-if="!$vuetify.breakpoint.smAndDown">{{ $t('app.general.btn.config_reference') }}</span>
+            <span v-if="!$vuetify.breakpoint.smAndDown">{{
+              $t('app.general.btn.config_reference')
+            }}</span>
           </app-btn>
           <app-btn
             v-if="canSaveAndRestart"
@@ -97,7 +101,9 @@
             >
               $restart
             </v-icon>
-            <span v-if="!$vuetify.breakpoint.smAndDown">{{ $t('app.general.btn.save_restart') }}</span>
+            <span v-if="!$vuetify.breakpoint.smAndDown">{{
+              $t('app.general.btn.save_restart')
+            }}</span>
           </app-btn>
           <v-tooltip
             v-if="!readonly"
@@ -110,9 +116,7 @@
                 v-on="on"
                 @click="emitSave({ saveAs: true })"
               >
-                <v-icon>
-                  $saveAs
-                </v-icon>
+                <v-icon> $saveAs </v-icon>
               </app-btn>
             </template>
             <span>{{ $t('app.general.btn.save_as') }}</span>
@@ -128,19 +132,13 @@
                 v-on="on"
                 @click="emitSave(false)"
               >
-                <v-icon>
-                  $save
-                </v-icon>
+                <v-icon> $save </v-icon>
               </app-btn>
             </template>
             <span>{{ $t('app.general.btn.save') }}</span>
           </v-tooltip>
-          <app-btn
-            @click="emitClose()"
-          >
-            <v-icon>
-              $close
-            </v-icon>
+          <app-btn @click="emitClose()">
+            <v-icon> $close </v-icon>
           </app-btn>
         </v-toolbar-items>
       </v-toolbar>
@@ -179,11 +177,11 @@
 
 <script lang="ts">
 import { Component, Mixins, Prop, Ref, VModel, Watch } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
 import BrowserMixin from '@/mixins/browser'
+import StateMixin from '@/mixins/state'
+import isWebAssemblySupported from '@/util/is-web-assembly-supported'
 import FileEditor from './FileEditor.vue'
 import FileEditorTextOnly from './FileEditorTextOnly.vue'
-import isWebAssemblySupported from '@/util/is-web-assembly-supported'
 
 @Component({
   components: {
@@ -221,58 +219,47 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
   editorReady = false
   peripheralsDialogOpen = false
 
-  get ready () {
-    return (
-      !this.loading &&
-      this.editorReady &&
-      !this.isUploading
-    )
+  get ready() {
+    return !this.loading && this.editorReady && !this.isUploading
   }
 
   @Watch('ready')
-  onReady (value: boolean) {
+  onReady(value: boolean) {
     if (value) {
       this.editor?.focus()
     }
   }
 
-  get isWebAssemblySupported () {
+  get isWebAssemblySupported() {
     return isWebAssemblySupported()
   }
 
-  get useTextOnlyEditor () {
+  get useTextOnlyEditor() {
     return this.isMobileUserAgent || !this.isWebAssemblySupported
   }
 
-  get isUploading (): boolean {
+  get isUploading(): boolean {
     return this.$typedState.files.uploads.length > 0
   }
 
-  get configMap () {
+  get configMap() {
     return this.$typedGetters['server/getConfigMapByFilename'](this.filename)
   }
 
-  get canSaveAndRestart (): boolean {
-    return (
-      !this.readonly &&
-      !this.printerPrinting &&
-      this.configMap?.serviceSupported === true
-    )
+  get canSaveAndRestart(): boolean {
+    return !this.readonly && !this.printerPrinting && this.configMap?.serviceSupported === true
   }
 
-  get canShowPeripheralsDialog (): boolean {
-    return (
-      !this.readonly &&
-      this.configMap?.serviceSupported === true
-    )
+  get canShowPeripheralsDialog(): boolean {
+    return !this.readonly && this.configMap?.serviceSupported === true
   }
 
-  get codeLens (): boolean {
+  get codeLens(): boolean {
     return this.$typedState.config.uiSettings.editor.codeLens
   }
 
   @Watch('open')
-  onOpenChanged (value: boolean) {
+  onOpenChanged(value: boolean) {
     if (value) {
       this.updatedContent = this.contents
       this.lastSavedContent = this.contents
@@ -289,58 +276,74 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
     this.editorReady = false
   }
 
-  beforeDestroy () {
+  @Watch('contents')
+  onContentsChanged(value: string) {
+    if (this.open) {
+      this.lastSavedContent = value
+    }
+  }
+
+  beforeDestroy() {
     window.removeEventListener('beforeunload', this.handleBeforeUnload)
   }
 
-  get showDirtyEditorWarning () {
-    const confirmDirtyEditorClose: boolean = this.$typedState.config.uiSettings.editor.confirmDirtyEditorClose
+  get showDirtyEditorWarning() {
+    const confirmDirtyEditorClose: boolean =
+      this.$typedState.config.uiSettings.editor.confirmDirtyEditorClose
 
-    return (
-      confirmDirtyEditorClose &&
-      this.updatedContent !== this.lastSavedContent
-    )
+    return confirmDirtyEditorClose && this.updatedContent !== this.lastSavedContent
   }
 
-  async emitClose () {
-    const result = (
-      !this.showDirtyEditorWarning ||
-      await this.$confirm(
-        this.$tc('app.general.simple_form.msg.unsaved_changes'),
-        { title: this.$tc('app.general.label.unsaved_changes'), color: 'card-heading', icon: '$error' }
-      )
-    )
+  async emitClose() {
+    if (!this.showDirtyEditorWarning) {
+      this.open = false
 
-    if (result) {
+      return
+    }
+
+    const result = await this.$confirm({
+      title: this.$tc('app.general.label.unsaved_changes'),
+      message: this.$tc('app.general.simple_form.msg.save_unsaved_changes'),
+      buttons: [
+        { text: this.$tc('app.general.btn.cancel') },
+        { text: this.$tc('app.general.btn.discard'), value: 'discard', color: 'error' },
+        { text: this.$tc('app.general.btn.save'), value: 'save' }
+      ]
+    })
+
+    if (result === 'save') {
+      this.emitSave({ close: true })
+    } else if (result === 'discard') {
       this.open = false
     }
   }
 
-  handleBeforeUnload (event: Event) {
+  handleBeforeUnload(event: Event) {
     if (this.showDirtyEditorWarning) {
       event.preventDefault() // show browser-native "Leave site?" modal
       return ((event || window.event).returnValue = true) // fallback
     }
   }
 
-  emitSave (options: boolean | { restart?: boolean, saveAs?: boolean } = {}) {
+  emitSave(options: boolean | { restart?: boolean; saveAs?: boolean; close?: boolean } = {}) {
     if (this.editorReady) {
-      const { restart = false, saveAs = false } = typeof options === 'boolean'
-        ? { restart: options }
-        : options
+      const {
+        restart = false,
+        saveAs = false,
+        close = false
+      } = typeof options === 'boolean' ? { restart: options } : options
 
-      if (this.configMap?.serviceSupported && restart) {
-        this.$emit('save', this.updatedContent, this.configMap.service)
-        this.open = false
+      if (saveAs) {
+        this.$emit('save-as', this.updatedContent)
       } else {
-        this.$emit(saveAs ? 'save-as' : 'save', this.updatedContent)
-      }
+        const service = restart && this.canSaveAndRestart ? this.configMap?.service : undefined
 
-      this.lastSavedContent = this.updatedContent
+        this.$emit('save', this.updatedContent, service, close || !!service)
+      }
     }
   }
 
-  handleCommandPalette () {
+  handleCommandPalette() {
     this.editor?.showCommandPalette()
   }
 }

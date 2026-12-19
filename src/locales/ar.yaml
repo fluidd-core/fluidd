@@ -127,7 +127,6 @@ app:
       preheat: تسخين
       presets: الإعدادات المسبقة
       preview_gcode: Gcode معاينة
-      quad_gantry_level: QGL
       reboot: اعادة التشغيل
       refresh: تحديث
       remove: ازالة
@@ -139,7 +138,6 @@ app:
       restart_firmware: اعادة تشغيل برنامج الطابعة
       restart_service: '%{service} اعادة تشغيل'
       restart_service_klipper: Klipper اعادة تشغيل
-      restart_service_moonraker: Moonraker اعادة تشغيل
       resume: متابعة
       retract: تراجع
       save: حفظ
@@ -306,7 +304,6 @@ app:
     camera_type_options:
       mjpegadaptive: MJPEG Adaptive
       mjpegstream: بث MJPEG
-      video: IP الكامير
     label:
       all_off: ايقاف الكل
       all_on: تشغيل الكل
@@ -343,7 +340,6 @@ app:
       thermal_preset_name: اسم الاعداد المسبق
       z_adjust_values: Z Adjust values
     timer_options:
-      duration: المدة فقط
       filament: تقدير الخيط
       file: File Estimation
       slicer: Slicer

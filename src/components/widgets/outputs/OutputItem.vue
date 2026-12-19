@@ -23,8 +23,8 @@
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator'
 import OutputFan from '@/components/widgets/outputs/OutputFan.vue'
-import OutputPin from '@/components/widgets/outputs/OutputPin.vue'
 import OutputLed from '@/components/widgets/outputs/OutputLed.vue'
+import OutputPin from '@/components/widgets/outputs/OutputPin.vue'
 import type { Fan, Led, OutputPin as IOutputPin } from '@/store/printer/types'
 
 @Component({
@@ -34,36 +34,20 @@ import type { Fan, Led, OutputPin as IOutputPin } from '@/store/printer/types'
     OutputLed
   }
 })
-export default class Outputs extends Vue {
+export default class OutputItem extends Vue {
   @Prop({ type: Object, required: true })
   readonly item!: Fan | Led | IOutputPin
 
-  get pinTypes () {
-    return [
-      'output_pin',
-      'pwm_tool',
-      'pwm_cycle_time'
-    ]
+  get pinTypes() {
+    return ['output_pin', 'pwm_tool', 'pwm_cycle_time']
   }
 
-  get fanTypes () {
-    return [
-      'temperature_fan',
-      'controller_fan',
-      'heater_fan',
-      'fan_generic',
-      'fan'
-    ]
+  get fanTypes() {
+    return ['temperature_fan', 'controller_fan', 'heater_fan', 'fan_generic', 'fan']
   }
 
-  get ledTypes () {
-    return [
-      'led',
-      'neopixel',
-      'dotstar',
-      'pca9533',
-      'pca9632'
-    ]
+  get ledTypes() {
+    return ['led', 'neopixel', 'dotstar', 'pca9533', 'pca9632']
   }
 }
 </script>

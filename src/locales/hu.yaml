@@ -181,7 +181,6 @@ app:
       forgot_password: Elfelejtetted a jelszavad?
       go_to_file: Menj a fájlhoz
       heaters_off: Fűtőtestek Ki
-      job_queue: Feladatsor
       load_all: Minden betöltése
       login: Belépés
       logout: Kijelentkezés
@@ -192,7 +191,6 @@ app:
       presets: Előbeállítások
       preview_gcode: G-Kód előnézet
       print: Nyomtatás
-      quad_gantry_level: QGL
       reboot: Újraindítás
       recover: Visszaállítás
       refresh: Frissítés
@@ -208,7 +206,6 @@ app:
       restart_firmware: Firmware újraindítása
       restart_service: Újraindítás %{service}
       restart_service_klipper: Klipper újraindítása
-      restart_service_moonraker: Moonraker újraindítása
       resume: Folytatás
       retract: Visszahúzás
       retry: Próbáld újra
@@ -273,6 +270,7 @@ app:
       confirm: Megerősít
       cross: Kereszt
       circle: Kör
+      connected: Kapcsolódva
       current_password: Aktuális jelszó
       current_user: Jelenlegi felhasználó
       default: Alapértelmezett
@@ -302,6 +300,7 @@ app:
       minimum_cruise_ratio: Minimális haladási arány
       user_managed_source: '%{source} hitelesítéssel kezelt felhasználó'
       m117: M117
+      disconnected: Leválasztva
       moonraker: Moonraker
       name: Név
       new_password: Új jelszó
@@ -418,8 +417,6 @@ app:
         confirm_service_stop: Biztos, hogy leállítod a %{name} szolgáltatást?
         confirm_power_device_toggle: Biztos vagy benne? Ez átkapcsolja az eszköz
           teljesítményét.
-        unsaved_changes: Nem mentett módosításaid vannak. Biztosan bezárod ezt a
-          fájlt?
         no_file_preview: >-
           %{name} jelenleg nem tekinthető meg.
         confirm_remove_user: Biztosan eltávolítod a felhasználót %{username}?
@@ -601,7 +598,6 @@ app:
       mjpegstream: MJPEG Sugárzás
       hlsstream: HLS Sugárzás
       webrtc_camera_streamer: WebRTC (kamera-sugárzása)
-      video: IP Kamera
       iframe: HTTP oldal
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
@@ -750,7 +746,6 @@ app:
       host_restart: Gazdagép újraindítása
       service_restart: Szolgáltatás újraindítása
     timer_options:
-      duration: Csak időtartam
       filament: Nyomtatószál
       file: Fájl
       slicer: Szeletelő
@@ -839,8 +834,6 @@ app:
       last_stats: Utolsó statisztika
       non_critical_connection: Nem kritikus kapcsolat
       application: Alkalmazás
-      disconnected: Leválasztva
-      connected: Kapcsolódva
     msg:
       no_devices_found: Nem találhatóak eszközök
       no_devices_searched: Eszközök kereséséhez használd a frissítés gombot
@@ -924,7 +917,6 @@ app:
     error:
       newframe: Hiba a timelapse képkocka felvételekor
     label:
-      frames: '%{frames} képkocka | %{frames} képkockák'
       length: 'Becsült hossz: %{length}'
       frame: Képkocka | Képkockák
     title:

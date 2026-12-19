@@ -29,13 +29,13 @@
 </template>
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import AfcMixin from '@/mixins/afc'
-import AfcCardMessage from '@/components/widgets/afc/AfcCardMessage.vue'
+import AfcCardButtons from '@/components/widgets/afc/AfcCardButtons.vue'
 import AfcCardBypass from '@/components/widgets/afc/AfcCardBypass.vue'
 import AfcCardExtruder from '@/components/widgets/afc/AfcCardExtruder.vue'
-import AfcCardUnit from '@/components/widgets/afc/AfcCardUnit.vue'
-import AfcCardButtons from '@/components/widgets/afc/AfcCardButtons.vue'
+import AfcCardMessage from '@/components/widgets/afc/AfcCardMessage.vue'
 import AfcCardSettings from '@/components/widgets/afc/AfcCardSettings.vue'
+import AfcCardUnit from '@/components/widgets/afc/AfcCardUnit.vue'
+import AfcMixin from '@/mixins/afc'
 
 @Component({
   components: {
@@ -48,14 +48,12 @@ import AfcCardSettings from '@/components/widgets/afc/AfcCardSettings.vue'
   }
 })
 export default class AfcCard extends Mixins(AfcMixin) {
-  get filteredExtruders (): string[] {
-    return this.afcExtruders
-      .filter(extruder => !this.afcHiddenExtruders.includes(extruder))
+  get filteredExtruders(): string[] {
+    return this.afcExtruders.filter(extruder => !this.afcHiddenExtruders.includes(extruder))
   }
 
-  get filteredUnits (): string[] {
-    return this.afcUnits
-      .filter(unit => !this.afcHiddenUnits.includes(unit))
+  get filteredUnits(): string[] {
+    return this.afcUnits.filter(unit => !this.afcHiddenUnits.includes(unit))
   }
 }
 </script>

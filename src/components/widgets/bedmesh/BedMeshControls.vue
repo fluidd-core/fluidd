@@ -48,7 +48,7 @@
             <td class="focus--text">
               <span>
                 {{ item.range.toFixed(4) }}
-              <!-- / {{ mesh.min }} / {{ mesh.mid }} / {{ mesh.max }} -->
+                <!-- / {{ mesh.min }} / {{ mesh.mid }} / {{ mesh.max }} -->
               </span>
             </td>
             <td
@@ -66,9 +66,7 @@
                     @click="loadProfile(item.name)"
                     v-on="on"
                   >
-                    <v-icon dense>
-                      $open
-                    </v-icon>
+                    <v-icon dense> $open </v-icon>
                   </app-btn>
                 </template>
                 <span>{{ $t('app.bedmesh.tooltip.load') }}</span>
@@ -83,9 +81,7 @@
                     @click="removeProfile(item.name)"
                     v-on="on"
                   >
-                    <v-icon dense>
-                      $delete
-                    </v-icon>
+                    <v-icon dense> $delete </v-icon>
                   </app-btn>
                 </template>
                 <span>{{ $t('app.bedmesh.tooltip.delete') }}</span>
@@ -159,7 +155,7 @@
             class="mb-2"
             :loading="hasWait($waits.onHomeAll)"
             :disabled="printerBusy"
-            :color="(!allHomed) ? 'primary' : undefined"
+            :color="!allHomed ? 'primary' : undefined"
             @click="homeAll"
           >
             <v-icon
@@ -167,19 +163,34 @@
               class="mr-1"
             >
               $home
-            </v-icon> {{ $t('app.general.btn.all') }}
+            </v-icon>
+            {{ $t('app.general.btn.all') }}
           </app-btn>
 
           <app-btn
-            v-if="printerSupportsQgl"
+            v-if="printerSupportsQuadGantryLevel"
             :loading="hasWait($waits.onQGL)"
-            :disabled="printerBusy"
+            :disabled="printerBusy || !allHomed"
+            :color="quadGantryLevelApplied ? undefined : 'primary'"
             block
             class="mb-2"
             small
             @click="sendGcode('QUAD_GANTRY_LEVEL', $waits.onQGL)"
           >
-            {{ $t('app.general.btn.quad_gantry_level') }}
+            QUAD_GANTRY_LEVEL
+          </app-btn>
+
+          <app-btn
+            v-else-if="printerSupportsZTiltAdjust"
+            :loading="hasWait($waits.onZTilt)"
+            :disabled="printerBusy || !allHomed"
+            :color="zTiltApplied ? undefined : 'primary'"
+            block
+            class="mb-2"
+            small
+            @click="sendGcode('Z_TILT_ADJUST', $waits.onZTilt)"
+          >
+            Z_TILT_ADJUST
           </app-btn>
         </v-col>
       </v-row>
@@ -230,7 +241,7 @@
 
       <v-row>
         <v-col>
-          <v-slider
+          <app-slider
             v-model="mapScale"
             :label="$t('app.bedmesh.label.scale')"
             :disabled="!meshLoaded"
@@ -242,7 +253,7 @@
             tick-size="4"
           />
 
-          <v-slider
+          <app-slider
             v-model="boxScale"
             :label="$t('app.bedmesh.label.box_scale')"
             :disabled="!meshLoaded"
@@ -268,22 +279,18 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
-import SaveMeshDialog from './SaveMeshDialog.vue'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-import type {
-  MeshState,
-  MatrixType,
-  BedMeshProfileListEntry
-} from '@/store/mesh/types'
+import type { MeshState, MatrixType, BedMeshProfileListEntry } from '@/store/mesh/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import SaveMeshDialog from './SaveMeshDialog.vue'
 
 @Component({
   components: {
     SaveMeshDialog
   }
 })
-export default class BedMesh extends Mixins(StateMixin, ToolheadMixin) {
+export default class BedMeshControls extends Mixins(StateMixin, ToolheadMixin) {
   mapScaleLabels = ['min', '0.1', '0.2']
   boxScaleLabels = ['1.0', '1.5', '2.0']
 
@@ -293,108 +300,95 @@ export default class BedMesh extends Mixins(StateMixin, ToolheadMixin) {
     adaptive: false
   }
 
-  get matrix () {
+  get matrix() {
     return this.mesh.matrix
   }
 
-  set matrix (val: MatrixType) {
+  set matrix(val: MatrixType) {
     this.$typedDispatch('mesh/onMatrix', val)
   }
 
-  get mapScale () {
+  get mapScale() {
     return this.mesh.scale
   }
 
-  set mapScale (val: number) {
+  set mapScale(val: number) {
     this.$typedDispatch('mesh/onScale', val)
   }
 
-  get boxScale () {
+  get boxScale() {
     return this.mesh.boxScale
   }
 
-  set boxScale (val: number) {
+  set boxScale(val: number) {
     this.$typedDispatch('mesh/onBoxScale', val)
   }
 
-  get wireframe () {
+  get wireframe() {
     return this.mesh.wireframe
   }
 
-  set wireframe (val: boolean) {
+  set wireframe(val: boolean) {
     this.$typedDispatch('mesh/onWireframe', val)
   }
 
-  get flatSurface () {
+  get flatSurface() {
     return this.mesh.flatSurface
   }
 
-  set flatSurface (val: boolean) {
+  set flatSurface(val: boolean) {
     this.$typedDispatch('mesh/onFlatSurface', val)
   }
 
-  get mesh (): MeshState {
+  get mesh(): MeshState {
     return this.$typedState.mesh
   }
 
   // The available meshes.
-  get bedMeshProfiles (): BedMeshProfileListEntry[] {
+  get bedMeshProfiles(): BedMeshProfileListEntry[] {
     return this.$typedGetters['mesh/getBedMeshProfiles']
   }
 
   // The current mesh, unprocessed.
-  get currentMesh (): Klipper.BedMeshState | undefined {
+  get currentMesh(): Klipper.BedMeshState | undefined {
     return this.$typedState.printer.printer.bed_mesh
   }
 
   // If we have a mesh loaded.
-  get meshLoaded (): boolean {
+  get meshLoaded(): boolean {
     return !!this.currentMesh?.profile_name
   }
 
-  // If the printer supports QGL
-  get printerSupportsQgl (): boolean {
-    const printerSettings: Klipper.SettingsState = this.$typedGetters['printer/getPrinterSettings']
-
-    return 'quad_gantry_level' in printerSettings
-  }
-
-  calibrate () {
+  calibrate() {
     this.sendGcode('BED_MESH_CALIBRATE', this.$waits.onMeshCalibrate)
   }
 
-  async clearMesh () {
-    const result = (
+  async clearMesh() {
+    const result =
       !this.printerPrinting ||
-      await this.$confirm(
-        this.$t('app.general.simple_form.msg.confirm_load_bedmesh_profile', { name }).toString(),
-        { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
-      )
-    )
+      (await this.$confirm(
+        this.$t('app.general.simple_form.msg.confirm_load_bedmesh_profile', { name }).toString()
+      ))
     if (result) {
       this.sendGcode('BED_MESH_CLEAR')
     }
   }
 
-  async loadProfile (name: string) {
-    const result = (
+  async loadProfile(name: string) {
+    const result =
       !this.printerPrinting ||
-      await this.$confirm(
-        this.$tc('app.general.simple_form.msg.confirm_clear_mesh'),
-        { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
-      )
-    )
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_clear_mesh')))
 
     if (result) {
       this.sendGcode(`BED_MESH_PROFILE LOAD=${encodeGcodeParamValue(name)}`)
     }
   }
 
-  removeProfile (name: string) {
+  removeProfile(name: string) {
     this.sendGcode(`BED_MESH_PROFILE REMOVE=${encodeGcodeParamValue(name)}`)
   }
 
-  handleMeshSave (config: { name: string; removeDefault: boolean }) {
+  handleMeshSave(config: { name: string; removeDefault: boolean }) {
     const profileName = this.currentMesh?.profile_name
 
     if (config.name !== profileName) {
@@ -406,7 +400,7 @@ export default class BedMesh extends Mixins(StateMixin, ToolheadMixin) {
     }
   }
 
-  handleOpenSaveDialog () {
+  handleOpenSaveDialog() {
     const profileName = this.currentMesh?.profile_name
 
     if (!profileName) {
@@ -425,7 +419,7 @@ export default class BedMesh extends Mixins(StateMixin, ToolheadMixin) {
 </script>
 
 <style lang="scss" scoped>
-  :deep(.v-input__slider .v-input__slot .v-label) {
-    min-width: 82px;
-  }
+:deep(.v-input__slider .v-input__slot .v-label) {
+  min-width: 82px;
+}
 </style>

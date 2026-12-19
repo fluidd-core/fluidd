@@ -37,9 +37,9 @@
 </template>
 
 <script lang="ts">
-import StateMixin from '@/mixins/state'
 import { Component, Mixins, VModel } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
+import StateMixin from '@/mixins/state'
 
 @Component({})
 export default class RolloverLogsDialog extends Mixins(StateMixin) {
@@ -48,16 +48,13 @@ export default class RolloverLogsDialog extends Mixins(StateMixin) {
 
   application: '' | Moonraker.Server.LogsRolloverApplication = ''
 
-  mounted () {
-    if (
-      this.printerPrinting ||
-      this.printerPaused
-    ) {
+  mounted() {
+    if (this.printerPrinting || this.printerPaused) {
       this.application = 'moonraker'
     }
   }
 
-  sendAccept () {
+  sendAccept() {
     SocketActions.serverLogsRollover(this.application || undefined)
 
     this.open = false

@@ -1,7 +1,9 @@
+import { consola } from 'consola'
 import Vue from 'vue'
 import { Component, Emit, Prop, Ref, Watch } from 'vue-property-decorator'
-import { consola } from 'consola'
 import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
+import abortSignalAny from '@/util/abort-signal-any'
+import sleep from '@/util/sleep'
 
 @Component
 export default class CameraMixin extends Vue {
@@ -21,44 +23,39 @@ export default class CameraMixin extends Vue {
   cameraNameMenuItems: CameraNameMenuItem[] = []
   framesPerSecond = -1
   rawCameraUrl = ''
+  reconnectAbortController: AbortController | null = null
 
   @Watch('camera')
-  onCamera () {
-    this.stopPlayback()
+  onCamera() {
+    if (this.isPlaybackSupported) {
+      this.stopPlayback()
+    }
+
     this.checkPlayback()
   }
 
-  get apiUrl (): string {
-    return this.$typedState.config.apiUrl
-  }
-
-  get cameraStyle () {
+  get cameraStyle() {
     return {
       transform: this.cameraTransformStyle || undefined
     }
   }
 
-  get autoRaiseFrameEvent () {
+  get autoRaiseFrameEvent() {
     return true
   }
 
-  createTransform (): string {
+  // when `false`, playback never starts and the status is `unsupported`
+  get isPlaybackSupported() {
+    return true
+  }
+
+  createTransform(): string {
     const element = this.streamingElement
     const { rotation, flip_horizontal, flip_vertical } = this.camera
     const transformsArray: string[] = []
 
-    const { clientWidth, clientHeight } = element
-
-    const scale = (
-      rotation === 0 ||
-      rotation === 180 ||
-      clientHeight === 0 ||
-      clientWidth === 0
-    )
-      ? 1
-      : clientHeight < clientWidth
-        ? clientHeight / clientWidth
-        : clientWidth / clientHeight
+    // only a 90/270 rotation needs the element size: skip the layout read otherwise
+    const scale = rotation === 0 || rotation === 180 ? 1 : this.getRotationScale(element)
 
     if (scale !== 1 || flip_horizontal) {
       transformsArray.push(`scaleX(${flip_horizontal ? -scale : scale})`)
@@ -75,7 +72,17 @@ export default class CameraMixin extends Vue {
     return transformsArray.join(' ')
   }
 
-  updateCameraTransformStyle () {
+  getRotationScale(element: HTMLElement) {
+    const { clientWidth, clientHeight } = element
+
+    return clientHeight === 0 || clientWidth === 0
+      ? 1
+      : clientHeight < clientWidth
+        ? clientHeight / clientWidth
+        : clientWidth / clientHeight
+  }
+
+  updateCameraTransformStyle() {
     requestAnimationFrame(() => {
       if (!this.animating) {
         return
@@ -93,70 +100,103 @@ export default class CameraMixin extends Vue {
     })
   }
 
-  created () {
+  created() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
     this.animating = true
     this.updateCameraTransformStyle()
   }
 
-  mounted () {
+  mounted() {
     document.addEventListener('visibilitychange', this.checkPlayback, false)
     this.checkPlayback()
   }
 
-  beforeDestroy () {
+  beforeDestroy() {
     this.animating = false
     document.removeEventListener('visibilitychange', this.checkPlayback)
-    this.stopPlayback()
+
+    if (this.isPlaybackSupported) {
+      this.stopPlayback()
+    }
   }
 
-  checkPlayback () {
-    if (!document.hidden) {
+  checkPlayback() {
+    if (!this.isPlaybackSupported) {
+      this.updateStatus('unsupported')
+    } else if (!document.hidden) {
       this.startPlayback()
     } else {
       this.stopPlayback()
     }
   }
 
-  buildAbsoluteUrl (url: string) {
+  buildAbsoluteUrl(url: string) {
     const { origin } = new URL(document.URL)
 
     return new URL(url, origin)
   }
 
   @Emit('update:status')
-  updateStatus (status: CameraConnectionStatus) {
+  updateStatus(status: CameraConnectionStatus) {
     this.status = status
   }
 
   @Emit('update:camera-name')
-  updateCameraName (cameraName: string) {
+  updateCameraName(cameraName: string) {
     this.cameraName = cameraName
   }
 
   @Emit('update:camera-name-menu-items')
-  updateCameraNameMenuItems (cameraNameMenuItems: CameraNameMenuItem[]) {
+  updateCameraNameMenuItems(cameraNameMenuItems: CameraNameMenuItem[]) {
     this.cameraNameMenuItems = cameraNameMenuItems
   }
 
   @Emit('update:frames-per-second')
-  updateFramesPerSecond (framesPerSecond: number) {
+  updateFramesPerSecond(framesPerSecond: number) {
     this.framesPerSecond = framesPerSecond
   }
 
   @Emit('update:raw-camera-url')
-  updateRawCameraUrl (rawCameraUrl: string) {
+  updateRawCameraUrl(rawCameraUrl: string) {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  startPlayback () {
+  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
+  // `error` handlers ignore it with this check
+  isStreamingElementCleared() {
+    return !this.streamingElement.getAttribute('src')
+  }
+
+  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
+  // `signal` skips the retry, and a newer call replaces any pending one
+  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
+    if (!signal || signal.aborted) {
+      return
+    }
+
+    this.reconnectAbortController?.abort()
+
+    const reconnectAbortController = (this.reconnectAbortController = new AbortController())
+
+    try {
+      await sleep(2000, abortSignalAny([signal, reconnectAbortController.signal]))
+
+      reload()
+    } catch {}
+  }
+
+  startPlayback() {
     // noop
   }
 
-  stopPlayback () {
+  stopPlayback() {
     // noop
   }
 
-  menuItemClick (item: CameraNameMenuItem) {
+  menuItemClick(item: CameraNameMenuItem) {
     consola.debug('Menu item click', item)
   }
 }

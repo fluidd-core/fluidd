@@ -8,7 +8,7 @@
       <app-btn-group
         class="app-toolchanger-control d-flex"
         :class="{
-          [$vuetify.theme.dark ? 'theme--dark': 'theme--light']: true,
+          [$vuetify.theme.dark ? 'theme--dark' : 'theme--light']: true
         }"
       >
         <v-tooltip
@@ -26,13 +26,12 @@
               v-on="on"
               @click="sendGcode(macro.name)"
             >
-              <v-icon
+              <app-spool-icon
                 v-if="macro.spoolId && getSpoolById(macro.spoolId)"
-                class="mr-1 spool-icon"
-                :color="getSpoolColor(getSpoolById(macro.spoolId))"
-              >
-                $filament
-              </v-icon>
+                class="mr-1"
+                :colors="getSpoolById(macro.spoolId)?.filament.colors"
+                :multi-color-direction="getSpoolById(macro.spoolId)?.filament.multi_color_direction"
+              />
               <span
                 v-else-if="macro.color"
                 class="extruder-color mr-1"
@@ -54,38 +53,39 @@
 </template>
 
 <script lang="ts">
+import { chunk } from 'lodash-es'
+import type { TranslateResult } from 'vue-i18n'
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
-import type { GcodeCommands } from '@/store/printer/types'
-import type { TranslateResult } from 'vue-i18n'
-import type { Spool } from '@/store/spoolman/types'
-import { chunk } from 'lodash-es'
 import type { Macro } from '@/store/macros/types'
+import type { GcodeCommands } from '@/store/printer/types'
+import type { Spool } from '@/store/spoolman/types'
 
 type ToolChangeCommand = {
-  name: string,
-  description: string | TranslateResult,
-  color?: string,
-  active?: boolean,
+  name: string
+  description: string | TranslateResult
+  color?: string
+  active?: boolean
   spoolId?: number
 }
 
 @Component({})
 export default class ToolChangeCommands extends Mixins(StateMixin) {
-  get availableCommands (): GcodeCommands {
+  get availableCommands(): GcodeCommands {
     return this.$typedGetters['printer/getAvailableCommands']
   }
 
-  get toolChangeCommands (): ToolChangeCommand[] {
+  get toolChangeCommands(): ToolChangeCommand[] {
     const availableCommands = this.availableCommands
 
     return Object.keys(availableCommands)
       .filter(command => /^t\d+$/i.test(command))
       .map((command): ToolChangeCommand => {
         const { help } = availableCommands[command]
-        const description = help && help !== 'G-Code macro'
-          ? help
-          : this.$t('app.tool.tooltip.select_tool', { tool: command.substring(1) })
+        const description =
+          help && help !== 'G-Code macro'
+            ? help
+            : this.$t('app.tool.tooltip.select_tool', { tool: command.substring(1) })
 
         const macro: Macro | undefined = this.$typedGetters['macros/getMacroByName'](command)
 
@@ -100,7 +100,7 @@ export default class ToolChangeCommands extends Mixins(StateMixin) {
       .sort((a, b) => +a.name.substring(1) - +b.name.substring(1))
   }
 
-  get toolChangeCommandsGrouped (): ToolChangeCommand[][] {
+  get toolChangeCommandsGrouped(): ToolChangeCommand[][] {
     const toolChangeCommands = this.toolChangeCommands
 
     const cols = Math.ceil(toolChangeCommands.length / Math.ceil(toolChangeCommands.length / 6))
@@ -108,34 +108,30 @@ export default class ToolChangeCommands extends Mixins(StateMixin) {
     return chunk(toolChangeCommands, cols)
   }
 
-  getSpoolById (id: number): Spool | undefined {
+  getSpoolById(id: number): Spool | undefined {
     return this.$typedGetters['spoolman/getSpoolById'](id)
-  }
-
-  getSpoolColor (spool: Spool | undefined) {
-    return spool?.filament.color_hex ?? (this.$vuetify.theme.dark ? '#fff' : '#000')
   }
 }
 </script>
 
 <style lang="scss" scoped>
-  @import 'vuetify/src/styles/styles.sass';
+@import 'vuetify/src/styles/styles.sass';
 
-  @include theme(app-toolchanger-control) using ($material) {
-    .extruder-color {
-      border-color: map-deep-get($material, 'text', 'primary');
-    }
+@include theme(app-toolchanger-control) using ($material) {
+  .extruder-color {
+    border-color: map-deep-get($material, 'text', 'primary');
   }
+}
 
-  .app-toolchanger-control .extruder-color {
-    width: 15px;
-    height: 15px;
-    border-width: 1px;
-    border-style: solid;
-    border-radius: 50%;
+.app-toolchanger-control .extruder-color {
+  width: 15px;
+  height: 15px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 50%;
 
-    &.active {
-      border-color: map-deep-get($material-dark, 'text', 'primary');
-    }
+  &.active {
+    border-color: map-deep-get($material-dark, 'text', 'primary');
   }
+}
 </style>

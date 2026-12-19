@@ -1,43 +1,43 @@
-import type { ActionTree } from 'vuex'
-import type { TimelapseState } from './types'
-import type { RootState } from '../types'
-import { SocketActions } from '@/api/socketActions'
 import { consola } from 'consola'
+import type { ActionTree } from 'vuex'
+import { SocketActions } from '@/api/socketActions'
 import { EventBus } from '@/eventBus'
 import i18n from '@/plugins/i18n'
+import type { RootState } from '../types'
+import type { TimelapseState } from './types'
 
 export const actions = {
   /**
    * Reset our store
    */
-  async reset ({ commit }) {
+  async reset({ commit }) {
     commit('setReset')
   },
 
   /**
    * Make a socket request to init the timelapse component.
    */
-  async init () {
+  async init() {
     SocketActions.machineTimelapseGetSettings()
     SocketActions.machineTimelapseLastFrameInfo()
   },
 
-  async onSettings ({ commit }, payload: Moonraker.Timelapse.SettingsResponse) {
+  async onSettings({ commit }, payload: Moonraker.Timelapse.SettingsResponse) {
     commit('setSettings', payload)
   },
 
-  async onLastFrame ({ commit }, payload: Moonraker.Timelapse.LastFrameInfoResponse) {
+  async onLastFrame({ commit }, payload: Moonraker.Timelapse.LastFrameInfoResponse) {
     commit('setLastFrame', payload)
   },
 
-  async onEvent ({ commit }, payload: Moonraker.Timelapse.Event) {
+  async onEvent({ commit }, payload: Moonraker.Timelapse.Event) {
     switch (payload.action) {
       case 'newframe': {
         if (payload.status === 'error') {
           // open snackbar
           EventBus.$emit(i18n.tc('app.timelapse.error.newframe'), { type: 'error' })
         } else {
-          const count = parseInt(payload.frame)
+          const count = parseInt(payload.frame, 10)
           commit('setLastFrame', {
             framecount: count,
             lastframefile: payload.framefile

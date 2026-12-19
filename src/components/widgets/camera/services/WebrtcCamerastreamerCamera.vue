@@ -13,21 +13,15 @@
 </template>
 
 <script lang="ts">
-import { Component, Ref, Mixins } from 'vue-property-decorator'
-import { markRaw } from 'vue'
 import { consola } from 'consola'
+import { markRaw } from 'vue'
+import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
-import sleep from '@/util/sleep'
-
-type RTCConfigurationWithSdpSemantics = RTCConfiguration & {
-  sdpSemantics: 'unified-plan'
-}
+import type { RTCConfigurationWithSdpSemantics } from '@/types'
 
 const iceServers = [
   {
-    urls: [
-      'stun:stun.l.google.com:19302'
-    ]
+    urls: ['stun:stun.l.google.com:19302']
   }
 ]
 
@@ -36,16 +30,19 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return typeof RTCPeerConnection !== 'undefined'
+  }
+
   pc: RTCPeerConnection | null = null
   remoteId: string | null = null
   playbackAbortController: AbortController | null = null
-  sleepAbortController: AbortController | null = null
   sendIceServers = true
 
   // adapted from https://github.com/ayufan/camera-streamer/blob/2d3a4884378f384346680a55196bf9244b99b6b6/html/webrtc.html
 
-  async loadStream () {
-    this.pc?.close()
+  async loadStream() {
+    this.closeStream()
 
     const abortControllerSignal = this.playbackAbortController?.signal
 
@@ -62,19 +59,23 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     try {
       const rtcSessionDescriptionInit = await this.sendInitialRequest(url, abortControllerSignal)
 
-      this.remoteId = ('id' in rtcSessionDescriptionInit && typeof rtcSessionDescriptionInit.id === 'string')
-        ? rtcSessionDescriptionInit.id
-        : null
+      this.remoteId =
+        'id' in rtcSessionDescriptionInit && typeof rtcSessionDescriptionInit.id === 'string'
+          ? rtcSessionDescriptionInit.id
+          : null
 
       const config: RTCConfigurationWithSdpSemantics = {
         sdpSemantics: 'unified-plan'
       }
 
-      if ('iceServers' in rtcSessionDescriptionInit && Array.isArray(rtcSessionDescriptionInit.iceServers)) {
+      if (
+        'iceServers' in rtcSessionDescriptionInit &&
+        Array.isArray(rtcSessionDescriptionInit.iceServers)
+      ) {
         config.iceServers = rtcSessionDescriptionInit.iceServers
       }
 
-      const pc = this.pc = markRaw(new RTCPeerConnection(config))
+      const pc = (this.pc = markRaw(new RTCPeerConnection(config)))
 
       pc.ondatachannel = (event: RTCDataChannelEvent) => {
         const dc = event.channel
@@ -83,6 +84,19 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
           dc.onmessage = () => {
             dc.send('pong')
           }
+        }
+      }
+
+      // the connection dropped after it was established
+      pc.onconnectionstatechange = () => {
+        if (this.pc !== pc) {
+          return
+        }
+
+        if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+          consola.warn(`[WebrtcCamerastreamerCamera] peer connection ${pc.connectionState}`)
+
+          this.onError()
         }
       }
 
@@ -102,7 +116,14 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
             try {
               await this.sendRemoteCandidatesRequest(url, [event.candidate], abortControllerSignal)
             } catch (e) {
+              // stopped, or `pc` was already replaced by a retry
+              if (abortControllerSignal.aborted || this.pc !== pc) {
+                return
+              }
+
               consola.error('[WebrtcCamerastreamerCamera] onicecandidate', e)
+
+              this.onError()
             }
           }
         }
@@ -118,75 +139,60 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
         await this.sendOfferRequest(url, pc.localDescription, abortControllerSignal)
       }
     } catch (e) {
-      consola.error(`[WebrtcCamerastreamerCamera] failed to start playback "${this.camera.name}"`, e)
+      // stopped or restarted: the abort (or the closed `pc`) rejected a pending call, and
+      // `onError` would otherwise close and reconnect the playback replacing this one
+      if (abortControllerSignal.aborted) {
+        return
+      }
+
+      consola.error(
+        `[WebrtcCamerastreamerCamera] failed to start playback "${this.camera.name}"`,
+        e
+      )
 
       this.onError()
     }
   }
 
-  async onError () {
+  onError() {
     this.updateStatus('error')
-    this.pc?.close()
-    this.pc = null
+    this.closeStream()
 
-    const playbackAbortSignal = this.playbackAbortController?.signal
-
-    if (!playbackAbortSignal || playbackAbortSignal.aborted) {
-      return
-    }
-
-    this.sleepAbortController?.abort()
-
-    const sleepAbortController = this.sleepAbortController = new AbortController()
-
-    try {
-      const signals = [
-        playbackAbortSignal,
-        sleepAbortController.signal,
-      ]
-
-      await sleep(2000, AbortSignal.any(signals))
-
-      this.loadStream()
-    } catch {}
+    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
-  async startPlayback () {
+  closeStream() {
+    this.pc?.close()
+    this.pc = null
+  }
+
+  async startPlayback() {
     this.playbackAbortController = new AbortController()
 
     await this.loadStream()
   }
 
-  async sendInitialRequest (url: string | URL | Request, abortControllerSignal: AbortSignal): Promise<RTCSessionDescriptionInit> {
+  async sendInitialRequest(
+    url: URL,
+    abortControllerSignal: AbortSignal
+  ): Promise<RTCSessionDescriptionInit> {
     try {
-      const response = await fetch(url, {
-        body: JSON.stringify({
+      const response = await this.postJson(
+        url,
+        {
           type: 'request',
-          ...this.sendIceServers
-            ? { iceServers }
-            : undefined,
+          ...(this.sendIceServers ? { iceServers } : undefined),
           keepAlive: true
-        }),
-        headers: {
-          'Content-Type': 'application/json'
         },
-        method: 'POST',
-        signal: abortControllerSignal
-      })
+        abortControllerSignal
+      )
 
       await this.ensureResponseOk(response, 'application/json')
 
-      const data = await response.json() as RTCSessionDescriptionInit
-
-      return data
+      return (await response.json()) as RTCSessionDescriptionInit
     } catch (e) {
-      const aborted = (
-        abortControllerSignal.aborted ||
-        (
-          e instanceof Error &&
-          e.name === 'AbortError'
-        )
-      )
+      const aborted =
+        abortControllerSignal.aborted || (e instanceof Error && e.name === 'AbortError')
 
       if (!aborted) {
         // Switch whether to send iceServers next time
@@ -197,65 +203,74 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  async sendRemoteCandidatesRequest (url: string | URL | Request, candidates: RTCIceCandidateInit[], abortControllerSignal: AbortSignal): Promise<void> {
-    const response = await fetch(url, {
-      body: JSON.stringify({
+  async sendRemoteCandidatesRequest(
+    url: URL,
+    candidates: RTCIceCandidateInit[],
+    abortControllerSignal: AbortSignal
+  ): Promise<void> {
+    const response = await this.postJson(
+      url,
+      {
         type: 'remote_candidate',
         id: this.remoteId,
         candidates
-      }),
-      headers: {
-        'Content-Type': 'application/json'
       },
-      method: 'POST',
-      signal: abortControllerSignal
-    })
+      abortControllerSignal
+    )
 
     await this.ensureResponseOk(response)
   }
 
-  async sendOfferRequest (url: string | URL | Request, offer: RTCSessionDescriptionInit, abortControllerSignal: AbortSignal): Promise<void> {
-    const response = await fetch(url, {
-      body: JSON.stringify({
+  async sendOfferRequest(
+    url: URL,
+    offer: RTCSessionDescriptionInit,
+    abortControllerSignal: AbortSignal
+  ): Promise<void> {
+    const response = await this.postJson(
+      url,
+      {
         type: offer.type,
         id: this.remoteId,
         sdp: offer.sdp
-      }),
+      },
+      abortControllerSignal
+    )
+
+    await this.ensureResponseOk(response)
+  }
+
+  postJson(url: URL, body: unknown, abortControllerSignal: AbortSignal) {
+    return fetch(url, {
+      body: JSON.stringify(body),
       headers: {
         'Content-Type': 'application/json'
       },
       method: 'POST',
       signal: abortControllerSignal
     })
-
-    await this.ensureResponseOk(response)
   }
 
-  async ensureResponseOk (response: Response, expectedContentType?: string): Promise<void> {
+  async ensureResponseOk(response: Response, expectedContentType?: string): Promise<void> {
     const contentType = response.headers.get('Content-Type')
 
-    const responseOk = (
-      response.ok &&
-      (
-        !expectedContentType ||
-        contentType?.includes(expectedContentType)
-      )
-    )
+    const responseOk =
+      response.ok && (!expectedContentType || contentType?.includes(expectedContentType))
 
     if (!responseOk) {
       const body = await response.text()
 
-      throw new Error(`Invalid response! Status: ${response.status}, Content-Type: ${contentType}, Body: ${body}`)
+      throw new Error(
+        `Invalid response! Status: ${response.status}, Content-Type: ${contentType}, Body: ${body}`
+      )
     }
   }
 
-  stopPlayback () {
+  stopPlayback() {
     this.updateStatus('disconnected')
     this.playbackAbortController?.abort()
     this.playbackAbortController = null
 
-    this.pc?.close()
-    this.pc = null
+    this.closeStream()
     this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }

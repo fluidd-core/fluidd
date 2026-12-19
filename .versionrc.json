@@ -29,6 +29,10 @@
       "section": "Code Refactorings"
     },
     {
+      "type": "i18n",
+      "section": "Translations"
+    },
+    {
       "type": "test",
       "hidden": true
     }
