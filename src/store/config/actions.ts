@@ -1,4 +1,5 @@
 import { TinyColor } from '@ctrl/tinycolor'
+import { v4 as uuidv4 } from 'uuid'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import { Waits } from '@/globals'
@@ -149,6 +150,25 @@ export const actions = {
       'uiSettings.dashboard.tempPresets',
       state.uiSettings.dashboard.tempPresets
     )
+  },
+
+  async addDashboardSideTab(
+    { dispatch, state },
+    payload: { title: string; icon: string }
+  ): Promise<string> {
+    const id = uuidv4()
+    const sideTabs = [
+      ...state.uiSettings.dashboard.sideTabs,
+      { id, title: payload.title.trim(), icon: payload.icon }
+    ]
+
+    await dispatch('saveByPath', {
+      path: 'uiSettings.dashboard.sideTabs',
+      value: sideTabs,
+      server: true
+    })
+
+    return id
   },
 
   /**
