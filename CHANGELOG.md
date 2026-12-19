@@ -2,6 +2,81 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.39.0](https://github.com/fluidd-core/fluidd/compare/v1.38.2...v1.39.0) (2026-12-19)
+
+### Features
+
+* add AppIcon with loading state ([67a394a](https://github.com/fluidd-core/fluidd/commit/67a394a4017db3e847cdefaf8e199e56d76a630c))
+* add jMuxer raw H.264 camera ([#2071](https://github.com/fluidd-core/fluidd/issues/2071)) ([fb33a4d](https://github.com/fluidd-core/fluidd/commit/fb33a4d35db1bb9a5aa3fdc7a0baf78f0524133c))
+* add line comments to editor context menu ([#2036](https://github.com/fluidd-core/fluidd/issues/2036)) ([0a86bf0](https://github.com/fluidd-core/fluidd/commit/0a86bf021b315a3791f1a80ac5aa280b090a6b03))
+* add metadata parsing errors column ([#2107](https://github.com/fluidd-core/fluidd/issues/2107)) ([5217b5a](https://github.com/fluidd-core/fluidd/commit/5217b5ad1d4db69eb8a982e531499434e2025e49))
+* add probe accuracy results dialog ([#2083](https://github.com/fluidd-core/fluidd/issues/2083)) ([a1741c9](https://github.com/fluidd-core/fluidd/commit/a1741c9c9df4e8d2768a9cb162d9eeb837f5a01e))
+* add Z_TILT_ADJUST to bed mesh controls ([c64df19](https://github.com/fluidd-core/fluidd/commit/c64df1908a61f78f32ca5ea6e0d2c75fea4d26eb))
+* **afc:** Adding ability to manually set filament info ([#2076](https://github.com/fluidd-core/fluidd/issues/2076)) ([2d40948](https://github.com/fluidd-core/fluidd/commit/2d40948044d750d2c75e25e3a98427eadbdf7ad3))
+* **afc:** show multi-color filaments on lane reel ([#2045](https://github.com/fluidd-core/fluidd/issues/2045)) ([f9c1a0e](https://github.com/fluidd-core/fluidd/commit/f9c1a0e60ae681647ccea26be0b6965400ec15b1))
+* align go2rtc camera with upstream player ([#2097](https://github.com/fluidd-core/fluidd/issues/2097)) ([008faa8](https://github.com/fluidd-core/fluidd/commit/008faa8fc540585fb2124dfc3f2283467a86bc86))
+* align MediaMTX camera with upstream reader ([#2096](https://github.com/fluidd-core/fluidd/issues/2096)) ([f42d6bc](https://github.com/fluidd-core/fluidd/commit/f42d6bc5b54adb5464e9df0f4f8689ff455febe0))
+* **camera:** report unsupported browsers ([#2098](https://github.com/fluidd-core/fluidd/issues/2098)) ([8f24d32](https://github.com/fluidd-core/fluidd/commit/8f24d32f45c306cd496823901c2bdfe7d4c90a30))
+* open docs root markdown in online docs ([#2062](https://github.com/fluidd-core/fluidd/issues/2062)) ([c230565](https://github.com/fluidd-core/fluidd/commit/c230565553f1cb6a73fa7cf8ba7b4fe90abc1b81))
+* **power:** show loading while toggling ([#2048](https://github.com/fluidd-core/fluidd/issues/2048)) ([8159fa9](https://github.com/fluidd-core/fluidd/commit/8159fa91fb7f0a11c7392e517011250d90c05290))
+* replace ipstream with html-video camera ([#2069](https://github.com/fluidd-core/fluidd/issues/2069)) ([86b69fe](https://github.com/fluidd-core/fluidd/commit/86b69fe354fc1165dbb705c37073b2ed587a3b0a))
+* retry camera streams and simplify services ([#2072](https://github.com/fluidd-core/fluidd/issues/2072)) ([1e80a70](https://github.com/fluidd-core/fluidd/commit/1e80a700290cb2dabce1dcc49b3e434c0e38b319))
+* **spoolman:** show multi-color spool icons ([#2046](https://github.com/fluidd-core/fluidd/issues/2046)) ([990f25e](https://github.com/fluidd-core/fluidd/commit/990f25e67a74444f897099930d20a2d957392067))
+
+### Bug Fixes
+
+* abort uploads cancelled before any progress ([#2088](https://github.com/fluidd-core/fluidd/issues/2088)) ([424096c](https://github.com/fluidd-core/fluidd/commit/424096cef9c72a0a2eb9d8d70271f37caad181a4))
+* AbortSignal.any fallback for Safari < 17.4 ([#2093](https://github.com/fluidd-core/fluidd/issues/2093)) ([8779548](https://github.com/fluidd-core/fluidd/commit/8779548298d02aeca369a3b50fa649b055797422))
+* allow closing prompts when Klipper is down ([#2043](https://github.com/fluidd-core/fluidd/issues/2043)) ([1cfebe6](https://github.com/fluidd-core/fluidd/commit/1cfebe683a76cba6c5811a0a017cce85afbfb92c))
+* avoid duplicate editor palette entries ([0fdb128](https://github.com/fluidd-core/fluidd/commit/0fdb1287a1db12aede7e142b9cdcd847e2be36d7))
+* avoid duplicate input in components ([cfeb5a5](https://github.com/fluidd-core/fluidd/commit/cfeb5a5267ed0620aa7a0ba6d5e4448ffab58f16))
+* cancel spoolman diagnosis on store reset ([0c96ef3](https://github.com/fluidd-core/fluidd/commit/0c96ef31a3eac1a2a6132e4d91d937f383509e9c))
+* dialog validation and guards ([#2092](https://github.com/fluidd-core/fluidd/issues/2092)) ([7153218](https://github.com/fluidd-core/fluidd/commit/7153218807b8dd830817a2a2cf0c6a3200a7c5af))
+* disable recovery when updates are disabled ([#2089](https://github.com/fluidd-core/fluidd/issues/2089)) ([e201dc3](https://github.com/fluidd-core/fluidd/commit/e201dc3ee9e3105191670e90ca84d5b77412448f))
+* end slider drags released out of window ([#2100](https://github.com/fluidd-core/fluidd/issues/2100)) ([b2c506a](https://github.com/fluidd-core/fluidd/commit/b2c506ad44c34ddcbd43f08572276c8977ed37d6))
+* escape file names in drag ghost ([4d159b3](https://github.com/fluidd-core/fluidd/commit/4d159b3f61d77e97fba6ffbd825bf4e11ac35bc1))
+* group update commits by local day ([#2101](https://github.com/fluidd-core/fluidd/issues/2101)) ([248090e](https://github.com/fluidd-core/fluidd/commit/248090e301b1600426036e04a54d3119a5977269))
+* hide RPC errors while Moonraker starts ([#2081](https://github.com/fluidd-core/fluidd/issues/2081)) ([0c6325c](https://github.com/fluidd-core/fluidd/commit/0c6325c250d2920999ec76ce441f3c95f8df085a))
+* hide tool status in dashboard layout mode ([#2094](https://github.com/fluidd-core/fluidd/issues/2094)) ([ec9be04](https://github.com/fluidd-core/fluidd/commit/ec9be04e5850cde0f37f29f3ccefb2ac2f3212fe))
+* ignore cancelled AFC spool selection ([#2090](https://github.com/fluidd-core/fluidd/issues/2090)) ([74975cf](https://github.com/fluidd-core/fluidd/commit/74975cfdc9e53c67b4f5c79800a10501718024a4))
+* ignore stale camera playback on restart ([#2070](https://github.com/fluidd-core/fluidd/issues/2070)) ([d081ad5](https://github.com/fluidd-core/fluidd/commit/d081ad5f8deee26c7e15bca47a76110f1863d7e8))
+* Kalico naming and fan min_power handling ([#2104](https://github.com/fluidd-core/fluidd/issues/2104)) ([3253754](https://github.com/fluidd-core/fluidd/commit/3253754d95d4391b2fcc069a652a6ce98bbc645f))
+* keep drag ghost text on one line on iOS 16 ([d04585b](https://github.com/fluidd-core/fluidd/commit/d04585b43b2373578fca28c3246cb612c900446e))
+* **mmu:** use correct bypass filament data ([#2086](https://github.com/fluidd-core/fluidd/issues/2086)) ([9251e04](https://github.com/fluidd-core/fluidd/commit/9251e04b924a2768a1b9552d4084561a6e56ca4b))
+* **mmu:** use extruder max_temp for gate temperature ([#2078](https://github.com/fluidd-core/fluidd/issues/2078)) ([9d9fa3a](https://github.com/fluidd-core/fluidd/commit/9d9fa3ade12c4498f2da362184ee0a218b23fe8f))
+* off-by-one layer numbers from float error ([#2075](https://github.com/fluidd-core/fluidd/issues/2075)) ([a6149f3](https://github.com/fluidd-core/fluidd/commit/a6149f3d70897ba80532eedd41a42f8935d198a4))
+* only serve app shell for Fluidd navigations ([#2074](https://github.com/fluidd-core/fluidd/issues/2074)) ([107a8d6](https://github.com/fluidd-core/fluidd/commit/107a8d6d7d51c0fa23d1955e043d193faa345cc7))
+* reset printer verification on url change ([#2095](https://github.com/fluidd-core/fluidd/issues/2095)) ([f334b88](https://github.com/fluidd-core/fluidd/commit/f334b887bd5b1aaa82b35a2ba2606702465f0784))
+* show errors when file uploads fail ([#2041](https://github.com/fluidd-core/fluidd/issues/2041)) ([2f12a22](https://github.com/fluidd-core/fluidd/commit/2f12a222230111f0323ae05e0b956370163cb9cc))
+* stale slot checks and card collapsed state ([#2102](https://github.com/fluidd-core/fluidd/issues/2102)) ([b627181](https://github.com/fluidd-core/fluidd/commit/b627181468d5e9ac38c1f16c98c412b160b1de42))
+* toast Moonraker -32601/-32602 errors ([#2065](https://github.com/fluidd-core/fluidd/issues/2065)) ([b40561f](https://github.com/fluidd-core/fluidd/commit/b40561f1de6454c273f3902613c71125b6dd153a))
+* use lang="scss" on SFC style blocks ([3e9544d](https://github.com/fluidd-core/fluidd/commit/3e9544dd7cbb80a7e12708d835666c8dca9967fc))
+
+### Performance Improvements
+
+* await initial history list before backfill ([#2067](https://github.com/fluidd-core/fluidd/issues/2067)) ([87a4a95](https://github.com/fluidd-core/fluidd/commit/87a4a950c277a48f1abf8ffcc1f2f99bdd7019c8))
+
+### Code Refactorings
+
+* drop redundant markdown link renderer ([ac59678](https://github.com/fluidd-core/fluidd/commit/ac59678113cb75b6db2611935742c57b1e4d5055))
+* fix Sass deprecation warnings ([304bd64](https://github.com/fluidd-core/fluidd/commit/304bd64daab6601c11efa84a8e88b699a4184327))
+* fix type-aware lint findings ([8509fc7](https://github.com/fluidd-core/fluidd/commit/8509fc70c5e6e4338ae60f6a5af7c5af5b38721a))
+* replace vuetify-confirm dialog ([#2087](https://github.com/fluidd-core/fluidd/issues/2087)) ([8f9736a](https://github.com/fluidd-core/fluidd/commit/8f9736accce2369f9452c2d94cc78cd911df4904))
+* reuse Vuetify styles and loading states ([#2051](https://github.com/fluidd-core/fluidd/issues/2051)) ([0d5c607](https://github.com/fluidd-core/fluidd/commit/0d5c60780adf23aa21f5e89bdd5bdc10576f8d65))
+
+### Translations
+
+* clean up stale and orphaned keys ([ce54c5a](https://github.com/fluidd-core/fluidd/commit/ce54c5a57855aa02e636c0994182889e5b8c48d5))
+* **de:** Update German translations ([a92a36d](https://github.com/fluidd-core/fluidd/commit/a92a36d53e64a0e453cb339de54b65a819fa72fe))
+* **es:** Update Spanish translations ([eee3134](https://github.com/fluidd-core/fluidd/commit/eee31346703cf9207905c28d546dd6e4df3d9b47))
+* **es:** Update Spanish translations ([eebbf8b](https://github.com/fluidd-core/fluidd/commit/eebbf8bc03da84d2455459f95a6b348da0bc86eb))
+* **pl:** Update Polish translations ([b0f83cf](https://github.com/fluidd-core/fluidd/commit/b0f83cf0a19dce3cbea7a6cb5f325bcddff3b0a3))
+* **sl:** Update Slovenian translations ([174a3fc](https://github.com/fluidd-core/fluidd/commit/174a3fc9b29dfd8d7333a9bd9559986310a6e52c))
+* **sl:** Update Slovenian translations ([ebb49a5](https://github.com/fluidd-core/fluidd/commit/ebb49a547cdc71d0747266f1b06f8c57bef2a418))
+* **sl:** Update Slovenian translations ([9e33bc3](https://github.com/fluidd-core/fluidd/commit/9e33bc3cab7b37d1713b6299ff28261addb9277d))
+* **uk:** Update Ukrainian translations ([7452d63](https://github.com/fluidd-core/fluidd/commit/7452d631bb8d0a977e6f7730ebfe7bbfc884df94))
+* **zh-CN:** Update Chinese (Simplified Han script) translations ([0d69140](https://github.com/fluidd-core/fluidd/commit/0d69140436894c01d6365912db1baa1078c1d30d))
+
 ## [1.38.2](https://github.com/fluidd-core/fluidd/compare/v1.38.1...v1.38.2) (2026-12-10)
 
 ### Bug Fixes
