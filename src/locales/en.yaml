@@ -197,6 +197,7 @@ app:
     hint:
       add_printer: E.g., http://fluidd.local
     msg:
+      auth_required: Authentication is required for this printer. Save to sign in.
       trouble: >-
         Having trouble? <a href="%{url}" target="_blank">See here</a> for more
         information.
@@ -389,6 +390,7 @@ app:
       set_default_layout: Save As Default
       shutdown: Shutdown
       snooze: Snooze
+      sign_in: Sign in
       socket_reconnect: Re-Connect
       socket_refresh: Force refresh
       socket_retry_now: Retry now
@@ -985,6 +987,7 @@ app:
       warn_on_stepper_driver_overheating: Trinamic drivers only
   socket:
     msg:
+      auth_required: Authentication is required to connect to Moonraker.
       connecting: Connecting to Moonraker...
       no_connection: No Moonraker connection. Please check Moonraker status and
         / or refresh.

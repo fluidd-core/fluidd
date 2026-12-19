@@ -146,25 +146,27 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
         return
       }
 
+      let verified = false
+
       if (result.reason === 'error') {
-        await this.diagnoseError(apiUrl, result.message, signal)
+        verified = await this.diagnoseError(apiUrl, result.message, signal)
       } else if (result.reason === 'timeout') {
         this.note = this.$t('app.endpoint.error.cant_connect').toString()
       }
 
       if (!signal.aborted) {
-        this.status = 'unverified'
+        this.status = verified ? 'verified' : 'unverified'
       }
     }
   }
 
-  async diagnoseError(apiUrl: string, wsMessage: string, signal: AbortSignal) {
+  async diagnoseError(apiUrl: string, wsMessage: string, signal: AbortSignal): Promise<boolean> {
     const diagnostic = await diagnoseHttpEndpoint(apiUrl, {
       timeout: 3000,
       signal
     })
 
-    if (signal.aborted) return
+    if (signal.aborted) return false
 
     switch (diagnostic.kind) {
       case 'mixed-content':
@@ -179,7 +181,12 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
         break
 
       case 'reachable':
-        this.error = this.$t('app.endpoint.error.websocket_failed').toString()
+        if (diagnostic.status === 401 || diagnostic.status === 403) {
+          this.note = this.$t('app.endpoint.msg.auth_required').toString()
+          return true
+        } else {
+          this.error = this.$t('app.endpoint.error.websocket_failed').toString()
+        }
         break
 
       case 'unreachable':
@@ -191,6 +198,8 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
         // Superseded by a newer probe; leave the UI state untouched.
         break
     }
+
+    return false
   }
 
   get helpTxt() {

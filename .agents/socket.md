@@ -1,6 +1,6 @@
 # Socket connection & authentication
 
-Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/store/auth/`, `App.vue`'s connection/login rendering, `SocketDisconnected` or `SocketStalledSnackbar`.
+Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/store/auth/`, `src/init.ts`, `AddInstanceDialog.vue`, `App.vue`'s connection/login rendering, `SocketDisconnected` or `SocketStalledSnackbar`.
 
 ## Reconnect & liveness
 
@@ -40,3 +40,9 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
 - `getAccessToken`: valid access token → use it; expired + valid refresh → `access.refresh_jwt`;
   refresh rejected as unauthorized (`isMoonrakerUnauthorizedError`) → clear both tokens and
   identify anonymously; any other refresh failure → keep tokens, return `null`, retry next cycle
+
+## Proxy / external auth invariants
+
+- `checkAuthRedirect` (`X-Auth-Login-Url`) exists because the PWA Service Worker serves `index.html` from cache, so initial load hits `/websocket` / `/server/info` rather than `GET /`
+- Keep `credentials: 'same-origin'` on `init.ts`, `AddInstanceDialog`, `files.ts`, and workers — `credentials: 'include'` breaks `cors_domains: *` (`Access-Control-Allow-Origin: *`) on Moonraker (only `checkAuthRedirect` uses `'include'` and catches CORS errors)
+- `validateAuthLoginUrl` intentionally allows third-party `https:` origins because auth portals/IdPs often live on a separate origin from both Fluidd and the printer

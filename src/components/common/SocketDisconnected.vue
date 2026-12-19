@@ -13,6 +13,7 @@
           {{ apiUrl }}
         </div>
         <span v-if="socketDisconnected">{{ $t('app.socket.msg.no_connection') }}</span>
+        <span v-else-if="externalAuthUrl">{{ $t('app.socket.msg.auth_required') }}</span>
         <span v-else-if="retryHeld">{{ $t('app.socket.msg.unable_to_connect') }}</span>
         <span v-else-if="retrySeconds !== null">{{
           $t('app.socket.msg.retrying_in', { seconds: retrySeconds })
@@ -31,6 +32,16 @@
           rounded
           height="6"
         />
+
+        <app-btn
+          v-if="externalAuthUrl"
+          block
+          color="primary"
+          class="me-2 mb-2"
+          @click="signIn()"
+        >
+          {{ $t('app.general.btn.sign_in') }}
+        </app-btn>
 
         <app-btn
           v-if="waitingToRetry"
@@ -134,6 +145,17 @@ export default class SocketDisconnected extends Mixins(StateMixin) {
 
   get apiUrl(): string {
     return this.$typedState.config.apiUrl
+  }
+
+  get externalAuthUrl(): string | null {
+    return this.$typedState.socket.externalAuthUrl
+  }
+
+  signIn() {
+    if (!this.externalAuthUrl) return
+
+    this.$socket.clearAuthRedirectCooldown()
+    window.location.assign(this.externalAuthUrl)
   }
 
   async reconnect() {

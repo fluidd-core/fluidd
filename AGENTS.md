@@ -10,7 +10,7 @@ rules there are not repeated here.
 | Guide                                                    | Read before touching                                                                                    |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [`.agents/moonraker-api.md`](.agents/moonraker-api.md)   | Moonraker methods/notifications, `src/typings/moonraker.*`, `socketActions.ts`, `suppressError`, agents |
-| [`.agents/socket.md`](.agents/socket.md)                 | `socketClient.ts`, `src/store/socket/`, `src/store/auth/`, reconnect, login/auth flow                   |
+| [`.agents/socket.md`](.agents/socket.md)                 | `socketClient.ts`, `src/store/socket/`, `src/store/auth/`, `src/init.ts`, `AddInstanceDialog.vue`, reconnect, login/auth flow |
 | [`.agents/charts.md`](.agents/charts.md)                 | `src/util/chart-*`, `src/store/charts/`, `ThermalChart`, `DiagnosticsCard`, ECharts datasets            |
 | [`.agents/gcode-preview.md`](.agents/gcode-preview.md)   | `parseGcode*`, `gcode-extrusion-roles.ts`, `src/store/gcodePreview/`, `util/gcode-preview.ts`           |
 | [`.agents/monaco.md`](.agents/monaco.md)                 | `src/monaco/`, `setupMonaco.ts`, Monaco workers                                                         |
