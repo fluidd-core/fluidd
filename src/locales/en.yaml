@@ -648,6 +648,7 @@ app:
         height: Height
         last_printed: Last printed
         layer_height: Layer height
+        metadata_errors: Metadata errors
         mmu_print: MMU print
         modified: Modified
         name: Name

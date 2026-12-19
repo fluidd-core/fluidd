@@ -489,6 +489,12 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
               cellClass: 'text-no-wrap'
             },
             {
+              text: this.$tc('app.general.table.header.metadata_errors'),
+              value: 'parsing_errors',
+              visible: false,
+              cellClass: 'text-no-wrap'
+            },
+            {
               text: this.$tc('app.general.table.header.last_printed'),
               value: 'print_start_time',
               cellClass: 'text-no-wrap'
