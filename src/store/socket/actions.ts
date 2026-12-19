@@ -171,6 +171,7 @@ export const actions = {
       case 'connecting':
         commit('setAcceptNotifications', false)
         commit('setConnectionId', null)
+        commit('setAuthProxyLoginRequired', false)
 
         if (prev === 'ready') {
           await Promise.all([

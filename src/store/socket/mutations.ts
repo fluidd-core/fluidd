@@ -25,5 +25,9 @@ export const mutations = {
 
   setStalled(state, payload: boolean) {
     state.stalled = payload
+  },
+
+  setAuthProxyLoginRequired(state, payload: boolean) {
+    state.authProxyLoginRequired = payload
   }
 } satisfies MutationTree<SocketState>

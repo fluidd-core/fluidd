@@ -14,8 +14,42 @@ const RETRY_SHOW_AFTER = 5000
 const PING_AFTER = 10_000
 const DEAD_AFTER = 10_000
 
+const AUTH_PROXY_PROBE_TIMEOUT = 5000
+const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
+
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
+
+/**
+ * Whether an authentication proxy in front of Moonraker (Authelia, Authentik, Cloudflare Access,
+ * oauth2-proxy, ...) is asking for a login. Probes Moonraker's `/access/info`, which Moonraker
+ * itself never protects, so a redirect, 401 or 403 there can only come from a proxy.
+ * Only same-origin Moonraker is probed: the proxy's cookie isn't sent cross-origin.
+ */
+const isAuthProxyLoginRequired = async (apiUrl: string): Promise<boolean> => {
+  try {
+    if (new URL(apiUrl).origin !== window.location.origin) {
+      return false
+    }
+
+    const response = await fetch(`${apiUrl}/access/info`, {
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
+    })
+
+    consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
+
+    // Only the status matters; stop the body download
+    response.body?.cancel().catch(() => {})
+
+    return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
+  } catch (error) {
+    consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
+
+    return false
+  }
+}
 
 const retryDelay = (attempt: number): number => {
   const base = RETRY_MIN * 2 ** Math.min(attempt, 16)
@@ -54,6 +88,8 @@ export class WebSocketClient {
   private retryCount = 0
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null
   private silenceTimeout: ReturnType<typeof setTimeout> | null = null
+  // At most one auth proxy probe per outage: reset when a socket opens or on connect()
+  private authProxyProbed = false
 
   constructor(options: SocketPluginOptions) {
     this.store = options.store
@@ -78,6 +114,8 @@ export class WebSocketClient {
     this.clearReconnectTimer()
 
     this.retryCount = 0
+
+    this.authProxyProbed = false
 
     this.openSocket()
   }
@@ -109,6 +147,8 @@ export class WebSocketClient {
         if (this.connection !== connection) return
 
         this.retryCount = 0
+        this.authProxyProbed = false
+        sessionStorage.removeItem(AUTH_PROXY_RELOAD_KEY)
         this.armPingTimer()
         this.store.typedDispatch('socket/onSetStatus', 'identifying')
       }
@@ -241,6 +281,9 @@ export class WebSocketClient {
     // If the socket is already marked disconnected, there is nothing left to do.
     if (this.store.state.socket.status === 'disconnected') return
 
+    // An auth proxy refusing the WebSocket upgrade fails it before it ever opens
+    const neverOpened = this.connection !== null && this.store.state.socket.status === 'connecting'
+
     this.clearSilenceTimer()
     this.clearCacheAndRequests()
     this.connection = null
@@ -264,6 +307,40 @@ export class WebSocketClient {
         this.openSocket()
       }
     }, delay)
+
+    if (neverOpened && !this.authProxyProbed) {
+      this.authProxyProbed = true
+
+      this.checkAuthProxy().catch(error =>
+        consola.error(`${LOG_PREFIX} Auth proxy check failed:`, error)
+      )
+    }
+  }
+
+  // The socket can't tell why its upgrade failed, so ask over HTTP whether an auth proxy (Authelia,
+  // Authentik, Cloudflare Access, ...) wants a login; if so, reload once so it can show its login
+  // page, and if that didn't help, stop retrying and say so
+  private async checkAuthProxy() {
+    const loginRequired = await isAuthProxyLoginRequired(this.store.state.config.apiUrl)
+
+    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+
+    consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
+
+    // Reload only once until the socket opens again, so a proxy that keeps refusing can't cause a
+    // reload loop
+    if (sessionStorage.getItem(AUTH_PROXY_RELOAD_KEY) === null) {
+      sessionStorage.setItem(AUTH_PROXY_RELOAD_KEY, '1')
+      window.location.reload()
+
+      return
+    }
+
+    this.close()
+    this.connection = null
+
+    this.store.typedCommit('socket/setAuthProxyLoginRequired', true)
+    await this.store.typedDispatch('socket/onSetStatus', 'disconnected')
   }
 
   private clearReconnectTimer() {
