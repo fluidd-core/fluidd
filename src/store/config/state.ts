@@ -93,7 +93,11 @@ export const createState = (): ConfigState => {
       },
       dashboard: {
         tempPresets: [],
-        sensorColors: {}
+        sensorColors: {},
+        sensorCharts: {
+          selectedMetrics: [],
+          hiddenSeries: []
+        }
       },
       tableHeaders: {},
       thumbnailSizes: {},
