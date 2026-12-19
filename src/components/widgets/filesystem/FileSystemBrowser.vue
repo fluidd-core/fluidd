@@ -97,6 +97,10 @@
             </v-layout>
           </template>
 
+          <template #[`item-value.parsing_errors`]="{ value }">
+            <app-data-table-cell-metadata-errors :errors="value" />
+          </template>
+
           <template #[`item-value.history.status`]>
             <job-history-item-status :job="item.history" />
           </template>
