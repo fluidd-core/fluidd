@@ -373,7 +373,6 @@ export default class FilesMixin extends Vue {
     }
   }
 
-  // Asks before reloading, as a reload could lose unsaved work
   async promptAuthProxyLogin() {
     if (authProxyPromptOpen) return
 

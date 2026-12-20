@@ -20,7 +20,7 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
-// Moonraker never protects /access/info, so a redirect, 401 or 403 there comes from an auth proxy
+// Moonraker never protects /access/info
 const probeAuthProxy = async (apiUrl: string): Promise<boolean | undefined> => {
   try {
     if (new URL(apiUrl).origin !== window.location.origin) {
@@ -328,8 +328,11 @@ export class WebSocketClient {
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
-    // Only once until a socket opens, to avoid a reload loop
-    if (sessionStorage.getItem(AUTH_PROXY_RELOAD_KEY) === null) {
+    // Once until a socket opens, to avoid a loop; never mid-upload
+    if (
+      sessionStorage.getItem(AUTH_PROXY_RELOAD_KEY) === null &&
+      this.store.state.files.uploads.length === 0
+    ) {
       sessionStorage.setItem(AUTH_PROXY_RELOAD_KEY, '1')
       window.location.reload()
 

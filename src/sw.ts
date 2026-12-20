@@ -29,8 +29,7 @@ const appShellHandler = createHandlerBoundToURL('index.html')
 // anything else (Moonraker, webcams, Spoolman, auth proxies, ...) must reach the server
 const basePathname = escapeRegExp(new URL('./', self.location.href).pathname)
 
-// Network first so an auth proxy's redirect, 401 or 403 reaches the browser; anything else gets
-// the app shell. Registered before the precache route, which would answer from the cache
+// Before the precache route, which would answer from the cache
 registerRoute(
   new NavigationRoute(
     async options => {

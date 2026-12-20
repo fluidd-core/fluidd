@@ -123,5 +123,5 @@ detected this way; reload the page to sign in.
 
 Once the connection to Moonraker drops, it can't reconnect either. Fluidd then
 checks whether the proxy is asking for a login and reloads the page once, so
-the proxy can show its sign-in page. If that doesn't help, Fluidd stops
-retrying and shows a **Sign in again** button.
+the proxy can show its sign-in page. If that doesn't help, or a file upload is
+still in progress, Fluidd stops retrying and shows a **Sign in again** button.
