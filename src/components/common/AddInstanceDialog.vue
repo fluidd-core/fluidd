@@ -71,6 +71,20 @@ import StateMixin from '@/mixins/state'
 import diagnoseHttpEndpoint from '@/util/http-endpoint-diagnostics'
 import webSocketWrapper from '@/util/web-socket-wrapper'
 
+const isMoonrakerResponse = async (response: Response) => {
+  if (!response.ok) return false
+
+  const body: unknown = await response.json()
+
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'result' in body &&
+    typeof body.result === 'object' &&
+    body.result !== null
+  )
+}
+
 @Component({})
 export default class AddInstanceDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
@@ -161,7 +175,9 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
   async diagnoseError(apiUrl: string, wsMessage: string, signal: AbortSignal) {
     const diagnostic = await diagnoseHttpEndpoint(apiUrl, {
       timeout: 3000,
-      signal
+      signal,
+      probePath: '/access/info',
+      isExpectedResponse: isMoonrakerResponse
     })
 
     if (signal.aborted) return
@@ -180,6 +196,14 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
 
       case 'reachable':
         this.error = this.$t('app.endpoint.error.websocket_failed').toString()
+        break
+
+      case 'auth-proxy':
+        this.error = this.$t('app.endpoint.error.auth_proxy').toString()
+        break
+
+      case 'unexpected-response':
+        this.error = this.$t('app.endpoint.error.not_moonraker').toString()
         break
 
       case 'unreachable':
