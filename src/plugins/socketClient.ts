@@ -318,17 +318,13 @@ export class WebSocketClient {
 
     const loginRequired = await probeAuthProxy(apiUrl)
 
+    if (this.store.state.config.apiUrl !== apiUrl) return
+
     if (loginRequired === undefined) {
       this.authProxyProbed = false
     }
 
-    if (
-      !loginRequired ||
-      this.store.state.config.apiUrl !== apiUrl ||
-      this.store.state.socket.status !== 'connecting'
-    ) {
-      return
-    }
+    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
