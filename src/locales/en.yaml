@@ -179,6 +179,10 @@ app:
         <kbd>&uarr;</kbd> and <kbd>&darr;</kbd> for history
   endpoint:
     error:
+      auth_proxy: >-
+        An authentication proxy in front of this printer is asking you to sign
+        in. Sign in through the proxy, for example by reloading this page or
+        opening the printer's address in a new tab, then add the printer again.
       cant_connect: >-
         Something went wrong, and fluidd can't reach the destination. Are you
         sure this is the correct address?
@@ -190,6 +194,10 @@ app:
         Fluidd is served over HTTPS but this address uses HTTP. Browsers block
         mixed (insecure) connections. Use an HTTPS/secure address, or open
         Fluidd over HTTP.
+      not_moonraker: >-
+        This address answered, but not as Moonraker. Check the address, or that
+        your reverse proxy forwards Moonraker's paths, such as /websocket and
+        /access, to it.
       websocket_failed: >-
         The server responded over HTTP but the WebSocket connection failed. If
         you are behind a reverse proxy, make sure it is configured to upgrade
@@ -1272,6 +1280,9 @@ app:
         To get started, please select a spool.
       not_connected: Spoolman server not available.
       live_updates:
+        auth_proxy: >-
+          Live updates from Spoolman aren't working. An authentication proxy
+          in front of Spoolman is asking you to sign in.
         cors: >-
           Live updates from Spoolman aren't working. Spoolman is blocking
           Fluidd's browser origin - check your Spoolman configuration to

@@ -5,23 +5,27 @@ export type HttpDiagnosticResult =
   | { kind: 'mixed-content' }
   | { kind: 'cors' }
   | { kind: 'reachable'; status: number }
+  | { kind: 'auth-proxy' }
+  | { kind: 'unexpected-response'; status: number }
   | { kind: 'unreachable' }
   | { kind: 'cancelled' }
 
 export interface DiagnoseOptions {
   timeout?: number
   signal?: AbortSignal
-  probePath?: string
+  // A path the service never protects, so a redirect, 401 or 403 there comes from a proxy
+  probePath: string
+  isExpectedResponse?: (response: Response) => Promise<boolean>
 }
 
 const diagnoseHttpEndpoint = async (
   apiUrl: string,
-  options: DiagnoseOptions = {}
+  options: DiagnoseOptions
 ): Promise<HttpDiagnosticResult> => {
   const debug = (message: string, ...args: unknown[]) =>
     consola.debug(`[diagnoseHttpEndpoint] ${apiUrl} ${message}`, ...args)
 
-  const { timeout, signal, probePath = '/server/info' } = options
+  const { timeout, signal, probePath, isExpectedResponse } = options
 
   // A secure page can't open an insecure connection; detected before any request.
   if (window.location.protocol === 'https:' && apiUrl.startsWith('http://')) {
@@ -40,14 +44,44 @@ const diagnoseHttpEndpoint = async (
   const path = probePath.startsWith('/') ? probePath : `/${probePath}`
   const probeUrl = `${baseUrl}${path}?t=${Date.now()}`
 
+  const abortedResult = (): HttpDiagnosticResult => {
+    const kind = timeoutSignal?.aborted ? 'unreachable' : 'cancelled'
+
+    debug(kind)
+
+    return {
+      kind
+    }
+  }
+
   try {
     const response = await fetch(probeUrl, {
       signal: combinedSignal,
-      cache: 'no-cache'
+      cache: 'no-cache',
+      redirect: 'manual'
     })
 
-    // A resolved response (any status) means the server is reachable with CORS
-    // headers, so the WebSocket failure is likely a reverse-proxy/path issue.
+    if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
+      debug('auth proxy', response.status)
+
+      return {
+        kind: 'auth-proxy'
+      }
+    }
+
+    if (isExpectedResponse && !(await isExpectedResponse(response).catch(() => false))) {
+      if (combinedSignal.aborted) return abortedResult()
+
+      debug('unexpected response', response.status)
+
+      return {
+        kind: 'unexpected-response',
+        status: response.status
+      }
+    }
+
+    // Any other response means the server is reachable with CORS headers, so the
+    // WebSocket failure is likely a reverse-proxy/path issue.
     debug('reachable', response.status)
 
     return {
@@ -55,13 +89,7 @@ const diagnoseHttpEndpoint = async (
       status: response.status
     }
   } catch (error) {
-    if (combinedSignal.aborted && !timeoutSignal?.aborted) {
-      debug('cancelled')
-
-      return {
-        kind: 'cancelled'
-      }
-    }
+    if (combinedSignal.aborted) return abortedResult()
 
     debug('cors fetch failed', error)
 
@@ -80,13 +108,7 @@ const diagnoseHttpEndpoint = async (
         kind: 'cors'
       }
     } catch (noCorsError) {
-      if (combinedSignal.aborted && !timeoutSignal?.aborted) {
-        debug('cancelled')
-
-        return {
-          kind: 'cancelled'
-        }
-      }
+      if (combinedSignal.aborted) return abortedResult()
 
       debug('unreachable', noCorsError)
 

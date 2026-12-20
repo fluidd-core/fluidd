@@ -7,20 +7,117 @@ import diagnoseHttpEndpoint from '../http-endpoint-diagnostics'
 describe('diagnoseHttpEndpoint', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
-  it.each([200, 401, 404])(
+  it.each([200, 404, 500])(
     'returns reachable when the cors fetch resolves (status %i)',
     async status => {
-      const fetchMock = vi.fn().mockResolvedValue({ status })
+      const fetchMock = vi.fn().mockResolvedValue({ type: 'basic', status })
       vi.stubGlobal('fetch', fetchMock)
 
-      const result = await diagnoseHttpEndpoint('http://printer.local')
+      const result = await diagnoseHttpEndpoint('http://printer.local', {
+        probePath: '/access/info'
+      })
 
       expect(result).toEqual({ kind: 'reachable', status })
       expect(fetchMock).toHaveBeenCalledTimes(1)
     }
   )
+
+  it.each([
+    ['opaqueredirect', 0],
+    ['basic', 401],
+    ['basic', 403]
+  ])('returns auth-proxy for a %s response (status %i)', async (type, status) => {
+    const fetchMock = vi.fn().mockResolvedValue({ type, status })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
+
+    expect(result).toEqual({ kind: 'auth-proxy' })
+    expect(fetchMock.mock.calls[0][0]).toMatch(/^http:\/\/printer\.local\/access\/info\?t=\d+$/)
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ redirect: 'manual' })
+  })
+
+  it.each([
+    ['accepts', true, { kind: 'reachable', status: 200 }],
+    ['rejects', false, { kind: 'unexpected-response', status: 200 }]
+  ])('returns the result when isExpectedResponse %s the response', async (_, expected, result) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 200 }))
+
+    await expect(
+      diagnoseHttpEndpoint('http://printer.local', {
+        probePath: '/access/info',
+        isExpectedResponse: async () => expected
+      })
+    ).resolves.toEqual(result)
+  })
+
+  it('returns unexpected-response when isExpectedResponse throws', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 200 }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      isExpectedResponse: () => Promise.reject(new SyntaxError('Unexpected token <'))
+    })
+
+    expect(result).toEqual({ kind: 'unexpected-response', status: 200 })
+  })
+
+  it('returns unreachable when the timeout fires while isExpectedResponse reads the body', async () => {
+    const timeoutController = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeoutController.signal)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 200 }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      timeout: 3000,
+      isExpectedResponse: () => {
+        timeoutController.abort()
+
+        return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+      }
+    })
+
+    expect(result).toEqual({ kind: 'unreachable' })
+  })
+
+  it('returns cancelled when the signal aborts while isExpectedResponse reads the body', async () => {
+    const controller = new AbortController()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 200 }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal,
+      isExpectedResponse: () => {
+        controller.abort()
+
+        return Promise.reject(new DOMException('aborted', 'AbortError'))
+      }
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+  })
+
+  it('returns unreachable without a no-cors fetch when the cors fetch times out', async () => {
+    const timeoutController = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeoutController.signal)
+    const fetchMock = vi.fn().mockImplementation(() => {
+      timeoutController.abort()
+
+      return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      timeout: 3000
+    })
+
+    expect(result).toEqual({ kind: 'unreachable' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
 
   it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
     const fetchMock = vi
@@ -29,7 +126,7 @@ describe('diagnoseHttpEndpoint', () => {
       .mockResolvedValueOnce({ type: 'opaque' })
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await diagnoseHttpEndpoint('http://printer.local')
+    const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'cors' })
     expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -40,7 +137,7 @@ describe('diagnoseHttpEndpoint', () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await diagnoseHttpEndpoint('http://printer.local')
+    const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'unreachable' })
     expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -73,7 +170,10 @@ describe('diagnoseHttpEndpoint', () => {
       )
     )
 
-    const promise = diagnoseHttpEndpoint('http://printer.local', { signal: controller.signal })
+    const promise = diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal
+    })
 
     controller.abort()
 
