@@ -21,7 +21,7 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
 // Moonraker never protects /access/info, so a redirect, 401 or 403 there comes from an auth proxy
-const probeAuthProxy = async (apiUrl: string): Promise<boolean> => {
+const probeAuthProxy = async (apiUrl: string): Promise<boolean | undefined> => {
   try {
     if (new URL(apiUrl).origin !== window.location.origin) {
       return false
@@ -41,7 +41,7 @@ const probeAuthProxy = async (apiUrl: string): Promise<boolean> => {
   } catch (error) {
     consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
 
-    return false
+    return undefined
   }
 }
 
@@ -314,9 +314,21 @@ export class WebSocketClient {
   }
 
   private async checkAuthProxy() {
-    const loginRequired = await this.isAuthProxyLoginRequired()
+    const apiUrl = this.store.state.config.apiUrl
 
-    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+    const loginRequired = await probeAuthProxy(apiUrl)
+
+    if (loginRequired === undefined) {
+      this.authProxyProbed = false
+    }
+
+    if (
+      !loginRequired ||
+      this.store.state.config.apiUrl !== apiUrl ||
+      this.store.state.socket.status !== 'connecting'
+    ) {
+      return
+    }
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 

@@ -34,9 +34,15 @@ const basePathname = escapeRegExp(new URL('./', self.location.href).pathname)
 registerRoute(
   new NavigationRoute(
     async options => {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), NAVIGATION_TIMEOUT)
+
       const response = await fetch(options.request, {
-        signal: AbortSignal.timeout(NAVIGATION_TIMEOUT)
+        cache: 'no-cache',
+        signal: controller.signal
       }).catch(() => undefined)
+
+      clearTimeout(timeout)
 
       if (
         response &&
