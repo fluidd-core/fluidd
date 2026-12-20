@@ -10,6 +10,13 @@ import type { AppFile, FileUpload, AppFileThumbnail, FileDownload } from '@/stor
 import type { FileWithPath } from '@/types'
 import downloadUrl from '@/util/download-url'
 
+let authProxyPromptOpen = false
+
+const isPossibleAuthProxyError = (error: unknown) =>
+  axios.isAxiosError(error) &&
+  !axios.isCancel(error) &&
+  (!error.response || error.response.status === 401 || error.response.status === 403)
+
 type AxiosRequestConfigForReturnType<T = unknown, D = unknown> = AxiosRequestConfig<D> &
   (T extends string
     ? { responseType?: 'text' | 'json' }
@@ -322,7 +329,15 @@ export default class FilesMixin extends Vue {
   ) {
     const fileUrl = await this.createFileUrlWithToken(filepath, '')
 
-    return axios.get<T>(fileUrl, options)
+    try {
+      return await axios.get<T>(fileUrl, options)
+    } catch (error: unknown) {
+      if (isPossibleAuthProxyError(error)) {
+        this.promptAuthProxyLogin().catch(() => {})
+      }
+
+      throw error
+    }
   }
 
   async serverFilesUploadPost(
@@ -343,10 +358,43 @@ export default class FilesMixin extends Vue {
 
     const token = this.isTrustedUser ? null : await SocketActions.accessOneshotToken()
 
-    return axios.postForm<Moonraker.Files.UploadResponse>(
-      `${this.apiUrl}/server/files/upload${token ? `?token=${token}` : ''}`,
-      formData,
-      options
-    )
+    try {
+      return await axios.postForm<Moonraker.Files.UploadResponse>(
+        `${this.apiUrl}/server/files/upload${token ? `?token=${token}` : ''}`,
+        formData,
+        options
+      )
+    } catch (error: unknown) {
+      if (isPossibleAuthProxyError(error)) {
+        this.promptAuthProxyLogin().catch(() => {})
+      }
+
+      throw error
+    }
+  }
+
+  async promptAuthProxyLogin() {
+    if (authProxyPromptOpen) return
+
+    authProxyPromptOpen = true
+
+    try {
+      if (!(await this.$socket.isAuthProxyLoginRequired())) return
+
+      const result = await this.$confirm({
+        message: this.$tc('app.socket.msg.auth_proxy_login'),
+        type: 'error',
+        buttons: [
+          { text: this.$tc('app.general.btn.cancel') },
+          { text: this.$tc('app.general.btn.socket_reauthenticate'), value: true }
+        ]
+      })
+
+      if (result) {
+        window.location.reload()
+      }
+    } finally {
+      authProxyPromptOpen = false
+    }
   }
 }

@@ -6,6 +6,7 @@ export const createState = (): SocketState => {
     acceptingNotifications: false,
     connectionId: null,
     retry: null,
-    stalled: false
+    stalled: false,
+    authProxyLoginRequired: false
   }
 }

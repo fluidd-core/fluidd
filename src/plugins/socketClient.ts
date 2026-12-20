@@ -14,8 +14,36 @@ const RETRY_SHOW_AFTER = 5000
 const PING_AFTER = 10_000
 const DEAD_AFTER = 10_000
 
+const AUTH_PROXY_PROBE_TIMEOUT = 5000
+const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
+
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
+
+// Moonraker never protects /access/info
+const probeAuthProxy = async (apiUrl: string): Promise<boolean | undefined> => {
+  try {
+    if (new URL(apiUrl).origin !== window.location.origin) {
+      return false
+    }
+
+    const response = await fetch(`${apiUrl}/access/info`, {
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
+    })
+
+    consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
+
+    response.body?.cancel().catch(() => {})
+
+    return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
+  } catch (error) {
+    consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
+
+    return undefined
+  }
+}
 
 const retryDelay = (attempt: number): number => {
   const base = RETRY_MIN * 2 ** Math.min(attempt, 16)
@@ -54,6 +82,7 @@ export class WebSocketClient {
   private retryCount = 0
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null
   private silenceTimeout: ReturnType<typeof setTimeout> | null = null
+  private authProxyProbed = false
 
   constructor(options: SocketPluginOptions) {
     this.store = options.store
@@ -78,6 +107,8 @@ export class WebSocketClient {
     this.clearReconnectTimer()
 
     this.retryCount = 0
+
+    this.authProxyProbed = false
 
     this.openSocket()
   }
@@ -109,6 +140,8 @@ export class WebSocketClient {
         if (this.connection !== connection) return
 
         this.retryCount = 0
+        this.authProxyProbed = false
+        sessionStorage.removeItem(AUTH_PROXY_RELOAD_KEY)
         this.armPingTimer()
         this.store.typedDispatch('socket/onSetStatus', 'identifying')
       }
@@ -241,6 +274,8 @@ export class WebSocketClient {
     // If the socket is already marked disconnected, there is nothing left to do.
     if (this.store.state.socket.status === 'disconnected') return
 
+    const neverOpened = this.connection !== null && this.store.state.socket.status === 'connecting'
+
     this.clearSilenceTimer()
     this.clearCacheAndRequests()
     this.connection = null
@@ -264,6 +299,51 @@ export class WebSocketClient {
         this.openSocket()
       }
     }, delay)
+
+    if (neverOpened && !this.authProxyProbed) {
+      this.authProxyProbed = true
+
+      this.checkAuthProxy().catch(error =>
+        consola.error(`${LOG_PREFIX} Auth proxy check failed:`, error)
+      )
+    }
+  }
+
+  isAuthProxyLoginRequired() {
+    return probeAuthProxy(this.store.state.config.apiUrl)
+  }
+
+  private async checkAuthProxy() {
+    const apiUrl = this.store.state.config.apiUrl
+
+    const loginRequired = await probeAuthProxy(apiUrl)
+
+    if (this.store.state.config.apiUrl !== apiUrl) return
+
+    if (loginRequired === undefined) {
+      this.authProxyProbed = false
+    }
+
+    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+
+    consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
+
+    // Once until a socket opens, to avoid a loop; never mid-upload
+    if (
+      sessionStorage.getItem(AUTH_PROXY_RELOAD_KEY) === null &&
+      this.store.state.files.uploads.length === 0
+    ) {
+      sessionStorage.setItem(AUTH_PROXY_RELOAD_KEY, '1')
+      window.location.reload()
+
+      return
+    }
+
+    this.close()
+    this.connection = null
+
+    this.store.typedCommit('socket/setAuthProxyLoginRequired', true)
+    await this.store.typedDispatch('socket/onSetStatus', 'disconnected')
   }
 
   private clearReconnectTimer() {

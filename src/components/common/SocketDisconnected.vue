@@ -12,7 +12,8 @@
         <div v-if="apiUrl">
           {{ apiUrl }}
         </div>
-        <span v-if="socketDisconnected">{{ $t('app.socket.msg.no_connection') }}</span>
+        <span v-if="authProxyLoginRequired">{{ $t('app.socket.msg.auth_proxy_login') }}</span>
+        <span v-else-if="socketDisconnected">{{ $t('app.socket.msg.no_connection') }}</span>
         <span v-else-if="retryHeld">{{ $t('app.socket.msg.unable_to_connect') }}</span>
         <span v-else-if="retrySeconds !== null">{{
           $t('app.socket.msg.retrying_in', { seconds: retrySeconds })
@@ -58,7 +59,11 @@
           class="me-2 mb-2"
           @click="reload()"
         >
-          {{ $t('app.general.btn.socket_refresh') }}
+          {{
+            authProxyLoginRequired
+              ? $t('app.general.btn.socket_reauthenticate')
+              : $t('app.general.btn.socket_refresh')
+          }}
         </app-btn>
       </v-col>
     </v-row>
@@ -130,6 +135,10 @@ export default class SocketDisconnected extends Mixins(StateMixin) {
 
   get waitingToRetry(): boolean {
     return this.retry !== null
+  }
+
+  get authProxyLoginRequired(): boolean {
+    return this.$typedState.socket.authProxyLoginRequired
   }
 
   get apiUrl(): string {
