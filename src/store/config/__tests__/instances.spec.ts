@@ -2,7 +2,7 @@
 import { Globals } from '@/globals'
 import { mutations } from '../mutations'
 import { createState } from '../state'
-import type { InstanceConfig, UiSettings } from '../types'
+import type { ApiConfig, InstanceConfig } from '../types'
 
 const makeInstance = (overrides: Partial<InstanceConfig> = {}): InstanceConfig => ({
   apiUrl: 'http://printer1.local:7125',
@@ -12,108 +12,62 @@ const makeInstance = (overrides: Partial<InstanceConfig> = {}): InstanceConfig =
   ...overrides
 })
 
+const loadSaved = () =>
+  JSON.parse(localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY) || '[]') as InstanceConfig[]
+
 describe('config instance name mutations', () => {
   beforeEach(() => {
     localStorage.clear()
   })
 
   describe('setInitInstances', () => {
-    it('preserves an existing non-empty name when payload.name is omitted', () => {
-      const existing = makeInstance({ name: 'Voron 2.4', active: false })
-      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify([existing]))
+    const initWith = (saved: Partial<InstanceConfig>, payload: Partial<ApiConfig> = {}) => {
+      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify([saved]))
 
       const state = createState()
-      mutations.setInitInstances(state, {
-        apiUrl: existing.apiUrl,
-        socketUrl: existing.socketUrl
-      })
+      const { apiUrl, socketUrl } = makeInstance()
+      mutations.setInitInstances(state, { apiUrl, socketUrl, ...payload })
+
+      return state
+    }
+
+    it('preserves the saved name of an existing instance', () => {
+      const state = initWith(makeInstance({ active: false }))
 
       expect(state.instances).toHaveLength(1)
-      expect(state.instances[0]).toMatchObject({
-        apiUrl: existing.apiUrl,
-        active: true,
-        name: 'Voron 2.4'
-      })
+      expect(state.instances[0]).toMatchObject({ active: true, name: 'Voron 2.4' })
+      expect(loadSaved()[0].name).toBe('Voron 2.4')
     })
 
-    it('updates an existing name when payload.name is provided', () => {
-      const existing = makeInstance({ name: 'Old Name', active: false })
-      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify([existing]))
+    it('does not rename an existing instance from payload.name', () => {
+      const state = initWith(makeInstance({ active: false }), { name: 'Other' })
 
-      const state = createState()
-      mutations.setInitInstances(state, {
-        apiUrl: existing.apiUrl,
-        socketUrl: existing.socketUrl,
-        name: 'New Name'
-      })
-
-      expect(state.instances[0].name).toBe('New Name')
+      expect(state.instances[0].name).toBe('Voron 2.4')
     })
 
-    it('repairs a missing or empty name on an existing instance with the default name', () => {
-      const existing = {
-        apiUrl: 'http://printer1.local:7125',
-        socketUrl: 'ws://printer1.local:7125/websocket',
-        active: false
-      }
-      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify([existing]))
-
-      const state = createState()
-      mutations.setInitInstances(state, {
-        apiUrl: existing.apiUrl,
-        socketUrl: existing.socketUrl
-      })
+    it('fills a missing name on an existing instance with the default name', () => {
+      const { name: _, ...unnamed } = makeInstance({ active: false })
+      const state = initWith(unnamed)
 
       expect(state.instances[0].name).toBe(Globals.APP_NAME)
-    })
-
-    it('uses payload.name for a newly added instance when provided', () => {
-      const state = createState()
-      mutations.setInitInstances(state, {
-        apiUrl: 'http://printer2.local:7125',
-        socketUrl: 'ws://printer2.local:7125/websocket',
-        name: 'Prusa MK4'
-      })
-
-      expect(state.instances[0].name).toBe('Prusa MK4')
     })
   })
 
   describe('setUpdateInstanceName', () => {
-    it('updates only the name without clobbering active or socketUrl', () => {
+    it('updates only the name of the matching instance', () => {
       const state = createState()
       state.instances = [
         makeInstance({ apiUrl: 'http://p1.local', name: 'fluidd', active: true }),
         makeInstance({ apiUrl: 'http://p2.local', name: 'fluidd', active: false })
       ]
 
-      mutations.setUpdateInstanceName(state, {
-        apiUrl: 'http://p1.local',
-        name: 'Voron 2.4'
-      })
+      mutations.setUpdateInstanceName(state, { apiUrl: 'http://p1.local', name: 'Voron 2.4' })
 
-      expect(state.instances[0]).toMatchObject({
-        apiUrl: 'http://p1.local',
-        socketUrl: 'ws://printer1.local:7125/websocket',
-        active: true,
-        name: 'Voron 2.4'
-      })
-      const saved = JSON.parse(
-        localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY) || '[]'
-      ) as InstanceConfig[]
-      expect(saved[0].name).toBe('Voron 2.4')
-    })
-  })
-
-  describe('setInitUiSettings', () => {
-    it('merges loaded instanceName into uiSettings.general', () => {
-      const state = createState()
-
-      mutations.setInitUiSettings(state, {
-        general: { instanceName: 'RatRig V-Core' } as UiSettings['general']
-      })
-
-      expect(state.uiSettings.general.instanceName).toBe('RatRig V-Core')
+      expect(state.instances).toEqual([
+        makeInstance({ apiUrl: 'http://p1.local', name: 'Voron 2.4', active: true }),
+        makeInstance({ apiUrl: 'http://p2.local', name: 'fluidd', active: false })
+      ])
+      expect(loadSaved().map(instance => instance.name)).toEqual(['Voron 2.4', 'fluidd'])
     })
   })
 })

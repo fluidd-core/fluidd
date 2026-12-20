@@ -34,12 +34,7 @@ export const actions = {
 
     const instance: InstanceConfig | undefined = getters.getCurrentInstance
     const loadedName = payload.general?.instanceName
-    if (
-      instance &&
-      typeof loadedName === 'string' &&
-      loadedName !== '' &&
-      instance.name !== loadedName
-    ) {
+    if (instance && loadedName && instance.name !== loadedName) {
       commit('setUpdateInstanceName', {
         apiUrl: instance.apiUrl,
         name: loadedName
@@ -121,14 +116,12 @@ export const actions = {
     })
 
     // Now, find the instance in our instance list and update there.
-    let instance: InstanceConfig | undefined = getters.getCurrentInstance
+    const instance: InstanceConfig | undefined = getters.getCurrentInstance
     if (instance) {
-      instance = {
-        ...instance,
+      commit('setUpdateInstanceName', {
+        apiUrl: instance.apiUrl,
         name: state.uiSettings.general.instanceName
-      }
-      // update the instance item...
-      commit('setUpdateInstanceName', instance)
+      })
     }
   },
 

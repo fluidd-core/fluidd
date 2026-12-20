@@ -107,21 +107,14 @@ export const mutations = {
         instances.forEach(instance => {
           instance.active = false
         })
-        instances.push({
-          ...payload,
-          active: true,
-          name: payload.name || state.uiSettings.general.instanceName
-        })
+        instances.push({ ...payload, active: true, name: state.uiSettings.general.instanceName })
       }
     } else {
       instances.forEach((instance, index) => {
         instance.active = index === i
-        if (index === i && payload.name) {
-          instance.name = payload.name
-        } else if (index === i && !instance.name) {
-          instance.name = state.uiSettings.general.instanceName
-        }
       })
+      // The saved name is kept: the loaded name is synced in initUiSettings
+      instances[i].name ||= state.uiSettings.general.instanceName
     }
     localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(instances))
     state.instances = instances
