@@ -181,7 +181,8 @@ app:
     error:
       auth_proxy: >-
         An authentication proxy in front of this printer is asking you to sign
-        in. Reload the page to sign in, then add the printer again.
+        in. Sign in through the proxy, for example by reloading this page or
+        opening the printer's address in a new tab, then add the printer again.
       cant_connect: >-
         Something went wrong, and fluidd can't reach the destination. Are you
         sure this is the correct address?

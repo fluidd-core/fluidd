@@ -81,7 +81,8 @@ const isMoonrakerResponse = async (response: Response) => {
     body !== null &&
     'result' in body &&
     typeof body.result === 'object' &&
-    body.result !== null
+    body.result !== null &&
+    !Array.isArray(body.result)
   )
 }
 

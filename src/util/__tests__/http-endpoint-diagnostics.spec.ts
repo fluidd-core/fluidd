@@ -83,6 +83,42 @@ describe('diagnoseHttpEndpoint', () => {
     expect(result).toEqual({ kind: 'unreachable' })
   })
 
+  it('returns cancelled when the signal aborts while isExpectedResponse reads the body', async () => {
+    const controller = new AbortController()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 200 }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal,
+      isExpectedResponse: () => {
+        controller.abort()
+
+        return Promise.reject(new DOMException('aborted', 'AbortError'))
+      }
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+  })
+
+  it('returns unreachable without a no-cors fetch when the cors fetch times out', async () => {
+    const timeoutController = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeoutController.signal)
+    const fetchMock = vi.fn().mockImplementation(() => {
+      timeoutController.abort()
+
+      return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      timeout: 3000
+    })
+
+    expect(result).toEqual({ kind: 'unreachable' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
     const fetchMock = vi
       .fn()
