@@ -94,9 +94,13 @@ For this to work:
 
 - **Serve Fluidd and Moonraker from the same origin** (same scheme, host and
   port), with Moonraker under a path such as `/websocket`, `/server`, `/access`
-  and so on, as the standard nginx setup does. The proxy's session cookie is
-  only sent to that origin, so a Moonraker on another host or port can't be
-  reached through the proxy.
+  and so on, as the standard nginx setup does. A Moonraker on another origin
+  also works if the proxy's session cookie is shared with it (for example, one
+  scoped to the parent domain), the same sign-in guards Fluidd's page, and the
+  proxy answers Fluidd's requests to it with credentialed CORS
+  (`Access-Control-Allow-Origin` set to Fluidd's origin and
+  `Access-Control-Allow-Credentials: true`). File uploads and downloads to
+  another origin are sent without the cookie.
 - **Pass WebSocket upgrades through.** The proxy must forward WebSocket
   upgrades on `/websocket` to Moonraker. For forward-auth setups (nginx
   `auth_request`, Traefik `forwardAuth`, Caddy `forward_auth`), apply the same

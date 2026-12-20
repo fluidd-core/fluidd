@@ -20,8 +20,9 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
   frame, `handleClose`, `close`). `SocketStalledSnackbar` shows it over the main app only
 - Every socket handler ignores events from a socket that is no longer `this.connection`
 - **Auth proxies** (Authelia, Cloudflare Access, …): the first socket per outage to close while
-  still `connecting` (never opened) triggers `checkAuthProxy`, which probes same-origin
-  `/access/info` (never protected by Moonraker) with `redirect: 'manual'`. A redirect/401/403
+  still `connecting` (never opened) triggers `checkAuthProxy`, which probes
+  `/access/info` with `credentials: 'include'` (Moonraker never allows credentialed CORS, so
+  cross-origin only a proxy that does can answer) (never protected by Moonraker) with `redirect: 'manual'`. A redirect/401/403
   reloads the page once (a sessionStorage flag, cleared on `onopen`, stops loops; skipped while
   `files.uploads` is non-empty), then goes
   `disconnected` with `socket.authProxyLoginRequired` set (cleared on entering `connecting`), which

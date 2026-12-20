@@ -23,13 +23,11 @@ const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? 
 // Moonraker never protects /access/info
 const probeAuthProxy = async (apiUrl: string): Promise<boolean | undefined> => {
   try {
-    if (new URL(apiUrl).origin !== window.location.origin) {
-      return false
-    }
-
+    // Cross-origin, only a proxy allowing credentialed CORS answers; Moonraker doesn't
     const response = await fetch(`${apiUrl}/access/info`, {
       redirect: 'manual',
       cache: 'no-store',
+      credentials: 'include',
       signal: AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
     })
 

@@ -15,6 +15,8 @@ export interface DiagnoseOptions {
   signal?: AbortSignal
   // A path the service never protects, so a redirect, 401 or 403 there comes from a proxy
   probePath: string
+  // Retried without when the service doesn't allow credentialed CORS
+  credentials?: RequestCredentials
   isExpectedResponse?: (response: Response) => Promise<boolean>
 }
 
@@ -25,7 +27,7 @@ const diagnoseHttpEndpoint = async (
   const debug = (message: string, ...args: unknown[]) =>
     consola.debug(`[diagnoseHttpEndpoint] ${apiUrl} ${message}`, ...args)
 
-  const { timeout, signal, probePath, isExpectedResponse } = options
+  const { timeout, signal, probePath, credentials, isExpectedResponse } = options
 
   // A secure page can't open an insecure connection; detected before any request.
   if (window.location.protocol === 'https:' && apiUrl.startsWith('http://')) {
@@ -54,11 +56,19 @@ const diagnoseHttpEndpoint = async (
     }
   }
 
-  try {
-    const response = await fetch(probeUrl, {
+  const corsProbe = (credentials?: RequestCredentials) =>
+    fetch(probeUrl, {
       signal: combinedSignal,
       cache: 'no-cache',
-      redirect: 'manual'
+      redirect: 'manual',
+      credentials
+    })
+
+  try {
+    const response = await corsProbe(credentials).catch((error: unknown) => {
+      if (credentials !== 'include' || combinedSignal.aborted) throw error
+
+      return corsProbe()
     })
 
     if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {

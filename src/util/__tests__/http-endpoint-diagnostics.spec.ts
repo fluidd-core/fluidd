@@ -119,6 +119,24 @@ describe('diagnoseHttpEndpoint', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('retries without credentials when the credentialed fetch fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({ type: 'basic', status: 200 })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      credentials: 'include'
+    })
+
+    expect(result).toEqual({ kind: 'reachable', status: 200 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ credentials: 'include' })
+    expect(fetchMock.mock.calls[1][1].credentials).toBeUndefined()
+  })
+
   it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
     const fetchMock = vi
       .fn()
