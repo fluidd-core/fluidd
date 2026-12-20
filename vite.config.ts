@@ -15,6 +15,8 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       strategies: 'injectManifest',
+      // sends auth proxy cookies with the manifest request
+      useCredentials: true,
       includeAssets: ['**/*.svg', '**/*.png', '**/*.ico'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,wasm}'],
