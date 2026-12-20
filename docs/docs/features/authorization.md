@@ -97,12 +97,13 @@ For this to work:
   and so on, as the standard nginx setup does. The proxy's session cookie is
   only sent to that origin, so a Moonraker on another host or port can't be
   reached through the proxy.
-- **Protect the WebSocket too.** The proxy must pass WebSocket upgrades on
-  `/websocket` through to Moonraker. Cloudflare Access does this out of the box;
-  for forward-auth setups (nginx `auth_request`, Traefik `forwardAuth`, Caddy
-  `forward_auth`) apply the same rule to every location.
-- **Don't add bypass rules** for Fluidd's files or Moonraker's paths: they
-  would let anyone load the interface without signing in.
+- **Pass WebSocket upgrades through.** The proxy must forward WebSocket
+  upgrades on `/websocket` to Moonraker. For forward-auth setups (nginx
+  `auth_request`, Traefik `forwardAuth`, Caddy `forward_auth`), apply the same
+  rule to every location.
+- **Don't add bypass rules** for Fluidd's files or Moonraker's paths: a bypass
+  on Moonraker's paths exposes it without signing in, and stops Fluidd from
+  noticing when the proxy session has expired.
 
 Each time Fluidd is opened, its service worker asks the server for the page
 first. If the proxy answers with a redirect to its sign-in page, or with a 401
@@ -110,9 +111,12 @@ or 403, that answer is shown; otherwise Fluidd starts from its cached copy, as
 it also does when the server doesn't answer within a few seconds or the device
 is offline.
 
-When the proxy session expires while Fluidd is open, file uploads and
-downloads fail first; Fluidd then asks whether to reload the page so you can
-sign in again. Once the connection to Moonraker drops, it can't reconnect
-either. Fluidd then checks whether the proxy is asking for a login,
-and reloads the page once so the proxy can show its sign-in page. If that
-doesn't help, Fluidd stops retrying and shows a **Sign in again** button.
+When the proxy session expires while Fluidd is open, the connection to
+Moonraker keeps working until it drops, but uploading a file or opening one in
+the editor fails. When that happens, Fluidd checks whether the proxy is asking
+for a login and, if so, offers to reload the page so you can sign in again.
+
+Once the connection to Moonraker drops, it can't reconnect either. Fluidd then
+checks whether the proxy is asking for a login and reloads the page once, so
+the proxy can show its sign-in page. If that doesn't help, Fluidd stops
+retrying and shows a **Sign in again** button.

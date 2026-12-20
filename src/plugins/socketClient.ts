@@ -20,12 +20,7 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
-/**
- * Whether an authentication proxy in front of Moonraker (Authelia, Authentik, Cloudflare Access,
- * oauth2-proxy, ...) is asking for a login. Probes Moonraker's `/access/info`, which Moonraker
- * itself never protects, so a redirect, 401 or 403 there can only come from a proxy.
- * Only same-origin Moonraker is probed: the proxy's cookie isn't sent cross-origin.
- */
+// Moonraker never protects /access/info, so a redirect, 401 or 403 there comes from an auth proxy
 const probeAuthProxy = async (apiUrl: string): Promise<boolean> => {
   try {
     if (new URL(apiUrl).origin !== window.location.origin) {
@@ -40,7 +35,6 @@ const probeAuthProxy = async (apiUrl: string): Promise<boolean> => {
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
 
-    // Only the status matters; stop the body download
     response.body?.cancel().catch(() => {})
 
     return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
@@ -88,7 +82,6 @@ export class WebSocketClient {
   private retryCount = 0
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null
   private silenceTimeout: ReturnType<typeof setTimeout> | null = null
-  // At most one auth proxy probe per outage: reset when a socket opens or on connect()
   private authProxyProbed = false
 
   constructor(options: SocketPluginOptions) {
@@ -281,7 +274,6 @@ export class WebSocketClient {
     // If the socket is already marked disconnected, there is nothing left to do.
     if (this.store.state.socket.status === 'disconnected') return
 
-    // An auth proxy refusing the WebSocket upgrade fails it before it ever opens
     const neverOpened = this.connection !== null && this.store.state.socket.status === 'connecting'
 
     this.clearSilenceTimer()
@@ -317,15 +309,10 @@ export class WebSocketClient {
     }
   }
 
-  // Also used by HTTP requests that fail while the socket stays open: a proxy only checks the
-  // session when a connection is set up, so an open socket outlives it
   isAuthProxyLoginRequired() {
     return probeAuthProxy(this.store.state.config.apiUrl)
   }
 
-  // The socket can't tell why its upgrade failed, so ask over HTTP whether an auth proxy (Authelia,
-  // Authentik, Cloudflare Access, ...) wants a login; if so, reload once so it can show its login
-  // page, and if that didn't help, stop retrying and say so
   private async checkAuthProxy() {
     const loginRequired = await this.isAuthProxyLoginRequired()
 
@@ -333,8 +320,7 @@ export class WebSocketClient {
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
-    // Reload only once until the socket opens again, so a proxy that keeps refusing can't cause a
-    // reload loop
+    // Only once until a socket opens, to avoid a reload loop
     if (sessionStorage.getItem(AUTH_PROXY_RELOAD_KEY) === null) {
       sessionStorage.setItem(AUTH_PROXY_RELOAD_KEY, '1')
       window.location.reload()

@@ -10,7 +10,6 @@ import type { AppFile, FileUpload, AppFileThumbnail, FileDownload } from '@/stor
 import type { FileWithPath } from '@/types'
 import downloadUrl from '@/util/download-url'
 
-// One prompt at a time, however many requests fail together
 let authProxyPromptOpen = false
 
 type AxiosRequestConfigForReturnType<T = unknown, D = unknown> = AxiosRequestConfig<D> &
@@ -369,12 +368,7 @@ export default class FilesMixin extends Vue {
     }
   }
 
-  /**
-   * Uploads and downloads go over HTTP, which an auth proxy (Authelia, Cloudflare Access, ...)
-   * refuses once its session expires, even while the socket stays open. When that is why a request
-   * failed, offer to reload so the proxy can show its login; never reload unasked, as that could
-   * lose work in progress (e.g. the file editor's unsaved changes).
-   */
+  // Asks before reloading, as a reload could lose unsaved work
   async promptAuthProxyLogin() {
     if (authProxyPromptOpen) return
 
