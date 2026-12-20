@@ -34,7 +34,8 @@ export const actions = {
 
     const instance: InstanceConfig | undefined = getters.getCurrentInstance
     const loadedName = payload.general?.instanceName
-    if (instance && loadedName && instance.name !== loadedName) {
+    // Restored backups are not validated, and a non-string name breaks the instances sort
+    if (instance && typeof loadedName === 'string' && loadedName && instance.name !== loadedName) {
       commit('setUpdateInstanceName', {
         apiUrl: instance.apiUrl,
         name: loadedName
