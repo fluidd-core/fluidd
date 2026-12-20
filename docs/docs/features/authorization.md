@@ -118,7 +118,7 @@ When the proxy session expires while Fluidd is open, the connection to
 Moonraker keeps working until it drops, but uploading a file or opening one in
 the editor can fail. When that happens, Fluidd checks whether the proxy is
 asking for a login and, if so, offers to reload the page so you can sign in
-again. Proxies whose sign-in page is on the same host as Fluidd aren't
+again. Proxies whose sign-in page is on the same origin as Fluidd aren't
 detected this way; reload the page to sign in.
 
 Once the connection to Moonraker drops, it can't reconnect either. Fluidd then

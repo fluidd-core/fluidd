@@ -33,13 +33,17 @@ const basePathname = escapeRegExp(new URL('./', self.location.href).pathname)
 registerRoute(
   new NavigationRoute(
     async options => {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), NAVIGATION_TIMEOUT)
+      let timeout: number | undefined
 
-      const response = await fetch(options.request, {
-        cache: 'no-cache',
-        signal: controller.signal
-      }).catch(() => undefined)
+      // No fetch options: any would turn the navigate request into a same-origin one
+      const network = fetch(options.request)
+
+      const response = await Promise.race([
+        network,
+        new Promise<undefined>(resolve => {
+          timeout = setTimeout(resolve, NAVIGATION_TIMEOUT)
+        })
+      ]).catch(() => undefined)
 
       clearTimeout(timeout)
 
@@ -50,7 +54,7 @@ registerRoute(
         return response
       }
 
-      response?.body?.cancel().catch(() => {})
+      network.then(late => late.body?.cancel()).catch(() => {})
 
       return appShellHandler(options)
     },
