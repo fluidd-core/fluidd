@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { vi } from 'vitest'
 import { Globals } from '@/globals'
 import { mutations } from '../mutations'
 import { createState } from '../state'
@@ -103,48 +102,6 @@ describe('config instance name mutations', () => {
         localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY) || '[]'
       ) as InstanceConfig[]
       expect(saved[0].name).toBe('Voron 2.4')
-    })
-
-    it('preserves instances added in another tab when updating localStorage', () => {
-      const p1 = makeInstance({ apiUrl: 'http://p1.local', name: 'fluidd', active: true })
-      const p3 = makeInstance({ apiUrl: 'http://p3.local', name: 'Prusa XL', active: false })
-      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify([p1, p3]))
-
-      const state = createState()
-      state.instances = [{ ...p1 }]
-
-      mutations.setUpdateInstanceName(state, {
-        apiUrl: 'http://p1.local',
-        name: 'Voron 2.4'
-      })
-
-      const saved = JSON.parse(
-        localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY) || '[]'
-      ) as InstanceConfig[]
-      expect(saved).toHaveLength(2)
-      expect(saved[0].name).toBe('Voron 2.4')
-      expect(saved[1]).toMatchObject({ apiUrl: 'http://p3.local', name: 'Prusa XL' })
-    })
-
-    it('keeps the in-memory update when localStorage.setItem throws', () => {
-      const state = createState()
-      state.instances = [makeInstance({ apiUrl: 'http://p1.local', name: 'fluidd', active: true })]
-
-      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new DOMException('QuotaExceededError')
-      })
-
-      try {
-        expect(() =>
-          mutations.setUpdateInstanceName(state, {
-            apiUrl: 'http://p1.local',
-            name: 'Voron 2.4'
-          })
-        ).not.toThrow()
-        expect(state.instances[0].name).toBe('Voron 2.4')
-      } finally {
-        setItemSpy.mockRestore()
-      }
     })
   })
 

@@ -132,21 +132,7 @@ export const mutations = {
     if (index > -1) {
       const instance = state.instances[index]
       Vue.set(state.instances, index, { ...instance, name: payload.name })
-      try {
-        let instancesToSave = state.instances
-        const stored = localStorage.getItem(Globals.LOCAL_INSTANCES_STORAGE_KEY)
-        if (stored) {
-          const parsed: unknown = JSON.parse(stored)
-          if (Array.isArray(parsed)) {
-            instancesToSave = (parsed as InstanceConfig[]).map(item =>
-              item.apiUrl === payload.apiUrl ? { ...item, name: payload.name } : item
-            )
-          }
-        }
-        localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(instancesToSave))
-      } catch (e) {
-        consola.debug('Error saving instances to localStorage', e)
-      }
+      localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(state.instances))
     }
   },
 
