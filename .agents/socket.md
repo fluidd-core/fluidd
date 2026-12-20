@@ -26,6 +26,10 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
   `disconnected` with `socket.authProxyLoginRequired` set (cleared on entering `connecting`), which
   `SocketDisconnected` shows. The SW's navigation route tries the network first (2.5s,
   `src/sw.ts`) and passes through only redirects and 401/403, so the proxy sees each page load
+- An open socket outlives the proxy session, so HTTP fails first: `FilesMixin`'s axios
+  uploads/downloads call `promptAuthProxyLogin` on failure, which probes via
+  `$socket.isAuthProxyLoginRequired()` and offers a reload through `$confirm` (never reloads
+  unasked: it could lose unsaved editor changes)
 
 ## State machine & auth
 

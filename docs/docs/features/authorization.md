@@ -110,7 +110,9 @@ or 403, that answer is shown; otherwise Fluidd starts from its cached copy, as
 it also does when the server doesn't answer within a few seconds or the device
 is offline.
 
-When the proxy session expires while Fluidd is open, the connection to
-Moonraker fails. Fluidd then checks whether the proxy is asking for a login,
+When the proxy session expires while Fluidd is open, file uploads and
+downloads fail first; Fluidd then asks whether to reload the page so you can
+sign in again. Once the connection to Moonraker drops, it can't reconnect
+either. Fluidd then checks whether the proxy is asking for a login,
 and reloads the page once so the proxy can show its sign-in page. If that
 doesn't help, Fluidd stops retrying and shows a **Sign in again** button.

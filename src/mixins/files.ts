@@ -10,6 +10,9 @@ import type { AppFile, FileUpload, AppFileThumbnail, FileDownload } from '@/stor
 import type { FileWithPath } from '@/types'
 import downloadUrl from '@/util/download-url'
 
+// One prompt at a time, however many requests fail together
+let authProxyPromptOpen = false
+
 type AxiosRequestConfigForReturnType<T = unknown, D = unknown> = AxiosRequestConfig<D> &
   (T extends string
     ? { responseType?: 'text' | 'json' }
@@ -322,7 +325,15 @@ export default class FilesMixin extends Vue {
   ) {
     const fileUrl = await this.createFileUrlWithToken(filepath, '')
 
-    return axios.get<T>(fileUrl, options)
+    try {
+      return await axios.get<T>(fileUrl, options)
+    } catch (error: unknown) {
+      if (!axios.isCancel(error)) {
+        this.promptAuthProxyLogin().catch(() => {})
+      }
+
+      throw error
+    }
   }
 
   async serverFilesUploadPost(
@@ -343,10 +354,49 @@ export default class FilesMixin extends Vue {
 
     const token = this.isTrustedUser ? null : await SocketActions.accessOneshotToken()
 
-    return axios.postForm<Moonraker.Files.UploadResponse>(
-      `${this.apiUrl}/server/files/upload${token ? `?token=${token}` : ''}`,
-      formData,
-      options
-    )
+    try {
+      return await axios.postForm<Moonraker.Files.UploadResponse>(
+        `${this.apiUrl}/server/files/upload${token ? `?token=${token}` : ''}`,
+        formData,
+        options
+      )
+    } catch (error: unknown) {
+      if (!axios.isCancel(error)) {
+        this.promptAuthProxyLogin().catch(() => {})
+      }
+
+      throw error
+    }
+  }
+
+  /**
+   * Uploads and downloads go over HTTP, which an auth proxy (Authelia, Cloudflare Access, ...)
+   * refuses once its session expires, even while the socket stays open. When that is why a request
+   * failed, offer to reload so the proxy can show its login; never reload unasked, as that could
+   * lose work in progress (e.g. the file editor's unsaved changes).
+   */
+  async promptAuthProxyLogin() {
+    if (authProxyPromptOpen) return
+
+    authProxyPromptOpen = true
+
+    try {
+      if (!(await this.$socket.isAuthProxyLoginRequired())) return
+
+      const result = await this.$confirm({
+        message: this.$tc('app.socket.msg.auth_proxy_login'),
+        type: 'error',
+        buttons: [
+          { text: this.$tc('app.general.btn.cancel') },
+          { text: this.$tc('app.general.btn.socket_reauthenticate'), value: true }
+        ]
+      })
+
+      if (result) {
+        window.location.reload()
+      }
+    } finally {
+      authProxyPromptOpen = false
+    }
   }
 }

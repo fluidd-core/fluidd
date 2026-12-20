@@ -26,7 +26,7 @@ const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? 
  * itself never protects, so a redirect, 401 or 403 there can only come from a proxy.
  * Only same-origin Moonraker is probed: the proxy's cookie isn't sent cross-origin.
  */
-const isAuthProxyLoginRequired = async (apiUrl: string): Promise<boolean> => {
+const probeAuthProxy = async (apiUrl: string): Promise<boolean> => {
   try {
     if (new URL(apiUrl).origin !== window.location.origin) {
       return false
@@ -317,11 +317,17 @@ export class WebSocketClient {
     }
   }
 
+  // Also used by HTTP requests that fail while the socket stays open: a proxy only checks the
+  // session when a connection is set up, so an open socket outlives it
+  isAuthProxyLoginRequired() {
+    return probeAuthProxy(this.store.state.config.apiUrl)
+  }
+
   // The socket can't tell why its upgrade failed, so ask over HTTP whether an auth proxy (Authelia,
   // Authentik, Cloudflare Access, ...) wants a login; if so, reload once so it can show its login
   // page, and if that didn't help, stop retrying and say so
   private async checkAuthProxy() {
-    const loginRequired = await isAuthProxyLoginRequired(this.store.state.config.apiUrl)
+    const loginRequired = await this.isAuthProxyLoginRequired()
 
     if (!loginRequired || this.store.state.socket.status !== 'connecting') return
 
