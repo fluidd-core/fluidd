@@ -101,6 +101,9 @@ For this to work:
   upgrades on `/websocket` to Moonraker. For forward-auth setups (nginx
   `auth_request`, Traefik `forwardAuth`, Caddy `forward_auth`), apply the same
   rule to every location.
+- **Protect the Fluidd page too**, not only Moonraker's paths. Fluidd gets you
+  to the proxy's sign-in page by reloading the page, so the proxy must guard
+  the page itself.
 - **Don't add bypass rules** for Fluidd's files or Moonraker's paths: a bypass
   on Moonraker's paths exposes it without signing in, and stops Fluidd from
   noticing when the proxy session has expired.
