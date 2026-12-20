@@ -12,6 +12,11 @@ import downloadUrl from '@/util/download-url'
 
 let authProxyPromptOpen = false
 
+const isPossibleAuthProxyError = (error: unknown) =>
+  axios.isAxiosError(error) &&
+  !axios.isCancel(error) &&
+  (!error.response || error.response.status === 401 || error.response.status === 403)
+
 type AxiosRequestConfigForReturnType<T = unknown, D = unknown> = AxiosRequestConfig<D> &
   (T extends string
     ? { responseType?: 'text' | 'json' }
@@ -327,7 +332,7 @@ export default class FilesMixin extends Vue {
     try {
       return await axios.get<T>(fileUrl, options)
     } catch (error: unknown) {
-      if (!axios.isCancel(error)) {
+      if (isPossibleAuthProxyError(error)) {
         this.promptAuthProxyLogin().catch(() => {})
       }
 
@@ -360,7 +365,7 @@ export default class FilesMixin extends Vue {
         options
       )
     } catch (error: unknown) {
-      if (!axios.isCancel(error)) {
+      if (isPossibleAuthProxyError(error)) {
         this.promptAuthProxyLogin().catch(() => {})
       }
 
