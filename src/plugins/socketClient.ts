@@ -2,6 +2,7 @@ import { consola } from 'consola'
 import { camelCase, mergeWith } from 'lodash-es'
 import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
+import abortSignalAny from '@/util/abort-signal-any'
 import type { SocketError } from '@/util/is-socket-error'
 
 const LOG_PREFIX = '[WEBSOCKET]'
@@ -21,14 +22,19 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
 // Moonraker never protects /access/info
-const probeAuthProxy = async (apiUrl: string): Promise<boolean | undefined> => {
+const probeAuthProxy = async (
+  apiUrl: string,
+  signal?: AbortSignal
+): Promise<boolean | undefined> => {
   try {
+    const timeoutSignal = AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
+
     // Cross-origin, only a proxy allowing credentialed CORS answers; Moonraker doesn't
     const response = await fetch(`${apiUrl}/access/info`, {
       redirect: 'manual',
       cache: 'no-store',
       credentials: 'include',
-      signal: AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
+      signal: signal ? abortSignalAny([signal, timeoutSignal]) : timeoutSignal
     })
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
@@ -81,12 +87,15 @@ export class WebSocketClient {
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null
   private silenceTimeout: ReturnType<typeof setTimeout> | null = null
   private authProxyProbed = false
+  private authProxyCheck: AbortController | null = null
 
   constructor(options: SocketPluginOptions) {
     this.store = options.store
   }
 
   close() {
+    this.authProxyCheck?.abort()
+
     this.clearReconnectTimer()
 
     this.clearSilenceTimer()
@@ -139,6 +148,7 @@ export class WebSocketClient {
 
         this.retryCount = 0
         this.authProxyProbed = false
+        this.authProxyCheck?.abort()
         sessionStorage.removeItem(AUTH_PROXY_RELOAD_KEY)
         this.armPingTimer()
         this.store.typedDispatch('socket/onSetStatus', 'identifying')
@@ -312,11 +322,13 @@ export class WebSocketClient {
   }
 
   private async checkAuthProxy() {
-    const apiUrl = this.store.state.config.apiUrl
+    this.authProxyCheck?.abort()
 
-    const loginRequired = await probeAuthProxy(apiUrl)
+    const { signal } = (this.authProxyCheck = new AbortController())
 
-    if (!this.authProxyProbed || this.store.state.config.apiUrl !== apiUrl) return
+    const loginRequired = await probeAuthProxy(this.store.state.config.apiUrl, signal)
+
+    if (signal.aborted) return
 
     if (loginRequired === undefined) {
       this.authProxyProbed = false
