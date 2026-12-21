@@ -94,9 +94,8 @@ For this to work:
 
 - **Serve Fluidd and Moonraker from the same origin** (same scheme, host and
   port), with Moonraker under a path such as `/websocket`, `/server`, `/access`
-  and so on, as the standard nginx setup does. The proxy's session cookie is
-  only sent to that origin, so a Moonraker on another host or port can't be
-  reached through the proxy.
+  and so on, as the standard nginx setup does. For a Moonraker on another
+  origin, see [below](#moonraker-on-another-origin).
 - **Pass WebSocket upgrades through.** The proxy must forward WebSocket
   upgrades on `/websocket` to Moonraker. For forward-auth setups (nginx
   `auth_request`, Traefik `forwardAuth`, Caddy `forward_auth`), apply the same
@@ -125,3 +124,28 @@ Once the connection to Moonraker drops, it can't reconnect either. Fluidd then
 checks whether the proxy is asking for a login and reloads the page once, so
 the proxy can show its sign-in page. If that doesn't help, or a file upload is
 still in progress, Fluidd stops retrying and shows a **Sign in again** button.
+
+### Moonraker on another origin
+
+Fluidd can also connect to a Moonraker on another origin behind the same proxy,
+such as a central Fluidd on `fluidd.example.com` with a printer on
+`printer1.example.com`. On top of the above:
+
+- Share the proxy's session cookie between them, for example by scoping it to
+  the parent domain, and guard Fluidd's page with the same sign-in.
+- List Fluidd's origin in Moonraker's
+  [`cors_domains`](../configuration.md#cors-domains).
+- Have the proxy send these headers for Moonraker's paths, including on its
+  redirect or 401 when you aren't signed in. Otherwise the browser hides that
+  answer, and Fluidd can't tell that you need to sign in:
+
+    ```text
+    Access-Control-Allow-Origin: https://fluidd.example.com
+    Access-Control-Allow-Credentials: true
+    ```
+
+    Moonraker already sends `Access-Control-Allow-Origin`. Replace it instead of
+    adding a second one, as browsers reject duplicates.
+
+Uploading files, opening them in the editor and the G-code preview don't send
+the cookie to another origin, so a proxy that guards those paths refuses them.

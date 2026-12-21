@@ -54,12 +54,17 @@ const diagnoseHttpEndpoint = async (
     }
   }
 
+  const init: RequestInit = { signal: combinedSignal, cache: 'no-cache', redirect: 'manual' }
+
   try {
-    const response = await fetch(probeUrl, {
-      signal: combinedSignal,
-      cache: 'no-cache',
-      redirect: 'manual'
-    })
+    const response = await fetch(probeUrl, { ...init, credentials: 'include' }).catch(
+      (error: unknown) => {
+        if (combinedSignal.aborted) throw error
+
+        // Credentialed CORS may not be allowed
+        return fetch(probeUrl, init)
+      }
+    )
 
     if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
       debug('auth proxy', response.status)

@@ -119,9 +119,45 @@ describe('diagnoseHttpEndpoint', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
+  it('retries without credentials when the credentialed fetch fails', async () => {
     const fetchMock = vi
       .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({ type: 'basic', status: 200 })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info'
+    })
+
+    expect(result).toEqual({ kind: 'reachable', status: 200 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ credentials: 'include' })
+    expect(fetchMock.mock.calls[1][1].credentials).toBeUndefined()
+  })
+
+  it('does not retry without credentials when the signal aborts', async () => {
+    const controller = new AbortController()
+    const fetchMock = vi.fn().mockImplementation(() => {
+      controller.abort()
+
+      return Promise.reject(new DOMException('aborted', 'AbortError'))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns cors when the cors fetches fail but the no-cors fetch succeeds', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({ type: 'opaque' })
     vi.stubGlobal('fetch', fetchMock)
@@ -129,18 +165,18 @@ describe('diagnoseHttpEndpoint', () => {
     const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'cors' })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({ mode: 'no-cors' })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({ mode: 'no-cors' })
   })
 
-  it('returns unreachable when both fetches fail', async () => {
+  it('returns unreachable when every fetch fails', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'unreachable' })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('probes a custom path when probePath is provided', async () => {
