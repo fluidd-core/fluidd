@@ -9,19 +9,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-.v-subheader {
+.v-application .v-subheader {
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.v-list--dense .v-subheader {
+.v-application .v-list--dense .v-subheader {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
 }
 
-.v-expansion-panel-header {
+.v-application .v-expansion-panel-header {
   font-weight: 500;
 }
 
