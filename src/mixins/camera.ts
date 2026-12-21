@@ -24,6 +24,7 @@ export default class CameraMixin extends Vue {
   framesPerSecond = -1
   rawCameraUrl = ''
   reconnectAbortController: AbortController | null = null
+  frameRateInterval: ReturnType<typeof setInterval> | null = null
 
   @Watch('camera')
   onCamera() {
@@ -142,6 +143,39 @@ export default class CameraMixin extends Vue {
   @Emit('update:status')
   updateStatus(status: CameraConnectionStatus) {
     this.status = status
+
+    this.updateFrameRateObserver()
+  }
+
+  updateFrameRateObserver() {
+    if (this.frameRateInterval !== null) {
+      clearInterval(this.frameRateInterval)
+      this.frameRateInterval = null
+
+      this.updateFramesPerSecond(-1)
+    }
+
+    const video = this.streamingElement
+
+    if (this.status !== 'connected' || !(video instanceof HTMLVideoElement)) {
+      return
+    }
+
+    // counts dropped frames too; restarts on reload, hence max(0)
+    let reportedFrames = video.getVideoPlaybackQuality().totalVideoFrames
+    let reportedTime = performance.now()
+
+    this.frameRateInterval = setInterval(() => {
+      const frames = video.getVideoPlaybackQuality().totalVideoFrames
+      const time = performance.now()
+
+      this.updateFramesPerSecond(
+        Math.max(0, Math.round(((frames - reportedFrames) * 1000) / (time - reportedTime)))
+      )
+
+      reportedFrames = frames
+      reportedTime = time
+    }, 1000)
   }
 
   @Emit('update:camera-name')
