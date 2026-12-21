@@ -127,8 +127,7 @@ describe('diagnoseHttpEndpoint', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await diagnoseHttpEndpoint('http://printer.local', {
-      probePath: '/access/info',
-      credentials: 'include'
+      probePath: '/access/info'
     })
 
     expect(result).toEqual({ kind: 'reachable', status: 200 })
@@ -148,17 +147,17 @@ describe('diagnoseHttpEndpoint', () => {
 
     const result = await diagnoseHttpEndpoint('http://printer.local', {
       probePath: '/access/info',
-      signal: controller.signal,
-      credentials: 'include'
+      signal: controller.signal
     })
 
     expect(result).toEqual({ kind: 'cancelled' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
+  it('returns cors when the cors fetches fail but the no-cors fetch succeeds', async () => {
     const fetchMock = vi
       .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({ type: 'opaque' })
     vi.stubGlobal('fetch', fetchMock)
@@ -166,18 +165,18 @@ describe('diagnoseHttpEndpoint', () => {
     const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'cors' })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({ mode: 'no-cors' })
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[2][1]).toMatchObject({ mode: 'no-cors' })
   })
 
-  it('returns unreachable when both fetches fail', async () => {
+  it('returns unreachable when every fetch fails', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
 
     expect(result).toEqual({ kind: 'unreachable' })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('probes a custom path when probePath is provided', async () => {

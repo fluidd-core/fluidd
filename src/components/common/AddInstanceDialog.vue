@@ -178,7 +178,6 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
       timeout: 3000,
       signal,
       probePath: '/access/info',
-      credentials: 'include',
       isExpectedResponse: isMoonrakerResponse
     })
 

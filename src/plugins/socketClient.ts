@@ -27,14 +27,13 @@ const probeAuthProxy = async (
   signal?: AbortSignal
 ): Promise<boolean | undefined> => {
   try {
-    const timeoutSignal = AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)
-
-    // Cross-origin, only a proxy allowing credentialed CORS answers; Moonraker doesn't
     const response = await fetch(`${apiUrl}/access/info`, {
       redirect: 'manual',
       cache: 'no-store',
       credentials: 'include',
-      signal: signal ? abortSignalAny([signal, timeoutSignal]) : timeoutSignal
+      signal: abortSignalAny(
+        [signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean)
+      )
     })
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
