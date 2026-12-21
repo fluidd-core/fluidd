@@ -23,7 +23,9 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
   still `connecting` (never opened) triggers `checkAuthProxy`, which probes
   `/access/info` (never protected by Moonraker) with `credentials: 'include'` and
   `redirect: 'manual'` (Moonraker never allows credentialed CORS, so cross-origin only a proxy that
-  does can answer). A redirect/401/403 reloads the page once (a sessionStorage flag, cleared on
+  does can answer). An inconclusive probe (network or CORS error) runs again on the next such close.
+  A running one is aborted on `onopen`, `close()` or a newer check, but not by `retryNow()`. A
+  redirect/401/403 reloads the page once (a sessionStorage flag, cleared on
   `onopen`, stops loops; skipped while `files.uploads` is non-empty), then goes
   `disconnected` with `socket.authProxyLoginRequired` set (cleared on entering `connecting`), which
   `SocketDisconnected` shows. The SW's navigation route tries the network first (2.5s,
