@@ -534,7 +534,7 @@ export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixi
   margin-bottom: 4px;
 }
 
-::v-deep .short-switch .v-label {
+:deep(.short-switch .v-label) {
   font-size: 0.8em;
 }
 
