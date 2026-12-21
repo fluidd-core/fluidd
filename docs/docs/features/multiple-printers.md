@@ -56,6 +56,8 @@ remove it. The active printer cannot be removed.
 - If Fluidd is served from a different host (e.g., `app.fluidd.xyz` or a
   separate server), Moonraker must list Fluidd's origin in `cors_domains`.
   See the [configuration example](../configuration.md#example-configuration).
+- If an authentication proxy guards your printers, see
+  [Authentication proxies](authorization.md#authentication-proxies).
 
 Each printer connection runs over a single WebSocket to Moonraker for both
 initialization and live data. The WebSocket URL is derived automatically from
