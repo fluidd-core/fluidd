@@ -22,7 +22,7 @@
       >
         <v-col
           align-self="center"
-          class="text-no-wrap"
+          class="text-no-wrap d-flex align-center"
         >
           <slot
             name="title"

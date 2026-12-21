@@ -18,7 +18,7 @@
               $expand
             </v-icon>
           </template>
-          <div>
+          <div class="d-flex align-center">
             {{ category.name ?? $t('app.general.label.uncategorized') }}
             <v-chip
               small

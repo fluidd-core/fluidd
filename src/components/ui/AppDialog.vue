@@ -27,7 +27,10 @@
           }"
         >
           <v-row no-gutters>
-            <v-col align-self="center">
+            <v-col
+              align-self="center"
+              class="d-flex align-center"
+            >
               <slot name="title">
                 <span>{{ title }}</span>
                 <app-inline-help

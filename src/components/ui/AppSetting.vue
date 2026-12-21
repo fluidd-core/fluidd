@@ -24,9 +24,11 @@
       class="sc-label text-body-1 pr-0 pr-sm-3 pb-0 pb-sm-3"
       align-self="center"
     >
-      <slot name="title">
-        {{ title }}
-      </slot>
+      <div class="d-flex align-center flex-wrap">
+        <slot name="title">
+          {{ title }}
+        </slot>
+      </div>
       <div
         v-if="$scopedSlots['sub-title'] || subTitle"
         class="text-body-2 secondary--text"
