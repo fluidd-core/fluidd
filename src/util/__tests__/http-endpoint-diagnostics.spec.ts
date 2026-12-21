@@ -137,6 +137,25 @@ describe('diagnoseHttpEndpoint', () => {
     expect(fetchMock.mock.calls[1][1].credentials).toBeUndefined()
   })
 
+  it('does not retry without credentials when the signal aborts', async () => {
+    const controller = new AbortController()
+    const fetchMock = vi.fn().mockImplementation(() => {
+      controller.abort()
+
+      return Promise.reject(new DOMException('aborted', 'AbortError'))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal,
+      credentials: 'include'
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('returns cors when the cors fetch fails but the no-cors fetch succeeds', async () => {
     const fetchMock = vi
       .fn()

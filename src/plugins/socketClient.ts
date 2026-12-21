@@ -316,7 +316,7 @@ export class WebSocketClient {
 
     const loginRequired = await probeAuthProxy(apiUrl)
 
-    if (this.store.state.config.apiUrl !== apiUrl) return
+    if (!this.authProxyProbed || this.store.state.config.apiUrl !== apiUrl) return
 
     if (loginRequired === undefined) {
       this.authProxyProbed = false
