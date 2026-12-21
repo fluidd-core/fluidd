@@ -37,7 +37,6 @@ const EXT_TO_CATEGORY = new Map(
 )
 
 const NOTABLE_DELTA_BYTES = 1024
-const MAX_VISIBLE_ROWS = 15
 
 function stripHash(relDir, filename) {
   // Only Vite-emitted files under `assets/` carry content hashes; leaving
@@ -225,6 +224,7 @@ function compare(baseFile, headFile) {
     lines.push('|---|---:|---:|---:|---:|')
 
     const summaryCategories = [...CATEGORIES, { id: 'other', label: 'Other' }]
+    const categoryStats = []
 
     for (const category of summaryCategories) {
       const catRows = rows.filter(row => row.categoryId === category.id)
@@ -238,57 +238,44 @@ function compare(baseFile, headFile) {
       const deltaText = formatDeltaWithPercent(catBase, catDelta)
       const formattedDelta =
         Math.abs(catDelta) >= NOTABLE_DELTA_BYTES ? `**${deltaText}**` : deltaText
+      const catChanged = changed.filter(row => row.categoryId === category.id)
 
       lines.push(
         `| ${category.label} | ${formatCount(catBaseCount, catHeadCount)} | ${formatBytes(catBase)} | ${formatBytes(catHead)} | ${formattedDelta} |`
       )
+
+      if (catChanged.length > 0) {
+        categoryStats.push({
+          label: category.label,
+          countText: formatCount(catBaseCount, catHeadCount),
+          delta: catDelta,
+          deltaText,
+          rows: catChanged
+        })
+      }
     }
 
     lines.push(
       `| **Total** | **${formatCount(baseCount, headCount)}** | **${formatBytes(totalBase)}** | **${formatBytes(totalHead)}** | **${formatDeltaWithPercent(totalBase, totalDelta)}** |`
     )
 
-    const notable = changed.filter(
-      row =>
-        Math.abs(row.delta) >= NOTABLE_DELTA_BYTES ||
-        row.status === 'added' ||
-        row.status === 'removed'
-    )
-    const visible = notable.slice(0, MAX_VISIBLE_ROWS)
-    const visibleKeys = new Set(visible.map(row => row.key))
-    const hidden = changed.filter(row => !visibleKeys.has(row.key))
-
-    if (visible.length > 0) {
-      lines.push('')
-      lines.push(
-        notable.length > MAX_VISIBLE_ROWS
-          ? `### Notable changes (top ${visible.length} of ${notable.length})`
-          : '### Notable changes'
-      )
-      lines.push('')
-      lines.push('| Asset | Base | Head | Δ |')
-      lines.push('|---|---:|---:|---:|')
-
-      for (const row of visible) {
-        lines.push(formatAssetRow(row))
-      }
-    }
-
-    if (hidden.length > 0) {
-      const summary =
-        visible.length === 0
-          ? `${hidden.length} minor asset ${hidden.length === 1 ? 'change' : 'changes'} (< 1 kB)`
-          : `${hidden.length} more changed ${hidden.length === 1 ? 'asset' : 'assets'}`
+    if (categoryStats.length > 0) {
+      const fileWord = changed.length === 1 ? 'file' : 'files'
 
       lines.push('')
       lines.push('<details>')
-      lines.push(`<summary>${summary}</summary>`)
-      lines.push('')
-      lines.push('| Asset | Base | Head | Δ |')
-      lines.push('|---|---:|---:|---:|')
+      lines.push(`<summary>Details (${changed.length} changed ${fileWord})</summary>`)
 
-      for (const row of hidden) {
-        lines.push(formatAssetRow(row))
+      for (const cat of categoryStats) {
+        lines.push('')
+        lines.push(`#### ${cat.label} (${cat.countText}, ${cat.deltaText})`)
+        lines.push('')
+        lines.push('| Asset | Base | Head | Δ |')
+        lines.push('|---|---:|---:|---:|')
+
+        for (const row of cat.rows) {
+          lines.push(formatAssetRow(row))
+        }
       }
 
       lines.push('')

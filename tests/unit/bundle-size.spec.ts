@@ -63,7 +63,7 @@ describe('tools/bundle-size.mjs', () => {
     expect(entries['assets/index-*.js']).toBeLessThan(Buffer.byteLength(jsContent))
   })
 
-  it('renders category summary, notable changes, and collapses minor changes', () => {
+  it('renders category summary and lists all changed files by category inside details', () => {
     const baseFile = join(workDir, 'base.json')
     const headFile = join(workDir, 'head.json')
 
@@ -84,7 +84,8 @@ describe('tools/bundle-size.mjs', () => {
         entries: {
           'assets/index-*.js': 100_005,
           'assets/index-*.css': 19_980,
-          'assets/roboto-latin-400-normal-*.woff2': 20_000
+          'assets/roboto-latin-400-normal-*.woff2': 20_000,
+          'assets/roboto-latin-600-normal-*.woff2': 21_000
         }
       })
     )
@@ -92,38 +93,19 @@ describe('tools/bundle-size.mjs', () => {
     const report = runTool(['compare', baseFile, headFile])
 
     expect(report).toContain('## Bundle size report')
-    expect(report).toContain(
-      '**Total:** 158.2 kB → 136.7 kB (**-21.5 kB**, -13.6%) · 4 → 3 assets (-1)'
-    )
-    expect(report).toContain('| Fonts | 2 → 1 (-1) | 41.0 kB | 19.5 kB | **-21.5 kB (-52.4%)** |')
-    expect(report).toContain('`assets/raleway-latin-400-normal-*.woff2` *(removed)*')
+    expect(report).toContain('**Total:** 158.2 kB → 157.2 kB (**-1015 B**, -0.6%) · 4 assets')
+    expect(report).toContain('| Fonts | 2 | 41.0 kB | 40.0 kB | -1000 B (-2.4%) |')
     expect(report).toContain('<details>')
-    expect(report).toContain('<summary>2 more changed assets</summary>')
+    expect(report).toContain('<summary>Details (4 changed files)</summary>')
+    expect(report).toContain('#### JS (1, +5 B)')
+    expect(report).toContain('#### CSS (1, -20 B (-0.1%))')
+    expect(report).toContain('#### Fonts (2, -1000 B (-2.4%))')
+    expect(report).toContain('`assets/raleway-latin-400-normal-*.woff2` *(removed)*')
+    expect(report).toContain('`assets/roboto-latin-600-normal-*.woff2` *(added)*')
     expect(report).not.toContain('(-0.0%)')
   })
 
-  it('caps visible notable rows at 15 and moves overflow into details', () => {
-    const baseEntries: Record<string, number> = {}
-    const headEntries: Record<string, number> = {}
-
-    for (let i = 1; i <= 18; i++) {
-      const key = `assets/font-${String(i).padStart(2, '0')}-*.woff2`
-      headEntries[key] = 2000 + i * 100
-    }
-
-    const baseFile = join(workDir, 'base.json')
-    const headFile = join(workDir, 'head.json')
-    writeFileSync(baseFile, JSON.stringify({ entries: baseEntries }))
-    writeFileSync(headFile, JSON.stringify({ entries: headEntries }))
-
-    const report = runTool(['compare', baseFile, headFile])
-
-    expect(report).toContain('### Notable changes (top 15 of 18)')
-    expect(report).toContain('`assets/font-18-*.woff2` *(added)*')
-    expect(report).toContain('<summary>3 more changed assets</summary>')
-  })
-
-  it('collapses all rows when only minor changes exist', () => {
+  it('uses singular wording for a single changed file', () => {
     const baseFile = join(workDir, 'base.json')
     const headFile = join(workDir, 'head.json')
 
@@ -132,8 +114,8 @@ describe('tools/bundle-size.mjs', () => {
 
     const report = runTool(['compare', baseFile, headFile])
 
-    expect(report).not.toContain('### Notable changes')
-    expect(report).toContain('<summary>1 minor asset change (< 1 kB)</summary>')
+    expect(report).toContain('<summary>Details (1 changed file)</summary>')
+    expect(report).toContain('#### JS (1, +12 B (+0.1%))')
   })
 
   it('reports cleanly when no assets changed', () => {
