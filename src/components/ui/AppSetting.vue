@@ -24,7 +24,7 @@
       class="sc-label text-body-1 pr-0 pr-sm-3 pb-0 pb-sm-3"
       align-self="center"
     >
-      <div class="d-flex align-center flex-wrap">
+      <div class="d-flex align-center">
         <slot name="title">
           {{ title }}
         </slot>
