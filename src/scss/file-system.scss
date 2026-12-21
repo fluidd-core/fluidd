@@ -67,7 +67,7 @@
     div {
       background: map-deep-get($material-light, 'table', 'hover');
 
-      &:before {
+      &::before {
         background: linear-gradient(
           90deg,
           rgba(map-deep-get($material-light, 'table', 'hover'), 0) 0%,
@@ -81,7 +81,7 @@
     div {
       background: map-deep-get($material-dark, 'table', 'hover');
 
-      &:before {
+      &::before {
         background: linear-gradient(
           90deg,
           rgba(map-deep-get($material-dark, 'table', 'hover'), 0) 0%,
@@ -111,7 +111,7 @@
       border: none;
     }
 
-    div:before {
+    div::before {
       content: '';
       position: absolute;
       top: 0;

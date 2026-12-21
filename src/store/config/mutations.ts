@@ -112,20 +112,19 @@ export const mutations = {
     } else {
       instances.forEach((instance, index) => {
         instance.active = index === i
-        if (index === i && instance.name !== '') {
-          instance.name = state.uiSettings.general.instanceName
-        }
       })
+      // The saved name is kept: the loaded name is synced in initUiSettings
+      instances[i].name ||= state.uiSettings.general.instanceName
     }
     localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(instances))
     state.instances = instances
   },
 
-  setUpdateInstanceName(state, payload: InstanceConfig) {
+  setUpdateInstanceName(state, payload: Pick<InstanceConfig, 'apiUrl' | 'name'>) {
     const index = state.instances.findIndex(instance => instance.apiUrl === payload.apiUrl)
     if (index > -1) {
       const instance = state.instances[index]
-      Vue.set(state.instances, index, { ...instance, ...payload })
+      Vue.set(state.instances, index, { ...instance, name: payload.name })
       localStorage.setItem(Globals.LOCAL_INSTANCES_STORAGE_KEY, JSON.stringify(state.instances))
     }
   },

@@ -24,7 +24,7 @@
 .v-card.collapsable-card .v-card__title.collapsable-card-title .v-tabs {
   margin-left: -16px;
 
-  .v-tabs-bar__content > .v-tab:first-child:before {
+  .v-tabs-bar__content > .v-tab:first-child::before {
     border-top-left-radius: $border-radius-root;
   }
 }

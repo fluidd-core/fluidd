@@ -693,86 +693,86 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
 <style scoped>
 .small-font {
-    font-size: 0.8em;
+  font-size: 0.8em;
 }
 
 .no-padding {
-    padding: 0px;
+  padding: 0px;
 }
 
 .no-spool {
-    opacity: 0.3;
+  opacity: 0.3;
 }
 
 .spool-select-btn {
-    display: inline-flex;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    cursor: pointer;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
 }
 
 .fixed-area {
-    min-height: 420px;
-    position: relative;
+  min-height: 420px;
+  position: relative;
 }
 
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.5s ease;
+  transition: opacity 0.5s ease;
 }
 
 .fade-enter,
 .fade-leave-to {
-    opacity: 0;
+  opacity: 0;
 }
 
 .overlay-text {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
 }
 
 .short-switch {
-    padding-top: 0px;
-    margin-top: 0px;
-    margin-bottom: 2px;
+  padding-top: 0px;
+  margin-top: 0px;
+  margin-bottom: 2px;
 }
 
 .speed-slider-subheader {
-    height: auto;
+  height: auto;
 }
 
 ._slider-input {
-    min-width: 5.2rem;
-    max-width: 5.2rem;
-    margin-left: 12px;
+  min-width: 5.2rem;
+  max-width: 5.2rem;
+  margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
+._slider-input :deep(.v-input__slot) {
+  min-height: 1rem !important;
 }
 
-._slider-input >>> .v-text-field__slot input {
-    padding-top: 4px;
-    padding-bottom: 4px;
+._slider-input :deep(.v-text-field__slot input) {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
-._slider-input >>> .v-input__append-inner {
-    margin: auto -5px auto 0 !important;
+._slider-input :deep(.v-input__append-inner) {
+  margin: auto -5px auto 0 !important;
 }
 
 .spoolman-btn {
-    width: 160px;
-    overflow: hidden;
-    font-size: 0.8em;
+  width: 160px;
+  overflow: hidden;
+  font-size: 0.8em;
 }
 .spoolman-btn .v-icon {
-    margin-right: 4px;
+  margin-right: 4px;
 }
 </style>
