@@ -30,6 +30,9 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
   `updateFramesPerSecond`. The `ref="streamingElement"` element gets `cameraStyle`
   (rotation/flip), and is emitted as `frame` every animation frame for the QR scanner unless
   `autoRaiseFrameEvent` is overridden to `false`
+- `<video>` services get their frame rate from the mixin, which counts decoded frames while the
+  status is `connected`: they must not call `updateFramesPerSecond` themselves. Only services
+  using another element (the MJPEG `<img>` ones) report their own
 - Stop/restart safety — work from a stopped playback must never touch the one replacing it:
   - Detach socket handlers (`onopen`/`onmessage`/`onclose`) before `close()`: the `close` event
     is dispatched later, and an unclean one would report an error or schedule a reconnect

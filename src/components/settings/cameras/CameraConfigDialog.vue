@@ -133,6 +133,17 @@
         <v-divider />
       </template>
 
+      <template v-if="camera.service !== 'uv4l-mjpeg' && camera.service !== 'iframe'">
+        <app-setting :title="$t('app.setting.label.hide_fps_counter')">
+          <v-switch
+            v-model="hideFps"
+            hide-details
+          />
+        </app-setting>
+
+        <v-divider />
+      </template>
+
       <app-setting :title="$t('app.setting.label.camera_url_stream')">
         <v-text-field
           v-model="camera.stream_url"
@@ -196,6 +207,17 @@ export default class CameraConfigDialog extends Vue {
 
   @Prop({ type: Object, required: true })
   readonly camera!: Moonraker.Webcam.Entry
+
+  get hideFps(): boolean {
+    return !!this.camera.extra_data?.hideFps
+  }
+
+  set hideFps(value: boolean) {
+    this.$set(this.camera, 'extra_data', {
+      ...this.camera.extra_data,
+      hideFps: value
+    })
+  }
 
   handleSave() {
     this.$emit('save', this.camera)

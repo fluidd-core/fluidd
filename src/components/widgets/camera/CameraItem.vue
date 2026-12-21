@@ -73,7 +73,7 @@
     </template>
 
     <div
-      v-if="framesPerSecond"
+      v-if="framesPerSecond && !camera.extra_data?.hideFps"
       class="camera-frames"
     >
       fps: {{ framesPerSecond }}
