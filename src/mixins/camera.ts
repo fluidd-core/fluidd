@@ -122,6 +122,10 @@ export default class CameraMixin extends Vue {
     if (this.isPlaybackSupported) {
       this.stopPlayback()
     }
+
+    if (this.frameRateInterval !== null) {
+      clearInterval(this.frameRateInterval)
+    }
   }
 
   checkPlayback() {
