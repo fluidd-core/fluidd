@@ -212,7 +212,10 @@ iframe.camera-image {
   bottom: 0;
   padding: 2px 6px;
   background: rgba(0, 0, 0, 0.75);
-  font-weight: 100;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .theme--light .camera-name,

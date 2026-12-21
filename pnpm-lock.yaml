@@ -198,9 +198,6 @@ importers:
       '@ctrl/tinycolor':
         specifier: ^4.3.2
         version: 4.3.2
-      '@fontsource/raleway':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@fontsource/roboto':
         specifier: ^5.3.1
         version: 5.3.1
@@ -1192,9 +1189,6 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
-
-  '@fontsource/raleway@5.3.1':
-    resolution: {integrity: sha512-DD+vark8UwlwxrG0J5Ish9v+6JqCfE8WxqM1iVIWrsnV72Bes7TTDc4v/kavZU+KL4xEJnNmA4rVpfCisWSYbw==}
 
   '@fontsource/roboto@5.3.1':
     resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
@@ -5547,8 +5541,6 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
-
-  '@fontsource/raleway@5.3.1': {}
 
   '@fontsource/roboto@5.3.1': {}
 

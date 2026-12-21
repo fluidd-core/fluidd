@@ -31,7 +31,6 @@ export default class FileEditorTextOnly extends Vue {
 :deep() {
   font-family: monospace;
   font-size: 1rem;
-  font-weight: 100 !important;
   min-width: 100%;
   height: calc(100% - 48px) !important;
   resize: none;

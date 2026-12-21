@@ -1,11 +1,32 @@
 @use 'sass:map';
 
-// Focused text
+// Focused telemetry / status values
 .focus--text {
-  font-size: 1.125rem;
-  font-weight: 300 !important;
-  letter-spacing: 0.0125em !important;
-  line-height: auto;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-subheader {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.v-list--dense .v-subheader {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.v-expansion-panel-header {
+  font-weight: 500;
+}
+
+.v-chip {
+  font-variant-numeric: tabular-nums;
 }
 
 .theme--light .dim--text {
@@ -15,7 +36,3 @@
 .theme--dark .dim--text {
   color: rgba(map.get($material-dark, 'text-color'), 0.45);
 }
-
-// .disabled--text {
-//   opacity: 0.45;
-// }

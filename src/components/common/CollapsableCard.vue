@@ -31,7 +31,7 @@
             <v-icon left>
               {{ icon }}
             </v-icon>
-            <span class="font-weight-light">{{ title }}</span>
+            <span>{{ title }}</span>
             <app-inline-help
               v-if="!inLayout && helpTooltip"
               bottom

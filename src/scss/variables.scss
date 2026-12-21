@@ -14,6 +14,81 @@ $grid-gutters: (
 // Standard height rows for our table should be..
 $data-table-regular-row-height: 40px;
 $data-table-border-radius: none;
+$data-table-regular-header-font-size: 0.75rem;
+$data-table-regular-row-font-size: 0.8125rem;
+
+// Cohesive typography scale (weights 400 / 500 / 600, neutral tracking)
+$headings: (
+  'h6': (
+    'weight': 600,
+    'letter-spacing': -0.01em
+  ),
+  'subtitle-1': (
+    'size': 0.875rem,
+    'weight': 500,
+    'line-height': 1.4,
+    'letter-spacing': 0
+  ),
+  'subtitle-2': (
+    'size': 0.8125rem,
+    'weight': 500,
+    'line-height': 1.4,
+    'letter-spacing': 0
+  ),
+  'body-1': (
+    'size': 0.8125rem,
+    'weight': 400,
+    'line-height': 1.4,
+    'letter-spacing': 0
+  ),
+  'body-2': (
+    'size': 0.8125rem,
+    'weight': 400,
+    'line-height': 1.4,
+    'letter-spacing': 0
+  ),
+  'button': (
+    'size': 0.8125rem,
+    'weight': 500,
+    'letter-spacing': 0,
+    'text-transform': false
+  ),
+  'caption': (
+    'size': 0.75rem,
+    'weight': 400,
+    'line-height': 1.35,
+    'letter-spacing': 0
+  )
+);
+
+$btn-font-weight: 500;
+$btn-letter-spacing: 0;
+$btn-text-transform: none;
+$btn-font-sizes: (
+  'x-small': 0.75rem,
+  'small': 0.75rem,
+  'default': 0.8125rem,
+  'large': 0.875rem,
+  'x-large': 1rem
+);
+
+$tab-font-size: 0.875rem;
+$tab-font-weight: 600;
+$tab-text-transform: none;
+$tabs-item-letter-spacing: 0;
+
+$card-title-font-size: 0.875rem;
+$card-title-font-weight: 600;
+$card-title-letter-spacing: -0.01em;
+$card-title-line-height: 1.35;
+$card-text-font-size: 0.8125rem;
+$card-text-letter-spacing: 0;
+$card-text-line-height: 1.4;
+
+$list-item-title-font-size: 0.8125rem;
+$list-item-subtitle-font-size: 0.75rem;
+
+$expansion-panel-header-font-size: 0.8125rem;
 
 $dialog-card-actions-padding: 0 24px 16px;
 

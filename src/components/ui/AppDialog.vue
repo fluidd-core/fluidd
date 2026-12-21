@@ -29,7 +29,7 @@
           <v-row no-gutters>
             <v-col align-self="center">
               <slot name="title">
-                <span class="focus--text">{{ title }}</span>
+                <span>{{ title }}</span>
                 <app-inline-help
                   v-if="helpTooltip"
                   bottom

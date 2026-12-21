@@ -1,4 +1,22 @@
 /* Extra dense text inputs */
+// Keep 16px on touch devices to avoid iOS Safari auto-zoom on focus
+@media (hover: hover) and (pointer: fine) {
+  .v-text-field:not(.console-command) input,
+  .v-text-field:not(.console-command) textarea,
+  .v-select__selection {
+    font-size: 0.8125rem;
+  }
+}
+
+.v-text-field__suffix,
+.v-text-field__prefix {
+  font-size: 0.75rem;
+}
+
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
 .v-input--text-right input {
   text-align: right;
 }
