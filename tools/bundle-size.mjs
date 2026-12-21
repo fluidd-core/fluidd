@@ -37,6 +37,7 @@ const EXT_TO_CATEGORY = new Map(
 )
 
 const NOTABLE_DELTA_BYTES = 1024
+const MAX_VISIBLE_ROWS = 15
 
 function stripHash(relDir, filename) {
   // Only Vite-emitted files under `assets/` carry content hashes; leaving
@@ -53,6 +54,7 @@ function getCategory(key) {
 
 function walk(distDir) {
   const entries = {}
+  const files = {}
 
   for (const entry of readdirSync(distDir, { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue
@@ -69,14 +71,15 @@ function walk(distDir) {
     // A hash collision after stripping (unlikely, but not impossible for tiny
     // chunks) would silently overwrite — sum instead so nothing goes missing.
     entries[key] = (entries[key] ?? 0) + size
+    files[key] = (files[key] ?? 0) + 1
   }
 
-  return entries
+  return { entries, files }
 }
 
 function generate(distDir, outFile) {
-  const entries = walk(distDir)
-  const manifest = { generatedAt: new Date().toISOString(), entries }
+  const { entries, files } = walk(distDir)
+  const manifest = { generatedAt: new Date().toISOString(), entries, files }
 
   writeFileSync(outFile, JSON.stringify(manifest, null, 2))
 
@@ -152,7 +155,7 @@ function formatAssetRow(row) {
 // A malformed (or older-format) manifest would flow through as NaN and publish a
 // table of `NaN B` cells on a green check. Fail instead.
 function readManifest(file) {
-  const { entries } = JSON.parse(readFileSync(file, 'utf8'))
+  const { entries, files = {} } = JSON.parse(readFileSync(file, 'utf8'))
 
   if (entries === null || typeof entries !== 'object' || Array.isArray(entries)) {
     throw new Error(`${file}: "entries" is not an object`)
@@ -166,12 +169,16 @@ function readManifest(file) {
     }
   }
 
-  return entries
+  return { entries, files }
+}
+
+function sumBy(rows, field) {
+  return rows.reduce((sum, row) => sum + (row[field] ?? 0), 0)
 }
 
 function compare(baseFile, headFile) {
-  const base = readManifest(baseFile)
-  const head = readManifest(headFile)
+  const { entries: base, files: baseFiles } = readManifest(baseFile)
+  const { entries: head, files: headFiles } = readManifest(headFile)
 
   const keys = new Set([...Object.keys(base), ...Object.keys(head)])
 
@@ -181,19 +188,23 @@ function compare(baseFile, headFile) {
     const delta = (headSize ?? 0) - (baseSize ?? 0)
     const status = baseSize == null ? 'added' : headSize == null ? 'removed' : 'changed'
     const categoryId = getCategory(key)?.id ?? 'other'
+    // Several files can share a key once their hashes are stripped
+    const baseCount = baseSize == null ? 0 : (baseFiles[key] ?? 1)
+    const headCount = headSize == null ? 0 : (headFiles[key] ?? 1)
 
-    return { key, baseSize, headSize, delta, status, categoryId }
+    return { key, baseSize, headSize, baseCount, headCount, delta, status, categoryId }
   })
 
   const changed = rows
     .filter(row => row.delta !== 0 || row.status !== 'changed')
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.key.localeCompare(b.key))
 
-  const baseCount = Object.keys(base).length
-  const headCount = Object.keys(head).length
-  const totalBase = rows.reduce((sum, row) => sum + (row.baseSize ?? 0), 0)
-  const totalHead = rows.reduce((sum, row) => sum + (row.headSize ?? 0), 0)
+  const baseCount = sumBy(rows, 'baseCount')
+  const headCount = sumBy(rows, 'headCount')
+  const totalBase = sumBy(rows, 'baseSize')
+  const totalHead = sumBy(rows, 'headSize')
   const totalDelta = totalHead - totalBase
+  const comparedCount = rows.reduce((sum, row) => sum + Math.max(row.baseCount, row.headCount), 0)
 
   const lines = []
 
@@ -224,58 +235,70 @@ function compare(baseFile, headFile) {
     lines.push('|---|---:|---:|---:|---:|')
 
     const summaryCategories = [...CATEGORIES, { id: 'other', label: 'Other' }]
-    const categoryStats = []
 
     for (const category of summaryCategories) {
       const catRows = rows.filter(row => row.categoryId === category.id)
       if (catRows.length === 0) continue
 
-      const catBaseCount = catRows.filter(row => row.baseSize != null).length
-      const catHeadCount = catRows.filter(row => row.headSize != null).length
-      const catBase = catRows.reduce((sum, row) => sum + (row.baseSize ?? 0), 0)
-      const catHead = catRows.reduce((sum, row) => sum + (row.headSize ?? 0), 0)
+      const catBaseCount = sumBy(catRows, 'baseCount')
+      const catHeadCount = sumBy(catRows, 'headCount')
+      const catBase = sumBy(catRows, 'baseSize')
+      const catHead = sumBy(catRows, 'headSize')
       const catDelta = catHead - catBase
       const deltaText = formatDeltaWithPercent(catBase, catDelta)
       const formattedDelta =
         Math.abs(catDelta) >= NOTABLE_DELTA_BYTES ? `**${deltaText}**` : deltaText
-      const catChanged = changed.filter(row => row.categoryId === category.id)
 
       lines.push(
         `| ${category.label} | ${formatCount(catBaseCount, catHeadCount)} | ${formatBytes(catBase)} | ${formatBytes(catHead)} | ${formattedDelta} |`
       )
-
-      if (catChanged.length > 0) {
-        categoryStats.push({
-          label: category.label,
-          countText: formatCount(catBaseCount, catHeadCount),
-          delta: catDelta,
-          deltaText,
-          rows: catChanged
-        })
-      }
     }
 
     lines.push(
       `| **Total** | **${formatCount(baseCount, headCount)}** | **${formatBytes(totalBase)}** | **${formatBytes(totalHead)}** | **${formatDeltaWithPercent(totalBase, totalDelta)}** |`
     )
 
-    if (categoryStats.length > 0) {
-      const fileWord = changed.length === 1 ? 'file' : 'files'
+    const notable = changed.filter(
+      row =>
+        Math.abs(row.delta) >= NOTABLE_DELTA_BYTES ||
+        row.status === 'added' ||
+        row.status === 'removed'
+    )
+    const visible = notable.slice(0, MAX_VISIBLE_ROWS)
+    const visibleKeys = new Set(visible.map(row => row.key))
+    const hidden = changed.filter(row => !visibleKeys.has(row.key))
+
+    if (visible.length > 0) {
+      lines.push('')
+      lines.push(
+        notable.length > MAX_VISIBLE_ROWS
+          ? `### Notable changes (top ${visible.length} of ${notable.length})`
+          : '### Notable changes'
+      )
+      lines.push('')
+      lines.push('| Asset | Base | Head | Δ |')
+      lines.push('|---|---:|---:|---:|')
+
+      for (const row of visible) {
+        lines.push(formatAssetRow(row))
+      }
+    }
+
+    if (hidden.length > 0) {
+      const summary =
+        visible.length === 0
+          ? `${hidden.length} minor asset ${hidden.length === 1 ? 'change' : 'changes'} (< 1 kB)`
+          : `${hidden.length} more changed ${hidden.length === 1 ? 'asset' : 'assets'}`
 
       lines.push('')
       lines.push('<details>')
-      lines.push(`<summary>Details (${changed.length} changed ${fileWord})</summary>`)
+      lines.push(`<summary>${summary}</summary>`)
+      lines.push('')
+      lines.push('| Asset | Base | Head | Δ |')
+      lines.push('|---|---:|---:|---:|')
 
-      for (const cat of categoryStats) {
-        lines.push('')
-        lines.push(`#### ${cat.label} (${cat.countText}, ${cat.deltaText})`)
-        lines.push('')
-        lines.push('| Asset | Base | Head | Δ |')
-        lines.push('|---|---:|---:|---:|')
-
-        for (const row of cat.rows) {
-          lines.push(formatAssetRow(row))
-        }
+      for (const row of hidden) {
+        lines.push(formatAssetRow(row))
       }
 
       lines.push('')
@@ -285,7 +308,7 @@ function compare(baseFile, headFile) {
 
   lines.push('')
   lines.push(
-    `<sub>${rows.length} assets compared, ${changed.length} changed. JS and CSS are gzipped (level 9); fonts, images, and wasm are raw bytes.</sub>`
+    `<sub>${comparedCount} assets compared, ${changed.length} changed. JS and CSS are gzipped (level 9); fonts, images, and wasm are raw bytes.</sub>`
   )
 
   console.log(lines.join('\n'))
