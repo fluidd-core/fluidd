@@ -163,12 +163,42 @@ describe('tools/bundle-size.mjs', () => {
     expect(report).toContain('2 assets compared, 1 changed.')
   })
 
+  it('reports count-only changes when aggregate size is unchanged', () => {
+    const baseDist = join(workDir, 'base-dist')
+    const headDist = join(workDir, 'head-dist')
+    const baseFile = join(workDir, 'base.json')
+    const headFile = join(workDir, 'head.json')
+    mkdirSync(join(baseDist, 'assets'), { recursive: true })
+    mkdirSync(join(headDist, 'assets'), { recursive: true })
+
+    writeFileSync(join(baseDist, 'assets/worker-AbCd1234.wasm'), Buffer.alloc(1000, 1))
+    runTool(['generate', baseDist, baseFile])
+    writeFileSync(join(headDist, 'assets/worker-AbCd1234.wasm'), Buffer.alloc(600, 1))
+    writeFileSync(join(headDist, 'assets/worker-EfGh5678.wasm'), Buffer.alloc(400, 2))
+    runTool(['generate', headDist, headFile])
+
+    const report = runTool(['compare', baseFile, headFile])
+
+    expect(report).toContain('**Total:** 1000 B → 1000 B (**±0 B**) · 1 → 2 assets (+1)')
+    expect(report).toContain('| Wasm | 1 → 2 (+1) | 1000 B | 1000 B | ±0 B |')
+    expect(report).toContain('2 assets compared, 1 changed.')
+  })
+
   it('rejects malformed manifests', () => {
-    const bad = join(workDir, 'bad.json')
+    const badEntry = join(workDir, 'bad-entry.json')
+    const badFiles = join(workDir, 'bad-files.json')
     const good = join(workDir, 'good.json')
-    writeFileSync(bad, JSON.stringify({ entries: { 'assets/index-*.js': 'oops' } }))
+    writeFileSync(badEntry, JSON.stringify({ entries: { 'assets/index-*.js': 'oops' } }))
+    writeFileSync(
+      badFiles,
+      JSON.stringify({
+        entries: { 'assets/index-*.js': 1024 },
+        files: { 'assets/index-*.js': 0 }
+      })
+    )
     writeFileSync(good, JSON.stringify({ entries: { 'assets/index-*.js': 1024 } }))
 
-    expect(() => runTool(['compare', bad, good])).toThrow()
+    expect(() => runTool(['compare', badEntry, good])).toThrow()
+    expect(() => runTool(['compare', badFiles, good])).toThrow()
   })
 })

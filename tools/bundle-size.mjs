@@ -169,6 +169,18 @@ function readManifest(file) {
     }
   }
 
+  if (files === null || typeof files !== 'object' || Array.isArray(files)) {
+    throw new Error(`${file}: "files" is not an object`)
+  }
+
+  for (const [key, value] of Object.entries(files)) {
+    if (!Number.isInteger(value) || value < 1) {
+      throw new Error(
+        `${file}: file count for "${key}" is not a positive integer (got ${JSON.stringify(value)})`
+      )
+    }
+  }
+
   return { entries, files }
 }
 
@@ -196,7 +208,7 @@ function compare(baseFile, headFile) {
   })
 
   const changed = rows
-    .filter(row => row.delta !== 0 || row.status !== 'changed')
+    .filter(row => row.delta !== 0 || row.status !== 'changed' || row.baseCount !== row.headCount)
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.key.localeCompare(b.key))
 
   const baseCount = sumBy(rows, 'baseCount')
