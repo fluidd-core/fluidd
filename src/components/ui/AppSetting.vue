@@ -125,6 +125,7 @@ export default class AppSetting extends Vue {
 
   .sc-label {
     padding: 12px 0;
+    overflow-wrap: anywhere;
   }
 
   .sc-content {
