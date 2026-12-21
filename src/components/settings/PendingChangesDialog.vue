@@ -13,6 +13,7 @@
         rows="1"
         :value="saveConfigPendingItems"
         spellcheck="false"
+        class="console-command"
         style="width: 100%; font-family: monospace; font-size: 1rem"
       />
     </v-card-text>
