@@ -39,26 +39,22 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
   // adapted from https://github.com/AlexxIT/go2rtc/blob/a0a2f820c30aae04e434d82e0c2ce50b43d61498/www/video-rtc.js
 
   loadStream() {
-    try {
-      this.closeStream()
+    this.closeStream()
 
-      this.updateStatus('connecting')
+    this.updateStatus('connecting')
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      const socketUrl = new URL('api/ws' + url.search, url)
+    const socketUrl = new URL('api/ws' + url.search, url)
 
-      socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+    socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
 
-      this.ws = markRaw(new WebSocket(socketUrl))
-      this.ws.onopen = this.onWebSocketOpen
-      this.ws.onmessage = this.onWebSocketMessage
-      this.ws.onclose = this.onWebSocketClose
+    this.ws = markRaw(new WebSocket(socketUrl))
+    this.ws.onopen = this.onWebSocketOpen
+    this.ws.onmessage = this.onWebSocketMessage
+    this.ws.onclose = this.onWebSocketClose
 
-      this.updateRawCameraUrl(url.toString())
-    } catch (e) {
-      consola.error(`[WebrtcGo2RtcCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(url.toString())
   }
 
   async onWebSocketOpen() {

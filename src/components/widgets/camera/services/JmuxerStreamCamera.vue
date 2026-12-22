@@ -8,7 +8,7 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @play="updateStatus('connected')"
-    @error="updateStatus('error')"
+    @error="handleVideoError"
   />
 </template>
 
@@ -68,19 +68,23 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
       }
 
       ws.onclose = (ev: CloseEvent) => {
-        if (ev.wasClean) {
-          this.updateStatus('disconnected')
-        } else {
-          consola.error('[JmuxerStreamCamera] socket close was not clean', ev)
+        consola.error('[JmuxerStreamCamera] socket closed', ev)
 
-          this.onError()
-        }
+        this.onError()
       }
     } catch (e) {
       consola.error(`[JmuxerStreamCamera] failed to start playback "${this.camera.name}"`, e)
 
       this.onError()
     }
+  }
+
+  handleVideoError() {
+    if (this.isStreamingElementCleared()) {
+      return
+    }
+
+    this.updateStatus('error')
   }
 
   closeStream() {

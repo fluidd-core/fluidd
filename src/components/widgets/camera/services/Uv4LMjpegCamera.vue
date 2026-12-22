@@ -11,7 +11,6 @@
 </template>
 
 <script lang="ts">
-import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
@@ -23,19 +22,15 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
   cameraImageSource = ''
 
   loadStream() {
-    try {
-      this.updateStatus('connecting')
+    this.updateStatus('connecting')
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      url.searchParams.set('cacheBust', Date.now().toString())
+    url.searchParams.set('cacheBust', Date.now().toString())
 
-      this.cameraImageSource = url.toString()
+    this.cameraImageSource = url.toString()
 
-      this.updateRawCameraUrl(this.cameraImageSource)
-    } catch (e) {
-      consola.error(`[Uv4LMjpegCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(this.cameraImageSource)
   }
 
   handleImageError() {

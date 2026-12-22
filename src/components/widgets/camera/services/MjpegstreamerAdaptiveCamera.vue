@@ -11,7 +11,6 @@
 </template>
 
 <script lang="ts">
-import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
@@ -99,27 +98,20 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   }
 
   loadStream() {
-    try {
-      this.updateStatus('connecting')
+    this.updateStatus('connecting')
 
-      this.cameraImageSourceUrl = this.buildAbsoluteUrl(this.camera.snapshot_url || '')
+    this.cameraImageSourceUrl = this.buildAbsoluteUrl(this.camera.snapshot_url || '')
 
-      this.time = 0
-      this.startTime = performance.now()
+    this.time = 0
+    this.startTime = performance.now()
 
-      this.updateCameraImageSource()
+    this.updateCameraImageSource()
 
-      const rawUrl = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    const rawUrl = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      rawUrl.searchParams.set('cacheBust', Date.now().toString())
+    rawUrl.searchParams.set('cacheBust', Date.now().toString())
 
-      this.updateRawCameraUrl(rawUrl.toString())
-    } catch (e) {
-      consola.error(
-        `[MjpegstreamerAdaptiveCamera] failed to start playback "${this.camera.name}"`,
-        e
-      )
-    }
+    this.updateRawCameraUrl(rawUrl.toString())
   }
 
   clearStreamingElement() {

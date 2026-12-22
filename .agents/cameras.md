@@ -30,6 +30,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
 - On a failure call the mixin's `onError()`: `error` status, `closeStream`, then a `loadStream`
   retry. `WebrtcMediamtxCamera` overrides it to also DELETE the session, and retries `connect`, as
   its `loadStream` only sets up the URLs and auth before calling that
+- A synchronous throw from `loadStream` (e.g. an invalid URL) sets the `error` status with no
+  retry; an `async` one must catch its own errors
 - A service the browser cannot play overrides `isPlaybackSupported` (default `true`), e.g.
   `typeof RTCPeerConnection !== 'undefined'`, or `!this.isWebKitBrowser` (`BrowserMixin`) for
   MJPEG Stream. When it is `false` the mixin never calls the hooks, runs no animation-frame loop

@@ -45,11 +45,11 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
 
     this.updateStatus('connecting')
 
-    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
-
-    this.updateRawCameraUrl(url.toString())
-
     try {
+      const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+
+      this.updateRawCameraUrl(url.toString())
+
       const rtcSessionDescriptionInit = await this.sendInitialRequest(url, abortControllerSignal)
 
       this.remoteId =
@@ -243,7 +243,6 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   }
 
   clearStreamingElement() {
-    this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }
 }

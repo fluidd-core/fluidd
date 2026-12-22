@@ -132,7 +132,13 @@ export default class CameraMixin extends Vue {
   startPlayback() {
     this.playbackAbortController = new AbortController()
 
-    this.loadStream(this.playbackAbortController.signal)
+    try {
+      this.loadStream(this.playbackAbortController.signal)
+    } catch (e) {
+      consola.error(`[CameraMixin] failed to start playback "${this.camera.name}"`, e)
+
+      this.updateStatus('error')
+    }
   }
 
   stopPlayback() {

@@ -46,17 +46,13 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   }
 
   loadStream() {
-    try {
-      this.updateStatus('connecting')
+    this.updateStatus('connecting')
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
 
-      this.cameraVideo.src = url
+    this.cameraVideo.src = url
 
-      this.updateRawCameraUrl(url)
-    } catch (e) {
-      consola.error(`[HtmlVideoCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(url)
   }
 
   clearStreamingElement() {
