@@ -382,8 +382,8 @@ export function createGcodeRules(
     checkState,
     entryAction: (indent, token) => ({
       cases: {
-        '@eos': { token, next: checkRef(indent) },
-        '@default': { token, next: `@${entryState}.${indent}` }
+        '@eos': { token, switchTo: checkRef(indent) },
+        '@default': { token, switchTo: `@${entryState}.${indent}` }
       }
     }),
     resumeAction: {

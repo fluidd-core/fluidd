@@ -1,16 +1,10 @@
-import { consola } from 'consola'
 import type { IRange } from 'monaco-editor/editor/editor.api'
 import {
   getFirstNonWhitespaceColumn,
   getLastNonWhitespaceColumn,
-  type MonacoLanguageWorkerRequestMessage,
-  type MonacoLanguageWorkerResponseMessage,
+  handleLanguageRequests,
   type ReduceState
 } from './monacoWorkerHelpers'
-
-export type MonacoDocumentSymbolsWorkerResponseMessage = MonacoLanguageWorkerResponseMessage<
-  MonacoSymbol[]
->
 
 export type MonacoSymbol = {
   name: string
@@ -99,46 +93,7 @@ const klipperConfigDocumentSymbols = (lines: string[]): MonacoSymbol[] => {
     }))
 }
 
-const sendResult = (result: MonacoSymbol[]) => {
-  const message: MonacoDocumentSymbolsWorkerResponseMessage = {
-    action: 'result',
-    result
-  }
-
-  self.postMessage(message)
-}
-
-const sendError = (error?: unknown) => {
-  const message: MonacoDocumentSymbolsWorkerResponseMessage = {
-    action: 'error',
-    error
-  }
-
-  self.postMessage(message)
-}
-
-self.onmessage = (event: MessageEvent<MonacoLanguageWorkerRequestMessage>) => {
-  const message = event.data
-
-  try {
-    const lines = message.lines
-
-    switch (message.language) {
-      case 'moonraker-config':
-      case 'klipper-config': {
-        const documentSymbols = klipperConfigDocumentSymbols(lines)
-
-        sendResult(documentSymbols)
-
-        break
-      }
-
-      default:
-        throw new Error(`Unsupported language: ${message.language}`)
-    }
-  } catch (e) {
-    consola.error('[MonacoDocumentSymbols] error in worker', e)
-
-    sendError(e)
-  }
-}
+handleLanguageRequests('MonacoDocumentSymbols', {
+  'klipper-config': klipperConfigDocumentSymbols,
+  'moonraker-config': klipperConfigDocumentSymbols
+})

@@ -201,6 +201,7 @@ export interface EditorConfig {
   autoEditExtensions: string[]
   restoreViewState: RestoreViewState
   codeLens: boolean
+  rulers: number[]
   klipperSaveAndRestartAction: KlipperSaveAndRestartAction
 }
 

@@ -1,16 +1,10 @@
-import { consola } from 'consola'
 import type { IRange } from 'monaco-editor/editor/editor.api'
 import {
   getFirstNonWhitespaceColumn,
   getLastNonWhitespaceColumn,
-  type MonacoLanguageWorkerRequestMessage,
-  type MonacoLanguageWorkerResponseMessage,
+  handleLanguageRequests,
   type ReduceState
 } from './monacoWorkerHelpers'
-
-export type MonacoCodeLensWorkerResponseMessage = MonacoLanguageWorkerResponseMessage<
-  MonacoCodeLens[]
->
 
 export type MonacoCodeLens = {
   sectionName: string
@@ -54,46 +48,7 @@ const klipperConfigCodeLens = (lines: string[]): MonacoCodeLens[] => {
   ).result
 }
 
-const sendResult = (result: MonacoCodeLens[]) => {
-  const message: MonacoCodeLensWorkerResponseMessage = {
-    action: 'result',
-    result
-  }
-
-  self.postMessage(message)
-}
-
-const sendError = (error?: unknown) => {
-  const message: MonacoCodeLensWorkerResponseMessage = {
-    action: 'error',
-    error
-  }
-
-  self.postMessage(message)
-}
-
-self.onmessage = (event: MessageEvent<MonacoLanguageWorkerRequestMessage>) => {
-  const message = event.data
-
-  try {
-    const lines = message.lines
-
-    switch (message.language) {
-      case 'moonraker-config':
-      case 'klipper-config': {
-        const codeLens = klipperConfigCodeLens(lines)
-
-        sendResult(codeLens)
-
-        break
-      }
-
-      default:
-        throw new Error(`Unsupported language: ${message.language}`)
-    }
-  } catch (e) {
-    consola.error('[MonacoCodeLens] error in worker', e)
-
-    sendError(e)
-  }
-}
+handleLanguageRequests('MonacoCodeLens', {
+  'klipper-config': klipperConfigCodeLens,
+  'moonraker-config': klipperConfigCodeLens
+})

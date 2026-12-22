@@ -8,13 +8,13 @@ import type {
   MonacoLanguageWorkerResponseMessage
 } from '@/workers/monacoWorkerHelpers'
 
-import type { MonacoDocumentSymbolsWorkerResponseMessage } from '@/workers/monacoDocumentSymbolsWorker'
+import type { MonacoSymbol } from '@/workers/monacoDocumentSymbolsWorker'
 import MonacoDocumentSymbolsWorker from '@/workers/monacoDocumentSymbolsWorker?worker'
 
-import type { MonacoFoldingRangesWorkerResponseMessage } from '@/workers/monacoFoldingRangesWorker'
+import type { MonacoFoldingRange } from '@/workers/monacoFoldingRangesWorker'
 import MonacoFoldingRangeWorker from '@/workers/monacoFoldingRangesWorker?worker'
 
-import type { MonacoCodeLensWorkerResponseMessage } from '@/workers/monacoCodeLensWorker'
+import type { MonacoCodeLens } from '@/workers/monacoCodeLensWorker'
 import MonacoCodeLensWorker from '@/workers/monacoCodeLensWorker?worker'
 
 export type CodeLensSupportedService =
@@ -26,13 +26,37 @@ export type CodeLensSupportedService =
 export type DocsSectionService = CodeLensSupportedService | SupportedKlipperServices
 
 abstract class MonacoProviderBase<T> {
-  protected _lastCacheKey: string | null = null
-  protected _lastResult: T[] = []
+  private _lastCacheKey: string | null = null
+  private _lastResult: T[] = []
 
-  protected _workerWrapper<
-    T extends MonacoLanguageWorkerResponseMessage<U>,
-    U = Extract<T, { action: 'result' }>['result']
-  >(
+  protected async _getResult<U>(
+    model: monaco.editor.ITextModel,
+    token: monaco.CancellationToken,
+    WorkerConstructor: new () => Worker,
+    map: (item: U, index: number) => T
+  ): Promise<T[]> {
+    const cacheKey = `${model.id}@${model.getVersionId()}@${model.getLanguageId()}`
+
+    if (this._lastCacheKey !== cacheKey) {
+      const result = await this._workerWrapper<U[]>(
+        WorkerConstructor,
+        model.getLanguageId(),
+        model.getLinesContent(),
+        token
+      )
+
+      if (result == null) {
+        return []
+      }
+
+      this._lastResult = result.map(map)
+      this._lastCacheKey = cacheKey
+    }
+
+    return this._lastResult
+  }
+
+  private _workerWrapper<U>(
     WorkerConstructor: new () => Worker,
     language: string,
     lines: string[],
@@ -70,7 +94,7 @@ abstract class MonacoProviderBase<T> {
         safeResolve(undefined)
       })
 
-      worker.onmessage = (event: MessageEvent<T>) => {
+      worker.onmessage = (event: MessageEvent<MonacoLanguageWorkerResponseMessage<U>>) => {
         const message = event.data
 
         switch (message.action) {
@@ -104,10 +128,6 @@ abstract class MonacoProviderBase<T> {
       }
     })
   }
-
-  protected _createCacheKey(model: monaco.editor.ITextModel): string {
-    return `${model.id}@${model.getVersionId()}@${model.getLanguageId()}`
-  }
 }
 
 export class MonacoDocumentSymbolProvider
@@ -118,40 +138,22 @@ export class MonacoDocumentSymbolProvider
     model: monaco.editor.ITextModel,
     token: monaco.CancellationToken
   ): Promise<monaco.languages.DocumentSymbol[]> {
-    const cacheKey = this._createCacheKey(model)
-
-    if (this._lastCacheKey !== cacheKey) {
-      const result = await this._workerWrapper<MonacoDocumentSymbolsWorkerResponseMessage>(
-        MonacoDocumentSymbolsWorker,
-        model.getLanguageId(),
-        model.getLinesContent(),
-        token
-      )
-
-      if (result == null) {
-        return []
-      }
-
-      this._lastResult = result.map(section => ({
-        name: section.name,
-        detail: section.name,
-        kind: monaco.languages.SymbolKind.Namespace,
-        range: section.range,
-        selectionRange: section.range,
-        tags: [],
-        children: section.children.map(child => ({
-          name: child.name,
-          detail: child.name,
-          kind: monaco.languages.SymbolKind.Property,
-          range: child.range,
-          selectionRange: child.range,
-          tags: []
-        }))
+    return this._getResult<MonacoSymbol>(model, token, MonacoDocumentSymbolsWorker, section => ({
+      name: section.name,
+      detail: section.name,
+      kind: monaco.languages.SymbolKind.Namespace,
+      range: section.range,
+      selectionRange: section.range,
+      tags: [],
+      children: section.children.map(child => ({
+        name: child.name,
+        detail: child.name,
+        kind: monaco.languages.SymbolKind.Property,
+        range: child.range,
+        selectionRange: child.range,
+        tags: []
       }))
-      this._lastCacheKey = cacheKey
-    }
-
-    return this._lastResult
+    }))
   }
 }
 
@@ -160,12 +162,10 @@ export class MonacoCodeLensProvider
   implements monaco.languages.CodeLensProvider
 {
   private _app: Vue
-  private _klippyApp: KlippyApp
 
   constructor() {
     super()
     this._app = getVueApp()
-    this._klippyApp = this._app.$typedGetters['printer/getKlippyApp']
   }
 
   public async provideCodeLenses(
@@ -182,53 +182,35 @@ export class MonacoCodeLensProvider
     model: monaco.editor.ITextModel,
     token: monaco.CancellationToken
   ): Promise<monaco.languages.CodeLens[]> {
-    const cacheKey = this._createCacheKey(model)
+    const { service } =
+      this._app.$typedGetters['server/getConfigMapByFilename'](model.uri.path.split('/').pop()!) ??
+      {}
 
-    if (this._lastCacheKey !== cacheKey) {
-      const { service } =
-        this._app.$typedGetters['server/getConfigMapByFilename'](
-          model.uri.path.split('/').pop()!
-        ) ?? {}
-
-      if (!service || !this._isCodeLensSupportedService(service)) {
-        return []
-      }
-
-      const docsSectionService: DocsSectionService =
-        service === 'klipper' ? this._klippyApp.name : service
-
-      const result = await this._workerWrapper<MonacoCodeLensWorkerResponseMessage>(
-        MonacoCodeLensWorker,
-        model.getLanguageId(),
-        model.getLinesContent(),
-        token
-      )
-
-      if (result == null) {
-        return []
-      }
-
-      this._lastResult = result.map((section, index) => {
-        const hash = this._getDocsSectionHash(docsSectionService, section.sectionName)
-
-        return {
-          range: section.range,
-          id: `docs${index}`,
-          command: {
-            id: 'fluidd_open_docs',
-            title: this._app
-              .$t('app.file_system.label.view_section_documentation', {
-                section: section.sectionName
-              })
-              .toString(),
-            arguments: [service, hash]
-          }
-        }
-      })
-      this._lastCacheKey = cacheKey
+    if (!service || !this._isCodeLensSupportedService(service)) {
+      return []
     }
 
-    return this._lastResult
+    const klippyApp: KlippyApp = this._app.$typedGetters['printer/getKlippyApp']
+    const docsSectionService: DocsSectionService = service === 'klipper' ? klippyApp.name : service
+
+    return this._getResult<MonacoCodeLens>(
+      model,
+      token,
+      MonacoCodeLensWorker,
+      (section, index) => ({
+        range: section.range,
+        id: `docs${index}`,
+        command: {
+          id: 'fluidd_open_docs',
+          title: this._app
+            .$t('app.file_system.label.view_section_documentation', {
+              section: section.sectionName
+            })
+            .toString(),
+          arguments: [service, this._getDocsSectionHash(docsSectionService, section.sectionName)]
+        }
+      })
+    )
   }
 
   private _isCodeLensSupportedService(service: string): service is CodeLensSupportedService {
@@ -287,35 +269,13 @@ export class MonacoFoldingRangeProvider
     _context: monaco.languages.FoldingContext,
     token: monaco.CancellationToken
   ): Promise<monaco.languages.FoldingRange[]> {
-    const cacheKey = this._createCacheKey(model)
-
-    if (this._lastCacheKey !== cacheKey) {
-      const result = await this._workerWrapper<MonacoFoldingRangesWorkerResponseMessage>(
-        MonacoFoldingRangeWorker,
-        model.getLanguageId(),
-        model.getLinesContent(),
-        token
-      )
-
-      if (result == null) {
-        return []
-      }
-
-      this._lastResult = result.map((range): monaco.languages.FoldingRange => {
-        const kind =
-          range.kind === 'comment'
-            ? monaco.languages.FoldingRangeKind.Comment
-            : monaco.languages.FoldingRangeKind.Region
-
-        return {
-          start: range.start,
-          end: range.end,
-          kind
-        }
-      })
-      this._lastCacheKey = cacheKey
-    }
-
-    return this._lastResult
+    return this._getResult<MonacoFoldingRange>(model, token, MonacoFoldingRangeWorker, range => ({
+      start: range.start,
+      end: range.end,
+      kind:
+        range.kind === 'comment'
+          ? monaco.languages.FoldingRangeKind.Comment
+          : monaco.languages.FoldingRangeKind.Region
+    }))
   }
 }

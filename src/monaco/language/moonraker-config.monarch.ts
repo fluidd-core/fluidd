@@ -54,11 +54,13 @@ export const conf: monaco.languages.LanguageConfiguration = {
 }
 
 export const language: monaco.languages.IMonarchLanguage = {
+  // States only ever `switchTo` each other: nothing pops, so `next` would grow
+  // the stack on every line and an edit would retokenize the whole file below.
   tokenizer: {
     root: [
       [
         /^([ \t]*)(\[)([^\]]+)(\])/,
-        ['white', 'bracket', 'type.identifier', { token: 'bracket', next: 'content' }]
+        ['white', 'bracket', 'type.identifier', { token: 'bracket', switchTo: '@content' }]
       ],
 
       [/[#;].*$/, 'comment'],
@@ -77,8 +79,8 @@ export const language: monaco.languages.IMonarchLanguage = {
           'white',
           {
             cases: {
-              '@eos': { token: 'separator', next: '@checkValue.$1' },
-              '@default': { token: 'separator', next: '@value.$1' }
+              '@eos': { token: 'separator', switchTo: '@checkValue.$1' },
+              '@default': { token: 'separator', switchTo: '@value.$1' }
             }
           }
         ]
@@ -92,22 +94,22 @@ export const language: monaco.languages.IMonarchLanguage = {
       [/^([ \t]*)((?:[#;].*)?)$/, ['white', 'comment']],
 
       // Continuation: strictly more indented than the key (indent = $S2)
-      ['^$S2(?=[ \t]+[^ \t])', { token: 'white', next: '@value.$S2' }],
+      ['^$S2(?=[ \t]+[^ \t])', { token: 'white', switchTo: '@value.$S2' }],
 
       // Anything else: not a continuation, return to content without consuming
-      ['', { token: '@rematch', next: '@content' }]
+      ['', { token: '@rematch', switchTo: '@content' }]
     ],
 
     value: [
       // Comment
-      [/([ \t]+)([#;].*)$/, ['white', { token: 'comment', next: '@checkValue.$S2' }]],
+      [/([ \t]+)([#;].*)$/, ['white', { token: 'comment', switchTo: '@checkValue.$S2' }]],
 
       // Value
       [
         /[^ \t]+(?:[ \t]+[^ \t#;][^ \t]*)*/,
         {
           cases: {
-            '@eos': { token: 'string', next: '@checkValue.$S2' },
+            '@eos': { token: 'string', switchTo: '@checkValue.$S2' },
             '@default': 'string'
           }
         }
@@ -118,7 +120,7 @@ export const language: monaco.languages.IMonarchLanguage = {
         /[ \t]*/,
         {
           cases: {
-            '@eos': { token: 'white', next: '@checkValue.$S2' },
+            '@eos': { token: 'white', switchTo: '@checkValue.$S2' },
             '@default': 'white'
           }
         }
