@@ -69,8 +69,9 @@ export const language: monaco.languages.IMonarchLanguage = {
 
   ...gcode.attributes,
 
-  // States only ever `switchTo` each other: nothing pops, so `next` would grow
-  // the stack on every line and an edit would retokenize the whole file below.
+  // States only ever `switchTo` each other. Nothing pops, so `next` would grow
+  // the stack with every section, key and value, and adding or removing one
+  // would retokenize everything below it.
   tokenizer: {
     root: [
       [/^#\*#.*$/, 'comment.control.save-config'],

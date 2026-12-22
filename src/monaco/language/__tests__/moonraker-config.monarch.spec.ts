@@ -627,5 +627,10 @@ describe('moonraker-config Monarch tokenizer', () => {
   // Nothing in this language pops, so a pushed state would never be released.
   it('never pushes tokenizer states', () => {
     expect(JSON.stringify(language.tokenizer)).not.toContain('"next":')
+
+    // `[regex, token, state]` is shorthand for `next`.
+    expect(Object.values(language.tokenizer).flat()).not.toContainEqual(
+      expect.objectContaining({ length: 3 })
+    )
   })
 })
