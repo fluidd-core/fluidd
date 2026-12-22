@@ -463,7 +463,7 @@
             <a
               class="cc-btn large"
               :class="yHomeClasses"
-              @click="sendGcode('G28 Y', $waits.onHomeX)"
+              @click="sendGcode('G28 Y', $waits.onHomeY)"
             >
               <path
                 d="M338.5 63.219V14.495a5.995 5.995 0 0 0-5.995-5.995h-48.724c-5.851 0-8.259 7.555-3.454 10.892a188.5 188.5 0 0 1 47.28 47.28c3.337 4.805 10.892 2.397 10.892-3.454Z"
@@ -542,9 +542,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-import type { BedSize } from '@/store/printer/types'
-
-type Axis = 'X' | 'Y' | 'Z'
+import type { BedSize, ToolheadAxis } from '@/store/printer/types'
 
 @Component({})
 export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMixin) {
@@ -568,39 +566,50 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
     return this.$filters.isColorDark(this.$typedState.config.uiSettings.theme.color)
   }
 
-  get printerSettings(): Klipper.SettingsState {
-    return this.$typedGetters['printer/getPrinterSettings']
+  get controlsDisabled(): boolean {
+    return !this.klippyReady || this.printerPrinting
+  }
+
+  get xMovable(): boolean {
+    return this.xHomed || (this.forceMoveEnabled && !this.xHasMultipleSteppers)
+  }
+
+  get yMovable(): boolean {
+    return this.yHomed || (this.forceMoveEnabled && !this.yHasMultipleSteppers)
+  }
+
+  get zMovable(): boolean {
+    return this.zHomed || (this.forceMoveEnabled && !this.zHasMultipleSteppers)
   }
 
   get xStepClasses() {
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.xHomed
+      disabled: this.controlsDisabled || !this.xMovable
     }
   }
 
   get yStepClasses() {
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.yHomed
+      disabled: this.controlsDisabled || !this.yMovable
     }
   }
 
   get zStepClasses() {
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.zHomed
+      disabled: this.controlsDisabled || !this.zMovable
     }
   }
 
   get xyStepClasses() {
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !(this.xHomed || this.yHomed)
+      disabled: this.controlsDisabled || !(this.xMovable || this.yMovable)
     }
   }
 
   get xHomeClasses() {
     return {
       disabled:
-        !this.klippyReady ||
-        this.printerPrinting ||
+        this.controlsDisabled ||
         this.hasWait([this.$waits.onHomeX, this.$waits.onHomeXY, this.$waits.onHomeAll]),
       primary: !this.xHomed
     }
@@ -609,8 +618,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
   get yHomeClasses() {
     return {
       disabled:
-        !this.klippyReady ||
-        this.printerPrinting ||
+        this.controlsDisabled ||
         this.hasWait([this.$waits.onHomeY, this.$waits.onHomeXY, this.$waits.onHomeAll]),
       primary: !this.yHomed
     }
@@ -618,10 +626,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
 
   get zHomeClasses() {
     return {
-      disabled:
-        !this.klippyReady ||
-        this.printerPrinting ||
-        this.hasWait([this.$waits.onHomeZ, this.$waits.onHomeAll]),
+      disabled: this.controlsDisabled || this.hasWait([this.$waits.onHomeZ, this.$waits.onHomeAll]),
       primary: !this.zHomed
     }
   }
@@ -629,8 +634,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
   get xyHomeClasses() {
     return {
       disabled:
-        !this.klippyReady ||
-        this.printerPrinting ||
+        this.controlsDisabled ||
         this.hasWait([
           this.$waits.onHomeX,
           this.$waits.onHomeY,
@@ -644,8 +648,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
   get xyzHomeClasses() {
     return {
       disabled:
-        !this.klippyReady ||
-        this.printerPrinting ||
+        this.controlsDisabled ||
         this.hasWait([
           this.$waits.onHomeX,
           this.$waits.onHomeY,
@@ -658,92 +661,80 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
   }
 
   get centerToolheadClasses() {
-    const tool_pos = this.$typedState.printer.printer.toolhead.position
+    // Don't track the toolhead position while disabled, as it changes constantly during a print
+    if (this.controlsDisabled || !this.xyHomed) {
+      return { disabled: true }
+    }
+
+    const [toolheadX, toolheadY] = this.$typedState.printer.printer.toolhead.position
     const bedCenter = this.bedCenter
 
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.xyHomed,
-      primary: !(tool_pos[0] === bedCenter.x && tool_pos[1] === bedCenter.y)
+      primary: toolheadX !== bedCenter.x || toolheadY !== bedCenter.y
     }
   }
 
   get levelingClasses() {
     const [primary, disabled] = this.printerSupportsQuadGantryLevel
       ? [!this.quadGantryLevelApplied, this.hasWait(this.$waits.onQGL)]
-      : this.printerSupportsZTiltAdjust
-        ? [!this.zTiltApplied, this.hasWait(this.$waits.onZTilt)]
-        : []
+      : [!this.zTiltApplied, this.hasWait(this.$waits.onZTilt)]
 
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.allHomed || disabled,
+      disabled: this.controlsDisabled || !this.allHomed || disabled,
       primary
     }
   }
 
   get motorsOffClasses() {
     return {
-      disabled: !this.klippyReady || this.printerPrinting || !this.hasSteppersEnabled
+      disabled: this.controlsDisabled || !this.hasSteppersEnabled
     }
   }
 
   sendLevelingGcode() {
     if (this.printerSupportsQuadGantryLevel) {
       this.sendGcode('QUAD_GANTRY_LEVEL', this.$waits.onQGL)
-    } else if (this.printerSupportsZTiltAdjust) {
+    } else {
       this.sendGcode('Z_TILT_ADJUST', this.$waits.onZTilt)
     }
   }
 
-  moveAxisBy(axis: Axis, distance: number, negative = false) {
-    const rate: number =
-      axis === 'Z'
-        ? this.$typedState.config.uiSettings.general.defaultToolheadZSpeed
-        : this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
+  moveAxisBy(axis: ToolheadAxis, distance: number, negative = false) {
     const inverted: boolean =
       this.$typedState.config.uiSettings.general.axis[axis.toLowerCase()].inverted || false
     distance = negative !== inverted ? -distance : distance
 
+    const rate = this.getAxisMoveRate(axis)
+
     if (this.forceMoveEnabled) {
-      const accel: number =
-        axis === 'Z'
-          ? (this.printerSettings.printer?.max_z_accel ?? 100)
-          : this.$typedState.printer.printer.toolhead.max_accel
+      const accel = this.getAxisMoveAccel(axis)
+
       this.sendGcode(
         `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
       )
     } else {
-      this.sendMoveGcode(
-        {
-          [axis]: distance
-        },
-        rate
-      )
+      this.sendMoveGcode({ [axis]: distance }, rate)
     }
   }
 
-  get bedSize(): BedSize {
-    return this.$typedGetters['printer/getBedSize']
-  }
-
   get bedCenter() {
-    const bedSize = this.bedSize
+    const bedSize: BedSize = this.$typedGetters['printer/getBedSize']
 
     return {
-      x: (bedSize.maxX - bedSize.minX) / 2,
-      y: (bedSize.maxY - bedSize.minY) / 2
+      x: (bedSize.maxX + bedSize.minX) / 2,
+      y: (bedSize.maxY + bedSize.minY) / 2
     }
   }
 
   sendMoveCenterGcode() {
     const bedCenter = this.bedCenter
-    const rate: number = this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
 
     this.sendMoveGcode(
       {
         X: bedCenter.x,
         Y: bedCenter.y
       },
-      rate,
+      this.getAxisMoveRate('X'),
       true
     )
   }

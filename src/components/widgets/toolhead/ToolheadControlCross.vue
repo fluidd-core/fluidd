@@ -189,16 +189,11 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-
-type Axis = 'X' | 'Y' | 'Z'
+import type { ToolheadAxis } from '@/store/printer/types'
 
 @Component({})
 export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMixin) {
   moveLength: number | null = null
-
-  get printerSettings(): Klipper.SettingsState {
-    return this.$typedGetters['printer/getPrinterSettings']
-  }
 
   get hasRoundBed(): boolean {
     return this.$typedGetters['printer/getHasRoundBed']
@@ -239,40 +234,22 @@ export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMix
     return !this.klippyReady || (!axisHomed && !(this.forceMoveEnabled && !axisMultipleSteppers))
   }
 
-  /**
-   * Send a move gcode script.
-   */
-  moveAxisBy(axis: Axis, distance: number, negative = false) {
-    const rate: number =
-      axis === 'Z'
-        ? this.$typedState.config.uiSettings.general.defaultToolheadZSpeed
-        : this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
+  moveAxisBy(axis: ToolheadAxis, distance: number, negative = false) {
     const inverted: boolean =
       this.$typedState.config.uiSettings.general.axis[axis.toLowerCase()].inverted || false
     distance = negative !== inverted ? -distance : distance
 
+    const rate = this.getAxisMoveRate(axis)
+
     if (this.forceMoveEnabled) {
-      const accel: number =
-        axis === 'Z'
-          ? (this.printerSettings.printer?.max_z_accel ?? 100)
-          : this.$typedState.printer.printer.toolhead.max_accel
+      const accel = this.getAxisMoveAccel(axis)
+
       this.sendGcode(
         `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
       )
     } else {
-      this.sendMoveGcode(
-        {
-          [axis]: distance
-        },
-        rate
-      )
+      this.sendMoveGcode({ [axis]: distance }, rate)
     }
   }
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.v-speed-dial__list) {
-  flex-direction: column !important;
-}
-</style>

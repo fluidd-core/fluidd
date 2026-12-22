@@ -35,13 +35,12 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
-
-type Axis = 'X' | 'Y' | 'Z'
+import type { ToolheadAxis } from '@/store/printer/types'
 
 @Component({})
 export default class ToolheadControlBarsAxis extends Mixins(StateMixin, ToolheadMixin) {
   @Prop({ type: String })
-  readonly axis!: Axis
+  readonly axis!: ToolheadAxis
 
   get values(): number[] {
     return this.axis === 'Z'
@@ -71,18 +70,13 @@ export default class ToolheadControlBarsAxis extends Mixins(StateMixin, Toolhead
     }
   }
 
-  get rate(): number {
-    return this.axis === 'Z'
-      ? this.$typedState.config.uiSettings.general.defaultToolheadZSpeed
-      : this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
-  }
-
+  // Unlike the other controls, bars ignore the axis inversion settings
   moveBy(distance: number) {
     this.sendMoveGcode(
       {
         [this.axis]: distance
       },
-      this.rate
+      this.getAxisMoveRate(this.axis)
     )
   }
 

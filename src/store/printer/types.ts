@@ -165,6 +165,8 @@ export interface ScrewsTiltAdjustScrew {
   is_base: boolean
 }
 
+export type ToolheadAxis = 'X' | 'Y' | 'Z'
+
 export interface BedSize {
   minX: number
   minY: number
