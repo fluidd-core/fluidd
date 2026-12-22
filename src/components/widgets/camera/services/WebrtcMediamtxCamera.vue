@@ -48,7 +48,6 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
   authHeaders: Record<string, string> = {}
   sessionUrl: string = ''
   pc: RTCPeerConnection | null = null
-  playbackAbortController: AbortController | null = null
   attemptAbortController: AbortController | null = null
   offerData: MediamtxOffer | null = null
   queuedCandidates: RTCIceCandidate[] = []
@@ -131,13 +130,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     return `${this.whepUrl}${this.whepSearch}`
   }
 
-  async loadStream() {
-    const playbackSignal = this.playbackAbortController?.signal
-
-    if (!playbackSignal || playbackSignal.aborted) {
-      return
-    }
-
+  async connect(playbackSignal: AbortSignal) {
     // aborted by `closeStream`, isolating this attempt from its retry
     const attemptAbortController = (this.attemptAbortController = new AbortController())
     const signal = abortSignalAny([playbackSignal, attemptAbortController.signal])
@@ -234,7 +227,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
         return
       }
 
-      consola.error(`[WebrtcMediamtxCamera] error on loadStream "${this.camera.name}"`, err)
+      consola.error(`[WebrtcMediamtxCamera] error on connect "${this.camera.name}"`, err)
 
       this.onError()
     }
@@ -255,7 +248,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
       }).catch(() => {})
     }
 
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+    this.scheduleReconnect(this.connect)
   }
 
   closeStream() {
@@ -343,7 +336,7 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
     return res.text()
   }
 
-  startPlayback() {
+  loadStream(signal: AbortSignal) {
     const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
     if (!url.pathname.endsWith('/')) {
@@ -362,16 +355,10 @@ export default class WebrtcMediamtxCamera extends Mixins(CameraMixin) {
 
     this.whepUrl = new URL('whep', url).toString()
 
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
+    this.connect(signal)
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-    this.updateStatus('disconnected')
-    this.closeStream()
+  clearStreamingElement() {
     this.cameraVideo.srcObject = null
   }
 }

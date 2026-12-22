@@ -23,15 +23,13 @@ export default class CameraMixin extends Vue {
   cameraNameMenuItems: CameraNameMenuItem[] = []
   framesPerSecond = -1
   rawCameraUrl = ''
+  playbackAbortController: AbortController | null = null
   reconnectAbortController: AbortController | null = null
   frameRateInterval: ReturnType<typeof setInterval> | null = null
 
   @Watch('camera')
   onCamera() {
-    if (this.isPlaybackSupported) {
-      this.stopPlayback()
-    }
-
+    this.stopPlayback()
     this.checkPlayback()
   }
 
@@ -118,14 +116,7 @@ export default class CameraMixin extends Vue {
   beforeDestroy() {
     this.animating = false
     document.removeEventListener('visibilitychange', this.checkPlayback)
-
-    if (this.isPlaybackSupported) {
-      this.stopPlayback()
-    }
-
-    if (this.frameRateInterval !== null) {
-      clearInterval(this.frameRateInterval)
-    }
+    this.stopPlayback()
   }
 
   checkPlayback() {
@@ -136,6 +127,25 @@ export default class CameraMixin extends Vue {
     } else {
       this.stopPlayback()
     }
+  }
+
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    this.loadStream(this.playbackAbortController.signal)
+  }
+
+  stopPlayback() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
+    this.updateStatus('disconnected')
+    this.closeStream()
+    this.clearStreamingElement()
   }
 
   buildAbsoluteUrl(url: string) {
@@ -202,16 +212,22 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
-  // `error` handlers ignore it with this check
+  // clearing `src` raises an `error` of its own: element `error` handlers ignore it with this check
   isStreamingElementCleared() {
     return !this.streamingElement.getAttribute('src')
   }
 
-  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
-  // `signal` skips the retry, and a newer call replaces any pending one
-  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
-    if (!signal || signal.aborted) {
+  onError() {
+    this.updateStatus('error')
+    this.closeStream()
+    this.scheduleReconnect(this.loadStream)
+  }
+
+  // skipped if the playback stops first; a newer call replaces a pending one
+  async scheduleReconnect(reload: (signal: AbortSignal) => void) {
+    const signal = this.playbackAbortController?.signal
+
+    if (!signal) {
       return
     }
 
@@ -222,15 +238,22 @@ export default class CameraMixin extends Vue {
     try {
       await sleep(2000, abortSignalAny([signal, reconnectAbortController.signal]))
 
-      reload()
+      if (!signal.aborted) {
+        reload(signal)
+      }
     } catch {}
   }
 
-  startPlayback() {
+  // hooks for the services to override
+  loadStream(_signal: AbortSignal) {
     // noop
   }
 
-  stopPlayback() {
+  closeStream() {
+    // noop
+  }
+
+  clearStreamingElement() {
     // noop
   }
 

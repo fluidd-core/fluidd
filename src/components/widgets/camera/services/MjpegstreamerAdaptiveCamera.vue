@@ -29,7 +29,6 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   startTime = 0
   time = 0
   requestTime = 0
-  playbackAbortController: AbortController | null = null
 
   get autoRaiseFrameEvent() {
     return false
@@ -61,13 +60,11 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     // a stop or restart before the timeout ends this refresh loop
     const abortControllerSignal = this.playbackAbortController?.signal
 
-    this.$nextTick(() => {
-      setTimeout(() => {
-        if (abortControllerSignal && !abortControllerSignal.aborted) {
-          this.handleRefresh()
-        }
-      }, timeout)
-    })
+    setTimeout(() => {
+      if (abortControllerSignal && !abortControllerSignal.aborted) {
+        this.handleRefresh()
+      }
+    }, timeout)
   }
 
   // a failed snapshot ends the refresh loop: try again after a delay
@@ -78,18 +75,15 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
     this.updateStatus('error')
 
-    this.scheduleReconnect(this.updateCameraImageSource, this.playbackAbortController?.signal)
+    this.scheduleReconnect(this.updateCameraImageSource)
   }
 
   handleRefresh() {
-    if (!document.hidden) {
-      if (this.time !== 0) {
-        this.updateFramesPerSecond(Math.round(1000 / this.time))
-      }
-      this.$nextTick(() => this.updateCameraImageSource())
-    } else {
-      this.stopPlayback()
+    if (this.time !== 0) {
+      this.updateFramesPerSecond(Math.round(1000 / this.time))
     }
+
+    this.updateCameraImageSource()
   }
 
   updateCameraImageSource() {
@@ -104,9 +98,7 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
+  loadStream() {
     try {
       this.updateStatus('connecting')
 
@@ -130,11 +122,7 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     }
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraImageSourceUrl = null
     this.cameraImageSource = ''
     this.cameraImage.src = ''

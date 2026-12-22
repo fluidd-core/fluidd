@@ -35,19 +35,12 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
   pc: RTCPeerConnection | null = null
   ws: WebSocket | null = null
-  playbackAbortController: AbortController | null = null
 
   // adapted from https://github.com/AlexxIT/go2rtc/blob/a0a2f820c30aae04e434d82e0c2ce50b43d61498/www/video-rtc.js
 
   loadStream() {
     try {
       this.closeStream()
-
-      const abortControllerSignal = this.playbackAbortController?.signal
-
-      if (!abortControllerSignal || abortControllerSignal.aborted) {
-        return
-      }
 
       this.updateStatus('connecting')
 
@@ -181,14 +174,6 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onError() {
-    this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   closeStream() {
     this.pc?.close()
     this.pc = null
@@ -207,17 +192,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-    this.updateStatus('disconnected')
-    this.closeStream()
+  clearStreamingElement() {
     this.cameraVideo.srcObject = null
   }
 }

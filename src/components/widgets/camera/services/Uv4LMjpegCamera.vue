@@ -21,15 +21,8 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
   readonly cameraImage!: HTMLImageElement
 
   cameraImageSource = ''
-  playbackAbortController: AbortController | null = null
 
   loadStream() {
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
-
     try {
       this.updateStatus('connecting')
 
@@ -50,23 +43,11 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
       return
     }
 
-    this.updateStatus('error')
-
     // a new `cacheBust` makes the retry a fresh request
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+    this.onError()
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraImageSource = ''
     this.cameraImage.src = ''
   }

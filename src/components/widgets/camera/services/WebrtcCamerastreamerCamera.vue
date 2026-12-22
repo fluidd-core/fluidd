@@ -36,19 +36,12 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
 
   pc: RTCPeerConnection | null = null
   remoteId: string | null = null
-  playbackAbortController: AbortController | null = null
   sendIceServers = true
 
   // adapted from https://github.com/ayufan/camera-streamer/blob/2d3a4884378f384346680a55196bf9244b99b6b6/html/webrtc.html
 
-  async loadStream() {
+  async loadStream(abortControllerSignal: AbortSignal) {
     this.closeStream()
-
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
 
     this.updateStatus('connecting')
 
@@ -154,22 +147,9 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onError() {
-    this.updateStatus('error')
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   closeStream() {
     this.pc?.close()
     this.pc = null
-  }
-
-  async startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    await this.loadStream()
   }
 
   async sendInitialRequest(
@@ -191,10 +171,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
 
       return (await response.json()) as RTCSessionDescriptionInit
     } catch (e) {
-      const aborted =
-        abortControllerSignal.aborted || (e instanceof Error && e.name === 'AbortError')
-
-      if (!aborted) {
+      if (!abortControllerSignal.aborted) {
         // Switch whether to send iceServers next time
         this.sendIceServers = !this.sendIceServers
       }
@@ -265,12 +242,7 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  stopPlayback() {
-    this.updateStatus('disconnected')
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.closeStream()
+  clearStreamingElement() {
     this.cameraVideo.src = ''
     this.cameraVideo.srcObject = null
   }

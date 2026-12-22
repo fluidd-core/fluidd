@@ -23,7 +23,7 @@ export default class IframeCamera extends Mixins(CameraMixin) {
 
   cameraIFrameSource = ''
 
-  startPlayback() {
+  loadStream() {
     this.updateStatus('connecting')
 
     const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
@@ -33,8 +33,7 @@ export default class IframeCamera extends Mixins(CameraMixin) {
     this.updateRawCameraUrl(url)
   }
 
-  stopPlayback() {
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraIFrameSource = ''
     this.cameraIframe.src = ''
   }

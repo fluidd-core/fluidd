@@ -24,7 +24,6 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   readonly cameraVideo!: HTMLVideoElement
 
   cameraVideoSource = ''
-  playbackAbortController: AbortController | null = null
 
   get autoRaiseFrameEvent() {
     return false
@@ -39,7 +38,7 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
 
     this.updateStatus('error')
 
-    this.scheduleReconnect(this.reloadVideo, this.playbackAbortController?.signal)
+    this.scheduleReconnect(this.reloadVideo)
   }
 
   // the source is unchanged, so reload it: setting the same `src` again would be a no-op
@@ -49,9 +48,7 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
     this.cameraVideo.load()
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
+  loadStream() {
     try {
       this.updateStatus('connecting')
 
@@ -65,11 +62,7 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
     }
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraVideoSource = ''
     this.cameraVideo.src = ''
   }

@@ -42,7 +42,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixi
 
   worker: Worker | null = null
   imageObjectUrl: string | null = null
-  playbackAbortController: AbortController | null = null
   watchdogTimeout: ReturnType<typeof setTimeout> | null = null
 
   handleImageLoad() {
@@ -90,12 +89,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixi
 
   loadStream() {
     this.closeStream()
-
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
 
     try {
       this.updateStatus('connecting')
@@ -166,14 +159,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixi
     }
   }
 
-  onError() {
-    this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   // detach the handler first, so a message already queued by the old worker can't reach the
   // playback replacing it
   closeStream() {
@@ -186,19 +171,8 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixi
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.closeStream()
+  clearStreamingElement() {
     this.revokeImageObjectURL()
-    this.updateStatus('disconnected')
     this.cameraImage.src = ''
   }
 }
