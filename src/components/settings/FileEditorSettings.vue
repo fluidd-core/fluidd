@@ -190,7 +190,9 @@ export default class FileEditorSettings extends Mixins(StateMixin) {
 
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.editor.rulers',
-      value: [...new Set(value.map(Number))].sort((a, b) => a - b),
+      value: [...new Set(value.map(column => Math.max(1, Math.floor(+column))))].sort(
+        (a, b) => a - b
+      ),
       server: true
     })
   }

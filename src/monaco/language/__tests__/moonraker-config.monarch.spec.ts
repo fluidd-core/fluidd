@@ -623,9 +623,9 @@ describe('moonraker-config Monarch tokenizer', () => {
       ])
     })
   })
-})
 
-// Nothing in this language pops, so a pushed state would never be released.
-it('never pushes tokenizer states', () => {
-  expect(JSON.stringify(language.tokenizer)).not.toContain('"next":')
+  // Nothing in this language pops, so a pushed state would never be released.
+  it('never pushes tokenizer states', () => {
+    expect(JSON.stringify(language.tokenizer)).not.toContain('"next":')
+  })
 })
