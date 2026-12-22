@@ -9,7 +9,7 @@
     />
 
     <v-card-text v-if="visible">
-      <v-row>
+      <v-row justify="center">
         <template v-if="progressVisible">
           <v-col
             v-if="printInProgressLayout === 'default' && $vuetify.breakpoint.lgAndUp"
@@ -92,10 +92,12 @@
           <v-row
             v-if="printerPrinting"
             no-gutters
+            class="text-no-wrap"
           >
             <v-col
               cols="12"
               sm="6"
+              class="status-column"
             >
               <status-label :label="$t('app.general.label.requested_speed')">
                 <span v-if="liveVelocity > 0">{{ liveVelocity.toFixed(1) }} mm/s</span>
@@ -126,6 +128,7 @@
             <v-col
               cols="12"
               sm="6"
+              class="status-column"
             >
               <status-label
                 v-if="estimates.actualLeft > 0"
@@ -155,7 +158,10 @@
                 }}</span>
               </status-label>
 
-              <status-label :label="$t('app.general.label.finish_time')">
+              <status-label
+                class="text-wrap"
+                :label="$t('app.general.label.finish_time')"
+              >
                 <span v-if="estimates.eta > 0">{{
                   $filters.formatAbsoluteDateTime(estimates.eta)
                 }}</span>
@@ -407,6 +413,21 @@ export default class StatusTab extends Mixins(StateMixin, FilesMixin, ToolheadMi
   display: block;
   max-height: 110px;
   pointer-events: none;
+}
+
+.status-column {
+  flex-grow: 1;
+  max-width: 100%;
+
+  :deep(.status-label__label) {
+    width: 80px;
+    min-width: min-content;
+  }
+
+  :deep(.status-label__value) {
+    width: 0;
+    min-width: 4.875rem;
+  }
 }
 
 .progress-button {
