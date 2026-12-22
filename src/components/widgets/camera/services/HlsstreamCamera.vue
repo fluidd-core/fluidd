@@ -32,16 +32,9 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
   }
 
   hls: Hls | null = null
-  playbackAbortController: AbortController | null = null
 
   loadStream() {
     this.closeStream()
-
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
 
     try {
       this.updateStatus('connecting')
@@ -72,7 +65,7 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
             this.onError()
           }
         })
-      } else if (this.cameraVideo.canPlayType('application/vnd.apple.mpegurl')) {
+      } else {
         this.cameraVideo.src = url
       }
     } catch (e) {
@@ -92,31 +85,12 @@ export default class HlsstreamCamera extends Mixins(CameraMixin) {
     this.onError()
   }
 
-  onError() {
-    this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   closeStream() {
     this.hls?.destroy()
     this.hls = null
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
-    this.closeStream()
+  clearStreamingElement() {
     this.cameraVideo.src = ''
   }
 }

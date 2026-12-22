@@ -35,37 +35,26 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
 
   pc: RTCPeerConnection | null = null
   ws: WebSocket | null = null
-  playbackAbortController: AbortController | null = null
 
   // adapted from https://github.com/AlexxIT/go2rtc/blob/a0a2f820c30aae04e434d82e0c2ce50b43d61498/www/video-rtc.js
 
   loadStream() {
-    try {
-      this.closeStream()
+    this.closeStream()
 
-      const abortControllerSignal = this.playbackAbortController?.signal
+    this.updateStatus('connecting')
 
-      if (!abortControllerSignal || abortControllerSignal.aborted) {
-        return
-      }
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      this.updateStatus('connecting')
+    const socketUrl = new URL('api/ws' + url.search, url)
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
 
-      const socketUrl = new URL('api/ws' + url.search, url)
+    this.ws = markRaw(new WebSocket(socketUrl))
+    this.ws.onopen = this.onWebSocketOpen
+    this.ws.onmessage = this.onWebSocketMessage
+    this.ws.onclose = this.onWebSocketClose
 
-      socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
-
-      this.ws = markRaw(new WebSocket(socketUrl))
-      this.ws.onopen = this.onWebSocketOpen
-      this.ws.onmessage = this.onWebSocketMessage
-      this.ws.onclose = this.onWebSocketClose
-
-      this.updateRawCameraUrl(url.toString())
-    } catch (e) {
-      consola.error(`[WebrtcGo2RtcCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(url.toString())
   }
 
   async onWebSocketOpen() {
@@ -181,14 +170,6 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onError() {
-    this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   closeStream() {
     this.pc?.close()
     this.pc = null
@@ -207,17 +188,7 @@ export default class WebrtcGo2RtcCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-    this.updateStatus('disconnected')
-    this.closeStream()
+  clearStreamingElement() {
     this.cameraVideo.srcObject = null
   }
 }

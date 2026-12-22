@@ -2,23 +2,21 @@
   <v-sheet
     :elevation="0"
     class="camera-container"
-    v-on="$listeners"
   >
-    <template v-if="cameraComponent">
-      <component
-        :is="cameraComponent"
-        ref="component-instance"
-        :camera="camera"
-        :crossorigin="crossorigin"
-        class="camera-image"
-        @update:status="status = $event"
-        @update:camera-name="cameraName = $event"
-        @update:camera-name-menu-items="cameraNameMenuItems = $event"
-        @update:raw-camera-url="rawCameraUrl = $event"
-        @update:frames-per-second="handleFramesPerSecond"
-        @frame="$emit('frame', $event)"
-      />
-    </template>
+    <component
+      :is="cameraComponent"
+      v-if="cameraComponent"
+      ref="component-instance"
+      :camera="camera"
+      :crossorigin="crossorigin"
+      class="camera-image"
+      @update:status="status = $event"
+      @update:camera-name="cameraName = $event"
+      @update:camera-name-menu-items="cameraNameMenuItems = $event"
+      @update:raw-camera-url="rawCameraUrl = $event"
+      @update:frames-per-second="handleFramesPerSecond"
+      @frame="$emit('frame', $event)"
+    />
     <div v-else> Camera service not supported! </div>
 
     <template v-if="cameraName || camera.name">

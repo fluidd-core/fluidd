@@ -11,7 +11,6 @@
 </template>
 
 <script lang="ts">
-import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
@@ -21,28 +20,17 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
   readonly cameraImage!: HTMLImageElement
 
   cameraImageSource = ''
-  playbackAbortController: AbortController | null = null
 
   loadStream() {
-    const abortControllerSignal = this.playbackAbortController?.signal
+    this.updateStatus('connecting')
 
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-    try {
-      this.updateStatus('connecting')
+    url.searchParams.set('cacheBust', Date.now().toString())
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    this.cameraImageSource = url.toString()
 
-      url.searchParams.set('cacheBust', Date.now().toString())
-
-      this.cameraImageSource = url.toString()
-
-      this.updateRawCameraUrl(this.cameraImageSource)
-    } catch (e) {
-      consola.error(`[Uv4LMjpegCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(this.cameraImageSource)
   }
 
   handleImageError() {
@@ -50,23 +38,11 @@ export default class Uv4LMjpegCamera extends Mixins(CameraMixin) {
       return
     }
 
-    this.updateStatus('error')
-
     // a new `cacheBust` makes the retry a fresh request
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
+    this.onError()
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraImageSource = ''
     this.cameraImage.src = ''
   }

@@ -49,11 +49,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
-import StateMixin from '@/mixins/state'
+import { Component, Vue } from 'vue-property-decorator'
 
 @Component({})
-export default class CameraMenu extends Mixins(StateMixin) {
+export default class CameraMenu extends Vue {
   get activeCamera() {
     const activeWebcam: string = this.$typedState.webcams.activeWebcam
     const camera: Moonraker.Webcam.Entry | undefined =
