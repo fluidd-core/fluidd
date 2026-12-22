@@ -1,6 +1,5 @@
 <template>
   <div class="mb-2">
-    <!-- <div style="line-height: 32px; padding: 0 12px;"> -->
     <v-row
       justify="space-between"
       no-gutters
@@ -21,7 +20,7 @@
           type="number"
           :disabled="!klippyReady || (!xHomed && !xForceMove)"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[0].toFixed(2) : toolheadPosition[0].toFixed(2)"
+          :value="position[0].toFixed(2)"
           @submit="moveAxisTo('X', +$event)"
         />
       </v-col>
@@ -41,7 +40,7 @@
           type="number"
           :disabled="!klippyReady || (!yHomed && !yForceMove)"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[1].toFixed(2) : toolheadPosition[1].toFixed(2)"
+          :value="position[1].toFixed(2)"
           @submit="moveAxisTo('Y', +$event)"
         />
       </v-col>
@@ -61,7 +60,7 @@
           type="number"
           :disabled="!klippyReady || (!zHomed && !zForceMove)"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[2].toFixed(3) : toolheadPosition[2].toFixed(3)"
+          :value="position[2].toFixed(3)"
           @submit="moveAxisTo('Z', +$event)"
         />
       </v-col>
@@ -112,10 +111,9 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
+import type { ToolheadAxis } from '@/store/printer/types'
 
-type Axis = 'X' | 'Y' | 'Z'
-
-const axisIndexMap: Record<Axis, number> = {
+const axisIndexMap: Record<ToolheadAxis, number> = {
   X: 0,
   Y: 1,
   Z: 2
@@ -123,20 +121,15 @@ const axisIndexMap: Record<Axis, number> = {
 
 @Component({})
 export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) {
-  get gcodePosition(): Klipper.Coord {
-    return this.$typedState.printer.printer.gcode_move.gcode_position
-  }
+  get position(): Klipper.Coord {
+    const { gcode_move, toolhead } = this.$typedState.printer.printer
+    const useGcodeCoords: boolean = this.$typedState.config.uiSettings.general.useGcodeCoords
 
-  get toolheadPosition(): Klipper.Coord {
-    return this.$typedState.printer.printer.toolhead.position
+    return useGcodeCoords ? gcode_move.gcode_position : toolhead.position
   }
 
   get livePosition(): Klipper.Coord {
     return this.$typedState.printer.printer.motion_report?.live_position ?? [0, 0, 0]
-  }
-
-  get useGcodeCoords(): boolean {
-    return this.$typedState.config.uiSettings.general.useGcodeCoords
   }
 
   get xForceMove(): boolean {
@@ -163,38 +156,18 @@ export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) 
     this.sendGcode(`G9${value}`)
   }
 
-  get printerSettings(): Klipper.SettingsState {
-    return this.$typedGetters['printer/getPrinterSettings']
-  }
-
-  moveAxisTo(axis: Axis, pos: number) {
-    const axisIndex = axisIndexMap[axis]
-    const currentPos = this.useGcodeCoords
-      ? this.gcodePosition[axisIndex]
-      : this.toolheadPosition[axisIndex]
-
-    if (currentPos !== pos) {
-      const rate: number =
-        axis === 'Z'
-          ? this.$typedState.config.uiSettings.general.defaultToolheadZSpeed
-          : this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
+  moveAxisTo(axis: ToolheadAxis, pos: number) {
+    if (this.position[axisIndexMap[axis]] !== pos) {
+      const rate = this.getAxisMoveRate(axis)
 
       if (this.forceMoveEnabled) {
-        const accel: number =
-          axis === 'Z'
-            ? (this.printerSettings.printer?.max_z_accel ?? 100)
-            : this.$typedState.printer.printer.toolhead.max_accel
+        const accel = this.getAxisMoveAccel(axis)
+
         this.sendGcode(
           `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${pos} VELOCITY=${rate} ACCEL=${accel}`
         )
       } else {
-        this.sendMoveGcode(
-          {
-            [axis]: pos
-          },
-          rate,
-          true
-        )
+        this.sendMoveGcode({ [axis]: pos }, rate, true)
       }
     }
   }
