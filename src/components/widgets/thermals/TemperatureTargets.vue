@@ -174,6 +174,9 @@
               <small v-if="item.gas != null && showGasResistance"
                 ><br />{{ $filters.getReadableResistanceString(item.gas) }}</small
               >
+              <small v-if="item.volatile_organic_compounds != null && showVocIndex"
+                ><br />{{ item.volatile_organic_compounds }} VOC</small
+              >
             </span>
             <span v-else> - </span>
           </td>
@@ -256,6 +259,9 @@
                     >
                     <small v-if="item.gas != null && showGasResistance"
                       ><br />{{ $filters.getReadableResistanceString(item.gas) }}</small
+                    >
+                    <small v-if="item.volatile_organic_compounds != null && showVocIndex"
+                      ><br />{{ item.volatile_organic_compounds }} VOC</small
                     >
                     <small v-if="item.current_z_adjust != null"
                       ><br />{{
@@ -440,6 +446,10 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
 
   get showGasResistance(): boolean {
     return this.$typedState.config.uiSettings.general.showGasResistance
+  }
+
+  get showVocIndex(): boolean {
+    return this.$typedState.config.uiSettings.general.showVocIndex
   }
 
   setSensorColor(key: string, color: string) {

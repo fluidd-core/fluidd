@@ -55,6 +55,7 @@ export const createState = (): ConfigState => {
         showRelativeHumidity: true,
         showBarometricPressure: true,
         showGasResistance: true,
+        showVocIndex: true,
         showSaveConfigAndRestart: true,
         showUploadAndPrint: true,
         flipConsoleLayout: false,
