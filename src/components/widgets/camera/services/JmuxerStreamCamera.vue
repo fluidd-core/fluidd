@@ -80,8 +80,7 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
   }
 
   handleVideoError() {
-    // on iPhones jMuxer removes `src` and plays from a `<source>`
-    if (this.cameraVideo.getAttribute('src') === '') {
+    if (this.isStreamingElementCleared()) {
       return
     }
 

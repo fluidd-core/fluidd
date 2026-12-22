@@ -62,8 +62,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     instead of `onError`: it waits 2 s, skips the retry if the playback stops meanwhile, passes
     `reload` the playback's signal, and a newer call replaces a pending retry
   - Element `error` handlers return early on the mixin's `isStreamingElementCleared()`:
-    stopping clears `src`, which fires `error` of its own. jMuxer checks for an empty `src`
-    instead, as on iPhones it plays from a `<source>` child and removes `src`
+    stopping clears `src`, which fires `error` of its own. It only matches an empty `src`: a
+    missing one is normal in Safari, where hls.js and jMuxer play from a `<source>` child
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves
 - `fetch` throws on a URL with `user:pass@` credentials. Only `WebrtcMediamtxCamera` handles them:

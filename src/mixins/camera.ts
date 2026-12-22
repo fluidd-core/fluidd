@@ -218,9 +218,9 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  // clearing `src` raises an `error` of its own: element `error` handlers ignore it with this check
+  // clearing `src` raises an `error` to ignore; a missing `src` is normal with ManagedMediaSource
   isStreamingElementCleared() {
-    return !this.streamingElement.getAttribute('src')
+    return this.streamingElement.getAttribute('src') === ''
   }
 
   onError() {
