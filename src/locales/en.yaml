@@ -847,6 +847,7 @@ app:
       dotted: Dotted
       draw_background: Draw Background
       draw_origin: Draw origin
+      editor_rulers: Show rulers at columns
       enable: Enable
       enable_diagnostics: Enable diagnostics
       enable_notifications: Enable notifications

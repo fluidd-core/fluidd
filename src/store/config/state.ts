@@ -89,6 +89,7 @@ export const createState = (): ConfigState => {
         autoEditExtensions: ['.cfg', '.conf', '.ini', '.log', '.sh', '.txt'],
         restoreViewState: 'session',
         codeLens: true,
+        rulers: [80, 120],
         klipperSaveAndRestartAction: 'auto'
       },
       dashboard: {

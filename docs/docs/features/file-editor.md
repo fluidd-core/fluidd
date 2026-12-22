@@ -101,6 +101,12 @@ are also accessible from the Command Palette. For application-wide
 shortcuts and navigation hotkeys, see
 [Keyboard Shortcuts](keyboard-shortcuts.md).
 
+## Column rulers
+
+On desktop, the editor shows vertical rulers at columns 80 and 120. You can
+change the columns in the editor settings, or remove them all to hide the
+rulers. Changes apply the next time you open a file.
+
 ## View state persistence
 
 The editor remembers your scroll position, cursor location, and folding state

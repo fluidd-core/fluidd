@@ -8,10 +8,7 @@
       "@/*": ["./src/*"],
       // vuex's exports field resolves to dist/vuex.mjs under Bundler mode,
       // which has no adjacent types. Point TypeScript to the actual type declarations.
-      "vuex": ["./node_modules/vuex/types/index.d.ts"],
-      // Under Bundler mode the "./*": "./*" exports wildcard doesn't resolve
-      // subpath type declarations. Point TypeScript directly to the package files.
-      "monaco-editor/esm/*": ["./node_modules/monaco-editor/esm/*"]
+      "vuex": ["./node_modules/vuex/types/index.d.ts"]
     },
 
     "experimentalDecorators": true
@@ -21,7 +18,7 @@
     "target": 2.7
   },
 
-  "include": ["*.d.ts", "src/**/*.ts", "src/**/*.vue", "src/monaco/theme/editor.*.theme.json"],
+  "include": ["*.d.ts", "src/**/*.ts", "src/**/*.vue"],
 
   "exclude": ["src/**/__tests__/*"]
 }

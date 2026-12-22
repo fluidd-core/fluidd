@@ -5,7 +5,9 @@ import 'monaco-editor/features/register.all.js'
 import 'monaco-editor/language/css/monaco.contribution'
 import 'monaco-editor/language/json/monaco.contribution'
 import 'monaco-editor/languages/definitions/css/register.js'
+import 'monaco-editor/languages/definitions/less/register.js'
 import 'monaco-editor/languages/definitions/markdown/register.js'
+import 'monaco-editor/languages/definitions/scss/register.js'
 
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
 import CssWorker from 'monaco-editor/language/css/css.worker?worker'
@@ -43,11 +45,14 @@ self.MonacoEnvironment = {
   }
 }
 
-async function setupMonaco() {
-  monaco.languages.register({ id: 'gcode', extensions: ['gcode', 'g', 'gc', 'gco', 'ufp', 'nc'] })
-  monaco.languages.register({ id: 'klipper-config', extensions: ['cfg'] })
-  monaco.languages.register({ id: 'moonraker-config', extensions: ['conf'] })
-  monaco.languages.register({ id: 'log', extensions: ['log'] })
+function setupMonaco() {
+  monaco.languages.register({
+    id: 'gcode',
+    extensions: ['.gcode', '.g', '.gc', '.gco', '.ufp', '.nc']
+  })
+  monaco.languages.register({ id: 'klipper-config', extensions: ['.cfg'] })
+  monaco.languages.register({ id: 'moonraker-config', extensions: ['.conf'] })
+  monaco.languages.register({ id: 'log', extensions: ['.log'] })
 
   monaco.languages.setLanguageConfiguration('gcode', gcodeMonarchLanguage.conf)
   monaco.languages.setLanguageConfiguration('klipper-config', klipperConfigMonarchLanguage.conf)
@@ -62,11 +67,11 @@ async function setupMonaco() {
   monaco.languages.setMonarchTokensProvider('log', logMonarchLanguage)
 
   const app = getVueApp()
-  const klippyApp: KlippyApp = app.$typedGetters['printer/getKlippyApp']
 
   monaco.editor.registerCommand(
     'fluidd_open_docs',
     (_, service: CodeLensSupportedService, hash: string) => {
+      const klippyApp: KlippyApp = app.$typedGetters['printer/getKlippyApp']
       const serviceKey = service.replace(/-/g, '_')
 
       const url = app
@@ -76,7 +81,7 @@ async function setupMonaco() {
         })
         .toString()
 
-      window.open(url)
+      window.open(url, '_blank', 'noopener,noreferrer')
     }
   )
 
@@ -126,6 +131,9 @@ async function setupMonaco() {
       { token: 'keyword.param', foreground: '0070c1' },
       { token: 'operator', foreground: '767676' },
       { token: 'string.quote', foreground: 'a31515' },
+      { token: 'markup.deleted', foreground: 'a31515' },
+      { token: 'markup.inserted', foreground: '098658' },
+      { token: 'markup.changed', foreground: '0451a5' },
       { token: 'delimiter.jinja', foreground: 'af00db' },
       { token: 'keyword.control.jinja', foreground: 'af00db' },
       { token: 'variable.jinja', foreground: '001080' },
@@ -164,6 +172,9 @@ async function setupMonaco() {
       { token: 'keyword.param', foreground: '9cdcfe' },
       { token: 'operator', foreground: 'd4d4d4' },
       { token: 'string.quote', foreground: 'ce9178' },
+      { token: 'markup.deleted', foreground: 'f27983' },
+      { token: 'markup.inserted', foreground: 'a6cc70' },
+      { token: 'markup.changed', foreground: '77a8d9' },
       { token: 'delimiter.jinja', foreground: 'c586c0' },
       { token: 'keyword.control.jinja', foreground: 'c586c0' },
       { token: 'variable.jinja', foreground: '9cdcfe' },
@@ -175,10 +186,8 @@ async function setupMonaco() {
       'minimap.background': '#28282b'
     }
   })
-
-  return monaco
 }
 
-// Exporting a promise ensures that setupMonaco is run only once
-const promise = setupMonaco()
-export default promise
+setupMonaco()
+
+export default monaco
