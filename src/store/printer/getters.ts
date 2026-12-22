@@ -853,12 +853,13 @@ export const getters = {
       const sensor = state.printer[`${supportedSensors[sensorType]} ${name}`]
 
       if (sensor) {
-        const { pressure, humidity, gas } = sensor
+        const { pressure, humidity, gas, volatile_organic_compounds } = sensor
 
         return {
           pressure,
           humidity,
-          gas
+          gas,
+          volatile_organic_compounds
         }
       }
     }

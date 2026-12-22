@@ -90,7 +90,7 @@ No extra Fluidd configuration is needed.
 ### Temperature & humidity sensors
 
 Any sensor Klipper exposes is shown automatically. This includes AHT10/20/30,
-BME280, BMP180/388, SHT3X, HTU21D, LM75, PT100/PT1000, and more. See
+BME280, BMP180/388, SHT3X, HTU21D, LM75, SGP40, PT100/PT1000, and more. See
 [Thermals](thermals.md#sensors) for configuration examples.
 
 ## Kalico Firmware

@@ -87,6 +87,17 @@
               </v-list-item-title>
             </v-list-item-content>
           </v-list-item>
+
+          <v-list-item @click="showVocIndex = !showVocIndex">
+            <v-list-item-action class="my-0">
+              <v-checkbox :input-value="showVocIndex" />
+            </v-list-item-action>
+            <v-list-item-content>
+              <v-list-item-title>
+                {{ $t('app.setting.label.show_voc_index') }}
+              </v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
         </v-list>
       </v-menu>
     </template>
@@ -216,6 +227,18 @@ export default class TemperatureCard extends Mixins(StateMixin, BrowserMixin) {
   set showGasResistance(value: boolean) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.general.showGasResistance',
+      value,
+      server: true
+    })
+  }
+
+  get showVocIndex(): boolean {
+    return this.$typedState.config.uiSettings.general.showVocIndex
+  }
+
+  set showVocIndex(value: boolean) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.general.showVocIndex',
       value,
       server: true
     })

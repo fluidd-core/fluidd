@@ -90,10 +90,10 @@ most common built-in sensor types.
 
 === "Environmental sensors"
 
-    Klipper supports a wide range of I2C temperature, humidity, and pressure
-    sensors — including AHT10/20/30, BME280/680, BMP180/388, SHT3X, HTU21D,
-    LM75, and more. Fluidd displays these automatically when configured. For
-    setup details, refer to the
+    Klipper supports a wide range of I2C temperature, humidity, pressure,
+    and air quality sensors — including AHT10/20/30, BME280/680, BMP180/388,
+    SHT3X, HTU21D, LM75, SGP40, and more. Fluidd displays these automatically
+    when configured. For setup details, refer to the
     [Klipper temperature sensor documentation](https://www.klipper3d.org/Config_Reference.html#temperature-sensors).
 
 === "MPC (Kalico)"
