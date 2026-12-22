@@ -7,7 +7,6 @@
     muted
     :style="cameraStyle"
     :crossorigin="crossorigin"
-    :src="cameraVideoSource"
     @play="updateStatus('connected')"
     @error="handleVideoError"
   />
@@ -22,8 +21,6 @@ import CameraMixin from '@/mixins/camera'
 export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
-
-  cameraVideoSource = ''
 
   get autoRaiseFrameEvent() {
     return false
@@ -54,7 +51,7 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
 
       const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
 
-      this.cameraVideoSource = url
+      this.cameraVideo.src = url
 
       this.updateRawCameraUrl(url)
     } catch (e) {
@@ -63,7 +60,6 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   }
 
   clearStreamingElement() {
-    this.cameraVideoSource = ''
     this.cameraVideo.src = ''
   }
 }

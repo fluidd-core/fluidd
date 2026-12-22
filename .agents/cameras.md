@@ -51,6 +51,9 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     `this.playbackAbortController` — by then it may belong to the new playback
   - After an `await` on an `RTCPeerConnection`, compare against a local `pc` before using
     `this.pc`; a stop closes the connection and rejects pending calls on it
+  - Set an unchanging stream URL on the element itself, not through a `:src` binding: on a
+    restart Vue sees the same value and leaves the `src` that `clearStreamingElement` emptied.
+    A binding only works when the URL changes every time (`cacheBust`)
   - Release resources that resolve after a stop (e.g. `getUserMedia` streams) instead of
     attaching them
   - To retry with something other than `loadStream`, call the mixin's `scheduleReconnect(reload)`

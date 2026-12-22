@@ -1,7 +1,6 @@
 <template>
   <iframe
     ref="streamingElement"
-    :src="cameraIFrameSource"
     style="border: none; width: 100%"
     :style="{
       'aspect-ratio': (camera.aspect_ratio || '16:9').replace(':', '/'),
@@ -21,20 +20,17 @@ export default class IframeCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraIframe!: HTMLIFrameElement
 
-  cameraIFrameSource = ''
-
   loadStream() {
     this.updateStatus('connecting')
 
     const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
 
-    this.cameraIFrameSource = url
+    this.cameraIframe.src = url
 
     this.updateRawCameraUrl(url)
   }
 
   clearStreamingElement() {
-    this.cameraIFrameSource = ''
     this.cameraIframe.src = ''
   }
 }
