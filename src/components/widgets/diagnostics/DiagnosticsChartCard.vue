@@ -9,6 +9,7 @@
       <app-btn-collapse-group>
         <app-btn
           small
+          class="me-1 my-1"
           @click="$emit('edit', config)"
         >
           <v-icon
@@ -38,7 +39,7 @@ import { Component, Prop, Mixins } from 'vue-property-decorator'
 import { Globals } from '@/globals'
 import BrowserMixin from '@/mixins/browser'
 import type { ChartDataSource } from '@/store/charts/types'
-import type { DiagnosticsCardConfig } from '@/store/diagnostics/types'
+import type { DiagnosticsChartConfig } from '@/store/diagnostics/types'
 import { chartBufferSource } from '@/util/chart-buffer'
 import { tooltipValue } from '@/util/chart-tooltip'
 import decimalRound from '@/util/decimal-round'
@@ -49,9 +50,9 @@ type LineSeriesOptionExtended = LineSeriesOption & {
 }
 
 @Component({})
-export default class DiagnosticsCard extends Mixins(BrowserMixin) {
+export default class DiagnosticsChartCard extends Mixins(BrowserMixin) {
   @Prop({ type: Object, required: true })
-  readonly config!: DiagnosticsCardConfig
+  readonly config!: DiagnosticsChartConfig
 
   get chartData(): ChartDataSource {
     return chartBufferSource(this.$typedState.charts.diagnostics)
