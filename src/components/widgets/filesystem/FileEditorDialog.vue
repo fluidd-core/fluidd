@@ -162,7 +162,6 @@
       <file-editor-text-only
         v-if="open && useTextOnlyEditor"
         v-model="updatedContent"
-        :filename="filename"
         :readonly="readonly"
         @ready="editorReady = true"
       />
