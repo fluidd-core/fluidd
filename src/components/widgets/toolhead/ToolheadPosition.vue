@@ -9,7 +9,7 @@
         class="pr-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`X [ ${livePosition[0].toFixed(2)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -18,7 +18,7 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!xHomed && !xForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !xHomed"
           :readonly="printerPrinting"
           :value="position[0].toFixed(2)"
           @submit="moveAxisTo('X', +$event)"
@@ -29,7 +29,7 @@
         class="pr-1 pl-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`Y [ ${livePosition[1].toFixed(2)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -38,7 +38,7 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!yHomed && !yForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !yHomed"
           :readonly="printerPrinting"
           :value="position[1].toFixed(2)"
           @submit="moveAxisTo('Y', +$event)"
@@ -49,7 +49,7 @@
         class="pr-1 pl-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`Z [ ${livePosition[2].toFixed(3)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -58,7 +58,7 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!zHomed && !zForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !zHomed"
           :readonly="printerPrinting"
           :value="position[2].toFixed(3)"
           @submit="moveAxisTo('Z', +$event)"
@@ -132,18 +132,6 @@ export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) 
     return this.$typedState.printer.printer.motion_report?.live_position ?? [0, 0, 0]
   }
 
-  get xForceMove(): boolean {
-    return this.forceMoveEnabled && !this.xHasMultipleSteppers
-  }
-
-  get yForceMove(): boolean {
-    return this.forceMoveEnabled && !this.yHasMultipleSteppers
-  }
-
-  get zForceMove(): boolean {
-    return this.forceMoveEnabled && !this.zHasMultipleSteppers
-  }
-
   get usesAbsolutePositioning(): boolean {
     return this.$typedState.printer.printer.gcode_move.absolute_coordinates
   }
@@ -156,19 +144,10 @@ export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) 
     this.sendGcode(`G9${value}`)
   }
 
+  // Not available with force move, as FORCE_MOVE is relative and doesn't update the position
   moveAxisTo(axis: ToolheadAxis, pos: number) {
     if (this.position[axisIndexMap[axis]] !== pos) {
-      const rate = this.getAxisMoveRate(axis)
-
-      if (this.forceMoveEnabled) {
-        const accel = this.getAxisMoveAccel(axis)
-
-        this.sendGcode(
-          `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${pos} VELOCITY=${rate} ACCEL=${accel}`
-        )
-      } else {
-        this.sendMoveGcode({ [axis]: pos }, rate, true)
-      }
+      this.sendMoveGcode({ [axis]: pos }, this.getAxisMoveRate(axis), true)
     }
   }
 }

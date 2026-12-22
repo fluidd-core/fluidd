@@ -570,27 +570,39 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
     return !this.klippyReady || this.printerPrinting
   }
 
+  get xMovable(): boolean {
+    return this.xHomed || (this.forceMoveEnabled && !this.xHasMultipleSteppers)
+  }
+
+  get yMovable(): boolean {
+    return this.yHomed || (this.forceMoveEnabled && !this.yHasMultipleSteppers)
+  }
+
+  get zMovable(): boolean {
+    return this.zHomed || (this.forceMoveEnabled && !this.zHasMultipleSteppers)
+  }
+
   get xStepClasses() {
     return {
-      disabled: this.controlsDisabled || !this.xHomed
+      disabled: this.controlsDisabled || !this.xMovable
     }
   }
 
   get yStepClasses() {
     return {
-      disabled: this.controlsDisabled || !this.yHomed
+      disabled: this.controlsDisabled || !this.yMovable
     }
   }
 
   get zStepClasses() {
     return {
-      disabled: this.controlsDisabled || !this.zHomed
+      disabled: this.controlsDisabled || !this.zMovable
     }
   }
 
   get xyStepClasses() {
     return {
-      disabled: this.controlsDisabled || !(this.xHomed || this.yHomed)
+      disabled: this.controlsDisabled || !(this.xMovable || this.yMovable)
     }
   }
 
