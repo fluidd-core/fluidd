@@ -420,6 +420,8 @@ app:
       failed_components: >-
         Moonraker has failed plugins, please check your logs, update your configuration
         and restart Moonraker.
+      print_start_options_unavailable: >-
+        Print start options have changed or the printer is not ready. Please reopen the print dialog.
       printer_powered_off: |-
         The printer is currently powered off.
 
@@ -499,6 +501,7 @@ app:
       pause_at_layer_number: Pause at layer number
       power: Power
       pressure_advance: Pressure Advance
+      print_start_options: Print options
       printers: Printers
       progress: Progress
       range: Range

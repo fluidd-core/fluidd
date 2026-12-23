@@ -6,6 +6,10 @@
     :fullscreen="isMobileViewport"
     :title="$t('app.mmu.title.edit_ttg_map')"
     :save-button-text="file ? $t('app.general.btn.print') : $t('app.mmu.label.save')"
+    :persistent="printStartPending"
+    :disabled="printStartPending"
+    :save-button-loading="printStartPending"
+    :save-button-disabled="printStartPending"
     @save="commit"
     @cancel="close"
   >
@@ -136,6 +140,7 @@
               color="secondary"
               class="small-font"
               :loading="hasWait($waits.onMmuTtgMap)"
+              :disabled="printStartPending"
               @click="resetTtgMap()"
             >
               {{ $t('app.mmu.label.reset') }}
@@ -273,6 +278,10 @@
         </transition>
       </div>
     </v-card-text>
+    <app-print-start-options
+      v-if="filename"
+      v-model="printStartOptions"
+    />
   </app-dialog>
 </template>
 
@@ -286,6 +295,7 @@ import MmuSpool from '@/components/widgets/mmu/MmuSpool.vue'
 import MmuTtgMap from '@/components/widgets/mmu/MmuTtgMap.vue'
 import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { SlicerToolDetails, MmuGateDetails } from '@/types'
@@ -294,7 +304,12 @@ import getFilePaths from '@/util/get-file-paths'
 @Component({
   components: { MmuSpool, MmuTtgMap, MmuGateDialogRow }
 })
-export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
+export default class MmuEditTtgMapDialog extends Mixins(
+  BrowserMixin,
+  StateMixin,
+  MmuMixin,
+  PrintStartMixin
+) {
   private localTtgMap: number[] = []
   private localEndlessSpoolGroups: number[] = []
   private localGateMap: MmuGateDetails[] = []
@@ -342,6 +357,9 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
 
   @Watch('open')
   onOpenChanged(): void {
+    if (this.open && this.filename) this.loadPrintStartOptions()
+    else this.printStartOptions = []
+
     this.initialize()
   }
 
@@ -557,23 +575,31 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
   // Actions...
 
   async resetTtgMap() {
+    if (this.printStartPending) return
+
     const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1))
 
-    if (result) this.executeResetTtgMap()
+    if (result && this.open && !this.printStartPending) this.executeResetTtgMap()
   }
 
   executeResetTtgMap() {
+    if (this.printStartPending) return
+
     this.initialize()
     this.sendGcode('MMU_TTG_MAP RESET=1')
   }
 
   close() {
+    if (this.printStartPending) return
+
     this.selectedTool = -1
     this.selectedGate = -1
     this.open = false
   }
 
   async commit() {
+    if (this.printStartPending) return
+
     const mapStr = this.localTtgMap.join(',')
     const esGrpStr = this.localEndlessSpoolGroups.join(',')
 
@@ -581,14 +607,20 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
 MMU_TTG_MAP MAP="${mapStr}" QUIET=1
 MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 
-    this.sendGcode(gcode)
-
-    // Mimick Fluidd workflow: If called prior to print, start print now
+    // If called prior to print, validate options before committing the tool map.
     if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
+      const started = await this.startPrint(this.filename, false, () => {
+        this.addConsoleEntry(gcode)
+        return SocketActions.printerGcodeScript(gcode)
+      })
+
+      if (!started) return
+
       if (this.$route.name !== 'home') {
         this.$router.push({ name: 'home' })
       }
+    } else {
+      this.sendGcode(gcode)
     }
     this.close()
   }

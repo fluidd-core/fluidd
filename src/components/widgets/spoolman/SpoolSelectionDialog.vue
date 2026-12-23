@@ -9,6 +9,8 @@
       })
     "
     title-shadow
+    :persistent="printStartPending"
+    :disabled="printStartPending"
   >
     <template #menu>
       <v-menu
@@ -263,6 +265,11 @@
       </v-data-table>
     </div>
 
+    <app-print-start-options
+      v-if="filename && !targetMacro && !spoolSelectionOnly"
+      v-model="printStartOptions"
+    />
+
     <template #actions>
       <v-spacer v-if="isMobileViewport" />
 
@@ -293,12 +300,15 @@
       <app-btn
         text
         color="warning"
+        :disabled="printStartPending"
         @click="open = false"
       >
         {{ $t('app.general.btn.cancel') }}
       </app-btn>
       <app-btn
         color="primary"
+        :loading="printStartPending"
+        :disabled="printStartPending"
         @click="handleSelectSpool"
       >
         {{
@@ -325,6 +335,7 @@ import { SocketActions } from '@/api/socketActions'
 import QRReader from '@/components/widgets/spoolman/QRReader.vue'
 import AfcMixin from '@/mixins/afc'
 import BrowserMixin from '@/mixins/browser'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { SpoolmanRemainingFilamentUnit } from '@/store/config/types'
 import type { AppFileWithMeta } from '@/store/files/types'
@@ -342,7 +353,12 @@ type SpoolWithAfcLoadedLane = Spool & {
     QRReader
   }
 })
-export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixin, AfcMixin) {
+export default class SpoolSelectionDialog extends Mixins(
+  StateMixin,
+  BrowserMixin,
+  AfcMixin,
+  PrintStartMixin
+) {
   search = ''
   selectedSpoolId: number | null = null
 
@@ -356,6 +372,12 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
 
   @Watch('open')
   onOpen() {
+    if (this.open && this.filename && !this.targetMacro && !this.spoolSelectionOnly) {
+      this.loadPrintStartOptions()
+    } else {
+      this.printStartOptions = []
+    }
+
     if (this.open) {
       if (this.spoolSelectionOnly) {
         this.selectedSpoolId = this.$typedState.spoolman.dialog.selectedSpoolId ?? null
@@ -640,6 +662,8 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
   }
 
   async handleSelectSpool() {
+    if (this.printStartPending) return
+
     if (this.spoolSelectionOnly) {
       // save selection for parent dialog
       this.$typedCommit('spoolman/setDialogState', {
@@ -749,14 +773,22 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       }
     }
 
-    await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
+    if (this.printStartPending || !this.open) return
+
+    const spoolId = this.selectedSpoolId ?? undefined
 
     if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
+      const started = await this.startPrint(this.filename, false, () =>
+        SocketActions.serverSpoolmanPostSpoolId(spoolId)
+      )
+
+      if (!started) return
 
       if (this.$route.name !== 'home') {
         this.$router.push({ name: 'home' })
       }
+    } else {
+      await SocketActions.serverSpoolmanPostSpoolId(spoolId)
     }
 
     this.open = false
