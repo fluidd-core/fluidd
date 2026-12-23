@@ -6,7 +6,7 @@ import getFilePaths from '@/util/get-file-paths'
 import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
 
 // Shared by all components, as prints can be requested from several at once
-let lastRequestId = 0
+let abortController: AbortController | undefined
 
 @Component
 export default class PrintStartMixin extends Vue {
@@ -17,6 +17,10 @@ export default class PrintStartMixin extends Vue {
    * @param pathFilename Path relative to the gcodes root.
    */
   async requestPrint(pathFilename: string) {
+    abortController?.abort()
+    abortController = new AbortController()
+
+    const { signal } = abortController
     const { rootPath, filename } = getFilePaths(pathFilename, 'gcodes')
     const { AFC, mmu } = this.$typedState.printer.printer
     const afcEnabled = AFC != null
@@ -35,22 +39,22 @@ export default class PrintStartMixin extends Vue {
 
       try {
         await SocketActions.serverFilesMetadata(pathFilename, {
-          suppressError: isMoonrakerNotFoundError
+          suppressError: isMoonrakerNotFoundError,
+          signal
         })
       } catch (error) {
         // Carry on without metadata, unless the connection was lost
-        if (!isSocketError(error)) throw error
+        if (!signal.aborted && !isSocketError(error)) throw error
       }
 
       return getFile()
     }
 
-    const requestId = ++lastRequestId
     const file = await getFileWithMetadata()
 
     // Another print was requested, or a dialog was opened, in the meantime
     if (
-      requestId !== lastRequestId ||
+      signal.aborted ||
       this.$typedState.afc.dialog.show ||
       this.$typedState.mmu.dialog.show ||
       this.$typedState.spoolman.dialog.show
@@ -94,9 +98,11 @@ export default class PrintStartMixin extends Vue {
 
   /**
    * Starts the print, then shows the dashboard. Rejects if the start fails.
+   *
+   * @param signal Only ends the `await`, a start already sent still runs.
    */
-  async startPrint(pathFilename: string) {
-    await SocketActions.printerPrintStart(pathFilename)
+  async startPrint(pathFilename: string, signal?: AbortSignal) {
+    await SocketActions.printerPrintStart(pathFilename, { signal })
 
     if (this.$route.name !== 'home') {
       this.$router.push({ name: 'home' })

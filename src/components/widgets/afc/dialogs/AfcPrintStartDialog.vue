@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Watch } from 'vue-property-decorator'
 import { EventBus } from '@/eventBus'
 import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
@@ -97,6 +97,7 @@ export default class AfcPrintStartDialog extends Mixins(
   PrintStartMixin
 ) {
   starting = false
+  abortController = new AbortController()
 
   get open(): boolean {
     return this.$typedState.afc.dialog.show
@@ -231,21 +232,31 @@ export default class AfcPrintStartDialog extends Mixins(
   async handlePrint() {
     if (this.starting) return
 
-    const filename = this.filename
+    if (this.filename) {
+      const { signal } = this.abortController
 
-    if (filename) {
       this.starting = true
 
       try {
-        await this.startPrint(filename)
+        await this.startPrint(this.filename, signal)
+      } catch (error) {
+        if (signal.aborted) return
+
+        throw error
       } finally {
         this.starting = false
       }
-
-      // Cancelled and reopened for another file while starting
-      if (this.filename !== filename) return
     }
     this.open = false
+  }
+
+  @Watch('open')
+  onOpenChange(val: boolean) {
+    if (!val) {
+      // Stop waiting for a pending print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
+    }
   }
 }
 </script>

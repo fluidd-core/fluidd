@@ -356,6 +356,8 @@ export default class SpoolSelectionDialog extends Mixins(
 
   hasDeviceCamera = false
 
+  abortController = new AbortController()
+
   async mounted() {
     this.hasDeviceCamera = await QrScanner.hasCamera()
   }
@@ -388,6 +390,10 @@ export default class SpoolSelectionDialog extends Mixins(
           this.$nextTick(() => (this.cameraScanSource = autoOpenCameraId))
         }
       }
+    } else {
+      // Stop waiting for a pending spool change or print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
     }
   }
 
@@ -655,6 +661,8 @@ export default class SpoolSelectionDialog extends Mixins(
       return
     }
 
+    const { signal } = this.abortController
+
     if (!this.selectedSpoolId) {
       // no spool selected
 
@@ -755,10 +763,16 @@ export default class SpoolSelectionDialog extends Mixins(
       }
     }
 
-    await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
+    try {
+      await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined, { signal })
 
-    if (this.filename) {
-      await this.startPrint(this.filename)
+      if (this.filename) {
+        await this.startPrint(this.filename, signal)
+      }
+    } catch (error) {
+      if (signal.aborted) return
+
+      throw error
     }
 
     this.open = false
