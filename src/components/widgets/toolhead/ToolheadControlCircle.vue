@@ -13,7 +13,8 @@
           class="app-circle-control"
           :class="{
             [$vuetify.theme.dark ? 'theme--dark' : 'theme--light']: true,
-            'theme--text--contrast': !isPrimaryColorDark
+            'theme--text--contrast': !isPrimaryColorDark,
+            'force-move': forceMoveEnabled
           }"
         >
           <g class="cc-section">
@@ -633,29 +634,14 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
 
   get xyHomeClasses() {
     return {
-      disabled:
-        this.controlsDisabled ||
-        this.hasWait([
-          this.$waits.onHomeX,
-          this.$waits.onHomeY,
-          this.$waits.onHomeXY,
-          this.$waits.onHomeAll
-        ]),
+      disabled: this.xHomeClasses.disabled || this.yHomeClasses.disabled,
       primary: !this.xyHomed
     }
   }
 
   get xyzHomeClasses() {
     return {
-      disabled:
-        this.controlsDisabled ||
-        this.hasWait([
-          this.$waits.onHomeX,
-          this.$waits.onHomeY,
-          this.$waits.onHomeZ,
-          this.$waits.onHomeXY,
-          this.$waits.onHomeAll
-        ]),
+      disabled: this.xyHomeClasses.disabled || this.zHomeClasses.disabled,
       primary: !this.allHomed
     }
   }
@@ -745,58 +731,32 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
 @import 'vuetify/src/styles/styles.sass';
 
 @include theme(app-circle-control) using ($material) {
-  $material-text-primary: map-deep-get($material, 'text', 'primary');
-  $material-buttons-disabled: map-deep-get($material, 'buttons', 'disabled');
+  .cc-btn {
+    fill: map.get($material, 'text', 'primary');
+  }
 
   .disabled {
-    fill: $material-buttons-disabled !important;
-    stroke: $material-buttons-disabled !important;
-  }
-
-  .cc-btn,
-  .cc-lbl {
-    fill: $material-text-primary;
-    stroke: $material-text-primary;
+    fill: map.get($material, 'buttons', 'disabled');
   }
 }
 
-@mixin cc-btn-theme($component, $text: null, $back: null, $hover: null) {
-  &#{$component} {
-    @if $text {
-      fill: $text;
-      stroke: $text;
-    }
+@mixin cc-btn-primary($shade, $hover-shade) {
+  fill: var(--cc-contrast-text);
 
-    @if $back {
-      .cc-btn-container {
-        fill: #{$back};
-      }
-    }
-
-    @if $hover {
-      &:hover .cc-btn-container {
-        fill: #{$hover};
-      }
-    }
+  .cc-btn-container {
+    fill: var(--v-primary-#{$shade});
   }
-}
 
-.theme--light.app-circle-control .cc-btn {
-  @include cc-btn-theme('.inner', $back: 'var(--v-btncolor-lighten1)');
-  @include cc-btn-theme('.inner-mid', $back: 'var(--v-btncolor-base)');
-  @include cc-btn-theme('.outer-mid', $back: 'var(--v-btncolor-darken1)');
-  @include cc-btn-theme('.outer', $back: 'var(--v-btncolor-darken2)');
-}
-
-.theme--dark.app-circle-control .cc-btn {
-  @include cc-btn-theme('.inner', $back: 'var(--v-btncolor-lighten2)');
-  @include cc-btn-theme('.inner-mid', $back: 'var(--v-btncolor-lighten1)');
-  @include cc-btn-theme('.outer-mid', $back: 'var(--v-btncolor-base)');
-  @include cc-btn-theme('.outer', $back: 'var(--v-btncolor-darken1)');
+  &:hover .cc-btn-container {
+    fill: var(--v-primary-#{$hover-shade});
+  }
 }
 
 .app-circle-control {
-  $material-dark-text-primary: map-deep-get($material-dark, 'text', 'primary');
+  $dark-text: map.get($material-dark, 'text', 'primary');
+
+  // Text color on top of the primary (or error, when force moving) color
+  --cc-contrast-text: #{$dark-text};
 
   font-size: 16px;
   max-height: 350px;
@@ -805,58 +765,49 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
   filter: drop-shadow(0px 1px 1px rgba(0, 0, 0, 0.2)) drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.14))
     drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.12));
 
-  .cc-btn {
-    stroke-width: 0;
+  &.theme--text--contrast {
+    --cc-contrast-text: #{map.get($material-light, 'text', 'primary')};
+  }
 
-    .cc-btn-container {
-      fill: var(--v-btncolor-base);
-      stroke: var(--v-btncolor-darken4);
-      stroke-width: 1px;
-      transition-duration: 0.28s;
-      transition-property: fill;
-      transition-timing-function: map.get($transition, 'fast-out-slow-in');
+  &.force-move .cc-section {
+    --cc-contrast-text: #{$dark-text};
+
+    @each $shade in 'lighten2', 'lighten1', 'base', 'darken1', 'darken2' {
+      --v-primary-#{$shade}: var(--v-error-#{$shade});
+    }
+  }
+
+  .cc-btn-container {
+    fill: var(--v-btncolor-base);
+    stroke: var(--v-btncolor-darken4);
+    stroke-width: 1px;
+    transition: fill 0.28s map.get($transition, 'fast-out-slow-in');
+  }
+
+  .cc-btn:hover .cc-btn-container {
+    fill: var(--v-btncolor-lighten1);
+  }
+
+  // Each ring has its own shade, and uses the next lighter one on hover and on the dark theme
+  @each $ring, $shade, $lighter in ('inner', 'lighten1', 'lighten2'),
+    ('inner-mid', 'base', 'lighten1'), ('outer-mid', 'darken1', 'base'),
+    ('outer', 'darken2', 'darken1')
+  {
+    .cc-btn.#{$ring} .cc-btn-container {
+      fill: var(--v-btncolor-#{$shade});
     }
 
-    &:hover .cc-btn-container {
-      fill: var(--v-btncolor-lighten1);
+    &.theme--dark .cc-btn.#{$ring} .cc-btn-container {
+      fill: var(--v-btncolor-#{$lighter});
     }
 
-    &:not(.disabled) {
-      @include cc-btn-theme(
-        '.primary',
-        $material-dark-text-primary,
-        'var(--v-primary-base)',
-        'var(--v-primary-lighten1)'
-      );
-
-      @include cc-btn-theme(
-        '.inner',
-        $material-dark-text-primary,
-        'var(--v-primary-lighten1)',
-        'var(--v-primary-lighten2)'
-      );
-
-      @include cc-btn-theme(
-        '.inner-mid',
-        $material-dark-text-primary,
-        'var(--v-primary-base)',
-        'var(--v-primary-lighten1)'
-      );
-
-      @include cc-btn-theme(
-        '.outer-mid',
-        $material-dark-text-primary,
-        'var(--v-primary-darken1)',
-        'var(--v-primary-base)'
-      );
-
-      @include cc-btn-theme(
-        '.outer',
-        $material-dark-text-primary,
-        'var(--v-primary-darken2)',
-        'var(--v-primary-darken1)'
-      );
+    .cc-btn.#{$ring}:not(.disabled) {
+      @include cc-btn-primary($shade, $lighter);
     }
+  }
+
+  .cc-btn.primary:not(.disabled) {
+    @include cc-btn-primary('base', 'lighten1');
   }
 
   .cc-section:hover .cc-lbl {
@@ -865,10 +816,9 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
 
   .cc-lbl {
     pointer-events: none;
-    stroke-width: 0;
 
     &:not(.disabled) {
-      fill: $material-dark-text-primary;
+      fill: var(--cc-contrast-text);
     }
   }
 
@@ -878,24 +828,6 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
 
   .disabled {
     pointer-events: none;
-  }
-}
-
-.theme--text--contrast.app-circle-control {
-  $material-light-text-primary: map-deep-get($material-light, 'text', 'primary');
-
-  .cc-btn {
-    &:not(.disabled) {
-      @each $cls in '.primary', '.inner', '.inner-mid', '.outer-mid', '.outer' {
-        @include cc-btn-theme($cls, $material-light-text-primary);
-      }
-    }
-  }
-
-  .cc-lbl {
-    &:not(.disabled) {
-      fill: $material-light-text-primary;
-    }
   }
 }
 </style>
