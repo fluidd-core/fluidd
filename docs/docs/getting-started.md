@@ -103,6 +103,20 @@ The output is written to `dist/`.
     Building on a Raspberry Pi is not supported due to hardware limitations.
     Build on a PC and copy `dist/` to your Pi using `scp` or similar.
 
+### Serving From a Subpath
+
+The pre-built `fluidd.zip` and default source builds use relative paths, so
+they can be served from any path (e.g. `http://printer.local/fluidd/`) without
+rebuilding. Do not pass `--base` when building, as it ties the build to that
+path.
+
+The URL must end with a slash — configure your server to redirect `/fluidd` to
+`/fluidd/`.
+
+This only affects Fluidd's own files. Moonraker is still looked up at the root
+of the host, then on its default port. If yours is elsewhere, add its URL to
+`endpoints` in `config.json`, or add the printer from the Fluidd UI.
+
 ## fluidd.xyz
 
 Don't want to install Fluidd locally? You can use the hosted version at
