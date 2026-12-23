@@ -48,8 +48,15 @@ export default class PrintStartMixin extends Vue {
     const requestId = ++lastRequestId
     const file = await getFileWithMetadata()
 
-    // Another print was requested in the meantime
-    if (requestId !== lastRequestId) return
+    // Another print was requested, or a dialog was opened, in the meantime
+    if (
+      requestId !== lastRequestId ||
+      this.$typedState.afc.dialog.show ||
+      this.$typedState.mmu.dialog.show ||
+      this.$typedState.spoolman.dialog.show
+    ) {
+      return
+    }
 
     const dialogState = { show: true, filename: pathFilename }
 

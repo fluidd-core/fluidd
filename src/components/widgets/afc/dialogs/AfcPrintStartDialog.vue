@@ -65,6 +65,7 @@
       <app-btn
         color="primary"
         type="submit"
+        :loading="starting"
       >
         {{ $t('app.general.btn.print') }}
       </app-btn>
@@ -95,6 +96,8 @@ export default class AfcPrintStartDialog extends Mixins(
   FilesMixin,
   PrintStartMixin
 ) {
+  starting = false
+
   get open(): boolean {
     return this.$typedState.afc.dialog.show
   }
@@ -226,10 +229,18 @@ export default class AfcPrintStartDialog extends Mixins(
   }
 
   async handlePrint() {
+    if (this.starting) return
+
     const filename = this.filename
 
     if (filename) {
-      await this.startPrint(filename)
+      this.starting = true
+
+      try {
+        await this.startPrint(filename)
+      } finally {
+        this.starting = false
+      }
 
       // Cancelled and reopened for another file while starting
       if (this.filename !== filename) return
