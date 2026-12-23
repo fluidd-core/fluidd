@@ -1,6 +1,6 @@
 <template>
-  <v-container class="unit-container">
-    <div class="spool-row">
+  <v-container class="pa-0">
+    <div class="d-flex flex-wrap align-center justify-start pt-2">
       <div
         v-for="(g, index) in displayGates"
         :key="`gate_${g}`"
@@ -61,9 +61,7 @@
               dense
               @mouseleave="closeContextMenu"
             >
-              <v-subheader
-                class="compact-subheader d-block text-subtitle-2 text-center mb-0 h-auto pb-2"
-              >
+              <v-subheader class="compact-subheader d-block text-subtitle-2 text-center mb-0 pb-2">
                 {{ contextMenuHeader(g) }}
               </v-subheader>
               <v-divider />
@@ -294,9 +292,6 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
     const classes = ['gate-status-row']
     if (firstGate) classes.push('first-gate')
     if (lastGate) classes.push('last-gate')
-    classes.push(
-      this.$vuetify.theme.dark ? 'gate-status-row-dark-theme' : 'gate-status-row-light-theme'
-    )
     return classes
   }
 
@@ -438,24 +433,11 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
 </script>
 
 <style scoped>
-.unit-container {
-  padding: 0;
-}
-
 .spool-tooltip {
   max-width: 180px;
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.spool-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 0px 0px 0px;
-  gap: 0px;
 }
 
 .gate-status-row {
@@ -464,14 +446,11 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
   padding-bottom: 2px;
   position: relative;
   z-index: 1;
+  background-image: linear-gradient(to bottom, #d0d0d0 0%, #f0f0f0 100%);
 }
 
-.gate-status-row-dark-theme {
+.theme--dark .gate-status-row {
   background-image: linear-gradient(to bottom, #3c3c3c 0%, #2c2c2c 100%);
-}
-
-.gate-status-row-light-theme {
-  background-image: linear-gradient(to bottom, #d0d0d0 0%, #f0f0f0ff 100%);
 }
 
 .first-gate {
@@ -526,8 +505,5 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
 
 .v-list--dense .compact-subheader {
   height: auto;
-  padding-bottom: 4px;
-  display: block;
-  text-align: center;
 }
 </style>

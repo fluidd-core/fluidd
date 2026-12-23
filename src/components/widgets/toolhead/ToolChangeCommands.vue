@@ -5,12 +5,7 @@
       :key="index2"
       cols="12"
     >
-      <app-btn-group
-        class="app-toolchanger-control d-flex"
-        :class="{
-          [$vuetify.theme.dark ? 'theme--dark' : 'theme--light']: true
-        }"
-      >
+      <app-btn-group class="app-toolchanger-control d-flex">
         <v-tooltip
           v-for="(macro, index) of toolChangeCommandsGroup"
           :key="index"
@@ -119,7 +114,7 @@ export default class ToolChangeCommands extends Mixins(StateMixin) {
 
 @include theme(app-toolchanger-control) using ($material) {
   .extruder-color {
-    border-color: map-deep-get($material, 'text', 'primary');
+    border-color: map.get($material, 'text', 'primary');
   }
 }
 
@@ -131,7 +126,7 @@ export default class ToolChangeCommands extends Mixins(StateMixin) {
   border-radius: 50%;
 
   &.active {
-    border-color: map-deep-get($material-dark, 'text', 'primary');
+    border-color: map.get($material-dark, 'text', 'primary');
   }
 }
 </style>

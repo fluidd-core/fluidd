@@ -28,7 +28,7 @@ export default class AppChipColor extends Vue {
 @import 'vuetify/src/styles/styles.sass';
 
 @include theme(app-chip-color) using ($material) {
-  border-color: map-deep-get($material, 'text', 'primary');
+  border-color: map.get($material, 'text', 'primary');
 }
 
 .app-chip-color {

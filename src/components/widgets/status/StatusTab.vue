@@ -409,15 +409,6 @@ export default class StatusTab extends Mixins(StateMixin, FilesMixin, ToolheadMi
   pointer-events: none;
 }
 
-.filename {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  // width: 200px;
-  direction: rtl;
-  text-align: left;
-}
-
 .progress-button {
   width: 90px !important;
   height: 90px !important;

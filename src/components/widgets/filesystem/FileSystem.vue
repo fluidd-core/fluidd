@@ -1307,8 +1307,4 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
   overflow: hidden;
   height: 100%;
 }
-
-.v-text-field .v-select__slot .v-select__selection--comma {
-  min-width: min-content;
-}
 </style>

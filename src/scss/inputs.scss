@@ -11,22 +11,8 @@
   width: 140px;
 }
 
-.v-input--width-medium {
-  width: 180px;
-}
-
-.v-input--x-dense {
-  .v-input__slot {
-    min-height: 25px !important;
-  }
-
-  .v-select__selections {
-    padding: 2px 0 !important;
-  }
-
-  .v-input__append-inner {
-    margin-top: 6px !important;
-  }
+.v-input--x-dense .v-select__selections {
+  padding: 2px 0 !important;
 }
 
 .v-input--dense {
@@ -37,12 +23,4 @@
   .v-input__append-inner {
     margin-top: 6px !important;
   }
-}
-
-.v-text-field.v-text-field--solo .v-input__control {
-  min-height: 10px;
-}
-.v-input--dense .v-text-field--box .v-input__slot,
-.v-text-field--outline .v-input__slot {
-  min-height: 30px !important;
 }

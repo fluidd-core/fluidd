@@ -19,13 +19,13 @@
           <v-row>
             <v-col
               cols="8"
-              class="d-flex justify-start align-center no-padding"
+              class="d-flex justify-start align-center pa-0"
             >
               {{ $t('app.mmu.msg.select_gate') }}
             </v-col>
             <v-col
               cols="4"
-              class="d-flex justify-end no-padding"
+              class="d-flex justify-end pa-0"
             >
               <v-btn
                 small
@@ -41,7 +41,7 @@
 
           <!-- DISPLAY GATES -->
           <v-row align="start">
-            <v-col class="d-flex justify-start align-center no-padding">
+            <v-col class="d-flex justify-start align-center pa-0">
               <mmu-machine
                 :show-context-menu="false"
                 :show-details="false"
@@ -76,9 +76,7 @@
               pa-2
             >
               <v-row class="ms-0 me-0 mb-4">
-                <v-col
-                  class="d-flex justify-start align-center no-padding small-font text--secondary"
-                >
+                <v-col class="d-flex justify-start align-center pa-0 small-font text--secondary">
                   <div v-if="spoolmanSupport === SPOOLMAN_PULL">
                     {{
                       $t('app.mmu.msg.spoolman_pull', {
@@ -108,7 +106,7 @@
                 <v-col
                   cols="12"
                   md="6"
-                  class="d-flex flex-column justify-start align-left no-padding pt-3"
+                  class="d-flex flex-column justify-start align-left pa-0 pt-3"
                   style="height: 100%"
                 >
                   <v-row>
@@ -279,7 +277,7 @@
                 <v-col
                   cols="12"
                   md="6"
-                  class="d-flex flex-column justify-start align-center no-padding pt-3"
+                  class="d-flex flex-column justify-start align-center pa-0 pt-3"
                 >
                   <div v-if="!useSpoolman">
                     <v-color-picker
@@ -694,10 +692,6 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 <style scoped>
 .small-font {
   font-size: 0.8em;
-}
-
-.no-padding {
-  padding: 0px;
 }
 
 .no-spool {

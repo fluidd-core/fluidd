@@ -65,8 +65,4 @@ export default class AfcSettingsDialog extends Mixins(StateMixin, AfcMixin) {
 .gap-3 {
   gap: 12px;
 }
-
-.height500 {
-  max-height: 500px;
-}
 </style>
