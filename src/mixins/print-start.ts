@@ -3,6 +3,7 @@ import { Component } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import type { AppFile, AppFileWithMeta } from '@/store/files/types'
 import getFilePaths from '@/util/get-file-paths'
+import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 
 @Component
 export default class PrintStartMixin extends Vue {
@@ -14,19 +15,41 @@ export default class PrintStartMixin extends Vue {
    */
   async requestPrint(pathFilename: string) {
     const { rootPath, filename } = getFilePaths(pathFilename, 'gcodes')
-    const file: AppFile | AppFileWithMeta | undefined = this.$typedGetters['files/getFile'](
-      rootPath,
-      filename
-    )
     const { AFC, mmu } = this.$typedState.printer.printer
+    const afcEnabled = AFC != null
+    const mmuEnabled = mmu?.enabled === true
+
+    const getFile = (): AppFile | AppFileWithMeta | undefined =>
+      this.$typedGetters['files/getFile'](rootPath, filename)
+
+    const getFileWithMetadata = async () => {
+      const file = getFile()
+
+      // Files with metadata always have job_id
+      if ((!afcEnabled && !mmuEnabled) || (file != null && 'job_id' in file)) {
+        return file
+      }
+
+      try {
+        await SocketActions.serverFilesMetadata(pathFilename, {
+          suppressError: isMoonrakerNotFoundError
+        })
+      } catch {
+        // Carry on without metadata
+      }
+
+      return getFile()
+    }
+
+    const file = await getFileWithMetadata()
+
     const dialogState = { show: true, filename: pathFilename }
 
     // Shown for both single and multi-color prints, so lanes can be remapped before starting.
-    // File not in store yet (e.g. reprint): open anyway, the dialog fetches metadata
+    // Without metadata we can't tell if lanes are needed, so open it anyway
     if (
-      AFC != null &&
-      (file == null ||
-        ('filament_weights' in file && file.filament_weights?.some(weight => weight > 0)))
+      afcEnabled &&
+      (file == null || !('job_id' in file) || file.filament_weights?.some(weight => weight > 0))
     ) {
       this.$typedCommit('afc/setDialogState', dialogState)
       return
@@ -34,7 +57,7 @@ export default class PrintStartMixin extends Vue {
 
     // Gate -2 is the bypass
     if (
-      mmu?.enabled === true &&
+      mmuEnabled &&
       file != null &&
       'referenced_tools' in file &&
       ((file.referenced_tools?.length ?? 1) > 1 || mmu.gate !== -2)

@@ -73,8 +73,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Watch } from 'vue-property-decorator'
-import { SocketActions } from '@/api/socketActions'
+import { Component, Mixins } from 'vue-property-decorator'
 import { EventBus } from '@/eventBus'
 import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
@@ -84,7 +83,6 @@ import type { AppFileWithMeta } from '@/store/files/types'
 import { autoMap, type AutoMapLane, type AutoMapTool } from '@/util/afc-auto-map'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
 
 @Component({
   components: {
@@ -228,17 +226,15 @@ export default class AfcPrintStartDialog extends Mixins(
   }
 
   async handlePrint() {
-    if (this.filename) {
-      await this.startPrint(this.filename)
+    const filename = this.filename
+
+    if (filename) {
+      await this.startPrint(filename)
+
+      // Cancelled and reopened for another file while starting
+      if (this.filename !== filename) return
     }
     this.open = false
-  }
-
-  @Watch('open')
-  onOpenChange(val: boolean) {
-    if (val && this.filename && this.currentFile == null) {
-      SocketActions.serverFilesMetadata(this.filename, { suppressError: isMoonrakerNotFoundError })
-    }
   }
 }
 </script>
