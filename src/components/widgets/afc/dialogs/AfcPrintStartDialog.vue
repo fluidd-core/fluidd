@@ -78,6 +78,7 @@ import { SocketActions } from '@/api/socketActions'
 import { EventBus } from '@/eventBus'
 import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import { autoMap, type AutoMapLane, type AutoMapTool } from '@/util/afc-auto-map'
@@ -90,7 +91,12 @@ import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
     AfcPrintStartDialogTool: () => import('./AfcPrintStartDialogTool.vue')
   }
 })
-export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, FilesMixin) {
+export default class AfcPrintStartDialog extends Mixins(
+  StateMixin,
+  AfcMixin,
+  FilesMixin,
+  PrintStartMixin
+) {
   get open(): boolean {
     return this.$typedState.afc.dialog.show
   }
@@ -221,13 +227,9 @@ export default class AfcPrintStartDialog extends Mixins(StateMixin, AfcMixin, Fi
     }
   }
 
-  handlePrint() {
+  async handlePrint() {
     if (this.filename) {
-      SocketActions.printerPrintStart(this.filename)
-
-      if (this.$route.name !== 'home') {
-        this.$router.push({ name: 'home' })
-      }
+      await this.startPrint(this.filename)
     }
     this.open = false
   }

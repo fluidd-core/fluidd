@@ -1,6 +1,5 @@
 import Vue from 'vue'
 import Component from 'vue-class-component'
-import type { AppFile, AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 
 // AFC's default full-spool weight (g) when no initial_weight is tracked (e.g. no Spoolman spool)
@@ -223,14 +222,5 @@ export default class AfcMixin extends Vue {
       spoolUrl,
       filamentLoaded: laneObj ? laneObj?.prep && laneObj?.load : undefined
     }
-  }
-
-  shouldShowAfcDialog(fileWithMeta: AppFileWithMeta | AppFile | undefined): boolean {
-    if (this.afc == null) return false
-    // File not in store yet (e.g. reprint): open anyway, the dialog fetches metadata
-    if (fileWithMeta == null) return true
-    return (
-      'filament_weights' in fileWithMeta && (fileWithMeta.filament_weights ?? []).some(w => w > 0)
-    )
   }
 }

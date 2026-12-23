@@ -325,6 +325,7 @@ import { SocketActions } from '@/api/socketActions'
 import QRReader from '@/components/widgets/spoolman/QRReader.vue'
 import AfcMixin from '@/mixins/afc'
 import BrowserMixin from '@/mixins/browser'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { SpoolmanRemainingFilamentUnit } from '@/store/config/types'
 import type { AppFileWithMeta } from '@/store/files/types'
@@ -342,7 +343,12 @@ type SpoolWithAfcLoadedLane = Spool & {
     QRReader
   }
 })
-export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixin, AfcMixin) {
+export default class SpoolSelectionDialog extends Mixins(
+  StateMixin,
+  BrowserMixin,
+  AfcMixin,
+  PrintStartMixin
+) {
   search = ''
   selectedSpoolId: number | null = null
 
@@ -752,11 +758,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
     await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
 
     if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
-
-      if (this.$route.name !== 'home') {
-        this.$router.push({ name: 'home' })
-      }
+      await this.startPrint(this.filename)
     }
 
     this.open = false
