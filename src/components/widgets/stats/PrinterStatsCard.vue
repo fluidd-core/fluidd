@@ -208,10 +208,6 @@ export default class PrinterStatsCard extends Vue {
 </script>
 
 <style lang="scss" scoped>
-.total-size {
-  font-size: 0.875rem;
-}
-
 .stat-square {
   min-height: 110px;
 

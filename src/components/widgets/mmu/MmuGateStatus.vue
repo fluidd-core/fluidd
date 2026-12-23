@@ -90,5 +90,3 @@ export default class MmuGateStatus extends Mixins(StateMixin, MmuMixin) {
   }
 }
 </script>
-
-<style scoped></style>

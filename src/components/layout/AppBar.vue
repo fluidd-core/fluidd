@@ -531,12 +531,8 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 }
 
 .printer-title {
-  font-size: 1.25rem;
   font-weight: 300;
   font-family: raleway, sans-serif;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   @media #{map.get($display-breakpoints, 'sm-and-up')} {
     font-size: 1.875rem;
   }
@@ -548,10 +544,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 }
 
 .v-toolbar--extended :deep(.v-toolbar__content) {
-  box-shadow:
-    0px 2px 4px -1px rgb(0 0 0 / 20%),
-    0px 4px 5px 0px rgb(0 0 0 / 14%),
-    0px 1px 10px 0px rgb(0 0 0 / 12%);
+  @include elevation(4);
 }
 
 :deep(.v-toolbar__extension) {
@@ -563,9 +556,5 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 
 :deep(.v-toolbar__content) {
   padding-left: 0;
-}
-
-.v-btn.v-btn--disabled.v-btn--has-bg.bg-transparent {
-  background: none !important;
 }
 </style>

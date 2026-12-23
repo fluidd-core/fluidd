@@ -106,7 +106,7 @@
                             <div class="text-center"> #{{ g }} </div>
                             <v-spacer />
                             <v-divider />
-                            <div class="text-start no-break">
+                            <div class="text-start text-truncate">
                               <strong>&infin;&nbsp;</strong>
                               <span class="tiny-font">{{ esSpoolsText(g) }}</span>
                             </div>
@@ -629,12 +629,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
   line-height: 0.8em;
 }
 
-.no-break {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .no-padding {
   padding: 3px;
 }
@@ -648,7 +642,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 }
 
 .no-padding .v-card__title,
-.no-padding .v-card__subtitle,
 .no-padding .v-card__text {
   padding: 0px;
   line-height: 1em;
@@ -658,10 +651,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
   padding-top: 0px;
   margin-top: 0px;
   margin-bottom: 2px;
-}
-
-.scrollable-table {
-  overflow-y: auto;
 }
 
 .fixed-area {

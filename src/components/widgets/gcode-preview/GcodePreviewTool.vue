@@ -32,14 +32,6 @@ export default class GcodePreviewTool extends Vue {
 </script>
 
 <style lang="scss" scoped>
-@import 'vuetify/src/styles/styles.sass';
-
-@include theme(gcode-preview-tool) using ($material) {
-  .extruder-color {
-    border-color: map-deep-get($material, 'text', 'primary');
-  }
-}
-
 .gcode-preview-tool {
   display: inline-flex;
   border: 1px solid transparent;
@@ -50,10 +42,10 @@ export default class GcodePreviewTool extends Vue {
   white-space: nowrap;
 
   &.active {
-    border-color: map-deep-get($material-dark, 'text', 'primary');
+    border-color: map.get($material-dark, 'text', 'primary');
 
     & .extruder-color {
-      border-color: map-deep-get($material-dark, 'text', 'primary');
+      border-color: map.get($material-dark, 'text', 'primary');
     }
   }
 

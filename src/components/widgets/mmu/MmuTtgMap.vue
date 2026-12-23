@@ -334,7 +334,4 @@ export default class MmuTtgMap extends Mixins(StateMixin, MmuMixin) {
 .fill-selected-color {
   fill: var(--v-primary-lighten1, #2ca9bc);
 }
-.fill-background-color {
-  fill: var(--background-color);
-}
 </style>
