@@ -142,11 +142,3 @@ export default class PresetSettings extends Mixins(StateMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.presets-table table > tbody > tr > td {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  vertical-align: top;
-}
-</style>

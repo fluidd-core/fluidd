@@ -50,7 +50,7 @@ const gcode = createGcodeRules('embedded')
 const continuationCheck = (
   onContinuation: monaco.languages.IMonarchLanguageAction
 ): monaco.languages.IMonarchLanguageRule[] => [
-  [/^#\*#/, { token: '@rematch', next: '@content' }],
+  [/^#\*#/, { token: '@rematch', switchTo: '@content' }],
 
   // Blank line or comment: stay and keep waiting
   [/^([ \t]*)((?:[#;].*)?)$/, ['white', 'comment']],
@@ -59,7 +59,7 @@ const continuationCheck = (
   ['^$S2(?=[ \t]+[^ \t])', onContinuation],
 
   // Anything else: not a continuation, return to content without consuming
-  ['', { token: '@rematch', next: '@content' }]
+  ['', { token: '@rematch', switchTo: '@content' }]
 ]
 
 export const language: monaco.languages.IMonarchLanguage = {
@@ -69,13 +69,16 @@ export const language: monaco.languages.IMonarchLanguage = {
 
   ...gcode.attributes,
 
+  // States only ever `switchTo` each other. Nothing pops, so `next` would grow
+  // the stack with every section, key and value, and adding or removing one
+  // would retokenize everything below it.
   tokenizer: {
     root: [
       [/^#\*#.*$/, 'comment.control.save-config'],
 
       [
         /^([ \t]*)(\[)([^\]]+)(\])/,
-        ['white', 'bracket', 'type.identifier', { token: 'bracket', next: '@content' }]
+        ['white', 'bracket', 'type.identifier', { token: 'bracket', switchTo: '@content' }]
       ],
 
       [/[#;].*$/, 'comment'],
@@ -100,8 +103,8 @@ export const language: monaco.languages.IMonarchLanguage = {
           'white',
           {
             cases: {
-              '@eos': { token: 'separator', next: '@checkValue.$1' },
-              '@default': { token: 'separator', next: '@value.$1' }
+              '@eos': { token: 'separator', switchTo: '@checkValue.$1' },
+              '@default': { token: 'separator', switchTo: '@value.$1' }
             }
           }
         ]
@@ -114,18 +117,18 @@ export const language: monaco.languages.IMonarchLanguage = {
 
     ...gcode.states,
 
-    checkValue: continuationCheck({ token: 'white', next: '@value.$S2' }),
+    checkValue: continuationCheck({ token: 'white', switchTo: '@value.$S2' }),
 
     value: [
       // Comment
-      [/([ \t]+)([#;].*)$/, ['white', { token: 'comment', next: '@checkValue.$S2' }]],
+      [/([ \t]+)([#;].*)$/, ['white', { token: 'comment', switchTo: '@checkValue.$S2' }]],
 
       // Value
       [
         /[^ \t]+(?:[ \t]+[^ \t#;][^ \t]*)*/,
         {
           cases: {
-            '@eos': { token: 'string', next: '@checkValue.$S2' },
+            '@eos': { token: 'string', switchTo: '@checkValue.$S2' },
             '@default': 'string'
           }
         }
@@ -136,7 +139,7 @@ export const language: monaco.languages.IMonarchLanguage = {
         /[ \t]*/,
         {
           cases: {
-            '@eos': { token: 'white', next: '@checkValue.$S2' },
+            '@eos': { token: 'white', switchTo: '@checkValue.$S2' },
             '@default': 'white'
           }
         }

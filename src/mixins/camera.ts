@@ -23,14 +23,13 @@ export default class CameraMixin extends Vue {
   cameraNameMenuItems: CameraNameMenuItem[] = []
   framesPerSecond = -1
   rawCameraUrl = ''
+  playbackAbortController: AbortController | null = null
   reconnectAbortController: AbortController | null = null
+  frameRateInterval: ReturnType<typeof setInterval> | null = null
 
   @Watch('camera')
   onCamera() {
-    if (this.isPlaybackSupported) {
-      this.stopPlayback()
-    }
-
+    this.stopPlayback()
     this.checkPlayback()
   }
 
@@ -117,10 +116,7 @@ export default class CameraMixin extends Vue {
   beforeDestroy() {
     this.animating = false
     document.removeEventListener('visibilitychange', this.checkPlayback)
-
-    if (this.isPlaybackSupported) {
-      this.stopPlayback()
-    }
+    this.stopPlayback()
   }
 
   checkPlayback() {
@@ -133,6 +129,31 @@ export default class CameraMixin extends Vue {
     }
   }
 
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    try {
+      this.loadStream(this.playbackAbortController.signal)
+    } catch (e) {
+      consola.error(`[CameraMixin] failed to start playback "${this.camera.name}"`, e)
+
+      this.updateStatus('error')
+    }
+  }
+
+  stopPlayback() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
+    this.updateStatus('disconnected')
+    this.closeStream()
+    this.clearStreamingElement()
+  }
+
   buildAbsoluteUrl(url: string) {
     const { origin } = new URL(document.URL)
 
@@ -142,6 +163,39 @@ export default class CameraMixin extends Vue {
   @Emit('update:status')
   updateStatus(status: CameraConnectionStatus) {
     this.status = status
+
+    this.updateFrameRateObserver()
+  }
+
+  updateFrameRateObserver() {
+    if (this.frameRateInterval !== null) {
+      clearInterval(this.frameRateInterval)
+      this.frameRateInterval = null
+
+      this.updateFramesPerSecond(-1)
+    }
+
+    const video = this.streamingElement
+
+    if (this.status !== 'connected' || !(video instanceof HTMLVideoElement)) {
+      return
+    }
+
+    // counts dropped frames too; restarts on reload, hence max(0)
+    let reportedFrames = video.getVideoPlaybackQuality().totalVideoFrames
+    let reportedTime = performance.now()
+
+    this.frameRateInterval = setInterval(() => {
+      const frames = video.getVideoPlaybackQuality().totalVideoFrames
+      const time = performance.now()
+
+      this.updateFramesPerSecond(
+        Math.max(0, Math.round(((frames - reportedFrames) * 1000) / (time - reportedTime)))
+      )
+
+      reportedFrames = frames
+      reportedTime = time
+    }, 1000)
   }
 
   @Emit('update:camera-name')
@@ -164,16 +218,22 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
-  // `error` handlers ignore it with this check
+  // clearing `src` raises an `error` to ignore; a missing `src` is normal with ManagedMediaSource
   isStreamingElementCleared() {
-    return !this.streamingElement.getAttribute('src')
+    return this.streamingElement.getAttribute('src') === ''
   }
 
-  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
-  // `signal` skips the retry, and a newer call replaces any pending one
-  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
-    if (!signal || signal.aborted) {
+  onError() {
+    this.updateStatus('error')
+    this.closeStream()
+    this.scheduleReconnect(this.loadStream)
+  }
+
+  // skipped if the playback stops first; a newer call replaces a pending one
+  async scheduleReconnect(reload: (signal: AbortSignal) => void) {
+    const signal = this.playbackAbortController?.signal
+
+    if (!signal) {
       return
     }
 
@@ -184,15 +244,22 @@ export default class CameraMixin extends Vue {
     try {
       await sleep(2000, abortSignalAny([signal, reconnectAbortController.signal]))
 
-      reload()
+      if (!signal.aborted) {
+        reload(signal)
+      }
     } catch {}
   }
 
-  startPlayback() {
+  // hooks for the services to override
+  loadStream(_signal: AbortSignal) {
     // noop
   }
 
-  stopPlayback() {
+  closeStream() {
+    // noop
+  }
+
+  clearStreamingElement() {
     // noop
   }
 

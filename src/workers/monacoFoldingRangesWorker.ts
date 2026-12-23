@@ -1,14 +1,8 @@
-import { consola } from 'consola'
-import type {
-  MonacoLanguageWorkerRequestMessage,
-  MonacoLanguageWorkerResponseMessage,
-  ReduceState,
-  StackReduceState
+import {
+  handleLanguageRequests,
+  type ReduceState,
+  type StackReduceState
 } from './monacoWorkerHelpers'
-
-export type MonacoFoldingRangesWorkerResponseMessage = MonacoLanguageWorkerResponseMessage<
-  MonacoFoldingRange[]
->
 
 export type MonacoFoldingRangeKind = 'comment' | 'region'
 
@@ -49,7 +43,7 @@ const gcodeFoldingRanges = (lines: string[]): MonacoFoldingRange[] => {
       lineContent = lineContent.trim()
 
       if (lineContent.length > 0) {
-        const isObject = /^\s*EXCLUDE_OBJECT_(START|END) /i.exec(lineContent)
+        const isObject = /^EXCLUDE_OBJECT_(START|END)\b/i.exec(lineContent)
 
         if (isObject) {
           switch (isObject[1].toUpperCase()) {
@@ -249,57 +243,8 @@ const klipperConfigFoldingRanges = (
   return [...sectionBlocks, ...regionBlocks, ...saveConfigBlocks, ...commentBlocks]
 }
 
-const sendResult = (result: MonacoFoldingRange[]) => {
-  const message: MonacoFoldingRangesWorkerResponseMessage = {
-    action: 'result',
-    result
-  }
-
-  self.postMessage(message)
-}
-
-const sendError = (error?: unknown) => {
-  const message: MonacoFoldingRangesWorkerResponseMessage = {
-    action: 'error',
-    error
-  }
-
-  self.postMessage(message)
-}
-
-self.onmessage = (event: MessageEvent<MonacoLanguageWorkerRequestMessage>) => {
-  const message = event.data
-
-  try {
-    const lines = message.lines
-
-    switch (message.language) {
-      case 'gcode': {
-        const foldingRanges = gcodeFoldingRanges(lines)
-
-        sendResult(foldingRanges)
-
-        break
-      }
-
-      case 'moonraker-config':
-      case 'klipper-config': {
-        const foldingRanges = klipperConfigFoldingRanges(
-          lines,
-          message.language === 'klipper-config'
-        )
-
-        sendResult(foldingRanges)
-
-        break
-      }
-
-      default:
-        throw new Error(`Unsupported language: ${message.language}`)
-    }
-  } catch (e) {
-    consola.error('[MonacoFoldingRanges] error in worker', e)
-
-    sendError(e)
-  }
-}
+handleLanguageRequests('MonacoFoldingRanges', {
+  gcode: gcodeFoldingRanges,
+  'klipper-config': lines => klipperConfigFoldingRanges(lines, true),
+  'moonraker-config': lines => klipperConfigFoldingRanges(lines, false)
+})

@@ -53,12 +53,8 @@ export default class StateExplorer extends Mixins(StateMixin) {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.8) !important;
 
-  .jv-item.jv-object {
-    color: rgba(255, 255, 255, 0.8) !important;
-  }
-  .jv-item.jv-array {
-    color: rgba(255, 255, 255, 0.8) !important;
-  }
+  .jv-item.jv-object,
+  .jv-item.jv-array,
   .jv-key {
     color: rgba(255, 255, 255, 0.8) !important;
   }

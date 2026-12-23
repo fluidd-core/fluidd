@@ -61,7 +61,7 @@ export const getters = {
     if (item?.service === 'klipper' && item.link) {
       const klippyApp: KlippyApp = rootGetters['printer/getKlippyApp']
 
-      item.link = item.link.replace('{klipperDomain}', klippyApp.domain)
+      item = { ...item, link: item.link.replace('{klipperDomain}', klippyApp.domain) }
     }
 
     if (item) {

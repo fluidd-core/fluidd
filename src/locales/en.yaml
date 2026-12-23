@@ -847,6 +847,7 @@ app:
       dotted: Dotted
       draw_background: Draw Background
       draw_origin: Draw origin
+      editor_rulers: Show rulers at columns
       enable: Enable
       enable_diagnostics: Enable diagnostics
       enable_notifications: Enable notifications
@@ -863,6 +864,7 @@ app:
       fps_target: FPS Target
       fps_idle_target: FPS Target when not in focus
       height: Height
+      hide_fps_counter: Hide FPS counter
       hide_single_part_bounding_box: Hide part bounding box when printing a
         single part
       gcode_coords: Use GCode Coordinates
@@ -913,6 +915,7 @@ app:
       show_save_config_and_restart: Save Config and Restart button in top
         navigation
       show_upload_and_print: Show Upload and Print button in top navigation
+      show_voc_index: Show VOC index
       solid: Solid
       starts_with: Starts with
       theme_preset: Community preset

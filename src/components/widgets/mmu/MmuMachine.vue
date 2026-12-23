@@ -74,8 +74,6 @@ export default class MmuMachine extends Mixins(StateMixin, MmuMixin) {
   unitClasses(index: number) {
     return {
       'mmu-unit': true,
-      'mmu-unit-dark-theme': this.$vuetify.theme.dark,
-      'mmu-unit-light-theme': !this.$vuetify.theme.dark,
       'mmu-unit-clear': index < 0
     }
   }
@@ -105,14 +103,11 @@ export default class MmuMachine extends Mixins(StateMixin, MmuMixin) {
   padding-left: 16px;
   padding-right: 16px;
   border-radius: 32px 32px 8px 8px;
-}
-
-.mmu-unit-light-theme {
   background: #f0f0f0;
   box-shadow: inset 0px 4px 2px -4px #2c2c2c80;
 }
 
-.mmu-unit-dark-theme {
+.theme--dark .mmu-unit {
   background: #2c2c2c;
   box-shadow: inset 0px 4px 4px -4px #ffffff80;
 }

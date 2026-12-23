@@ -109,7 +109,7 @@ export default class SystemPrinters extends Mixins(StateMixin) {
 // The active printer gets a subtle highlight, at the theme's hover opacity
 @include theme(v-list-item) using ($material) {
   &.v-list-item--active::before {
-    opacity: map-deep-get($material, 'states', 'hover');
+    opacity: map.get($material, 'states', 'hover');
   }
 }
 </style>

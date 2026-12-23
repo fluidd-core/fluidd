@@ -1,5 +1,3 @@
-@use 'sass:map';
-
 // Focused telemetry / status values
 .focus--text {
   font-size: 0.875rem;
@@ -27,12 +25,4 @@
 
 .v-chip {
   font-variant-numeric: tabular-nums;
-}
-
-.theme--light .dim--text {
-  color: rgba(map.get($material-light, 'text-color'), 0.45);
-}
-
-.theme--dark .dim--text {
-  color: rgba(map.get($material-dark, 'text-color'), 0.45);
 }

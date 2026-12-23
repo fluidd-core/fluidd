@@ -1,4 +1,3 @@
-@import './variables';
 @import 'vuetify/src/styles/styles.sass';
 
 /* Import our fonts */
@@ -9,12 +8,10 @@
 
 @import './misc';
 @import './helpers';
-@import './dialogs';
 @import './cards';
 @import './typeography';
 @import './animation';
 @import './buttons';
-@import './chips';
 @import './file-system';
 @import './inputs';
 @import './lists';

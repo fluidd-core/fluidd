@@ -55,6 +55,7 @@ export const createState = (): ConfigState => {
         showRelativeHumidity: true,
         showBarometricPressure: true,
         showGasResistance: true,
+        showVocIndex: true,
         showSaveConfigAndRestart: true,
         showUploadAndPrint: true,
         flipConsoleLayout: false,
@@ -89,6 +90,7 @@ export const createState = (): ConfigState => {
         autoEditExtensions: ['.cfg', '.conf', '.ini', '.log', '.sh', '.txt'],
         restoreViewState: 'session',
         codeLens: true,
+        rulers: [80, 120],
         klipperSaveAndRestartAction: 'auto'
       },
       dashboard: {

@@ -126,11 +126,6 @@ export default class ConsoleBrowser extends Mixins(StateMixin) {
 }
 
 .console-scroller-fullscreen {
-  height: calc(100vh - 308px);
   height: calc(100svh - 308px);
-}
-
-.v-input {
-  flex: 0 0 auto;
 }
 </style>

@@ -234,7 +234,7 @@
       y="30"
       width="265"
       height="130"
-      :class="$vuetify.theme.dark ? 'zone-background-dark-theme' : 'zone-background-light-theme'"
+      class="zone-background"
       rx="10"
       ry="10"
     />
@@ -243,7 +243,7 @@
       y="333"
       width="265"
       height="66"
-      :class="$vuetify.theme.dark ? 'zone-background-dark-theme' : 'zone-background-light-theme'"
+      class="zone-background"
       rx="10"
       ry="10"
     />
@@ -788,7 +788,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
           ? 'sensor-open-extruder'
           : 'sensor-open'
     }
-    return this.$vuetify.theme.dark ? sClass + '-dark-theme' : sClass + '-light-theme'
+    return sClass
   }
 
   get encoderClass(): string {
@@ -796,7 +796,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     // TODO: Need to separate encoder runout disable from general availability (like other sensors)
     if (this.filamentPos === this.FILAMENT_POS_UNLOADED) eClass = 'sensor-disabled'
     eClass = this.encoderPos ? 'sensor-triggered' : 'sensor-open'
-    return this.$vuetify.theme.dark ? eClass + '-dark-theme' : eClass + '-light-theme'
+    return eClass
   }
 
   get hasSyncFeedback(): boolean {
@@ -911,12 +911,14 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
 <style scoped>
 .svg-colors {
-  --background-light-theme: #ffffff;
-  --zone-background-light-theme: #f0f0f0;
-  --background-dark-theme: #262629;
-  --zone-background-dark-theme: #2c2c2c;
-  --disabled-stroke: #808080;
+  --background: #ffffff;
+  --zone-background: #f0f0f0;
   --color-outline: #2ca9bc;
+}
+
+.theme--dark .svg-colors {
+  --background: #262629;
+  --zone-background: #2c2c2c;
 }
 
 svg text {
@@ -927,60 +929,25 @@ svg text {
   opacity: 0.5;
 }
 
-.zone-background-light-theme {
-  fill: var(--zone-background-light-theme);
+.zone-background,
+.sensor-open,
+.sensor-disabled {
+  fill: var(--zone-background);
 }
 
-.sensor-triggered-light-theme {
+.sensor-open-extruder,
+.sensor-disabled-extruder {
+  fill: var(--background);
+}
+
+.sensor-triggered {
   fill: limegreen;
 }
 
-.sensor-disabled-light-theme {
-  stroke: var(--disabled-stroke);
+.sensor-disabled,
+.sensor-disabled-extruder {
+  stroke: #808080;
   stroke-dasharray: 2, 1;
-  fill: var(--zone-background-light-theme);
-}
-
-.sensor-open-light-theme {
-  fill: var(--zone-background-light-theme);
-}
-
-.sensor-disabled-extruder-light-theme {
-  stroke: var(--disabled-stroke);
-  stroke-dasharray: 2, 1;
-  fill: var(--background-light-theme);
-}
-
-.sensor-open-extruder-light-theme {
-  fill: var(--background-light-theme);
-}
-
-.zone-background-dark-theme {
-  fill: var(--zone-background-dark-theme);
-}
-
-.sensor-triggered-dark-theme {
-  fill: limegreen;
-}
-
-.sensor-disabled-dark-theme {
-  stroke: var(--disabled-stroke);
-  stroke-dasharray: 2, 1;
-  fill: var(--zone-background-dark-theme);
-}
-
-.sensor-open-dark-theme {
-  fill: var(--zone-background-dark-theme);
-}
-
-.sensor-disabled-extruder-dark-theme {
-  stroke: var(--disabled-stroke);
-  stroke-dasharray: 2, 1;
-  fill: var(--background-dark-theme);
-}
-
-.sensor-open-extruder-dark-theme {
-  fill: var(--background-dark-theme);
 }
 
 .tool-text {

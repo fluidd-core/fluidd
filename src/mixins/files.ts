@@ -10,8 +10,6 @@ import type { AppFile, FileUpload, AppFileThumbnail, FileDownload } from '@/stor
 import type { FileWithPath } from '@/types'
 import downloadUrl from '@/util/download-url'
 
-let authProxyPromptOpen = false
-
 const isPossibleAuthProxyError = (error: unknown) =>
   axios.isAxiosError(error) &&
   !axios.isCancel(error) &&
@@ -333,7 +331,7 @@ export default class FilesMixin extends Vue {
       return await axios.get<T>(fileUrl, options)
     } catch (error: unknown) {
       if (isPossibleAuthProxyError(error)) {
-        this.promptAuthProxyLogin().catch(() => {})
+        EventBus.bus.$emit('checkAuthProxyLogin')
       }
 
       throw error
@@ -366,35 +364,10 @@ export default class FilesMixin extends Vue {
       )
     } catch (error: unknown) {
       if (isPossibleAuthProxyError(error)) {
-        this.promptAuthProxyLogin().catch(() => {})
+        EventBus.bus.$emit('checkAuthProxyLogin')
       }
 
       throw error
-    }
-  }
-
-  async promptAuthProxyLogin() {
-    if (authProxyPromptOpen) return
-
-    authProxyPromptOpen = true
-
-    try {
-      if (!(await this.$socket.isAuthProxyLoginRequired())) return
-
-      const result = await this.$confirm({
-        message: this.$tc('app.socket.msg.auth_proxy_login'),
-        type: 'error',
-        buttons: [
-          { text: this.$tc('app.general.btn.cancel') },
-          { text: this.$tc('app.general.btn.socket_reauthenticate'), value: true }
-        ]
-      })
-
-      if (result) {
-        window.location.reload()
-      }
-    } finally {
-      authProxyPromptOpen = false
     }
   }
 }

@@ -93,7 +93,7 @@
           <app-btn
             v-if="canSaveAndRestart"
             :disabled="!ready"
-            @click="emitSave(true)"
+            @click="emitSave({ restart: true })"
           >
             <v-icon
               small
@@ -130,7 +130,7 @@
                 v-bind="attrs"
                 :disabled="!ready"
                 v-on="on"
-                @click="emitSave(false)"
+                @click="emitSave()"
               >
                 <v-icon> $save </v-icon>
               </app-btn>
@@ -162,7 +162,6 @@
       <file-editor-text-only
         v-if="open && useTextOnlyEditor"
         v-model="updatedContent"
-        :filename="filename"
         :readonly="readonly"
         @ready="editorReady = true"
       />
@@ -325,14 +324,12 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
     }
   }
 
-  emitSave(options: boolean | { restart?: boolean; saveAs?: boolean; close?: boolean } = {}) {
+  emitSave({
+    restart = false,
+    saveAs = false,
+    close = false
+  }: { restart?: boolean; saveAs?: boolean; close?: boolean } = {}) {
     if (this.editorReady) {
-      const {
-        restart = false,
-        saveAs = false,
-        close = false
-      } = typeof options === 'boolean' ? { restart: options } : options
-
       if (saveAs) {
         this.$emit('save-as', this.updatedContent)
       } else {

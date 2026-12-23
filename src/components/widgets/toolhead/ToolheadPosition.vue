@@ -1,6 +1,5 @@
 <template>
   <div class="mb-2">
-    <!-- <div style="line-height: 32px; padding: 0 12px;"> -->
     <v-row
       justify="space-between"
       no-gutters
@@ -10,7 +9,7 @@
         class="pr-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`X [ ${livePosition[0].toFixed(2)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -19,9 +18,9 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!xHomed && !xForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !xHomed"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[0].toFixed(2) : toolheadPosition[0].toFixed(2)"
+          :value="position[0].toFixed(2)"
           @submit="moveAxisTo('X', +$event)"
         />
       </v-col>
@@ -30,7 +29,7 @@
         class="pr-1 pl-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`Y [ ${livePosition[1].toFixed(2)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -39,9 +38,9 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!yHomed && !yForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !yHomed"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[1].toFixed(2) : toolheadPosition[1].toFixed(2)"
+          :value="position[1].toFixed(2)"
           @submit="moveAxisTo('Y', +$event)"
         />
       </v-col>
@@ -50,7 +49,7 @@
         class="pr-1 pl-1"
       >
         <app-text-field
-          :color="forceMoveEnabled ? 'error' : 'primary'"
+          color="primary"
           :label="`Z [ ${livePosition[2].toFixed(3)} ]`"
           :rules="[$rules.required, $rules.numberValid]"
           outlined
@@ -59,9 +58,9 @@
           dense
           small
           type="number"
-          :disabled="!klippyReady || (!zHomed && !zForceMove)"
+          :disabled="!klippyReady || forceMoveEnabled || !zHomed"
           :readonly="printerPrinting"
-          :value="useGcodeCoords ? gcodePosition[2].toFixed(3) : toolheadPosition[2].toFixed(3)"
+          :value="position[2].toFixed(3)"
           @submit="moveAxisTo('Z', +$event)"
         />
       </v-col>
@@ -112,10 +111,9 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
+import type { ToolheadAxis } from '@/store/printer/types'
 
-type Axis = 'X' | 'Y' | 'Z'
-
-const axisIndexMap: Record<Axis, number> = {
+const axisIndexMap: Record<ToolheadAxis, number> = {
   X: 0,
   Y: 1,
   Z: 2
@@ -123,32 +121,15 @@ const axisIndexMap: Record<Axis, number> = {
 
 @Component({})
 export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) {
-  get gcodePosition(): Klipper.Coord {
-    return this.$typedState.printer.printer.gcode_move.gcode_position
-  }
+  get position(): Klipper.Coord {
+    const { gcode_move, toolhead } = this.$typedState.printer.printer
+    const useGcodeCoords: boolean = this.$typedState.config.uiSettings.general.useGcodeCoords
 
-  get toolheadPosition(): Klipper.Coord {
-    return this.$typedState.printer.printer.toolhead.position
+    return useGcodeCoords ? gcode_move.gcode_position : toolhead.position
   }
 
   get livePosition(): Klipper.Coord {
     return this.$typedState.printer.printer.motion_report?.live_position ?? [0, 0, 0]
-  }
-
-  get useGcodeCoords(): boolean {
-    return this.$typedState.config.uiSettings.general.useGcodeCoords
-  }
-
-  get xForceMove(): boolean {
-    return this.forceMoveEnabled && !this.xHasMultipleSteppers
-  }
-
-  get yForceMove(): boolean {
-    return this.forceMoveEnabled && !this.yHasMultipleSteppers
-  }
-
-  get zForceMove(): boolean {
-    return this.forceMoveEnabled && !this.zHasMultipleSteppers
   }
 
   get usesAbsolutePositioning(): boolean {
@@ -163,39 +144,10 @@ export default class ToolheadPosition extends Mixins(StateMixin, ToolheadMixin) 
     this.sendGcode(`G9${value}`)
   }
 
-  get printerSettings(): Klipper.SettingsState {
-    return this.$typedGetters['printer/getPrinterSettings']
-  }
-
-  moveAxisTo(axis: Axis, pos: number) {
-    const axisIndex = axisIndexMap[axis]
-    const currentPos = this.useGcodeCoords
-      ? this.gcodePosition[axisIndex]
-      : this.toolheadPosition[axisIndex]
-
-    if (currentPos !== pos) {
-      const rate: number =
-        axis === 'Z'
-          ? this.$typedState.config.uiSettings.general.defaultToolheadZSpeed
-          : this.$typedState.config.uiSettings.general.defaultToolheadXYSpeed
-
-      if (this.forceMoveEnabled) {
-        const accel: number =
-          axis === 'Z'
-            ? (this.printerSettings.printer?.max_z_accel ?? 100)
-            : this.$typedState.printer.printer.toolhead.max_accel
-        this.sendGcode(
-          `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${pos} VELOCITY=${rate} ACCEL=${accel}`
-        )
-      } else {
-        this.sendMoveGcode(
-          {
-            [axis]: pos
-          },
-          rate,
-          true
-        )
-      }
+  // Not available with force move, as FORCE_MOVE is relative and doesn't update the position
+  moveAxisTo(axis: ToolheadAxis, pos: number) {
+    if (this.position[axisIndexMap[axis]] !== pos) {
+      this.sendMoveGcode({ [axis]: pos }, this.getAxisMoveRate(axis), true)
     }
   }
 }

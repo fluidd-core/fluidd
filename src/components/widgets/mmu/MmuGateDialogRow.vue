@@ -70,10 +70,6 @@ export default class MmuGateDialogRow extends Mixins(StateMixin, MmuMixin) {
 </script>
 
 <style scoped>
-.v-data-table__table {
-  table-layout: fixed;
-}
-
 .selected-row {
   background: #595959;
 }

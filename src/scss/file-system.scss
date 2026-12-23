@@ -2,11 +2,6 @@
 
 /** File system specific tweaks **/
 .file-system {
-  tr.row-select td {
-    cursor: pointer;
-    user-select: none;
-  }
-
   // gcode thumbnails in the file list
   .file-icon-thumb {
     align-items: center;
@@ -19,34 +14,13 @@
     pointer-events: none;
   }
 
-  .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
-  .v-data-table > .v-data-table__wrapper > table > tbody > tr > th,
-  .v-data-table > .v-data-table__wrapper > table > thead > tr > td,
-  .v-data-table > .v-data-table__wrapper > table > thead > tr > th,
-  .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
-  .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th {
+  .v-data-table > .v-data-table__wrapper > table > :is(thead, tbody, tfoot) > tr > :is(td, th) {
     padding-right: 12px;
     padding-left: 12px;
-  }
 
-  // .v-data-table > .v-data-table__wrapper > table > tbody > tr > td:nth-child(-n+2),
-  // .v-data-table > .v-data-table__wrapper > table > tbody > tr > th:nth-child(-n+2),
-  // .v-data-table > .v-data-table__wrapper > table > thead > tr > td:nth-child(-n+2),
-  // .v-data-table > .v-data-table__wrapper > table > thead > tr > th:nth-child(-n+2),
-  // .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td:nth-child(-n+2),
-  // .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th:nth-child(-n+2) {
-  //   padding-right: 0;
-  //   padding-left: 0;
-  // }
-
-  .v-data-table > .v-data-table__wrapper > table > tbody > tr > td:first-child,
-  .v-data-table > .v-data-table__wrapper > table > tbody > tr > th:first-child,
-  .v-data-table > .v-data-table__wrapper > table > thead > tr > td:first-child,
-  .v-data-table > .v-data-table__wrapper > table > thead > tr > th:first-child,
-  .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td:first-child,
-  .v-data-table > .v-data-table__wrapper > table > tfoot > tr > th:first-child {
-    padding-left: 12px;
-    padding-right: 0;
+    &:first-child {
+      padding-right: 0;
+    }
   }
 
   // Don't wrap table headers.
@@ -54,38 +28,15 @@
     white-space: nowrap;
   }
 
-  // Remove the border from expanded rows, so they appear combined.
-  .v-data-table__expanded.v-data-table__expanded__row > td {
-    border-bottom: none !important;
-  }
+  @include theme(v-data-table) using ($material) {
+    tr > td.actions div {
+      background: map.get($material, 'table', 'hover');
 
-  .v-data-table__expanded.v-data-table__expanded__content {
-    box-shadow: none !important;
-  }
-
-  .theme--light.v-data-table tr > td.actions {
-    div {
-      background: map-deep-get($material-light, 'table', 'hover');
-
-      &:before {
+      &::before {
         background: linear-gradient(
           90deg,
-          rgba(map-deep-get($material-light, 'table', 'hover'), 0) 0%,
-          rgba(map-deep-get($material-light, 'table', 'hover'), 1) 100%
-        );
-      }
-    }
-  }
-
-  .theme--dark.v-data-table tr > td.actions {
-    div {
-      background: map-deep-get($material-dark, 'table', 'hover');
-
-      &:before {
-        background: linear-gradient(
-          90deg,
-          rgba(map-deep-get($material-dark, 'table', 'hover'), 0) 0%,
-          rgba(map-deep-get($material-dark, 'table', 'hover'), 1) 100%
+          rgba(map.get($material, 'table', 'hover'), 0) 0%,
+          rgba(map.get($material, 'table', 'hover'), 1) 100%
         );
       }
     }
@@ -111,7 +62,7 @@
       border: none;
     }
 
-    div:before {
+    div::before {
       content: '';
       position: absolute;
       top: 0;
@@ -126,14 +77,9 @@
   }
 }
 
-.theme--light.bulk-drag {
-  color: map.get($material-light, 'text-color');
-  background-color: rgba(map-deep-get($material-light, 'table', 'active'), 1);
-}
-
-.theme--dark.bulk-drag {
-  color: map.get($material-dark, 'text-color');
-  background-color: rgba(map-deep-get($material-dark, 'table', 'active'), 1);
+@include theme(bulk-drag) using ($material) {
+  color: map.get($material, 'text-color');
+  background-color: rgba(map.get($material, 'table', 'active'), 1);
 }
 
 .bulk-drag {

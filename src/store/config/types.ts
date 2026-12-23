@@ -134,6 +134,7 @@ export interface GeneralConfig {
   showRelativeHumidity: boolean
   showBarometricPressure: boolean
   showGasResistance: boolean
+  showVocIndex: boolean
   showSaveConfigAndRestart: boolean
   showUploadAndPrint: boolean
   flipConsoleLayout: boolean
@@ -201,6 +202,7 @@ export interface EditorConfig {
   autoEditExtensions: string[]
   restoreViewState: RestoreViewState
   codeLens: boolean
+  rulers: number[]
   klipperSaveAndRestartAction: KlipperSaveAndRestartAction
 }
 

@@ -118,7 +118,7 @@ declare namespace Klipper {
       stepper_enable: StepperEnableState
 
       [
-        key: `${'aht10' | 'aht1x' | 'aht2x' | 'aht3x' | 'bme280' | 'htu21d' | 'sht3x' | 'lm75' | 'temperature_host' | 'temperature_combined'} ${string}`
+        key: `${'aht10' | 'aht1x' | 'aht2x' | 'aht3x' | 'bme280' | 'htu21d' | 'sgp40' | 'sht3x' | 'lm75' | 'temperature_host' | 'temperature_combined'} ${string}`
       ]: TemperatureSensor2State
 
       [key: `temperature_fan ${string}`]: TemperatureFanState
@@ -506,6 +506,8 @@ declare namespace Klipper {
     humidity?: number
     pressure?: number
     gas?: number
+    volatile_organic_compounds?: number
+    raw_signal?: number
   }
 
   export interface TemperatureFanState extends FanState {
@@ -1104,6 +1106,7 @@ declare namespace Klipper {
     bme280: 'BME280'
     aht10: 'AHT10' | 'AHT1X' | 'AHT2X' | 'AHT3X'
     htu21d: 'HTU21D' | 'SI7013' | 'SI7020' | 'SI7021' | 'SHT21'
+    sgp40: 'SGP40'
     sht3x: 'SHT3X'
     lm75: 'LM75'
     temperature_mcu: 'temperature_mcu'

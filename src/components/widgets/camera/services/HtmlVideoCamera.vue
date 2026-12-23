@@ -7,7 +7,6 @@
     muted
     :style="cameraStyle"
     :crossorigin="crossorigin"
-    :src="cameraVideoSource"
     @play="updateStatus('connected')"
     @error="handleVideoError"
   />
@@ -23,9 +22,6 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
-  cameraVideoSource = ''
-  playbackAbortController: AbortController | null = null
-
   get autoRaiseFrameEvent() {
     return false
   }
@@ -39,7 +35,7 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
 
     this.updateStatus('error')
 
-    this.scheduleReconnect(this.reloadVideo, this.playbackAbortController?.signal)
+    this.scheduleReconnect(this.reloadVideo)
   }
 
   // the source is unchanged, so reload it: setting the same `src` again would be a no-op
@@ -49,28 +45,17 @@ export default class HtmlVideoCamera extends Mixins(CameraMixin) {
     this.cameraVideo.load()
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
+  loadStream() {
+    this.updateStatus('connecting')
 
-    try {
-      this.updateStatus('connecting')
+    const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
 
-      const url = this.buildAbsoluteUrl(this.camera.stream_url || '').toString()
+    this.cameraVideo.src = url
 
-      this.cameraVideoSource = url
-
-      this.updateRawCameraUrl(url)
-    } catch (e) {
-      consola.error(`[HtmlVideoCamera] failed to start playback "${this.camera.name}"`, e)
-    }
+    this.updateRawCameraUrl(url)
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
-    this.cameraVideoSource = ''
+  clearStreamingElement() {
     this.cameraVideo.src = ''
   }
 }

@@ -36,9 +36,8 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Vue } from 'vue-property-decorator'
 import CameraItem from '@/components/widgets/camera/CameraItem.vue'
-import StateMixin from '@/mixins/state'
 import CameraMenu from './CameraMenu.vue'
 
 @Component({
@@ -47,13 +46,11 @@ import CameraMenu from './CameraMenu.vue'
     CameraMenu
   }
 })
-export default class CameraCard extends Mixins(StateMixin) {
+export default class CameraCard extends Vue {
   collapsed = false
 
   get cols() {
-    if (this.cameras.length === 1) return 12
-    if (this.cameras.length <= 2) return 6
-    if (this.cameras.length > 2) return 4
+    return this.cameras.length === 2 ? 6 : 4
   }
 
   get cameras(): Moonraker.Webcam.Entry[] {

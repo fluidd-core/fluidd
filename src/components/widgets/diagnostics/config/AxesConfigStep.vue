@@ -104,9 +104,3 @@ export default class AxesConfigStep extends Vue {
   steps = [this.$t('app.setting.label.left_y'), this.$t('app.setting.label.right_y')]
 }
 </script>
-
-<style lang="scss" scoped>
-.v-stepper {
-  background: transparent;
-}
-</style>
