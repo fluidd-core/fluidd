@@ -6,6 +6,7 @@
     :fullscreen="isMobileViewport"
     :title="$t('app.mmu.title.edit_ttg_map')"
     :save-button-text="file ? $t('app.general.btn.print') : $t('app.mmu.label.save')"
+    :save-button-loading="starting"
     @save="commit"
     @cancel="close"
   >
@@ -308,6 +309,8 @@ export default class MmuEditTtgMapDialog extends Mixins(
   private allTools: boolean = true
   private allToolsDisabled: boolean = false
   private skipAutomap: boolean = false
+  private starting: boolean = false
+  private abortController = new AbortController()
 
   private selectedTool: number = -1
   private selectedGate: number = -1
@@ -347,6 +350,12 @@ export default class MmuEditTtgMapDialog extends Mixins(
 
   @Watch('open')
   onOpenChanged(): void {
+    if (!this.open) {
+      // Stop waiting for a pending print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
+    }
+
     this.initialize()
   }
 
@@ -579,6 +588,8 @@ export default class MmuEditTtgMapDialog extends Mixins(
   }
 
   async commit() {
+    if (this.starting) return
+
     const mapStr = this.localTtgMap.join(',')
     const esGrpStr = this.localEndlessSpoolGroups.join(',')
 
@@ -590,7 +601,19 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 
     // Mimick Fluidd workflow: If called prior to print, start print now
     if (this.filename) {
-      await this.startPrint(this.filename)
+      const { signal } = this.abortController
+
+      this.starting = true
+
+      try {
+        await this.startPrint(this.filename, signal)
+      } catch (error) {
+        if (signal.aborted) return
+
+        throw error
+      } finally {
+        this.starting = false
+      }
     }
     this.close()
   }
