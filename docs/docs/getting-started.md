@@ -114,8 +114,10 @@ The URL must end with a slash — configure your server to redirect `/fluidd` to
 `/fluidd/`.
 
 This only affects Fluidd's own files. Moonraker is still looked up at the root
-of the host, then on its default port. If yours is elsewhere, add its URL to
-`endpoints` in `config.json`, or add the printer from the Fluidd UI.
+of the host and on its default port, using whichever connects first. If yours
+is elsewhere, add the printer from the Fluidd UI, or add its URL to `endpoints`
+in `config.json`. Note that `endpoints` is ignored if the browser already has a
+saved printer.
 
 ## fluidd.xyz
 
