@@ -8,6 +8,7 @@ import { EventBus } from '@/eventBus'
 import type { AppUser } from '@/store/auth/types'
 import type { AppFile, FileUpload, AppFileThumbnail, FileDownload } from '@/store/files/types'
 import type { FileWithPath } from '@/types'
+import abortSignalAny from '@/util/abort-signal-any'
 import downloadUrl from '@/util/download-url'
 
 const isPossibleAuthProxyError = (error: unknown) =>
@@ -115,6 +116,9 @@ export default class FilesMixin extends Vue {
 
     try {
       const abortController = new AbortController()
+      const signal = abortSignalAny(
+        [abortController.signal, options?.signal].filter(x => x instanceof AbortSignal)
+      )
 
       // Add an entry to vuex indicating we're downloading a file.
       this.$typedDispatch('files/updateFileDownload', {
@@ -129,9 +133,9 @@ export default class FilesMixin extends Vue {
 
       const response = await this.serverFilesGet<T>(filepath, {
         ...(options ?? ({} as AxiosRequestConfigForReturnType<T>)),
-        signal: abortController.signal,
+        signal,
         onDownloadProgress: (event: AxiosProgressEvent) => {
-          if (abortController.signal.aborted) {
+          if (signal.aborted) {
             return
           }
 
@@ -187,10 +191,12 @@ export default class FilesMixin extends Vue {
     return `${this.apiUrl}/server/files/${encodedFilepath}?date=${date || Date.now()}`
   }
 
-  async createFileUrlWithToken(filename: string, path: string, date?: number) {
-    const url = this.createFileUrl(filename, path, date)
+  async createFileUrlWithToken(filename: string, path: string, signal?: AbortSignal) {
+    const url = this.createFileUrl(filename, path)
 
-    return this.isTrustedUser ? url : `${url}&token=${await SocketActions.accessOneshotToken()}`
+    return this.isTrustedUser
+      ? url
+      : `${url}&token=${await SocketActions.accessOneshotToken({ signal })}`
   }
 
   /**
@@ -214,9 +220,12 @@ export default class FilesMixin extends Vue {
     const filepath = path ? `${path}/${file.name}` : file.name
     uid = uid || uuidv4()
 
-    try {
-      const abortController = new AbortController()
+    const abortController = new AbortController()
+    const signal = abortSignalAny(
+      [abortController.signal, options?.signal].filter(x => x instanceof AbortSignal)
+    )
 
+    try {
       this.$typedDispatch('files/updateFileUpload', {
         uid,
         filepath,
@@ -231,9 +240,9 @@ export default class FilesMixin extends Vue {
 
       const response = await this.serverFilesUploadPost(file, path, root, andPrint, {
         ...options,
-        signal: abortController.signal,
+        signal,
         onUploadProgress: (event: AxiosProgressEvent) => {
-          if (abortController.signal.aborted) {
+          if (signal.aborted) {
             return
           }
 
@@ -250,7 +259,7 @@ export default class FilesMixin extends Vue {
 
       return response
     } catch (error: unknown) {
-      if (!axios.isCancel(error)) {
+      if (!signal.aborted) {
         consola.error(`[FileUpload] ${filepath}`, error)
 
         EventBus.$emit(this.$t('app.file_system.msg.upload_failed', { filepath }).toString(), {
@@ -325,7 +334,8 @@ export default class FilesMixin extends Vue {
     filepath: string,
     options?: AxiosRequestConfigForReturnType<T>
   ) {
-    const fileUrl = await this.createFileUrlWithToken(filepath, '')
+    const signal = options?.signal instanceof AbortSignal ? options.signal : undefined
+    const fileUrl = await this.createFileUrlWithToken(filepath, '', signal)
 
     try {
       return await axios.get<T>(fileUrl, options)
@@ -354,7 +364,8 @@ export default class FilesMixin extends Vue {
       formData.append('print', 'true')
     }
 
-    const token = this.isTrustedUser ? null : await SocketActions.accessOneshotToken()
+    const signal = options?.signal instanceof AbortSignal ? options.signal : undefined
+    const token = this.isTrustedUser ? null : await SocketActions.accessOneshotToken({ signal })
 
     try {
       return await axios.postForm<Moonraker.Files.UploadResponse>(
