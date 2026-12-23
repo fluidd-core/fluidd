@@ -3,7 +3,10 @@ import { Component } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import type { AppFile, AppFileWithMeta } from '@/store/files/types'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
+
+// Shared by all components, as prints can be requested from several at once
+let lastRequestId = 0
 
 @Component
 export default class PrintStartMixin extends Vue {
@@ -34,14 +37,19 @@ export default class PrintStartMixin extends Vue {
         await SocketActions.serverFilesMetadata(pathFilename, {
           suppressError: isMoonrakerNotFoundError
         })
-      } catch {
-        // Carry on without metadata
+      } catch (error) {
+        // Carry on without metadata, unless the connection was lost
+        if (!isSocketError(error)) throw error
       }
 
       return getFile()
     }
 
+    const requestId = ++lastRequestId
     const file = await getFileWithMetadata()
+
+    // Another print was requested in the meantime
+    if (requestId !== lastRequestId) return
 
     const dialogState = { show: true, filename: pathFilename }
 
