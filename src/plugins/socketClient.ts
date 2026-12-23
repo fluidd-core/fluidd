@@ -414,7 +414,9 @@ export class WebSocketClient {
   ) {
     return new Promise<R>((resolve, reject) => {
       try {
-        const { wait, params, dispatch, suppressError } = options
+        const { wait, params, dispatch, suppressError, signal } = options
+
+        signal?.throwIfAborted()
 
         // Any non-'disconnected' state is eligible to emit; physical readiness
         // is enforced by the readyState check below.
@@ -439,14 +441,24 @@ export class WebSocketClient {
             packet.params = params
           }
 
+          const handleAbort = () => reject(signal?.reason)
+
           const request: Request<EmitOptions<M>['params'], R> = {
             id,
             dispatch,
             params,
             wait,
             suppressError,
-            onFulfilled: resolve,
-            onRejected: reject
+            onFulfilled: value => {
+              signal?.removeEventListener('abort', handleAbort)
+
+              resolve(value)
+            },
+            onRejected: reason => {
+              signal?.removeEventListener('abort', handleAbort)
+
+              reject(reason)
+            }
           }
 
           if (wait) {
@@ -455,6 +467,8 @@ export class WebSocketClient {
 
           this.requests.set(id, request)
           this.connection.send(JSON.stringify(packet))
+
+          signal?.addEventListener('abort', handleAbort, { once: true })
         } else {
           consola.debug(
             `${LOG_PREFIX} Not ready, or closed.`,
@@ -524,6 +538,8 @@ export interface RequestOptions {
   dispatch?: string
   wait?: string
   suppressError?: SuppressError
+  /** Only releases the caller, Moonraker still runs the request */
+  signal?: AbortSignal
 }
 
 // skipLibCheck hides .d.ts errors, so validate the Methods shape here

@@ -30,6 +30,10 @@ Read before adding or changing a Moonraker method or notification, `src/typings/
 - Once `ready`, `socket/onSocketError` toasts 4xx plus `-32601`/`-32602` (`isMoonrakerClientError`).
   Where not-found is an expected outcome (e.g. `serverFilesMetadata`), pass
   `suppressError: isMoonrakerNotFoundError` at the call site
+- `RequestOptions.signal` releases the caller: the promise rejects with `signal.reason` on abort, so
+  check `signal.aborted` in the `catch`. Moonraker still runs the request (never use it to "cancel"
+  an action), and its response still clears `wait` and runs `dispatch`. A late error is still
+  toasted unless `suppressError` says otherwise. An already aborted signal sends nothing
 
 ## Notifications
 
