@@ -310,11 +310,13 @@ format.
 
 #### Allowed Hosts
 
-Newer Moonraker versions also check the address you use to open Fluidd (the `Host` header).
+Newer Moonraker versions also check the address used to reach Moonraker (the `Host`
+header). This is the same address you open Fluidd with, unless you added the printer by a
+different one.
 
-By default, this only affects trusted clients. If you open Fluidd through a custom
-domain and unexpectedly get the login screen, add that domain to
-[`cors_domains`](#cors-domains).
+By default, this only affects trusted clients opening Fluidd from the same address as
+Moonraker. If you open Fluidd through a custom domain and unexpectedly get the login screen,
+add that domain to [`cors_domains`](#cors-domains).
 
 The optional `allowed_hosts` setting is stricter: Moonraker rejects every request made
 through an address that isn't listed, and Fluidd tells you that the host is not allowed.
