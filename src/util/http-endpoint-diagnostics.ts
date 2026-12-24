@@ -60,8 +60,7 @@ const diagnoseHttpEndpoint = async (
     const { response, rejectedBy } = await probeHttpEndpoint(probeUrl, combinedSignal)
 
     if (rejectedBy !== null) {
-      const kind =
-        rejectedBy === 'moonraker' && response.status === 403 ? 'host-not-allowed' : 'auth-proxy'
+      const kind = rejectedBy === 'allowed-hosts' ? 'host-not-allowed' : 'auth-proxy'
 
       debug(kind, response.status)
 

@@ -65,9 +65,8 @@
 
 <script lang="ts">
 import { Debounce } from 'vue-debounce-decorator'
-import { Component, Mixins, VModel, Watch } from 'vue-property-decorator'
+import { Component, VModel, Vue, Watch } from 'vue-property-decorator'
 import { Globals } from '@/globals'
-import StateMixin from '@/mixins/state'
 import diagnoseHttpEndpoint from '@/util/http-endpoint-diagnostics'
 import webSocketWrapper from '@/util/web-socket-wrapper'
 
@@ -87,7 +86,7 @@ const isMoonrakerResponse = async (response: Response) => {
 }
 
 @Component({})
-export default class AddInstanceDialog extends Mixins(StateMixin) {
+export default class AddInstanceDialog extends Vue {
   @VModel({ type: Boolean })
   open?: boolean
 
@@ -114,7 +113,6 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
     return true
   }
 
-  timer = 0
   url = ''
 
   abortController?: AbortController = undefined
@@ -141,9 +139,6 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
       this.status = 'verifying'
 
       const { apiUrl, socketUrl } = this.$filters.getApiUrls(value)
-
-      // Cancel any in-flight probe before starting a new one.
-      this.abortController?.abort()
 
       this.abortController = new AbortController()
       const { signal } = this.abortController
