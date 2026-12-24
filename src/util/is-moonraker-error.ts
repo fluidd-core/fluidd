@@ -32,3 +32,22 @@ export const isMoonrakerClientError = (error: MoonrakerError): boolean =>
   (error.code >= 400 && error.code < 500) ||
   isMoonrakerNotFoundError(error) ||
   isMoonrakerUnauthorizedError(error)
+
+// The traceback tells Moonraker apart from proxies using the same error shape
+export const isMoonrakerErrorResponse = async (response: Response): Promise<boolean> => {
+  try {
+    const body: unknown = await response.json()
+
+    return (
+      body != null &&
+      typeof body === 'object' &&
+      'error' in body &&
+      isMoonrakerError(body.error) &&
+      body.error.code === response.status &&
+      'traceback' in body.error &&
+      typeof body.error.traceback === 'string'
+    )
+  } catch {
+    return false
+  }
+}

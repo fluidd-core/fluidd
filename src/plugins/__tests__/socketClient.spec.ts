@@ -2,6 +2,7 @@ interface TestClient {
   connect(): void
   close(): void
   clearCacheAndRequests(): void
+  isAuthProxyLoginRequired(): Promise<boolean>
   emit(
     method: string,
     options: { dispatch?: string; wait?: string; suppressError?: boolean; signal?: AbortSignal }
@@ -19,6 +20,7 @@ class FakeWebSocket {
 
   readyState = FakeWebSocket.OPEN
   onopen?: () => void
+  onclose?: () => void
   onmessage?: (message: { data: string }) => void
   send = vi.fn<(data: string) => void>()
   close = vi.fn<() => void>()
@@ -33,6 +35,9 @@ class FakeWebSocket {
     this.onmessage?.({ data: JSON.stringify({ jsonrpc: '2.0', id, ...response }) })
   }
 }
+
+const moonrakerError = (code: number) =>
+  JSON.stringify({ error: { code, message: 'Forbidden', traceback: 'Traceback' } })
 
 describe('WebSocketClient.emit', () => {
   const store = {
@@ -161,5 +166,169 @@ describe('WebSocketClient.emit', () => {
     await promise.catch(() => {})
     expect(add).toHaveBeenCalledOnce()
     expect(remove).toHaveBeenCalledExactlyOnceWith('abort', add.mock.lastCall![1])
+  })
+})
+
+describe('WebSocketClient.isAuthProxyLoginRequired', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const probe = (fetchStub: () => Promise<unknown>) => {
+    vi.stubGlobal('fetch', fetchStub)
+
+    const client = new WebSocketClient({
+      store: { state: { config: { apiUrl: 'http://localhost' } } }
+    })
+
+    return client.isAuthProxyLoginRequired()
+  }
+
+  it.each([
+    ['a Moonraker response', 200, '{"result":{}}', false],
+    ['a Moonraker 403 (host not allowed)', 403, moonrakerError(403), false],
+    ['a Moonraker 401', 401, moonrakerError(401), false],
+    ['a proxy 401 without a body', 401, null, true],
+    ['a proxy 403 with an HTML body', 403, '<html></html>', true],
+    ['a proxy 403 with a JSON body', 403, '{"error":{"code":403,"message":"Forbidden"}}', true],
+    [
+      'a proxy 403 with a null traceback',
+      403,
+      '{"error":{"code":403,"message":"Forbidden","traceback":null}}',
+      true
+    ],
+    ['a proxy 401 with a null JSON body', 401, 'null', true]
+  ])('handles %s', async (_, status, body, expected) => {
+    await expect(probe(async () => new Response(body, { status }))).resolves.toBe(expected)
+  })
+
+  it('requires a login on a redirect', async () => {
+    const response = { type: 'opaqueredirect', status: 0, body: null }
+
+    await expect(probe(async () => response)).resolves.toBe(true)
+  })
+
+  it('does not require a login when the probe times out while reading the body', async () => {
+    const timeoutController = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeoutController.signal)
+
+    const response = {
+      type: 'basic',
+      status: 403,
+      body: null,
+      json: () => {
+        timeoutController.abort()
+
+        return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+      }
+    }
+
+    await expect(probe(async () => response)).resolves.toBe(false)
+  })
+
+  it('does not require a login on a network error', async () => {
+    await expect(probe(() => Promise.reject(new TypeError('failed')))).resolves.toBe(false)
+  })
+})
+
+describe('WebSocketClient auth proxy check', () => {
+  const hostNotAllowed = () => new Response(moonrakerError(403), { status: 403 })
+
+  const store = {
+    state: {
+      config: { socketUrl: 'ws://localhost/websocket', apiUrl: 'http://localhost' },
+      socket: { status: 'connecting', retry: null, stalled: false }
+    },
+    typedDispatch: vi.fn<(type: string, payload?: unknown) => void>(),
+    typedCommit: vi.fn<(type: string, payload?: unknown) => void>()
+  }
+
+  const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
+
+  let client: TestClient
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.resetAllMocks()
+    vi.stubGlobal('WebSocket', FakeWebSocket)
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('document', { hidden: false })
+    vi.stubGlobal('navigator', { onLine: true })
+
+    client = new WebSocketClient({ store })
+    client.connect()
+  })
+
+  afterEach(() => {
+    client.close()
+
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  const failConnection = async () => {
+    FakeWebSocket.last.onclose?.()
+
+    await vi.advanceTimersByTimeAsync(0)
+  }
+
+  it('reports a host that is not allowed, and keeps retrying', async () => {
+    fetchMock.mockResolvedValueOnce(hostNotAllowed())
+
+    const { last } = FakeWebSocket
+
+    await failConnection()
+
+    expect(store.typedCommit).toHaveBeenCalledWith('socket/setHostNotAllowed', true)
+    expect(store.typedDispatch).not.toHaveBeenCalledWith('socket/onSetStatus', 'disconnected')
+
+    await vi.advanceTimersByTimeAsync(2000)
+
+    expect(FakeWebSocket.last).not.toBe(last)
+  })
+
+  it('retries without credentials when the browser blocks the first probe', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(hostNotAllowed())
+
+    await failConnection()
+
+    expect(fetchMock.mock.calls.map(([, init]) => init.credentials)).toEqual(['include', undefined])
+    expect(store.typedCommit).toHaveBeenCalledWith('socket/setHostNotAllowed', true)
+  })
+
+  it('ignores a proxy answer to the probe without credentials', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+
+    await failConnection()
+
+    expect(store.typedCommit).not.toHaveBeenCalledWith('socket/setAuthProxyLoginRequired', true)
+    expect(store.typedCommit).toHaveBeenLastCalledWith('socket/setHostNotAllowed', false)
+  })
+
+  it('probes again on the next failure, and clears a stale report', async () => {
+    fetchMock.mockResolvedValueOnce(hostNotAllowed())
+
+    await failConnection()
+    await vi.advanceTimersByTimeAsync(2000)
+
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await failConnection()
+
+    expect(store.typedCommit).toHaveBeenLastCalledWith('socket/setHostNotAllowed', false)
+  })
+
+  it('probes only once when nothing is found', async () => {
+    fetchMock.mockResolvedValue(new Response('{}'))
+
+    await failConnection()
+    await vi.advanceTimersByTimeAsync(2000)
+    await failConnection()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

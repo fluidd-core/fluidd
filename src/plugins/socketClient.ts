@@ -4,6 +4,7 @@ import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
 import abortSignalAny from '@/util/abort-signal-any'
 import type { MoonrakerError } from '@/util/is-moonraker-error'
+import probeHttpEndpoint from '@/util/probe-http-endpoint'
 
 const LOG_PREFIX = '[WEBSOCKET]'
 
@@ -21,30 +22,32 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
-// Moonraker never protects /access/info
+type AuthProxyProbeResult = 'auth-proxy' | 'host-not-allowed' | 'none' | 'inconclusive'
+
+// Moonraker never requires a login for /access/info
 const probeAuthProxy = async (
   apiUrl: string,
   signal?: AbortSignal
-): Promise<boolean | undefined> => {
+): Promise<AuthProxyProbeResult> => {
   try {
-    const response = await fetch(`${apiUrl}/access/info`, {
-      redirect: 'manual',
-      cache: 'no-store',
-      credentials: 'include',
-      signal: abortSignalAny(
-        [signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean)
-      )
-    })
+    const { response, credentialed, rejectedBy } = await probeHttpEndpoint(
+      `${apiUrl}/access/info`,
+      abortSignalAny([signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean))
+    )
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
 
     response.body?.cancel().catch(() => {})
 
-    return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
+    if (rejectedBy === 'moonraker' && response.status === 403) return 'host-not-allowed'
+
+    if (!credentialed) return 'inconclusive'
+
+    return rejectedBy === 'proxy' ? 'auth-proxy' : 'none'
   } catch (error) {
     consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
 
-    return undefined
+    return 'inconclusive'
   }
 }
 
@@ -316,8 +319,8 @@ export class WebSocketClient {
     }
   }
 
-  isAuthProxyLoginRequired() {
-    return probeAuthProxy(this.store.state.config.apiUrl)
+  async isAuthProxyLoginRequired() {
+    return (await probeAuthProxy(this.store.state.config.apiUrl)) === 'auth-proxy'
   }
 
   private async checkAuthProxy() {
@@ -325,15 +328,19 @@ export class WebSocketClient {
 
     const { signal } = (this.authProxyCheck = new AbortController())
 
-    const loginRequired = await probeAuthProxy(this.store.state.config.apiUrl, signal)
+    const result = await probeAuthProxy(this.store.state.config.apiUrl, signal)
 
     if (signal.aborted) return
 
-    if (loginRequired === undefined) {
+    if (result === 'inconclusive' || result === 'host-not-allowed') {
       this.authProxyProbed = false
     }
 
-    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+    if (this.store.state.socket.status !== 'connecting') return
+
+    this.store.typedCommit('socket/setHostNotAllowed', result === 'host-not-allowed')
+
+    if (result !== 'auth-proxy') return
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
