@@ -39,7 +39,7 @@ const probeAuthProxy = async (
 
     response.body?.cancel().catch(() => {})
 
-    if (rejectedBy === 'moonraker' && response.status === 403) return 'host-not-allowed'
+    if (rejectedBy === 'allowed-hosts') return 'host-not-allowed'
 
     if (!credentialed) return 'inconclusive'
 
@@ -195,9 +195,7 @@ export class WebSocketClient {
                 value: request
               })
 
-              if (request.onRejected) {
-                request.onRejected(socketResponse.error)
-              }
+              request.onRejected(socketResponse.error)
             }
 
             consola.debug(`${LOG_PREFIX} Response error:`, socketResponse.error)
@@ -225,10 +223,8 @@ export class WebSocketClient {
               this.store.dispatch(request.dispatch, result)
             }
 
-            if (request.onFulfilled) {
-              // Unchecked: trusted to match the method's result
-              request.onFulfilled(socketResponse.result)
-            }
+            // Unchecked: trusted to match the method's result
+            request.onFulfilled(socketResponse.result)
           }
 
           return
@@ -496,9 +492,7 @@ export class WebSocketClient {
     this.cache = null
 
     for (const request of this.requests.values()) {
-      if (request.onRejected) {
-        request.onRejected(new Error('Socket disconnected'))
-      }
+      request.onRejected(new Error('Socket disconnected'))
     }
 
     this.requests.clear()

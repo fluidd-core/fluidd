@@ -8,7 +8,7 @@ export const mutations = {
   },
 
   setStatus(state, payload: SocketStatus) {
-    if (state.status !== payload) state.status = payload
+    state.status = payload
   },
 
   setAcceptNotifications(state, payload: boolean) {

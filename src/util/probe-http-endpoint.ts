@@ -3,7 +3,7 @@ import { isMoonrakerErrorResponse } from './is-moonraker-error'
 export interface HttpProbeResult {
   response: Response
   credentialed: boolean
-  rejectedBy: 'moonraker' | 'proxy' | null
+  rejectedBy: 'allowed-hosts' | 'moonraker' | 'proxy' | null
 }
 
 const getRejectedBy = async (response: Response): Promise<HttpProbeResult['rejectedBy']> => {
@@ -11,7 +11,9 @@ const getRejectedBy = async (response: Response): Promise<HttpProbeResult['rejec
 
   if (response.status !== 401 && response.status !== 403) return null
 
-  return (await isMoonrakerErrorResponse(response)) ? 'moonraker' : 'proxy'
+  if (!(await isMoonrakerErrorResponse(response))) return 'proxy'
+
+  return response.status === 403 ? 'allowed-hosts' : 'moonraker'
 }
 
 const probeHttpEndpoint = async (url: string, signal: AbortSignal): Promise<HttpProbeResult> => {
