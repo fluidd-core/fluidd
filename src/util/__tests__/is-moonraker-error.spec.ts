@@ -8,7 +8,7 @@ import {
 const error = (code: number) => ({ code, message: 'error' })
 
 describe('isMoonrakerError', () => {
-  it('Expects a code and message object to be a socket error', () => {
+  it('Expects a code and message object to be a Moonraker error', () => {
     expect(isMoonrakerError(error(400))).toBe(true)
   })
 
@@ -19,7 +19,7 @@ describe('isMoonrakerError', () => {
     new Error('error'),
     { code: '401', message: 'error' },
     { code: 401 }
-  ])('Expects %o not to be a socket error', value => {
+  ])('Expects %o not to be a Moonraker error', value => {
     expect(isMoonrakerError(value)).toBe(false)
   })
 })
