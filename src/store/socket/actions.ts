@@ -10,9 +10,9 @@ import {
   isMoonrakerClientError,
   isMoonrakerNotFoundError,
   isMoonrakerUnauthorizedError,
-  isSocketError,
-  type SocketError
-} from '@/util/is-socket-error'
+  isMoonrakerError,
+  type MoonrakerError
+} from '@/util/is-moonraker-error'
 import type { TokenKeys } from '../config/types'
 import type { RootState } from '../types'
 import type { SocketState, SocketStatus } from './types'
@@ -104,7 +104,7 @@ const getAccessToken = async (keys: TokenKeys): Promise<string | null> => {
 
       // if it's NOT an unauthorized error (Moonraker's -32602), bail out without
       // touching tokens; otherwise fall through to the clear at the bottom.
-      if (!isSocketError(e) || !isMoonrakerUnauthorizedError(e)) {
+      if (!isMoonrakerError(e) || !isMoonrakerUnauthorizedError(e)) {
         return null
       }
     }
@@ -223,7 +223,7 @@ export const actions = {
         // Very old Moonraker that predates server.connection.identify returns
         // JSON-RPC -32601 ("Method not found"). Warn the user and continue
         // loading unauthenticated through the normal bootstrap → ready path.
-        if (isSocketError(e) && isMoonrakerNotFoundError(e)) {
+        if (isMoonrakerError(e) && isMoonrakerNotFoundError(e)) {
           EventBus.$emit(
             i18n
               .t('app.version.label.old_component_version', {
@@ -306,7 +306,7 @@ export const actions = {
    * Fired when the socket encounters an error. ws.onclose always follows and
    * drives the transition; here we just surface RPC error codes.
    */
-  async onSocketError({ state, commit }, payload: SocketError) {
+  async onSocketError({ state, commit }, payload: MoonrakerError) {
     if (state.status === 'ready' && isMoonrakerClientError(payload)) {
       const message = tryGetErrorMessageFromJson(payload.message) || payload.message
 

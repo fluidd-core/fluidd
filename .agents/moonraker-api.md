@@ -24,7 +24,7 @@ Read before adding or changing a Moonraker method or notification, `src/typings/
 - `RequestOptions.suppressError` (`boolean | (error) => boolean`) skips the global error toast;
   the promise still rejects, so callers still `catch`. `code >= 500` is never suppressible (503
   drives klippy recovery). A predicate that throws is logged and treated as not suppressing
-- Narrow a rejection with `isSocketError` (`src/util/is-socket-error.ts`, which must stay
+- Narrow a rejection with `isMoonrakerError` (`src/util/is-moonraker-error.ts`, which must stay
   import-free). Moonraker rewrites 404 → `-32601` and 401 → `-32602`: test with
   `isMoonrakerNotFoundError` / `isMoonrakerUnauthorizedError`, never the HTTP code
 - Once `ready`, `socket/onSocketError` toasts 4xx plus `-32601`/`-32602` (`isMoonrakerClientError`).

@@ -332,7 +332,7 @@ import type { AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { AppDataTableHeader } from '@/types'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 
 type SpoolWithAfcLoadedLane = Spool & {
   afc_loaded_lane?: string
