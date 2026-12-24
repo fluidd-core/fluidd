@@ -191,6 +191,12 @@ describe('WebSocketClient.isAuthProxyLoginRequired', () => {
     ['a proxy 401 without a body', 401, null, true],
     ['a proxy 403 with an HTML body', 403, '<html></html>', true],
     ['a proxy 403 with a JSON body', 403, '{"error":{"code":403,"message":"Forbidden"}}', true],
+    [
+      'a proxy 403 with a null traceback',
+      403,
+      '{"error":{"code":403,"message":"Forbidden","traceback":null}}',
+      true
+    ],
     ['a proxy 401 with a null JSON body', 401, 'null', true]
   ])('handles %s', async (_, status, body, expected) => {
     await expect(probe(async () => new Response(body, { status }))).resolves.toBe(expected)
@@ -200,6 +206,24 @@ describe('WebSocketClient.isAuthProxyLoginRequired', () => {
     const response = { type: 'opaqueredirect', status: 0, body: null }
 
     await expect(probe(async () => response)).resolves.toBe(true)
+  })
+
+  it('does not require a login when the probe times out while reading the body', async () => {
+    const timeoutController = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeoutController.signal)
+
+    const response = {
+      type: 'basic',
+      status: 403,
+      body: null,
+      json: () => {
+        timeoutController.abort()
+
+        return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+      }
+    }
+
+    await expect(probe(async () => response)).resolves.toBe(false)
   })
 
   it('does not require a login on a network error', async () => {

@@ -112,6 +112,23 @@ describe('diagnoseHttpEndpoint', () => {
     expect(result).toEqual({ kind: 'cancelled' })
   })
 
+  it('returns cancelled when the signal aborts while reading a rejection body', async () => {
+    const controller = new AbortController()
+    const json = () => {
+      controller.abort()
+
+      return Promise.reject(new DOMException('aborted', 'AbortError'))
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 403, json }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+  })
+
   it('returns unreachable without a no-cors fetch when the cors fetch times out', async () => {
     const timeoutController = new AbortController()
     vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeoutController.signal)

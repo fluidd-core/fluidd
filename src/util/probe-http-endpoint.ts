@@ -27,7 +27,12 @@ const probeHttpEndpoint = async (url: string, signal: AbortSignal): Promise<Http
     return fetch(url, init)
   })
 
-  return { response, credentialed, rejectedBy: await getRejectedBy(response) }
+  const rejectedBy = await getRejectedBy(response)
+
+  // An aborted body read looks like a proxy answer
+  signal.throwIfAborted()
+
+  return { response, credentialed, rejectedBy }
 }
 
 export default probeHttpEndpoint

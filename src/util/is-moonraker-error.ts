@@ -44,7 +44,8 @@ export const isMoonrakerErrorResponse = async (response: Response): Promise<bool
       'error' in body &&
       isMoonrakerError(body.error) &&
       body.error.code === response.status &&
-      'traceback' in body.error
+      'traceback' in body.error &&
+      typeof body.error.traceback === 'string'
     )
   } catch {
     return false
