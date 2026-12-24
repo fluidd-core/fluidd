@@ -3,7 +3,7 @@ import { Component } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import type { AppFile, AppFileWithMeta } from '@/store/files/types'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError, isMoonrakerError } from '@/util/is-moonraker-error'
 
 // Shared by all components, as prints can be requested from several at once
 let abortController: AbortController | undefined
@@ -44,7 +44,7 @@ export default class PrintStartMixin extends Vue {
         })
       } catch (error) {
         // Carry on without metadata, unless the connection was lost
-        if (!signal.aborted && !isSocketError(error)) throw error
+        if (!signal.aborted && !isMoonrakerError(error)) throw error
       }
 
       return getFile()

@@ -3,7 +3,7 @@ import { camelCase, mergeWith } from 'lodash-es'
 import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
 import abortSignalAny from '@/util/abort-signal-any'
-import type { SocketError } from '@/util/is-socket-error'
+import type { MoonrakerError } from '@/util/is-moonraker-error'
 
 const LOG_PREFIX = '[WEBSOCKET]'
 
@@ -56,7 +56,7 @@ const retryDelay = (attempt: number): number => {
 
 // A 5xx is never suppressible — a 503 drives klippy recovery in socket/onSocketError.
 const shouldSuppressError = (
-  error: SocketError,
+  error: MoonrakerError,
   suppressError: SuppressError | undefined
 ): boolean => {
   if (error.code >= 500) {
@@ -532,7 +532,7 @@ interface SocketPluginOptions {
   store: TypedStore
 }
 
-export type SuppressError = boolean | ((error: SocketError) => boolean)
+export type SuppressError = boolean | ((error: MoonrakerError) => boolean)
 
 export interface RequestOptions {
   dispatch?: string
@@ -597,7 +597,7 @@ interface SocketApiResponse extends SocketResponseBase {
 
 interface SocketApiErrorResponse extends SocketResponseBase {
   id: number
-  error: SocketError
+  error: MoonrakerError
 }
 
 type SocketNotificationResponse = {
