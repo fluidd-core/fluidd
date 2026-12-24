@@ -12,6 +12,9 @@
         <div v-if="apiUrl">
           {{ apiUrl }}
         </div>
+        <div v-if="hostNotAllowed">
+          {{ $t('app.socket.msg.host_not_allowed') }}
+        </div>
         <span v-if="authProxyLoginRequired">{{ $t('app.socket.msg.auth_proxy_login') }}</span>
         <span v-else-if="socketDisconnected">{{ $t('app.socket.msg.no_connection') }}</span>
         <span v-else-if="retryHeld">{{ $t('app.socket.msg.unable_to_connect') }}</span>
@@ -139,6 +142,10 @@ export default class SocketDisconnected extends Mixins(StateMixin) {
 
   get authProxyLoginRequired(): boolean {
     return this.$typedState.socket.authProxyLoginRequired
+  }
+
+  get hostNotAllowed(): boolean {
+    return this.$typedState.socket.hostNotAllowed
   }
 
   get apiUrl(): string {

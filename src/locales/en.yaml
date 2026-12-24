@@ -1004,6 +1004,7 @@ app:
       auth_proxy_login: Your authentication proxy session has expired or was refused. Sign in
         again to continue.
       connecting: Connecting to Moonraker...
+      host_not_allowed: Host not allowed by Moonraker. Check allowed_hosts in moonraker.conf.
       no_connection: No Moonraker connection. Please check Moonraker status and
         / or refresh.
       retrying_in: Unable to connect to Moonraker. Retrying in {seconds} seconds...

@@ -183,6 +183,8 @@ export const actions = {
         break
 
       case 'identifying':
+        commit('setHostNotAllowed', false)
+
         await dispatch('runIdentify')
 
         break

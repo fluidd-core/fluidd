@@ -21,34 +21,47 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
+type AuthProxyProbeResult = 'login-required' | 'host-not-allowed' | 'none' | 'inconclusive'
+
 // Moonraker never requires a login for /access/info
 const probeAuthProxy = async (
   apiUrl: string,
   signal?: AbortSignal
-): Promise<boolean | undefined> => {
+): Promise<AuthProxyProbeResult> => {
+  const url = `${apiUrl}/access/info`
+  const init: RequestInit = {
+    redirect: 'manual',
+    cache: 'no-store',
+    signal: abortSignalAny([signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean))
+  }
+
   try {
-    const response = await fetch(`${apiUrl}/access/info`, {
-      redirect: 'manual',
-      cache: 'no-store',
-      credentials: 'include',
-      signal: abortSignalAny(
-        [signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean)
-      )
-    })
+    const response = await fetch(url, { ...init, credentials: 'include' }).catch(() => null)
+
+    if (response === null) {
+      // Moonraker never allows credentialed CORS
+      const retry = await fetch(url, init)
+
+      return retry.status === 403 && (await isMoonrakerErrorResponse(retry))
+        ? 'host-not-allowed'
+        : 'inconclusive'
+    }
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
 
     if (response.status === 401 || response.status === 403) {
-      return !(await isMoonrakerErrorResponse(response))
+      if (!(await isMoonrakerErrorResponse(response))) return 'login-required'
+
+      return response.status === 403 ? 'host-not-allowed' : 'none'
     }
 
     response.body?.cancel().catch(() => {})
 
-    return response.type === 'opaqueredirect'
+    return response.type === 'opaqueredirect' ? 'login-required' : 'none'
   } catch (error) {
     consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
 
-    return undefined
+    return 'inconclusive'
   }
 }
 
@@ -320,8 +333,8 @@ export class WebSocketClient {
     }
   }
 
-  isAuthProxyLoginRequired() {
-    return probeAuthProxy(this.store.state.config.apiUrl)
+  async isAuthProxyLoginRequired() {
+    return (await probeAuthProxy(this.store.state.config.apiUrl)) === 'login-required'
   }
 
   private async checkAuthProxy() {
@@ -329,15 +342,19 @@ export class WebSocketClient {
 
     const { signal } = (this.authProxyCheck = new AbortController())
 
-    const loginRequired = await probeAuthProxy(this.store.state.config.apiUrl, signal)
+    const result = await probeAuthProxy(this.store.state.config.apiUrl, signal)
 
     if (signal.aborted) return
 
-    if (loginRequired === undefined) {
+    if (result === 'inconclusive' || result === 'host-not-allowed') {
       this.authProxyProbed = false
     }
 
-    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+    if (this.store.state.socket.status !== 'connecting') return
+
+    this.store.typedCommit('socket/setHostNotAllowed', result === 'host-not-allowed')
+
+    if (result !== 'login-required') return
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
