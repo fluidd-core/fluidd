@@ -2,6 +2,7 @@ interface TestClient {
   connect(): void
   close(): void
   clearCacheAndRequests(): void
+  isAuthProxyLoginRequired(): Promise<boolean | undefined>
   emit(
     method: string,
     options: { dispatch?: string; wait?: string; suppressError?: boolean; signal?: AbortSignal }
@@ -161,5 +162,46 @@ describe('WebSocketClient.emit', () => {
     await promise.catch(() => {})
     expect(add).toHaveBeenCalledOnce()
     expect(remove).toHaveBeenCalledExactlyOnceWith('abort', add.mock.lastCall![1])
+  })
+})
+
+describe('WebSocketClient.isAuthProxyLoginRequired', () => {
+  const moonrakerError = (code: number) =>
+    JSON.stringify({ error: { code, message: 'Forbidden', traceback: 'Traceback' } })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const probe = (fetchStub: () => Promise<unknown>) => {
+    vi.stubGlobal('fetch', fetchStub)
+
+    const client = new WebSocketClient({
+      store: { state: { config: { apiUrl: 'http://localhost' } } }
+    })
+
+    return client.isAuthProxyLoginRequired()
+  }
+
+  it.each([
+    ['a Moonraker response', 200, '{"result":{}}', false],
+    ['a Moonraker 403 (host not allowed)', 403, moonrakerError(403), false],
+    ['a Moonraker 401', 401, moonrakerError(401), false],
+    ['a proxy 401 without a body', 401, null, true],
+    ['a proxy 403 with an HTML body', 403, '<html></html>', true],
+    ['a proxy 403 with a JSON body', 403, '{"error":{"code":403,"message":"Forbidden"}}', true],
+    ['a proxy 401 with a null JSON body', 401, 'null', true]
+  ])('handles %s', async (_, status, body, expected) => {
+    await expect(probe(async () => new Response(body, { status }))).resolves.toBe(expected)
+  })
+
+  it('requires a login on a redirect', async () => {
+    const response = { type: 'opaqueredirect', status: 0, body: null }
+
+    await expect(probe(async () => response)).resolves.toBe(true)
+  })
+
+  it('is inconclusive on a network error', async () => {
+    await expect(probe(() => Promise.reject(new TypeError('failed')))).resolves.toBeUndefined()
   })
 })

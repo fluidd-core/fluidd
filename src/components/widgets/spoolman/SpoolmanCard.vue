@@ -283,6 +283,7 @@ export default class SpoolmanCard extends Mixins(StateMixin) {
         return this.$t('app.spoolman.msg.live_updates.unreachable').toString()
 
       case 'reachable':
+      case 'host-not-allowed':
       case 'unexpected-response':
         return this.$t('app.spoolman.msg.live_updates.failed').toString()
 

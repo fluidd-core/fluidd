@@ -190,6 +190,10 @@ app:
       cors_note: >-
         This may mean you need to modify your Moonraker configuration. Please see
         the documentation on multi printer setups <a href="%{url}" target="_blank">here</a>
+      host_not_allowed: >-
+        Moonraker doesn't allow connections through this address. Add its host
+        to allowed_hosts in the [authorization] section of moonraker.conf, then
+        restart Moonraker.
       mixed_content: >-
         Fluidd is served over HTTPS but this address uses HTTP. Browsers block
         mixed (insecure) connections. Use an HTTPS/secure address, or open

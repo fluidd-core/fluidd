@@ -3,7 +3,7 @@ import { camelCase, mergeWith } from 'lodash-es'
 import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
 import abortSignalAny from '@/util/abort-signal-any'
-import type { MoonrakerError } from '@/util/is-moonraker-error'
+import { isMoonrakerErrorResponse, type MoonrakerError } from '@/util/is-moonraker-error'
 
 const LOG_PREFIX = '[WEBSOCKET]'
 
@@ -21,7 +21,7 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
-// Moonraker never protects /access/info
+// Moonraker never requires a login for /access/info
 const probeAuthProxy = async (
   apiUrl: string,
   signal?: AbortSignal
@@ -38,9 +38,13 @@ const probeAuthProxy = async (
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
 
+    if (response.status === 401 || response.status === 403) {
+      return !(await isMoonrakerErrorResponse(response))
+    }
+
     response.body?.cancel().catch(() => {})
 
-    return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
+    return response.type === 'opaqueredirect'
   } catch (error) {
     consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
 

@@ -203,6 +203,10 @@ export default class AddInstanceDialog extends Mixins(StateMixin) {
         this.error = this.$t('app.endpoint.error.auth_proxy').toString()
         break
 
+      case 'host-not-allowed':
+        this.error = this.$t('app.endpoint.error.host_not_allowed').toString()
+        break
+
       case 'unexpected-response':
         this.error = this.$t('app.endpoint.error.not_moonraker').toString()
         break

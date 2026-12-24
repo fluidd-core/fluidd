@@ -21,7 +21,9 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
 - Every socket handler ignores events from a socket that is no longer `this.connection`
 - **Auth proxies** (Authelia, Cloudflare Access, …): the first socket per outage to close while
   still `connecting` (never opened) triggers `checkAuthProxy`, which probes
-  `/access/info` (never protected by Moonraker) with `credentials: 'include'` and
+  `/access/info` (Moonraker never requires a login for it, but `allowed_hosts` can reject it with a
+  403, recognized by its JSON error body in `isMoonrakerErrorResponse`) with
+  `credentials: 'include'` and
   `redirect: 'manual'` (Moonraker never allows credentialed CORS, so cross-origin only a proxy that
   does can answer). An inconclusive probe (network or CORS error) runs again on the next such close.
   A running one is aborted on `onopen`, `close()` or a newer check, but not by `retryNow()`. A

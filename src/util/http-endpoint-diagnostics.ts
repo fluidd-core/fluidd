@@ -1,11 +1,13 @@
 import consola from 'consola'
 import abortSignalAny from './abort-signal-any'
+import { isMoonrakerErrorResponse } from './is-moonraker-error'
 
 export type HttpDiagnosticResult =
   | { kind: 'mixed-content' }
   | { kind: 'cors' }
   | { kind: 'reachable'; status: number }
   | { kind: 'auth-proxy' }
+  | { kind: 'host-not-allowed' }
   | { kind: 'unexpected-response'; status: number }
   | { kind: 'unreachable' }
   | { kind: 'cancelled' }
@@ -13,7 +15,7 @@ export type HttpDiagnosticResult =
 export interface DiagnoseOptions {
   timeout?: number
   signal?: AbortSignal
-  // A path the service never protects, so a redirect, 401 or 403 there comes from a proxy
+  // A path the service never requires a login for
   probePath: string
   isExpectedResponse?: (response: Response) => Promise<boolean>
 }
@@ -65,6 +67,14 @@ const diagnoseHttpEndpoint = async (
         return fetch(probeUrl, init)
       }
     )
+
+    if (response.status === 403 && (await isMoonrakerErrorResponse(response))) {
+      debug('host not allowed')
+
+      return {
+        kind: 'host-not-allowed'
+      }
+    }
 
     if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
       debug('auth proxy', response.status)
