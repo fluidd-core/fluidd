@@ -1,6 +1,6 @@
 import consola from 'consola'
 import abortSignalAny from './abort-signal-any'
-import { isMoonrakerErrorResponse } from './is-moonraker-error'
+import probeHttpEndpoint from './probe-http-endpoint'
 
 export type HttpDiagnosticResult =
   | { kind: 'mixed-content' }
@@ -56,31 +56,17 @@ const diagnoseHttpEndpoint = async (
     }
   }
 
-  const init: RequestInit = { signal: combinedSignal, cache: 'no-cache', redirect: 'manual' }
-
   try {
-    const response = await fetch(probeUrl, { ...init, credentials: 'include' }).catch(
-      (error: unknown) => {
-        if (combinedSignal.aborted) throw error
+    const { response, rejectedBy } = await probeHttpEndpoint(probeUrl, combinedSignal)
 
-        // Credentialed CORS may not be allowed
-        return fetch(probeUrl, init)
-      }
-    )
+    if (rejectedBy !== null) {
+      const kind =
+        rejectedBy === 'moonraker' && response.status === 403 ? 'host-not-allowed' : 'auth-proxy'
 
-    if (response.status === 403 && (await isMoonrakerErrorResponse(response))) {
-      debug('host not allowed')
+      debug(kind, response.status)
 
       return {
-        kind: 'host-not-allowed'
-      }
-    }
-
-    if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
-      debug('auth proxy', response.status)
-
-      return {
-        kind: 'auth-proxy'
+        kind
       }
     }
 

@@ -36,6 +36,9 @@ class FakeWebSocket {
   }
 }
 
+const moonrakerError = (code: number) =>
+  JSON.stringify({ error: { code, message: 'Forbidden', traceback: 'Traceback' } })
+
 describe('WebSocketClient.emit', () => {
   const store = {
     state: {
@@ -167,9 +170,6 @@ describe('WebSocketClient.emit', () => {
 })
 
 describe('WebSocketClient.isAuthProxyLoginRequired', () => {
-  const moonrakerError = (code: number) =>
-    JSON.stringify({ error: { code, message: 'Forbidden', traceback: 'Traceback' } })
-
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -208,11 +208,7 @@ describe('WebSocketClient.isAuthProxyLoginRequired', () => {
 })
 
 describe('WebSocketClient auth proxy check', () => {
-  const hostNotAllowed = () =>
-    Response.json(
-      { error: { code: 403, message: 'Host is forbidden', traceback: 'Traceback' } },
-      { status: 403 }
-    )
+  const hostNotAllowed = () => new Response(moonrakerError(403), { status: 403 })
 
   const store = {
     state: {
@@ -276,6 +272,17 @@ describe('WebSocketClient auth proxy check', () => {
 
     expect(fetchMock.mock.calls.map(([, init]) => init.credentials)).toEqual(['include', undefined])
     expect(store.typedCommit).toHaveBeenCalledWith('socket/setHostNotAllowed', true)
+  })
+
+  it('ignores a proxy answer to the probe without credentials', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+
+    await failConnection()
+
+    expect(store.typedCommit).not.toHaveBeenCalledWith('socket/setAuthProxyLoginRequired', true)
+    expect(store.typedCommit).toHaveBeenLastCalledWith('socket/setHostNotAllowed', false)
   })
 
   it('probes again on the next failure, and clears a stale report', async () => {
