@@ -17,10 +17,8 @@
       }"
       :loading="loading"
       :custom-sort="customSort"
-      :search="search"
       :show-select="bulkActions"
       :no-data-text="$t('app.file_system.msg.not_found')"
-      :no-results-text="$t('app.file_system.msg.not_found')"
       item-key="name"
       height="100%"
       mobile-breakpoint="0"
@@ -177,9 +175,6 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   // Currently defined list of headers.
   @Prop({ type: Array, required: true })
   readonly headers!: DataTableHeader[]
-
-  @Prop({ type: String })
-  readonly search?: string
 
   @PropSync('dragState', { type: Boolean, required: true })
   dragStateModel!: boolean
