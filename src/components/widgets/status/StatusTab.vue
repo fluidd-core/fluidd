@@ -224,6 +224,7 @@
           <v-btn
             text
             height="100%"
+            class="px-2"
             @click="handleViewThumbnail"
           >
             <img
