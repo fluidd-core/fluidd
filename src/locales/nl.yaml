@@ -391,8 +391,6 @@ app:
           herstarten.
         confirm_shutdown_host: Weet je dit zeker? Hierdoor zal je host systeem 
           afsluiten.
-        unsaved_changes: Er zijn niet opgeslagen wijzigingen. Weet je zeker dat 
-          je dit bestand wilt sluiten?
         confirm_forcemove_toggle: Weet je het zeker? Dit kan de printer 
           beschadigen.
         confirm_service_stop: Weet je zeker dat je de %{name} service wilt 

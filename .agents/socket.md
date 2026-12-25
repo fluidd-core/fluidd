@@ -19,6 +19,26 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
 - `socket.stalled` is true while the ping is outstanding, and cleared by `clearSilenceTimer` (any
   frame, `handleClose`, `close`). `SocketStalledSnackbar` shows it over the main app only
 - Every socket handler ignores events from a socket that is no longer `this.connection`
+- **Auth proxies** (Authelia, Cloudflare Access, …): the first socket per outage to close while
+  still `connecting` (never opened) triggers `checkAuthProxy`, which probes
+  `/access/info` (Moonraker never requires a login for it, but `allowed_hosts` can reject it with a
+  403, recognized by its JSON error body in `isMoonrakerErrorResponse`) with
+  `credentials: 'include'` and
+  `redirect: 'manual'` (Moonraker never allows credentialed CORS, so cross-origin only a proxy that
+  does can answer). When that request fails, a second one without credentials only looks for the
+  `allowed_hosts` 403. An inconclusive probe (network or CORS error) runs again on the next such
+  close, as does one that found that 403: it sets `socket.hostNotAllowed` (cleared by the next probe
+  or on entering `identifying`), which `SocketDisconnected` shows while the retries go on.
+  A running one is aborted on `onopen`, `close()` or a newer check, but not by `retryNow()`. A
+  redirect/401/403 reloads the page once (a sessionStorage flag, cleared on
+  `onopen`, stops loops; skipped while `files.uploads` is non-empty), then goes
+  `disconnected` with `socket.authProxyLoginRequired` set (cleared on entering `connecting`), which
+  `SocketDisconnected` shows. The SW's navigation route tries the network first (2.5s,
+  `src/sw.ts`) and passes through only redirects and 401/403, so the proxy sees each page load
+- An open socket outlives the proxy session, so HTTP fails first: `FilesMixin`'s axios
+  uploads/downloads emit `checkAuthProxyLogin` on the `EventBus` on failure; `App.vue` probes via
+  `$socket.isAuthProxyLoginRequired()` and offers a reload through `$confirm` (never reloads
+  unasked: it could lose unsaved editor changes)
 
 ## State machine & auth
 

@@ -141,8 +141,8 @@ import { consola } from 'consola'
 import { Component, Prop, Mixins, Watch } from 'vue-property-decorator'
 import type { DataTableHeader } from 'vuetify'
 import { SocketActions } from '@/api/socketActions'
-import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
+import PrintStartMixin from '@/mixins/print-start'
 import ServicesMixin from '@/mixins/services'
 import StateMixin from '@/mixins/state'
 import type { KlipperSaveAndRestartAction } from '@/store/config/types'
@@ -189,7 +189,12 @@ import FileSystemToolbar from './FileSystemToolbar.vue'
     FilePreviewDialog
   }
 })
-export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesMixin, AfcMixin) {
+export default class FileSystem extends Mixins(
+  StateMixin,
+  FilesMixin,
+  ServicesMixin,
+  PrintStartMixin
+) {
   // Can be a list of roots, or a single root.
   @Prop({ type: [String, Array], required: true })
   readonly roots!: string | string[]
@@ -486,6 +491,12 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
               text: this.$tc('app.general.table.header.file_processors'),
               value: 'file_processors',
               visible: isNotDashboard,
+              cellClass: 'text-no-wrap'
+            },
+            {
+              text: this.$tc('app.general.table.header.metadata_errors'),
+              value: 'parsing_errors',
+              visible: false,
               cellClass: 'text-no-wrap'
             },
             {
@@ -956,54 +967,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
 
     const filename = file.path ? `${file.path}/${file.filename}` : file.filename
 
-    // AFC check — show lane mapping dialog when AFC is installed. If metadata
-    // is not yet loaded we open the dialog anyway (it will fetch on open);
-    // if metadata is loaded, this panel should show for both single-color
-    // and multi-color prints to allow the user to remap lanes(if needed)
-    // before starting their print.
-    if (this.shouldShowAfcDialog(file)) {
-      this.$typedCommit('afc/setDialogState', {
-        show: true,
-        filename
-      })
-
-      return
-    }
-
-    if (this.$typedState.printer.printer.mmu?.enabled === true) {
-      if ('referenced_tools' in file) {
-        const mmuPrint =
-          (file.referenced_tools?.length ?? 1) > 1 ||
-          this.$typedState.printer.printer.mmu?.gate !== -2
-        if (mmuPrint) {
-          this.$typedCommit('mmu/setDialogState', {
-            show: true,
-            filename
-          })
-
-          return
-        }
-      }
-    }
-
-    const spoolmanSupported: boolean = this.$typedGetters['spoolman/getAvailable']
-    const autoSpoolSelectionDialog: boolean =
-      this.$typedState.config.uiSettings.spoolman.autoSpoolSelectionDialog
-    if (spoolmanSupported && autoSpoolSelectionDialog) {
-      this.$typedCommit('spoolman/setDialogState', {
-        show: true,
-        filename
-      })
-
-      return
-    }
-
-    SocketActions.printerPrintStart(filename)
-
-    // If we aren't on the dashboard, push the user back there.
-    if (this.$route.name !== 'home') {
-      this.$router.push({ name: 'home' })
-    }
+    this.requestPrint(filename)
   }
 
   async handleSaveAsFileChanges(contents: string, serviceToRestart?: string) {
@@ -1014,7 +978,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
       isFile: true,
       value: this.fileEditorDialogState.filename,
       handler: (filename: string) => {
-        this.handleSaveFileChanges(contents, serviceToRestart, filename)
+        this.handleSaveFileChanges(contents, serviceToRestart, false, filename)
       }
     }
   }
@@ -1022,6 +986,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
   async handleSaveFileChanges(
     contents: string,
     serviceToRestart?: string,
+    close = false,
     filename: string = this.fileEditorDialogState.filename
   ) {
     const file = new File([contents], filename)
@@ -1041,7 +1006,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     this.fileEditorDialogState.filename = filename
     this.fileEditorDialogState.contents = contents
 
-    if (serviceToRestart) {
+    if (close) {
       this.fileEditorDialogState.open = false
     }
 
@@ -1146,8 +1111,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     const items = Array.isArray(file) ? file : [file]
 
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_delete', items.length),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      this.$tc('app.general.simple_form.msg.confirm_delete', items.length)
     )
 
     if (result) {
@@ -1300,9 +1264,5 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
   flex-direction: column;
   overflow: hidden;
   height: 100%;
-}
-
-.v-text-field .v-select__slot .v-select__selection--comma {
-  min-width: min-content;
 }
 </style>

@@ -984,7 +984,6 @@ export default class GcodePreview extends Mixins(StateMixin, BrowserMixin) {
 
 .gcode-preview :deep(.app-focusable-container__slot) {
   overflow: hidden;
-  max-height: calc(100vh - 398px);
   max-height: calc(100svh - 398px);
   min-height: 250px !important;
   aspect-ratio: 1;

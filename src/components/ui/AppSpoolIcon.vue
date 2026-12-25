@@ -166,7 +166,7 @@ export default class AppSpoolIcon extends Vue {
 @include theme(v-btn) using ($material) {
   &.v-btn--disabled .app-spool-icon {
     filter: grayscale(1);
-    opacity: color.channel(map-deep-get($material, 'buttons', 'disabled'), 'alpha');
+    opacity: color.channel(map.get($material, 'buttons', 'disabled'), 'alpha');
   }
 }
 </style>

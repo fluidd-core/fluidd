@@ -118,7 +118,7 @@ declare namespace Klipper {
       stepper_enable: StepperEnableState
 
       [
-        key: `${'aht10' | 'aht1x' | 'aht2x' | 'aht3x' | 'bme280' | 'htu21d' | 'sht3x' | 'lm75' | 'temperature_host' | 'temperature_combined'} ${string}`
+        key: `${'aht10' | 'aht1x' | 'aht2x' | 'aht3x' | 'bme280' | 'htu21d' | 'sgp40' | 'sht3x' | 'lm75' | 'temperature_host' | 'temperature_combined'} ${string}`
       ]: TemperatureSensor2State
 
       [key: `temperature_fan ${string}`]: TemperatureFanState
@@ -506,6 +506,8 @@ declare namespace Klipper {
     humidity?: number
     pressure?: number
     gas?: number
+    volatile_organic_compounds?: number
+    raw_signal?: number
   }
 
   export interface TemperatureFanState extends FanState {
@@ -633,6 +635,17 @@ declare namespace Klipper {
     model?: string | null
   }
 
+  // Fields may be missing, and it is `{}` when the filament is unknown
+  export interface MmuActiveFilament {
+    filament_name?: string
+    material?: string
+    vendor?: string
+    color?: string
+    td?: number | null
+    spool_id?: number
+    temperature?: number
+  }
+
   export interface MmuState {
     enabled: boolean
     num_gates: number
@@ -644,7 +657,7 @@ declare namespace Klipper {
     unit: number
     tool: number
     gate: number
-    active_filament: unknown
+    active_filament: MmuActiveFilament
     num_toolchanges: number
     last_tool: number
     next_tool: number
@@ -661,6 +674,7 @@ declare namespace Klipper {
     gate_status: number[]
     gate_filament_name: string[]
     gate_material: string[]
+    gate_vendor?: string[] // Happy Hare 4.0+
     gate_color: string[]
     gate_temperature: number[]
     gate_spool_id: number[]
@@ -1092,6 +1106,7 @@ declare namespace Klipper {
     bme280: 'BME280'
     aht10: 'AHT10' | 'AHT1X' | 'AHT2X' | 'AHT3X'
     htu21d: 'HTU21D' | 'SI7013' | 'SI7020' | 'SI7021' | 'SHT21'
+    sgp40: 'SGP40'
     sht3x: 'SHT3X'
     lm75: 'LM75'
     temperature_mcu: 'temperature_mcu'
@@ -1158,7 +1173,8 @@ declare namespace Klipper {
   export interface FanSettings {
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number
@@ -1170,7 +1186,8 @@ declare namespace Klipper {
     heater_temp: number
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number
@@ -1181,7 +1198,8 @@ declare namespace Klipper {
   export interface ControllerFanSettings {
     max_power: number
     kick_start_time: number
-    off_below: number
+    off_below?: number
+    min_power?: number
     cycle_time: number
     hardware_pwm: boolean
     shutdown_speed: number

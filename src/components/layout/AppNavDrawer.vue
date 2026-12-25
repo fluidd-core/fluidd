@@ -20,7 +20,7 @@
         <div
           v-if="isMobileViewport"
           :style="`height: ${$globals.HEADER_HEIGHT}px;`"
-          class="app-logo-container"
+          class="d-flex justify-center align-center"
         >
           <router-link :to="{ name: 'home' }">
             <app-logo />
@@ -190,11 +190,3 @@ export default class AppNavDrawer extends Mixins(StateMixin, BrowserMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.app-logo-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-</style>

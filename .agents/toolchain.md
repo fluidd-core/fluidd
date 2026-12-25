@@ -9,7 +9,12 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
   `vue`, blanket-mapped through `overrides` so transitive deps resolve to the same version
 - The `typescript` catalog entry is `npm:typescript-native-bridge@…` (tsgo), not stock TypeScript
 - Local config imports use explicit `.ts` extensions and `import.meta.dirname` — no `__dirname`
+- Local Vite plugins live in their own `vite.config.<name>.ts` files (`inject-version`, `yaml`,
+  `jmuxer-stream`), each default-exporting a factory that returns a `Plugin`
 - `vite-plugin-checker` runs vue-tsc, oxlint and ESLint (flat config) during dev only, not at build
+- `vite-plugin-pwa` 2.0.0 passes Rolldown's deprecated `output.inlineDynamicImports` to the service
+  worker build. The inline `fluidd:sw-code-splitting` plugin (`injectManifest.buildPlugins.vite`)
+  maps it to `codeSplitting`; drop it once `vite-plugin-pwa` stops setting the option
 - Lint is split: **oxlint** (`oxlint.config.ts`) lints all JS/TS and `.vue` scripts; **ESLint**
   (`eslint.config.mjs`) only runs `eslint-plugin-vue` on `.vue`, for the template rules oxlint
   cannot parse. `pnpm run lint` runs both. **oxfmt** (`oxfmt.config.ts`) owns all formatting
@@ -38,7 +43,9 @@ Read before changing `package.json`, `pnpm-workspace.yaml`, `vite.config.ts`, `v
   Vite's `?worker` imports
 - oxlint **skips `no-unused-vars` in `.vue` files** (the template may use them), so ESLint keeps
   `@typescript-eslint/no-unused-vars` for `.vue` — a disable comment for it there must be an
-  `eslint-disable` one; everything oxlint reports uses `oxlint-disable`
+  `eslint-disable` one; everything oxlint reports uses `oxlint-disable`. For the same reason
+  `no-unused-private-class-members` is off in `.vue` — since 1.98 it also checks TS `private`
+  members, which templates use
 - ESLint turns off every `eslint-plugin-vue` rule of type `layout` — those are formatting, and
   fight oxfmt
 - `.vue` files format with `singleAttributePerLine` and `htmlWhitespaceSensitivity: 'strict'`.

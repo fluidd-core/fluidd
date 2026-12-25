@@ -1,4 +1,9 @@
-export type CameraConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error'
+export type CameraConnectionStatus =
+  | 'connecting'
+  | 'connected'
+  | 'disconnected'
+  | 'error'
+  | 'unsupported'
 
 export interface CameraNameMenuItem {
   icon: string

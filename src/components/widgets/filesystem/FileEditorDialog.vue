@@ -93,7 +93,7 @@
           <app-btn
             v-if="canSaveAndRestart"
             :disabled="!ready"
-            @click="emitSave(true)"
+            @click="emitSave({ restart: true })"
           >
             <v-icon
               small
@@ -130,7 +130,7 @@
                 v-bind="attrs"
                 :disabled="!ready"
                 v-on="on"
-                @click="emitSave(false)"
+                @click="emitSave()"
               >
                 <v-icon> $save </v-icon>
               </app-btn>
@@ -162,7 +162,6 @@
       <file-editor-text-only
         v-if="open && useTextOnlyEditor"
         v-model="updatedContent"
-        :filename="filename"
         :readonly="readonly"
         @ready="editorReady = true"
       />
@@ -295,15 +294,25 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
   }
 
   async emitClose() {
-    const result =
-      !this.showDirtyEditorWarning ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.unsaved_changes'), {
-        title: this.$tc('app.general.label.unsaved_changes'),
-        color: 'card-heading',
-        icon: '$error'
-      }))
+    if (!this.showDirtyEditorWarning) {
+      this.open = false
 
-    if (result) {
+      return
+    }
+
+    const result = await this.$confirm({
+      title: this.$tc('app.general.label.unsaved_changes'),
+      message: this.$tc('app.general.simple_form.msg.save_unsaved_changes'),
+      buttons: [
+        { text: this.$tc('app.general.btn.cancel') },
+        { text: this.$tc('app.general.btn.discard'), value: 'discard', color: 'error' },
+        { text: this.$tc('app.general.btn.save'), value: 'save' }
+      ]
+    })
+
+    if (result === 'save') {
+      this.emitSave({ close: true })
+    } else if (result === 'discard') {
       this.open = false
     }
   }
@@ -315,15 +324,18 @@ export default class FileEditorDialog extends Mixins(StateMixin, BrowserMixin) {
     }
   }
 
-  emitSave(options: boolean | { restart?: boolean; saveAs?: boolean } = {}) {
+  emitSave({
+    restart = false,
+    saveAs = false,
+    close = false
+  }: { restart?: boolean; saveAs?: boolean; close?: boolean } = {}) {
     if (this.editorReady) {
-      const { restart = false, saveAs = false } =
-        typeof options === 'boolean' ? { restart: options } : options
-
-      if (restart && this.canSaveAndRestart) {
-        this.$emit('save', this.updatedContent, this.configMap?.service)
+      if (saveAs) {
+        this.$emit('save-as', this.updatedContent)
       } else {
-        this.$emit(saveAs ? 'save-as' : 'save', this.updatedContent)
+        const service = restart && this.canSaveAndRestart ? this.configMap?.service : undefined
+
+        this.$emit('save', this.updatedContent, service, close || !!service)
       }
     }
   }

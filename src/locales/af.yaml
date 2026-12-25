@@ -363,8 +363,6 @@ app:
         confirm_service_restart: Is jy seker jy wil die diens %{name} herlaai?
         confirm_service_stop: Is jy seker jy wil die diens %{name} stop?
         confirm_power_device_toggle: Is jy seker? Hierdie gaan die krag afsit.
-        unsaved_changes: Daar is ongestoorde veranderinge. Is jy seker jy wil 
-          die lêer toe maak?
         no_file_preview: >-
           %{name} het tans geen voorskou beskikbaar nie.
     table:

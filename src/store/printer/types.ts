@@ -5,6 +5,7 @@ export interface PrinterState {
   manualProbeDialogOpen: boolean
   bedScrewsAdjustDialogOpen: boolean
   screwsTiltAdjustDialogOpen: boolean
+  probeAccuracyDialogOpen: boolean
   forceMoveEnabled: boolean
   printer: Klipper.PrinterState
 }
@@ -141,6 +142,7 @@ export interface BedScrewsScrew {
   key: string
   name: string
   prettyName: string
+  hasFineAdjust: boolean
   x: number
   y: number
 }
@@ -162,6 +164,8 @@ export interface ScrewsTiltAdjustScrew {
   adjust: string
   is_base: boolean
 }
+
+export type ToolheadAxis = 'X' | 'Y' | 'Z'
 
 export interface BedSize {
   minX: number

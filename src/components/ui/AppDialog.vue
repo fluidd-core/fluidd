@@ -63,7 +63,7 @@
         </v-card-title>
 
         <v-card-subtitle
-          v-if="subTitle || hasSubTitleSlot"
+          v-if="subTitle || $scopedSlots['sub-title']"
           class="card-heading pb-2 secondary--text"
         >
           <slot name="sub-title">
@@ -86,6 +86,7 @@
                 text
                 type="button"
                 :loading="cancelButtonLoading"
+                :disabled="cancelButtonDisabled"
                 @click="handleCancel"
               >
                 {{ cancelButtonText || $t('app.general.btn.cancel') }}
@@ -139,6 +140,9 @@ export default class AppDialog extends Mixins(BrowserMixin) {
   @Prop({ type: Boolean })
   readonly cancelButtonLoading?: boolean
 
+  @Prop({ type: Boolean })
+  readonly cancelButtonDisabled?: boolean
+
   @Prop({ type: String })
   readonly saveButtonText?: string
 
@@ -168,10 +172,6 @@ export default class AppDialog extends Mixins(BrowserMixin) {
 
   @Ref('form')
   readonly form!: VForm
-
-  get hasSubTitleSlot() {
-    return !!this.$slots['sub-title'] || !!this.$scopedSlots['sub-title']
-  }
 
   validate() {
     return this.form.validate()

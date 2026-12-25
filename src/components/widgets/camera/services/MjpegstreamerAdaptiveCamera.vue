@@ -11,7 +11,6 @@
 </template>
 
 <script lang="ts">
-import { consola } from 'consola'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 
@@ -29,7 +28,6 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
   startTime = 0
   time = 0
   requestTime = 0
-  playbackAbortController: AbortController | null = null
 
   get autoRaiseFrameEvent() {
     return false
@@ -61,13 +59,11 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     // a stop or restart before the timeout ends this refresh loop
     const abortControllerSignal = this.playbackAbortController?.signal
 
-    this.$nextTick(() => {
-      setTimeout(() => {
-        if (abortControllerSignal && !abortControllerSignal.aborted) {
-          this.handleRefresh()
-        }
-      }, timeout)
-    })
+    setTimeout(() => {
+      if (abortControllerSignal && !abortControllerSignal.aborted) {
+        this.handleRefresh()
+      }
+    }, timeout)
   }
 
   // a failed snapshot ends the refresh loop: try again after a delay
@@ -78,18 +74,15 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
 
     this.updateStatus('error')
 
-    this.scheduleReconnect(this.updateCameraImageSource, this.playbackAbortController?.signal)
+    this.scheduleReconnect(this.updateCameraImageSource)
   }
 
   handleRefresh() {
-    if (!document.hidden) {
-      if (this.time !== 0) {
-        this.updateFramesPerSecond(Math.round(1000 / this.time))
-      }
-      this.$nextTick(() => this.updateCameraImageSource())
-    } else {
-      this.stopPlayback()
+    if (this.time !== 0) {
+      this.updateFramesPerSecond(Math.round(1000 / this.time))
     }
+
+    this.updateCameraImageSource()
   }
 
   updateCameraImageSource() {
@@ -104,37 +97,24 @@ export default class MjpegstreamerAdaptiveCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
+  loadStream() {
+    this.updateStatus('connecting')
 
-    try {
-      this.updateStatus('connecting')
+    this.cameraImageSourceUrl = this.buildAbsoluteUrl(this.camera.snapshot_url || '')
 
-      this.cameraImageSourceUrl = this.buildAbsoluteUrl(this.camera.snapshot_url || '')
+    this.time = 0
+    this.startTime = performance.now()
 
-      this.time = 0
-      this.startTime = performance.now()
+    this.updateCameraImageSource()
 
-      this.updateCameraImageSource()
+    const rawUrl = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      const rawUrl = this.buildAbsoluteUrl(this.camera.stream_url || '')
+    rawUrl.searchParams.set('cacheBust', Date.now().toString())
 
-      rawUrl.searchParams.set('cacheBust', Date.now().toString())
-
-      this.updateRawCameraUrl(rawUrl.toString())
-    } catch (e) {
-      consola.error(
-        `[MjpegstreamerAdaptiveCamera] failed to start playback "${this.camera.name}"`,
-        e
-      )
-    }
+    this.updateRawCameraUrl(rawUrl.toString())
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
+  clearStreamingElement() {
     this.cameraImageSourceUrl = null
     this.cameraImageSource = ''
     this.cameraImage.src = ''

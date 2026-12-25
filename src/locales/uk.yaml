@@ -421,8 +421,6 @@ app:
         confirm_service_stop: Ви впевнені, що хочете зупинити службу %{name}?
         confirm_power_device_toggle: Ви впевнені? Це перемкне живлення цього 
           пристрою.
-        unsaved_changes: У вас є незбережені зміни. Ви впевнені, що бажаєте 
-          закрити цей файл?
         no_file_preview: '%{name} зараз неможливо переглянути.'
         confirm_remove_thermal_preset: Ви впевнені, що бажаєте видалити 
           термоналаштування %{name}?

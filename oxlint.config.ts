@@ -133,6 +133,13 @@ export default defineConfig({
       }
     },
     {
+      // The template may use `private` members, which oxlint cannot see
+      files: ['**/*.vue'],
+      rules: {
+        'no-unused-private-class-members': 'off'
+      }
+    },
+    {
       // CLI scripts print their output
       files: ['tools/**'],
       rules: {

@@ -19,13 +19,13 @@
           <v-row>
             <v-col
               cols="8"
-              class="d-flex justify-start align-center no-padding"
+              class="d-flex justify-start align-center pa-0"
             >
               {{ $t('app.mmu.msg.select_gate') }}
             </v-col>
             <v-col
               cols="4"
-              class="d-flex justify-end no-padding"
+              class="d-flex justify-end pa-0"
             >
               <v-btn
                 small
@@ -41,7 +41,7 @@
 
           <!-- DISPLAY GATES -->
           <v-row align="start">
-            <v-col class="d-flex justify-start align-center no-padding">
+            <v-col class="d-flex justify-start align-center pa-0">
               <mmu-machine
                 :show-context-menu="false"
                 :show-details="false"
@@ -76,9 +76,7 @@
               pa-2
             >
               <v-row class="ms-0 me-0 mb-4">
-                <v-col
-                  class="d-flex justify-start align-center no-padding small-font text--secondary"
-                >
+                <v-col class="d-flex justify-start align-center pa-0 small-font text--secondary">
                   <div v-if="spoolmanSupport === SPOOLMAN_PULL">
                     {{
                       $t('app.mmu.msg.spoolman_pull', {
@@ -108,7 +106,7 @@
                 <v-col
                   cols="12"
                   md="6"
-                  class="d-flex flex-column justify-start align-left no-padding pt-3"
+                  class="d-flex flex-column justify-start align-left pa-0 pt-3"
                   style="height: 100%"
                 >
                   <v-row>
@@ -254,7 +252,7 @@
                       </v-subheader>
 
                       <v-card-text class="pb-0 pe-0 pt-1 d-flex align-center">
-                        <v-slider
+                        <app-slider
                           v-model="editGateMap[editGateSelected].speedOverride"
                           :min="10"
                           :max="150"
@@ -266,7 +264,7 @@
                           <template #append>
                             <v-icon @click="incrementSpeed"> $mmuIncrementSpeed </v-icon>
                           </template>
-                        </v-slider>
+                        </app-slider>
                       </v-card-text>
                     </v-col>
                   </v-row>
@@ -279,7 +277,7 @@
                 <v-col
                   cols="12"
                   md="6"
-                  class="d-flex flex-column justify-start align-center no-padding pt-3"
+                  class="d-flex flex-column justify-start align-center pa-0 pt-3"
                 >
                   <div v-if="!useSpoolman">
                     <v-color-picker
@@ -470,22 +468,18 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     return spools.some(spool => spool.id === this.spoolId)
   }
 
-  get temperature(): number {
-    return this.editGateMap[this.editGateSelected].temperature
-  }
-
-  set temperature(newTemperatureStr: string) {
-    const newTemperature = newTemperatureStr ? parseInt(newTemperatureStr, 10) : -1
-    this.editGateMap[this.editGateSelected].temperature = Number.isNaN(newTemperature)
-      ? -1
-      : newTemperature
+  get maxFilamentTemperature(): number {
+    const extruderName = this.gateExtruderName(this.editGateSelected)
+    return Math.floor(
+      this.$typedState.printer.printer.configfile.settings[extruderName]?.max_temp ?? 500
+    )
   }
 
   private temperatureRules() {
     return [
       (v: string | number) => {
         const num = parseFloat(String(v))
-        return !Number.isNaN(num) && num >= 100 && num <= 290
+        return !Number.isNaN(num) && num >= 100 && num <= this.maxFilamentTemperature
           ? true
           : this.$t('app.mmu.msg.bad_temperature')
       }
@@ -493,12 +487,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   private adjustTemperature() {
-    const temp = this.editGateMap[this.editGateSelected].temperature
-    if (temp < 100) {
-      this.editGateMap[this.editGateSelected].temperature = 100
-    } else if (temp > 290) {
-      this.editGateMap[this.editGateSelected].temperature = 290
-    }
+    const gate = this.editGateMap[this.editGateSelected]
+    // The field stores the input text, which Happy Hare can't parse as an integer
+    const temp = Math.floor(parseFloat(String(gate.temperature)))
+    gate.temperature = Number.isNaN(temp)
+      ? 100
+      : Math.min(Math.max(temp, 100), this.maxFilamentTemperature)
   }
 
   get useSpoolman(): boolean {
@@ -629,11 +623,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   // Actions...
 
   async resetGateMap() {
-    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_gate_map_confirmation', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_gate_map_confirmation', 1))
 
     if (result) this.executeResetGateMap()
   }
@@ -651,7 +641,10 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   commit() {
-    if (this.editGateSelected !== -1) this.adjustSpoolId() // Get rid of null possibility
+    if (this.editGateSelected !== -1) {
+      this.adjustSpoolId() // Get rid of null possibility
+      this.adjustTemperature() // Enter submits without blurring the field
+    }
     const mapStr = this.generateMapString(this.editGateMap)
     const cmd = `MMU_GATE_MAP MAP="${mapStr}" QUIET=1`
     this.sendGcode(cmd)
@@ -698,86 +691,82 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
 <style scoped>
 .small-font {
-    font-size: 0.8em;
-}
-
-.no-padding {
-    padding: 0px;
+  font-size: 0.8em;
 }
 
 .no-spool {
-    opacity: 0.3;
+  opacity: 0.3;
 }
 
 .spool-select-btn {
-    display: inline-flex;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    cursor: pointer;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
 }
 
 .fixed-area {
-    min-height: 420px;
-    position: relative;
+  min-height: 420px;
+  position: relative;
 }
 
 .fade-enter-active,
 .fade-leave-active {
-    transition: opacity 0.5s ease;
+  transition: opacity 0.5s ease;
 }
 
 .fade-enter,
 .fade-leave-to {
-    opacity: 0;
+  opacity: 0;
 }
 
 .overlay-text {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
 }
 
 .short-switch {
-    padding-top: 0px;
-    margin-top: 0px;
-    margin-bottom: 2px;
+  padding-top: 0px;
+  margin-top: 0px;
+  margin-bottom: 2px;
 }
 
 .speed-slider-subheader {
-    height: auto;
+  height: auto;
 }
 
 ._slider-input {
-    min-width: 5.2rem;
-    max-width: 5.2rem;
-    margin-left: 12px;
+  min-width: 5.2rem;
+  max-width: 5.2rem;
+  margin-left: 12px;
 }
 
-._slider-input >>> .v-input__slot {
-    min-height: 1rem !important;
+._slider-input :deep(.v-input__slot) {
+  min-height: 1rem !important;
 }
 
-._slider-input >>> .v-text-field__slot input {
-    padding-top: 4px;
-    padding-bottom: 4px;
+._slider-input :deep(.v-text-field__slot input) {
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
-._slider-input >>> .v-input__append-inner {
-    margin: auto -5px auto 0 !important;
+._slider-input :deep(.v-input__append-inner) {
+  margin: auto -5px auto 0 !important;
 }
 
 .spoolman-btn {
-    width: 160px;
-    overflow: hidden;
-    font-size: 0.8em;
+  width: 160px;
+  overflow: hidden;
+  font-size: 0.8em;
 }
 .spoolman-btn .v-icon {
-    margin-right: 4px;
+  margin-right: 4px;
 }
 </style>

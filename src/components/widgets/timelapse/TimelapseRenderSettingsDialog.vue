@@ -27,7 +27,7 @@
       >
         <app-text-field
           :value="outputFramerate"
-          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+          :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
           :disabled="outputFramerateBlocked"
           hide-details="auto"
           filled
@@ -46,7 +46,7 @@
         >
           <app-text-field
             :value="targetLength"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
             :disabled="targetLengthBlocked"
             hide-details="auto"
             filled
@@ -66,7 +66,7 @@
         >
           <app-text-field
             :value="minFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
             :disabled="minFpsBlocked"
             hide-details="auto"
             filled
@@ -86,7 +86,7 @@
         >
           <app-text-field
             :value="maxFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
             :disabled="maxFpsBlocked"
             hide-details="auto"
             filled
@@ -121,7 +121,7 @@
       >
         <app-text-field
           :value="duplicateFrames"
-          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+          :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
           :disabled="duplicateFramesBlocked"
           hide-details="auto"
           filled
@@ -170,6 +170,7 @@
           <app-btn
             v-bind="attrs"
             color="primary"
+            :disabled="!canRender"
             v-on="on"
             @click="renderTimelapse"
           >
@@ -198,23 +199,29 @@ export default class TimelapseRenderSettingsDialog extends Mixins(StateMixin) {
   @Prop({ type: Boolean, required: true })
   readonly renderable!: boolean
 
-  get lengthEstimate() {
-    const totalFrames = this.frameCount + this.duplicateLastFrameCount
+  get totalFrames(): number {
+    return this.frameCount + this.duplicateLastFrameCount
+  }
 
-    let framerate
-    if (this.settings.variable_fps) {
-      framerate = Math.min(
-        this.settings.variable_fps_max,
-        Math.max(this.settings.variable_fps_min, totalFrames / this.settings.targetlength)
-      )
-    } else {
-      framerate = this.settings.output_framerate
+  get renderFramerate(): number {
+    if (!this.variableFps) {
+      return this.outputFramerate
     }
 
-    const seconds = (totalFrames || 0) / framerate
+    const framerate = Math.floor(this.totalFrames / this.targetLength)
+
+    return Math.max(this.minFps, Math.min(this.maxFps, framerate))
+  }
+
+  get lengthEstimate() {
+    const seconds = this.renderFramerate > 0 ? this.totalFrames / this.renderFramerate : 0
     const minutes = Math.floor(seconds / 60)
 
     return `${minutes ? minutes + 'm' : ''} ${Math.floor(seconds % 60)}s`.trim()
+  }
+
+  get canRender(): boolean {
+    return this.renderFramerate > 0 && (!this.variableFps || this.targetLength > 0)
   }
 
   get outputFramerateBlocked(): boolean {

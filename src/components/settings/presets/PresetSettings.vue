@@ -133,8 +133,7 @@ export default class PresetSettings extends Mixins(StateMixin) {
     const result = await this.$confirm(
       this.$t('app.general.simple_form.msg.confirm_remove_thermal_preset', {
         name: preset.name
-      }).toString(),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      }).toString()
     )
 
     if (result) {
@@ -143,11 +142,3 @@ export default class PresetSettings extends Mixins(StateMixin) {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.presets-table table > tbody > tr > td {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  vertical-align: top;
-}
-</style>

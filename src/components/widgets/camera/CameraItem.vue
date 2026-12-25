@@ -2,23 +2,21 @@
   <v-sheet
     :elevation="0"
     class="camera-container"
-    v-on="$listeners"
   >
-    <template v-if="cameraComponent">
-      <component
-        :is="cameraComponent"
-        ref="component-instance"
-        :camera="camera"
-        :crossorigin="crossorigin"
-        class="camera-image"
-        @update:status="status = $event"
-        @update:camera-name="cameraName = $event"
-        @update:camera-name-menu-items="cameraNameMenuItems = $event"
-        @update:raw-camera-url="rawCameraUrl = $event"
-        @update:frames-per-second="handleFramesPerSecond"
-        @frame="$emit('frame', $event)"
-      />
-    </template>
+    <component
+      :is="cameraComponent"
+      v-if="cameraComponent"
+      ref="component-instance"
+      :camera="camera"
+      :crossorigin="crossorigin"
+      class="camera-image"
+      @update:status="status = $event"
+      @update:camera-name="cameraName = $event"
+      @update:camera-name-menu-items="cameraNameMenuItems = $event"
+      @update:raw-camera-url="rawCameraUrl = $event"
+      @update:frames-per-second="handleFramesPerSecond"
+      @frame="$emit('frame', $event)"
+    />
     <div v-else> Camera service not supported! </div>
 
     <template v-if="cameraName || camera.name">
@@ -73,7 +71,7 @@
     </template>
 
     <div
-      v-if="framesPerSecond"
+      v-if="framesPerSecond && !camera.extra_data?.hideFps"
       class="camera-frames"
     >
       fps: {{ framesPerSecond }}
@@ -188,7 +186,6 @@ export default class CameraItem extends Vue {
 .camera-image {
   display: block;
   max-width: 100%;
-  max-height: calc(100vh - 130px);
   max-height: calc(100svh - 130px);
   white-space: nowrap;
   margin: auto;
@@ -207,31 +204,30 @@ iframe.camera-image {
 }
 
 .camera-name,
-.camera-frames {
+.camera-frames,
+.camera-fullscreen {
   position: absolute;
-  bottom: 0;
   padding: 2px 6px;
   background: rgba(0, 0, 0, 0.75);
-  font-weight: 100;
 }
 
 .theme--light .camera-name,
-.theme--light .camera-frames {
+.theme--light .camera-frames,
+.theme--light .camera-fullscreen {
   background: rgba(255, 255, 255, 0.75);
+}
+
+.camera-name,
+.camera-frames {
+  bottom: 0;
+  font-weight: 100;
 }
 
 .camera-fullscreen {
-  position: absolute;
   text-align: right;
   top: 0;
   right: 0;
-  padding: 2px 6px;
-  background: rgba(0, 0, 0, 0.75);
   border-bottom-left-radius: 4px;
-}
-
-.theme--light .camera-fullscreen {
-  background: rgba(255, 255, 255, 0.75);
 }
 
 .camera-name {

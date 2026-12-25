@@ -207,9 +207,11 @@
       </v-row>
     </v-card-text>
 
-    <template #collapsed-content>
+    <template
+      v-if="activeSpool"
+      #collapsed-content
+    >
       <v-progress-linear
-        v-if="activeSpool"
         :value="activeSpool.progress"
         :height="6"
         :color="getSpoolColor(activeSpool)"
@@ -281,7 +283,12 @@ export default class SpoolmanCard extends Mixins(StateMixin) {
         return this.$t('app.spoolman.msg.live_updates.unreachable').toString()
 
       case 'reachable':
+      case 'host-not-allowed':
+      case 'unexpected-response':
         return this.$t('app.spoolman.msg.live_updates.failed').toString()
+
+      case 'auth-proxy':
+        return this.$t('app.spoolman.msg.live_updates.auth_proxy').toString()
 
       case 'cancelled':
         return null

@@ -13,6 +13,7 @@
 import { consola } from 'consola'
 import { markRaw } from 'vue'
 import { Component, Mixins, Ref } from 'vue-property-decorator'
+import BrowserMixin from '@/mixins/browser'
 import CameraMixin from '@/mixins/camera'
 
 import type {
@@ -28,16 +29,19 @@ const TIME_SMOOTHING = 0.6
 const WATCHDOG_TIMEOUT = 10000
 
 @Component({})
-export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
+export default class MjpegstreamerCamera extends Mixins(CameraMixin, BrowserMixin) {
   @Ref('streamingElement')
   readonly cameraImage!: HTMLImageElement
+
+  get isPlaybackSupported() {
+    return !this.isWebKitBrowser
+  }
 
   startTime = 0
   time = 0
 
   worker: Worker | null = null
   imageObjectUrl: string | null = null
-  playbackAbortController: AbortController | null = null
   watchdogTimeout: ReturnType<typeof setTimeout> | null = null
 
   handleImageLoad() {
@@ -85,12 +89,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
 
   loadStream() {
     this.closeStream()
-
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
 
     try {
       this.updateStatus('connecting')
@@ -161,14 +159,6 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onError() {
-    this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
-  }
-
   // detach the handler first, so a message already queued by the old worker can't reach the
   // playback replacing it
   closeStream() {
@@ -181,19 +171,8 @@ export default class MjpegstreamerCamera extends Mixins(CameraMixin) {
     }
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.closeStream()
+  clearStreamingElement() {
     this.revokeImageObjectURL()
-    this.updateStatus('disconnected')
     this.cameraImage.src = ''
   }
 }

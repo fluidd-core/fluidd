@@ -25,7 +25,7 @@ export default class AppQrCode extends Vue {
 </script>
 
 <style lang="scss" scoped>
-:deep(canvas, svg) {
+:deep(canvas) {
   display: block;
   padding: 10px;
   background: #fff;

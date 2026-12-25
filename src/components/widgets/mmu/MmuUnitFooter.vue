@@ -1,8 +1,5 @@
 <template>
-  <div
-    :class="footerClasses"
-    class="d-flex flex-row align-center px-2 pb-1"
-  >
+  <div class="footer-row d-flex flex-row align-center px-2 pb-1">
     <div
       v-if="showFooter && showLogos"
       class="mmu-logo"
@@ -320,14 +317,6 @@ export default class MmuUnitFooter extends Mixins(BrowserMixin, StateMixin, MmuM
     const value = this.formatMetric(this.unitHeaterObj, 'target', '°C')
     return value ? (this.hasPerGateHeaters ? `${value} ...` : value) : undefined
   }
-
-  get footerClasses() {
-    return {
-      'footer-row': true,
-      'footer-dark-theme': this.$vuetify.theme.dark,
-      'footer-light-theme': !this.$vuetify.theme.dark
-    }
-  }
 }
 </script>
 
@@ -335,13 +324,10 @@ export default class MmuUnitFooter extends Mixins(BrowserMixin, StateMixin, MmuM
 .footer-row {
   margin-left: -16px;
   margin-right: -16px;
-}
-
-.footer-light-theme {
   background: #f0f0f0;
 }
 
-.footer-dark-theme {
+.theme--dark .footer-row {
   background: #2c2c2c;
 }
 

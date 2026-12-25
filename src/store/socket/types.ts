@@ -4,6 +4,8 @@ export interface SocketState {
   connectionId: number | null
   retry: SocketRetry | null
   stalled: boolean
+  authProxyLoginRequired: boolean
+  hostNotAllowed: boolean
 }
 
 export type SocketRetry = { at: number } | { held: true }

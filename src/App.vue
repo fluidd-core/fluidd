@@ -89,6 +89,7 @@
         <manual-probe-dialog />
         <bed-screws-adjust-dialog />
         <screws-tilt-adjust-dialog />
+        <probe-accuracy-dialog />
         <mmu-edit-ttg-map-dialog />
         <afc-print-start-dialog />
       </template>
@@ -147,6 +148,7 @@ export default class App extends Mixins(StateMixin, FilesMixin, BrowserMixin) {
   toolsdrawer: boolean | null = null
   navdrawer: boolean | null = null
   dragState = false
+  authProxyPromptOpen = false
   customBackgroundImageStyle: Record<string, string> = {}
 
   flashMessageState: FlashMessage = {
@@ -380,6 +382,8 @@ export default class App extends Mixins(StateMixin, FilesMixin, BrowserMixin) {
       this.flashMessageState.open = true
     })
 
+    EventBus.bus.$on('checkAuthProxyLogin', this.handleCheckAuthProxyLogin)
+
     const legacyElementsSelectors = [
       "link[rel*='icon'][type='image/png']",
       "meta[name='theme-color']"
@@ -404,6 +408,35 @@ export default class App extends Mixins(StateMixin, FilesMixin, BrowserMixin) {
     window.removeEventListener('dragleave', this.handleDragLeave)
     window.removeEventListener('drop', this.handleDrop)
     window.removeEventListener('keydown', this.handleKeyDown)
+
+    EventBus.bus.$off('checkAuthProxyLogin', this.handleCheckAuthProxyLogin)
+  }
+
+  async handleCheckAuthProxyLogin() {
+    if (this.authProxyPromptOpen) return
+
+    this.authProxyPromptOpen = true
+
+    try {
+      const { apiUrl } = this
+
+      if (!(await this.$socket.isAuthProxyLoginRequired()) || this.apiUrl !== apiUrl) return
+
+      const result = await this.$confirm({
+        message: this.$tc('app.socket.msg.auth_proxy_login'),
+        type: 'error',
+        buttons: [
+          { text: this.$tc('app.general.btn.cancel') },
+          { text: this.$tc('app.general.btn.socket_reauthenticate'), value: true }
+        ]
+      })
+
+      if (result) {
+        window.location.reload()
+      }
+    } finally {
+      this.authProxyPromptOpen = false
+    }
   }
 
   handleToolsDrawerChange() {

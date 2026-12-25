@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker'
 import { VitePWA } from 'vite-plugin-pwa'
 import version from './vite.config.inject-version.ts'
+import jmuxerStream from './vite.config.jmuxer-stream.ts'
 import yaml from './vite.config.yaml.ts'
 
 export default defineConfig({
@@ -14,10 +15,27 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       strategies: 'injectManifest',
+      // sends auth proxy cookies with the manifest request
+      useCredentials: true,
       includeAssets: ['**/*.svg', '**/*.png', '**/*.ico'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,wasm}'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2
+        maximumFileSizeToCacheInBytes: 4 * 1024 ** 2,
+        buildPlugins: {
+          vite: [
+            {
+              // vite-plugin-pwa 2.0.0 sets Rolldown's deprecated `inlineDynamicImports`
+              name: 'fluidd:sw-code-splitting',
+              outputOptions(options) {
+                if (typeof options.inlineDynamicImports === 'boolean') {
+                  const { inlineDynamicImports, ...rest } = options
+                  return { ...rest, codeSplitting: !inlineDynamicImports }
+                }
+                return options
+              }
+            }
+          ]
+        }
       },
       manifest: {
         name: 'fluidd',
@@ -83,19 +101,21 @@ export default defineConfig({
     vue(),
     version(),
     yaml(),
-    checker({
-      enableBuild: false,
-      vueTsc: {
-        tsconfigPath: path.resolve(import.meta.dirname, './tsconfig.app.json')
-      },
-      oxlint: true,
-      eslint: {
-        lintCommand: 'eslint .',
-        useFlatConfig: true
-      }
-    }),
+    jmuxerStream(),
+    !process.env.VITEST &&
+      checker({
+        enableBuild: false,
+        vueTsc: {
+          tsconfigPath: path.resolve(import.meta.dirname, './tsconfig.app.json')
+        },
+        oxlint: true,
+        eslint: {
+          lintCommand: 'eslint .',
+          useFlatConfig: true
+        }
+      }),
     Components({
-      dts: true,
+      dts: !process.env.VITEST,
       dirs: ['src/components/common', 'src/components/layout', 'src/components/ui'],
       resolvers: [VuetifyResolver()]
     })

@@ -58,7 +58,7 @@ export default class FileEditor extends Mixins(BrowserMixin) {
   @Watch('filename')
   onFilenameChange() {
     if (this.saveViewState()) {
-      this.viewStateHash = 'monaco.' + md5(this.apiFileUrl)
+      this.viewStateHash = this.createViewStateHash()
     }
   }
 
@@ -96,8 +96,12 @@ export default class FileEditor extends Mixins(BrowserMixin) {
 
   async initEditor() {
     if (!monaco) {
-      const { default: promise } = await import('./setupMonaco')
-      monaco = await promise
+      monaco = (await import('./setupMonaco')).default
+    }
+
+    // The editor may have been closed while Monaco was loading.
+    if (!this.monacoEditor) {
+      return
     }
 
     // Set the correct theme.
@@ -121,7 +125,7 @@ export default class FileEditor extends Mixins(BrowserMixin) {
         minimap: {
           enabled: !this.isMobileViewport
         },
-        rulers: this.isMobileViewport ? [80, 120] : []
+        rulers: this.isMobileViewport ? [] : this.$typedState.config.uiSettings.editor.rulers
       })
     )
 
@@ -216,7 +220,7 @@ export default class FileEditor extends Mixins(BrowserMixin) {
     const restoreViewStateStorage = this.restoreViewStateStorage
 
     if (restoreViewStateStorage) {
-      this.viewStateHash = 'monaco.' + md5(this.apiFileUrl)
+      this.viewStateHash = this.createViewStateHash()
 
       const viewState = restoreViewStateStorage.getItem(this.viewStateHash)
 
@@ -226,11 +230,6 @@ export default class FileEditor extends Mixins(BrowserMixin) {
         )
       }
     }
-
-    // Focus the editor.
-    this.$nextTick(() => {
-      focus()
-    })
 
     this.$emit('ready')
 
@@ -250,6 +249,10 @@ export default class FileEditor extends Mixins(BrowserMixin) {
       this.editor.focus()
       this.editor.trigger(null, 'editor.action.quickCommand', null)
     }
+  }
+
+  createViewStateHash(): string {
+    return 'monaco.' + md5(this.apiFileUrl)
   }
 
   saveViewState(): boolean {

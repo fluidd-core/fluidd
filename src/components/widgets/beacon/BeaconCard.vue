@@ -154,11 +154,7 @@ export default class BeaconCard extends Mixins(StateMixin, ToolheadMixin) {
   async loadModel(name: string) {
     const result =
       !this.printerPrinting ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_change_beacon_model'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$error'
-      }))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_change_beacon_model')))
 
     if (result) {
       this.sendGcode(`BEACON_MODEL_SELECT NAME=${encodeGcodeParamValue(name)}`)

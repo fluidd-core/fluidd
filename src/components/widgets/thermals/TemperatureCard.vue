@@ -87,6 +87,17 @@
               </v-list-item-title>
             </v-list-item-content>
           </v-list-item>
+
+          <v-list-item @click="showVocIndex = !showVocIndex">
+            <v-list-item-action class="my-0">
+              <v-checkbox :input-value="showVocIndex" />
+            </v-list-item-action>
+            <v-list-item-content>
+              <v-list-item-title>
+                {{ $t('app.setting.label.show_voc_index') }}
+              </v-list-item-title>
+            </v-list-item-content>
+          </v-list-item>
         </v-list>
       </v-menu>
     </template>
@@ -221,6 +232,18 @@ export default class TemperatureCard extends Mixins(StateMixin, BrowserMixin) {
     })
   }
 
+  get showVocIndex(): boolean {
+    return this.$typedState.config.uiSettings.general.showVocIndex
+  }
+
+  set showVocIndex(value: boolean) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.general.showVocIndex',
+      value,
+      server: true
+    })
+  }
+
   handleApplyPreset(preset: TemperaturePreset) {
     if (preset) {
       if (preset.values) {
@@ -248,10 +271,9 @@ export default class TemperatureCard extends Mixins(StateMixin, BrowserMixin) {
   async handleApplyOff() {
     const result =
       !this.printerBusy ||
-      (await this.$confirm(this.$tc('app.general.label.heaters_busy'), {
+      (await this.$confirm({
         title: this.$tc('app.general.simple_form.msg.confirm'),
-        color: 'card-heading',
-        icon: '$error'
+        message: this.$tc('app.general.label.heaters_busy')
       }))
 
     if (result) {

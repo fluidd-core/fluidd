@@ -2,7 +2,10 @@ import { consola } from 'consola'
 import Vue from 'vue'
 import { Component, Emit, Prop, Ref, Watch } from 'vue-property-decorator'
 import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
+import abortSignalAny from '@/util/abort-signal-any'
 import sleep from '@/util/sleep'
+
+const allowedProtocols = new Set(['http:', 'https:', 'ws:', 'wss:'])
 
 @Component
 export default class CameraMixin extends Vue {
@@ -22,7 +25,9 @@ export default class CameraMixin extends Vue {
   cameraNameMenuItems: CameraNameMenuItem[] = []
   framesPerSecond = -1
   rawCameraUrl = ''
+  playbackAbortController: AbortController | null = null
   reconnectAbortController: AbortController | null = null
+  frameRateInterval: ReturnType<typeof setInterval> | null = null
 
   @Watch('camera')
   onCamera() {
@@ -37,6 +42,11 @@ export default class CameraMixin extends Vue {
   }
 
   get autoRaiseFrameEvent() {
+    return true
+  }
+
+  // when `false`, playback never starts and the status is `unsupported`
+  get isPlaybackSupported() {
     return true
   }
 
@@ -92,6 +102,10 @@ export default class CameraMixin extends Vue {
   }
 
   created() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
     this.animating = true
     this.updateCameraTransformStyle()
   }
@@ -108,22 +122,89 @@ export default class CameraMixin extends Vue {
   }
 
   checkPlayback() {
-    if (!document.hidden) {
+    if (!this.isPlaybackSupported) {
+      this.updateStatus('unsupported')
+    } else if (!document.hidden) {
       this.startPlayback()
     } else {
       this.stopPlayback()
     }
   }
 
+  startPlayback() {
+    this.playbackAbortController = new AbortController()
+
+    try {
+      this.loadStream(this.playbackAbortController.signal)
+    } catch (e) {
+      consola.error(`[CameraMixin] failed to start playback "${this.camera.name}"`, e)
+
+      this.updateStatus('error')
+    }
+  }
+
+  stopPlayback() {
+    if (!this.isPlaybackSupported) {
+      return
+    }
+
+    this.playbackAbortController?.abort()
+    this.playbackAbortController = null
+
+    this.updateStatus('disconnected')
+    this.closeStream()
+    this.clearStreamingElement()
+  }
+
   buildAbsoluteUrl(url: string) {
     const { origin } = new URL(document.URL)
 
-    return new URL(url, origin)
+    const absoluteUrl = new URL(url, origin)
+
+    // a `javascript:` URL would run in Fluidd's origin
+    if (!allowedProtocols.has(absoluteUrl.protocol)) {
+      throw new Error(`Unsupported camera URL protocol "${absoluteUrl.protocol}"`)
+    }
+
+    return absoluteUrl
   }
 
   @Emit('update:status')
   updateStatus(status: CameraConnectionStatus) {
     this.status = status
+
+    this.updateFrameRateObserver()
+  }
+
+  updateFrameRateObserver() {
+    if (this.frameRateInterval !== null) {
+      clearInterval(this.frameRateInterval)
+      this.frameRateInterval = null
+
+      this.updateFramesPerSecond(-1)
+    }
+
+    const video = this.streamingElement
+
+    if (this.status !== 'connected' || !(video instanceof HTMLVideoElement)) {
+      return
+    }
+
+    // counts dropped frames too; restarts on reload, hence max(0)
+    let reportedFrames = video.getVideoPlaybackQuality().totalVideoFrames
+    let reportedTime = performance.now()
+
+    this.frameRateInterval = setInterval(() => {
+      const frames = video.getVideoPlaybackQuality().totalVideoFrames
+      const time = performance.now()
+
+      this.updateFramesPerSecond(
+        Math.max(0, Math.round(((frames - reportedFrames) * 1000) / (time - reportedTime)))
+      )
+
+      reportedFrames = frames
+      reportedTime = time
+    }, 1000)
   }
 
   @Emit('update:camera-name')
@@ -146,16 +227,22 @@ export default class CameraMixin extends Vue {
     this.rawCameraUrl = rawCameraUrl
   }
 
-  // `stopPlayback` clears the element's `src`, which raises an `error` of its own: element
-  // `error` handlers ignore it with this check
+  // clearing `src` raises an `error` to ignore; a missing `src` is normal with ManagedMediaSource
   isStreamingElementCleared() {
-    return !this.streamingElement.getAttribute('src')
+    return this.streamingElement.getAttribute('src') === ''
   }
 
-  // calls `reload` after a delay, unless `signal` aborts first; a missing or already aborted
-  // `signal` skips the retry, and a newer call replaces any pending one
-  async scheduleReconnect(reload: () => void, signal: AbortSignal | undefined) {
-    if (!signal || signal.aborted) {
+  onError() {
+    this.updateStatus('error')
+    this.closeStream()
+    this.scheduleReconnect(this.loadStream)
+  }
+
+  // skipped if the playback stops first; a newer call replaces a pending one
+  async scheduleReconnect(reload: (signal: AbortSignal) => void) {
+    const signal = this.playbackAbortController?.signal
+
+    if (!signal) {
       return
     }
 
@@ -164,17 +251,24 @@ export default class CameraMixin extends Vue {
     const reconnectAbortController = (this.reconnectAbortController = new AbortController())
 
     try {
-      await sleep(2000, AbortSignal.any([signal, reconnectAbortController.signal]))
+      await sleep(2000, abortSignalAny([signal, reconnectAbortController.signal]))
 
-      reload()
+      if (!signal.aborted) {
+        reload(signal)
+      }
     } catch {}
   }
 
-  startPlayback() {
+  // hooks for the services to override
+  loadStream(_signal: AbortSignal) {
     // noop
   }
 
-  stopPlayback() {
+  closeStream() {
+    // noop
+  }
+
+  clearStreamingElement() {
     // noop
   }
 

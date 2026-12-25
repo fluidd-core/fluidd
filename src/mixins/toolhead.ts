@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import { Component } from 'vue-property-decorator'
-import type { Extruder, KlippyApp } from '@/store/printer/types'
+import type { Extruder, KlippyApp, ToolheadAxis } from '@/store/printer/types'
 
 @Component
 export default class ToolheadMixin extends Vue {
@@ -99,9 +99,13 @@ export default class ToolheadMixin extends Vue {
       return true
     }
 
-    const klippyApp: KlippyApp = this.$typedGetters['printer/getKlippyApp']
+    if ('z_tilt_ng' in printerSettings) {
+      const klippyApp: KlippyApp = this.$typedGetters['printer/getKlippyApp']
 
-    return klippyApp.isKalico && 'z_tilt_ng' in printerSettings
+      return klippyApp.isKalico
+    }
+
+    return false
   }
 
   get printerSupportsLeveling(): boolean {
@@ -160,7 +164,32 @@ export default class ToolheadMixin extends Vue {
     this.$typedDispatch('printer/screwsTiltAdjustDialogOpen', value)
   }
 
+  get probeAccuracyDialogOpen(): boolean {
+    return this.$typedState.printer.probeAccuracyDialogOpen
+  }
+
+  set probeAccuracyDialogOpen(value: boolean) {
+    this.$typedDispatch('printer/probeAccuracyDialogOpen', value)
+  }
+
   get forceMoveEnabled(): boolean {
     return this.$typedState.printer.forceMoveEnabled
+  }
+
+  getAxisMoveRate(axis: ToolheadAxis): number {
+    const { defaultToolheadXYSpeed, defaultToolheadZSpeed } =
+      this.$typedState.config.uiSettings.general
+
+    return axis === 'Z' ? defaultToolheadZSpeed : defaultToolheadXYSpeed
+  }
+
+  getAxisMoveAccel(axis: ToolheadAxis): number {
+    if (axis !== 'Z') {
+      return this.$typedState.printer.printer.toolhead.max_accel
+    }
+
+    const printerSettings: Klipper.SettingsState = this.$typedGetters['printer/getPrinterSettings']
+
+    return printerSettings.printer?.max_z_accel ?? 100
   }
 }

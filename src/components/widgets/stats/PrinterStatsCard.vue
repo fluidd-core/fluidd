@@ -198,11 +198,7 @@ export default class PrinterStatsCard extends Vue {
   }
 
   async handleResetStats() {
-    const result = await this.$confirm(this.$tc('app.history.msg.confirm_stats'), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.history.msg.confirm_stats'))
 
     if (result) {
       SocketActions.serverHistoryResetTotals()
@@ -212,10 +208,6 @@ export default class PrinterStatsCard extends Vue {
 </script>
 
 <style lang="scss" scoped>
-.total-size {
-  font-size: 0.875rem;
-}
-
 .stat-square {
   min-height: 110px;
 

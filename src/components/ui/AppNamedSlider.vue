@@ -48,7 +48,7 @@
       </v-text-field>
     </app-named-container>
 
-    <v-slider
+    <app-slider
       v-model="sliderValue"
       :min="min"
       :max="internalMax"
@@ -73,7 +73,7 @@
           </v-icon>
         </app-btn>
       </template>
-    </v-slider>
+    </app-slider>
   </v-form>
 </template>
 

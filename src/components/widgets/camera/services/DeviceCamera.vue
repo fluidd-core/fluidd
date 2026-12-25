@@ -22,11 +22,11 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
-  playbackAbortController: AbortController | null = null
+  get isPlaybackSupported() {
+    return typeof navigator.mediaDevices?.getUserMedia === 'function'
+  }
 
-  async startPlayback() {
-    const abortControllerSignal = (this.playbackAbortController = new AbortController()).signal
-
+  async loadStream(abortControllerSignal: AbortSignal) {
     this.updateStatus('connecting')
 
     try {
@@ -62,12 +62,7 @@ export default class DeviceCamera extends Mixins(CameraMixin) {
     }
   }
 
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
-
+  clearStreamingElement() {
     const stream = this.cameraVideo.srcObject
 
     if (stream instanceof MediaStream) {

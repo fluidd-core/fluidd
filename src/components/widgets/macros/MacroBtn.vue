@@ -174,16 +174,6 @@ export default class MacroBtn extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
-.macro-params {
-  height: 160px;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-}
-.macro-params > * {
-  flex: 1 1 40px;
-}
-
 .console-command :deep(.v-text-field__slot input) {
   font-family: monospace;
 }

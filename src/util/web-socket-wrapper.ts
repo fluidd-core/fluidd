@@ -1,4 +1,5 @@
 import consola from 'consola'
+import abortSignalAny from './abort-signal-any'
 
 export type WebSocketCheckResult =
   | { ok: true }
@@ -7,7 +8,6 @@ export type WebSocketCheckResult =
 export interface CheckWebSocketOptions {
   timeout?: number
   signal?: AbortSignal
-  protocols?: string | string[]
 }
 
 const webSocketWrapper = (
@@ -17,11 +17,11 @@ const webSocketWrapper = (
   const debug = (message: string, ...args: unknown[]) =>
     consola.debug(`[webSocketWrapper] ${url} ${message}`, ...args)
 
-  const { timeout, signal, protocols } = options
+  const { timeout, signal } = options
 
   const timeoutSignal = timeout !== undefined ? AbortSignal.timeout(timeout) : undefined
 
-  const combinedSignal = AbortSignal.any([timeoutSignal, signal].filter(Boolean))
+  const combinedSignal = abortSignalAny([timeoutSignal, signal].filter(Boolean))
 
   const getAbortResult = (): WebSocketCheckResult => {
     if (timeoutSignal?.aborted) {
@@ -51,23 +51,11 @@ const webSocketWrapper = (
   }
 
   return new Promise<WebSocketCheckResult>(resolve => {
-    let settled = false
-
     const settle = (result: WebSocketCheckResult) => {
-      if (settled) return
-
-      settled = true
-
       combinedSignal.removeEventListener('abort', onAbort)
 
-      if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) {
-        // Use code 1000 (Normal Closure) so servers don't log warnings.
-        try {
-          ws.close(1000, 'probe complete')
-        } catch {
-          /* ignore */
-        }
-      }
+      // Use code 1000 (Normal Closure) so servers don't log warnings.
+      ws.close(1000, 'probe complete')
 
       resolve(result)
     }
@@ -77,7 +65,7 @@ const webSocketWrapper = (
     try {
       debug('opening...')
 
-      ws = new WebSocket(url, protocols)
+      ws = new WebSocket(url)
     } catch (err) {
       // `new WebSocket()` throws synchronously for an invalid URL scheme.
       resolve({

@@ -151,6 +151,10 @@
             {{ value }}<small>°C</small>
           </template>
 
+          <template #[`item-value.metadata.parsing_errors`]="{ value }">
+            <app-data-table-cell-metadata-errors :errors="value" />
+          </template>
+
           <template #[`item.actions`]>
             <app-btn
               icon
@@ -412,6 +416,12 @@ export default class JobHistory extends Mixins(StateMixin, FilesMixin) {
         visible: false,
         cellClass: 'text-no-wrap'
       },
+      {
+        text: this.$tc('app.general.table.header.metadata_errors'),
+        value: 'metadata.parsing_errors',
+        visible: false,
+        cellClass: 'text-no-wrap'
+      },
       ...this.auxiliaryDataHeaders,
       {
         text: this.$tc('app.general.table.header.modified'),
@@ -481,11 +491,7 @@ export default class JobHistory extends Mixins(StateMixin, FilesMixin) {
   }
 
   async handleRemoveJob(job: HistoryItem) {
-    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_delete', 1))
 
     if (result) {
       SocketActions.serverHistoryDeleteJob(job.job_id)
@@ -538,6 +544,10 @@ export default class JobHistory extends Mixins(StateMixin, FilesMixin) {
       const auxiliaryDataItemName = key.substring(15)
 
       return item.auxiliary_data?.find(x => x.name === auxiliaryDataItemName)?.value
+    }
+
+    if (key === 'metadata.parsing_errors') {
+      return item.metadata.parsing_errors?.map(error => `${error.field}: ${error.message}`)
     }
 
     const value: unknown = get(item, key)

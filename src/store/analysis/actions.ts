@@ -1,7 +1,7 @@
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 import type { RootState } from '../types'
 import type { AnalysisState } from './types'
 

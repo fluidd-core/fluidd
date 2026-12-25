@@ -1,5 +1,6 @@
 import { consola } from 'consola'
 import { gte, valid } from 'semver'
+import Vue from 'vue'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import i18n from '@/plugins/i18n'
@@ -76,6 +77,10 @@ export const actions = {
     commit('setScrewsTiltAdjustDialogOpen', payload)
   },
 
+  async probeAccuracyDialogOpen({ commit }, payload: boolean) {
+    commit('setProbeAccuracyDialogOpen', payload)
+  },
+
   async forceMoveEnabled({ commit }, payload: boolean) {
     commit('setForceMoveEnabled', payload)
   },
@@ -92,13 +97,15 @@ export const actions = {
       valid(klippyApp.minVersion) &&
       !gte(fullKlipperVersion, klippyApp.minVersion)
     ) {
+      const klippyAppName = Vue.$filters.prettyCase(klippyApp.name)
+
       dispatch(
         'notifications/pushNotification',
         {
           id: `old-klipper-${klipperVersion}`,
-          title: 'Klipper',
+          title: klippyAppName,
           description: i18n.t('app.version.label.old_component_version', {
-            name: 'Klipper',
+            name: klippyAppName,
             version: klippyApp.minVersion
           }),
           to: '/settings#versions',
@@ -212,6 +219,13 @@ export const actions = {
         error: false,
         max_deviation: null,
         results: {}
+      }
+    }
+
+    if (status.probe_accuracy != null) {
+      status.probe_accuracy = {
+        ...status.probe_accuracy,
+        samples: []
       }
     }
 

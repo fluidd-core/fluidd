@@ -84,19 +84,28 @@ G-code files.
 
 ## Keyboard shortcuts
 
-| Action           | Shortcut                           |
-|------------------|------------------------------------|
-| Save             | ++ctrl+s++ / ++cmd+s++             |
-| Save As          | ++ctrl+shift+s++ / ++cmd+shift+s++ |
-| Save and Restart | ++ctrl+alt+s++ / ++cmd+alt+s++     |
-| Emergency Stop   | ++ctrl+shift+e++ / ++cmd+shift+e++ |
-| Go to Line       | ++ctrl+g++                         |
-| Go to Symbol     | ++ctrl+shift+o++ / ++cmd+shift+o++ |
-| Command Palette  | ++f1++                             |
+| Action              | Shortcut                                    |
+|---------------------|---------------------------------------------|
+| Save                | ++ctrl+s++ / ++cmd+s++                      |
+| Save As             | ++ctrl+shift+s++ / ++cmd+shift+s++          |
+| Save and Restart    | ++ctrl+alt+s++ / ++cmd+alt+s++              |
+| Emergency Stop      | ++ctrl+shift+e++ / ++cmd+shift+e++          |
+| Go to Line          | ++ctrl+g++                                  |
+| Go to Symbol        | ++ctrl+shift+o++ / ++cmd+shift+o++          |
+| Add Line Comment    | ++ctrl+k++ ++ctrl+c++ / ++cmd+k++ ++cmd+c++ |
+| Remove Line Comment | ++ctrl+k++ ++ctrl+u++ / ++cmd+k++ ++cmd+u++ |
+| Command Palette     | ++f1++                                      |
 
-All actions are also accessible from the Command Palette. For application-wide
+The comment actions are also in the editor's right-click menu. All actions
+are also accessible from the Command Palette. For application-wide
 shortcuts and navigation hotkeys, see
 [Keyboard Shortcuts](keyboard-shortcuts.md).
+
+## Column rulers
+
+On desktop, the editor shows vertical rulers at columns 80 and 120. You can
+change the columns in the editor settings, or remove them all to hide the
+rulers. Changes apply the next time you open a file.
 
 ## View state persistence
 

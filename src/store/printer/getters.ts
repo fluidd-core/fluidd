@@ -186,8 +186,8 @@ export const getters = {
     const { filament_used } = state.printer.print_stats ?? {}
     const { filament_total } = printerFile ?? {}
 
-    if (filament_used != null && filament_total != null) {
-      return filament_used / filament_total
+    if (filament_used != null && filament_total != null && filament_total > 0) {
+      return Math.min(1, filament_used / filament_total)
     }
 
     return state.printer.virtual_sdcard?.progress || 0
@@ -853,12 +853,13 @@ export const getters = {
       const sensor = state.printer[`${supportedSensors[sensorType]} ${name}`]
 
       if (sensor) {
-        const { pressure, humidity, gas } = sensor
+        const { pressure, humidity, gas, volatile_organic_compounds } = sensor
 
         return {
           pressure,
           humidity,
-          gas
+          gas,
+          volatile_organic_compounds
         }
       }
     }
@@ -914,12 +915,13 @@ export const getters = {
         const name = config[`screw${index}_name`] ?? ''
         const prettyName = name
           ? Vue.$filters.prettyCase(name)
-          : i18n.t('app.general.label.screw_number', { index: index + 1 }).toString()
+          : i18n.t('app.general.label.screw_number', { index }).toString()
 
         screws.push({
           key,
           name,
           prettyName,
+          hasFineAdjust: config[`screw${index}_fine_adjust`] != null,
           x: coords[0],
           y: coords[1]
         })
@@ -951,7 +953,7 @@ export const getters = {
         const name = config[`${key}_name`] ?? ''
         const prettyName = name
           ? Vue.$filters.prettyCase(name)
-          : i18n.t('app.general.label.screw_number', { index: index + 1 }).toString()
+          : i18n.t('app.general.label.screw_number', { index }).toString()
         const [hours, minutes] = result.adjust.split(':').map(Number)
         const adjustMinutes = hours * 60 + minutes
 

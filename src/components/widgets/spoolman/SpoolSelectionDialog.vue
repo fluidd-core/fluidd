@@ -134,7 +134,7 @@
                   :rotate="-90"
                   :size="44"
                   :width="3"
-                  :value="(item.remaining_weight / item.initial_weight) * 100"
+                  :value="item.progress"
                   color="primary"
                   class="mr-4 flex-column"
                 >
@@ -325,13 +325,14 @@ import { SocketActions } from '@/api/socketActions'
 import QRReader from '@/components/widgets/spoolman/QRReader.vue'
 import AfcMixin from '@/mixins/afc'
 import BrowserMixin from '@/mixins/browser'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { SpoolmanRemainingFilamentUnit } from '@/store/config/types'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { AppDataTableHeader } from '@/types'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 
 type SpoolWithAfcLoadedLane = Spool & {
   afc_loaded_lane?: string
@@ -342,13 +343,20 @@ type SpoolWithAfcLoadedLane = Spool & {
     QRReader
   }
 })
-export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixin, AfcMixin) {
+export default class SpoolSelectionDialog extends Mixins(
+  StateMixin,
+  BrowserMixin,
+  AfcMixin,
+  PrintStartMixin
+) {
   search = ''
   selectedSpoolId: number | null = null
 
   cameraScanSource: null | string = null
 
   hasDeviceCamera = false
+
+  abortController = new AbortController()
 
   async mounted() {
     this.hasDeviceCamera = await QrScanner.hasCamera()
@@ -382,6 +390,10 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
           this.$nextTick(() => (this.cameraScanSource = autoOpenCameraId))
         }
       }
+    } else {
+      // Stop waiting for a pending spool change or print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
     }
   }
 
@@ -649,14 +661,12 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       return
     }
 
+    const { signal } = this.abortController
+
     if (!this.selectedSpoolId) {
       // no spool selected
 
-      const confirmation = await this.$confirm(this.$tc('app.spoolman.msg.no_spool'), {
-        title: this.$tc('app.general.label.confirm'),
-        color: 'card-heading',
-        icon: '$warning'
-      })
+      const confirmation = await this.$confirm(this.$tc('app.spoolman.msg.no_spool'))
 
       if (!confirmation) {
         return
@@ -715,12 +725,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
             // filament materials don't match
 
             const confirmation = await this.$confirm(
-              this.$tc('app.spoolman.msg.mismatched_filament'),
-              {
-                title: this.$tc('app.general.label.confirm'),
-                color: 'card-heading',
-                icon: '$warning'
-              }
+              this.$tc('app.spoolman.msg.mismatched_filament')
             )
 
             if (!confirmation) {
@@ -739,14 +744,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
         if (!requiredLength) {
           // missing file metadata
 
-          const confirmation = await this.$confirm(
-            this.$tc('app.spoolman.msg.no_required_length'),
-            {
-              title: this.$tc('app.general.label.confirm'),
-              color: 'card-heading',
-              icon: '$warning'
-            }
-          )
+          const confirmation = await this.$confirm(this.$tc('app.spoolman.msg.no_required_length'))
 
           if (!confirmation) {
             return
@@ -755,11 +753,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
           if (spool.remaining_length != null && requiredLength >= spool.remaining_length) {
             // not enough filament
 
-            const confirmation = await this.$confirm(this.$tc('app.spoolman.msg.no_filament'), {
-              title: this.$tc('app.general.label.confirm'),
-              color: 'card-heading',
-              icon: '$warning'
-            })
+            const confirmation = await this.$confirm(this.$tc('app.spoolman.msg.no_filament'))
 
             if (!confirmation) {
               return
@@ -769,14 +763,16 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       }
     }
 
-    await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
+    try {
+      await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined, { signal })
 
-    if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
-
-      if (this.$route.name !== 'home') {
-        this.$router.push({ name: 'home' })
+      if (this.filename) {
+        await this.startPrint(this.filename, signal)
       }
+    } catch (error) {
+      if (signal.aborted) return
+
+      throw error
     }
 
     this.open = false

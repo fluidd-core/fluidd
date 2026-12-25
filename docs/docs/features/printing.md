@@ -155,7 +155,24 @@ calibrate a mesh to view it.
 
 You need `[bed_mesh]` configured in Klipper for this option to appear.
 
+If `[quad_gantry_level]` or `[z_tilt]` is configured, the bed mesh controls
+also show a `QUAD_GANTRY_LEVEL` or `Z_TILT_ADJUST` button. It is enabled once
+all axes are homed, and stays highlighted until leveling has been applied.
+
 ![Bed mesh viewer showing a calibrated height deviation heat map](/assets/images/bed_mesh.png)
+
+## Probe Accuracy
+
+After `PROBE_ACCURACY` runs — from the Toolhead card's tools menu or the
+console — Fluidd opens a dialog with the results: a chart of each sample, plus
+the minimum, maximum, range, average, median and standard deviation.
+
+The range is rated against Klipper's guidance: one Z step or up to 0.005 mm is
+good repeatability, and over 0.025 mm is not accurate enough for bed leveling.
+
+The dialog does not open while printing. To stop it opening automatically,
+turn off **Show Probe Accuracy dialog automatically** in the Toolhead
+settings.
 
 ## Print History
 

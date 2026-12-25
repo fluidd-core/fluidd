@@ -58,8 +58,3 @@ export default class AppUploadAndPrintBtn extends Mixins(BrowserMixin) {
   }
 }
 </script>
-<style lang="scss" scoped>
-.v-btn.v-btn--disabled.v-btn--has-bg.bg-transparent {
-  background: none !important;
-}
-</style>

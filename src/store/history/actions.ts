@@ -3,9 +3,12 @@ import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError, isMoonrakerError } from '@/util/is-moonraker-error'
 import type { RootState } from '../types'
 import type { HistoryState } from './types'
+
+// The latest initial `server.history.list` request.
+let initialList: Promise<unknown> = Promise.resolve()
 
 export const actions = {
   /**
@@ -20,7 +23,7 @@ export const actions = {
    */
   async init() {
     // Get the most recent history items.
-    SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD })
+    initialList = SocketActions.serverHistoryList({ limit: Globals.JOB_HISTORY_LOAD })
 
     // Load the known totals.
     SocketActions.serverHistoryTotals()
@@ -29,6 +32,13 @@ export const actions = {
   async fetchMissingJobs({ commit, state, rootGetters }, payload: string[]) {
     if (!rootGetters['server/componentSupport']('history')) {
       return
+    }
+
+    // Skip jobs that the initial list is about to return.
+    try {
+      await initialList
+    } catch {
+      // Without the list, fetch every job that isn't loaded.
     }
 
     const loadedJobIds = new Set(state.jobs.map(job => job.job_id))
@@ -57,7 +67,7 @@ export const actions = {
 
             return job
           } catch (error) {
-            if (!isSocketError(error) || !isMoonrakerNotFoundError(error)) {
+            if (!isMoonrakerError(error) || !isMoonrakerNotFoundError(error)) {
               commit('setRemoveUnresolvedJobIds', [jobId])
             }
 

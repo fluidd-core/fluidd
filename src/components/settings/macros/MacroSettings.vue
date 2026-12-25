@@ -181,8 +181,7 @@ export default class MacroSettings extends Mixins(StateMixin) {
     const result = await this.$confirm(
       this.$t('app.general.simple_form.msg.confirm_remove_macro_category', {
         name: category.name
-      }).toString(),
-      { title: this.$tc('app.general.label.confirm'), color: 'card-heading', icon: '$error' }
+      }).toString()
     )
 
     if (result) {

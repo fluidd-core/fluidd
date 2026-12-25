@@ -23,7 +23,7 @@
           color="warning"
           v-on="on"
         >
-          <v-icon color="warning"> $error </v-icon>
+          <v-icon color="warning"> $warning </v-icon>
         </app-btn>
       </template>
       <slot>

@@ -90,7 +90,7 @@ No extra Fluidd configuration is needed.
 ### Temperature & humidity sensors
 
 Any sensor Klipper exposes is shown automatically. This includes AHT10/20/30,
-BME280, BMP180/388, SHT3X, HTU21D, LM75, PT100/PT1000, and more. See
+BME280, BMP180/388, SHT3X, HTU21D, LM75, SGP40, PT100/PT1000, and more. See
 [Thermals](thermals.md#sensors) for configuration examples.
 
 ## Kalico Firmware
@@ -112,6 +112,7 @@ alternative firmware.
 | **Dockable probes**                | Native support for Quickdraw, Klicky/Unklicky, and other dockable probe systems without external macros.                                                                                                                           |
 | **Per-axis acceleration**          | Independent X/Y acceleration and velocity limits for CoreXY and CoreXZ kinematics, shown in the Toolhead card.                                                                                                                     |
 | **Fan curves**                     | Temperature-based automatic fan speed curves.                                                                                                                                                                                      |
+| **Fan minimum power**              | Kalico replaces `off_below` with `min_power`, which rescales low fan speeds instead of turning the fan off, so Fluidd accepts any value on the fan sliders.                                                                        |
 | **Python templates**               | Python math library available in Jinja2 macro templates for complex calculations.                                                                                                                                                  |
 | **G-code shell commands**          | Execute shell commands directly from macros.                                                                                                                                                                                       |
 | **Firmware retraction with Z-hop** | Built-in Z-hop support during firmware retractions.                                                                                                                                                                                |

@@ -272,6 +272,9 @@ app:
       export_csv: Izvozi CSV
       socket_retry_now: Poskusite znova
       open_online_docs: Odpri spletno dokumentacijo
+      discard: Zavrzi
+      no: Ne
+      yes: Da
     error:
       app_setup_link: >-
         Zahteve za namestitve Fluidda lahko najdete <a target="_blank" href="%{url}">tukaj</a>.
@@ -495,10 +498,10 @@ app:
           %{name}?
         confirm_power_device_toggle: Ste prepričani? To dejanje bo ugasnilo 
           napajanje naprave.
-        unsaved_changes: Imate ne shranjene spremembe. Ste prepričani, da želite
-          zapreti to datoteko?
         no_file_preview: >-
           Predogled za %{name} trenutno ni na voljo.
+        save_unsaved_changes: Imate ne shranjene spremembe. Ali jih želite 
+          shraniti pred zapiranjem?
     table:
       header:
         actions: Dejanja
@@ -673,6 +676,8 @@ app:
       uv4l_mjpeg_stream: UV4L MJPEG pretok
       webrtc_go2rtc: WebRTC (go2rtc)
       webrtc_mediamtx: WebRTC (MediaMTX)
+      html_video: HTML video
+      jmuxer_stream: Surovi tok H.264 (jMuxer)
     camera_rotate_options:
       '90': 90°
       '180': 180°
@@ -821,6 +826,8 @@ app:
         nastavitev naklona vijakov
       sensor_color: Barva senzorja
       thermal_chart_smoothing: Glajenje toplotnega grafa
+      show_probe_accuracy_dialog_automatically: Samodejno prikaži pogovorno okno
+        za natančnost sonde
     timer_options:
       absolute_file_position: Absoluten položaj datoteke
       filament: Filament
@@ -866,6 +873,8 @@ app:
         podpore.
       warn_on_cpu_throttled: Opejevanje CPE lahko povzroči neuspele tiske
       warn_on_stepper_driver_overheating: Samo za gonilnike Trinamic
+      show_probe_accuracy_dialog_automatically: Samodejno prikaže pogovorno okno
+        z rezultati po zagonu orodja PROBE_ACCURACY
   socket:
     msg:
       connecting: Povezujem se na Moonraker...
@@ -932,6 +941,7 @@ app:
       bed_screws_adjust: Nastavitev posteljnih vijakov
       manual_probe: Ročna sonda
       screws_tilt_adjust: Nastavitev nagiba vijakov
+      probe_accuracy: Natančnost sonde
     tooltip:
       absolute_positioning: Absolutna pozicija
       extruder_disabled: ekstruder je izklopljen, ker je pod min_extrude_temp 
@@ -962,6 +972,18 @@ app:
         <span class="secondary--text">Pri višini plasti</span> %{layerHeight} mm<span
         class="secondary--text">, je ocenjena</span> najvišja hitrost %{estimatedMaxSpeed}
         mm/s
+      average: Povprečje
+      maximum: Največ
+      median: Mediana
+      minimum: Najmanj
+      range: Razpon
+      standard_deviation: Standardni odklon
+      coarse_adjustment: Groba nastavitev
+      fine_adjustment: Fina nastavitev
+    msg:
+      probe_accuracy_error: Ni dovolj natančno za izravnavo mize
+      probe_accuracy_success: Dobra ponovljivost
+      probe_accuracy_warning: Sprejemljiva ponovljivost
   version:
     btn:
       check_for_updates: Preveri za posodobitve
@@ -1483,6 +1505,13 @@ app:
     ExtruderTemp: Temp. ekstruderja
     ExtruderTempSubtitle: Temperatura ekstruderja za ta filament v °C.
     ManualEntry: Ročni vnos
+    FilamentId: ID filamenta Orca
+    FilamentIdSubtitle: ID prednastavitve filamenta OrcaSlicer za ta filament, 
+      na primer OFDSrzZ8.
+    FilamentName: Ime filamenta
+    FilamentNameSubtitle: Ime tega filamenta, na primer PolyTerra PLA.
+    Vendor: Proizvajalec
+    VendorSubtitle: Proizvajalec ali znamka filamenta, na primer Polymaker.
   firmware:
     label:
       host: Storitev Klipper

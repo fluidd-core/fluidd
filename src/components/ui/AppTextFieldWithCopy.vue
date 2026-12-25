@@ -1,5 +1,5 @@
 <template>
-  <v-text-field
+  <app-text-field
     :value="inputValue"
     class="app-text-field-with-copy"
     v-bind="$attrs"
@@ -33,7 +33,7 @@
         <span>{{ hasCopied ? $t('app.general.btn.copied') : $t('app.general.btn.copy') }}</span>
       </v-tooltip>
     </template>
-  </v-text-field>
+  </app-text-field>
 </template>
 
 <script lang="ts">
@@ -52,8 +52,10 @@ export default class AppTextFieldWithCopy extends Vue {
   abortController: AbortController | null = null
 
   async handleCopy() {
-    if (this.inputValue) {
-      if (await clipboardCopy(this.inputValue.toString(), this.$el)) {
+    const text = String(this.inputValue ?? '')
+
+    if (text) {
+      if (await clipboardCopy(text, this.$el)) {
         this.abortController?.abort()
 
         this.hasCopied = true
@@ -67,6 +69,10 @@ export default class AppTextFieldWithCopy extends Vue {
         } catch {}
       }
     }
+  }
+
+  beforeDestroy() {
+    this.abortController?.abort()
   }
 }
 </script>

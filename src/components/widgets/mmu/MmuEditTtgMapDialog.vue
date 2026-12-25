@@ -6,6 +6,7 @@
     :fullscreen="isMobileViewport"
     :title="$t('app.mmu.title.edit_ttg_map')"
     :save-button-text="file ? $t('app.general.btn.print') : $t('app.mmu.label.save')"
+    :save-button-loading="starting"
     @save="commit"
     @cancel="close"
   >
@@ -106,7 +107,7 @@
                             <div class="text-center"> #{{ g }} </div>
                             <v-spacer />
                             <v-divider />
-                            <div class="text-start no-break">
+                            <div class="text-start text-truncate">
                               <strong>&infin;&nbsp;</strong>
                               <span class="tiny-font">{{ esSpoolsText(g) }}</span>
                             </div>
@@ -280,12 +281,12 @@
 import Vue from 'vue'
 import Component from 'vue-class-component'
 import { Mixins, Watch } from 'vue-property-decorator'
-import { SocketActions } from '@/api/socketActions'
 import MmuGateDialogRow from '@/components/widgets/mmu/MmuGateDialogRow.vue'
 import MmuSpool from '@/components/widgets/mmu/MmuSpool.vue'
 import MmuTtgMap from '@/components/widgets/mmu/MmuTtgMap.vue'
 import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { SlicerToolDetails, MmuGateDetails } from '@/types'
@@ -294,7 +295,12 @@ import getFilePaths from '@/util/get-file-paths'
 @Component({
   components: { MmuSpool, MmuTtgMap, MmuGateDialogRow }
 })
-export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
+export default class MmuEditTtgMapDialog extends Mixins(
+  BrowserMixin,
+  StateMixin,
+  MmuMixin,
+  PrintStartMixin
+) {
   private localTtgMap: number[] = []
   private localEndlessSpoolGroups: number[] = []
   private localGateMap: MmuGateDetails[] = []
@@ -303,6 +309,8 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
   private allTools: boolean = true
   private allToolsDisabled: boolean = false
   private skipAutomap: boolean = false
+  private starting: boolean = false
+  private abortController = new AbortController()
 
   private selectedTool: number = -1
   private selectedGate: number = -1
@@ -313,7 +321,7 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
 
   set open(val: boolean) {
     this.$typedCommit('mmu/setDialogState', {
-      ...this.$typedState.spoolman.dialog,
+      ...this.$typedState.mmu.dialog,
       show: val
     })
   }
@@ -342,6 +350,12 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
 
   @Watch('open')
   onOpenChanged(): void {
+    if (!this.open) {
+      // Stop waiting for a pending print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
+    }
+
     this.initialize()
   }
 
@@ -557,11 +571,7 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
   // Actions...
 
   async resetTtgMap() {
-    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1), {
-      title: this.$tc('app.general.label.confirm'),
-      color: 'card-heading',
-      icon: '$error'
-    })
+    const result = await this.$confirm(this.$tc('app.mmu.msg.reset_ttg_map_confirmation', 1))
 
     if (result) this.executeResetTtgMap()
   }
@@ -578,6 +588,8 @@ export default class MmuEditTtgMapDialog extends Mixins(BrowserMixin, StateMixin
   }
 
   async commit() {
+    if (this.starting) return
+
     const mapStr = this.localTtgMap.join(',')
     const esGrpStr = this.localEndlessSpoolGroups.join(',')
 
@@ -589,9 +601,18 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 
     // Mimick Fluidd workflow: If called prior to print, start print now
     if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
-      if (this.$route.name !== 'home') {
-        this.$router.push({ name: 'home' })
+      const { signal } = this.abortController
+
+      this.starting = true
+
+      try {
+        await this.startPrint(this.filename, signal)
+      } catch (error) {
+        if (signal.aborted) return
+
+        throw error
+      } finally {
+        this.starting = false
       }
     }
     this.close()
@@ -633,12 +654,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
   line-height: 0.8em;
 }
 
-.no-break {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .no-padding {
   padding: 3px;
 }
@@ -652,7 +667,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
 }
 
 .no-padding .v-card__title,
-.no-padding .v-card__subtitle,
 .no-padding .v-card__text {
   padding: 0px;
   line-height: 1em;
@@ -662,10 +676,6 @@ MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
   padding-top: 0px;
   margin-top: 0px;
   margin-bottom: 2px;
-}
-
-.scrollable-table {
-  overflow-y: auto;
 }
 
 .fixed-area {

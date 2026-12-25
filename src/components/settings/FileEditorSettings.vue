@@ -56,6 +56,24 @@
 
       <v-divider />
 
+      <app-setting :title="$t('app.setting.label.editor_rulers')">
+        <v-combobox
+          ref="rulers"
+          v-model="rulers"
+          filled
+          dense
+          hide-selected
+          hide-details="auto"
+          multiple
+          small-chips
+          append-icon=""
+          deletable-chips
+          :rules="[$rules.numberArrayValid, $rules.numberArrayGreaterThan(0)]"
+        />
+      </app-setting>
+
+      <v-divider />
+
       <app-setting :title="$t('app.setting.label.klipper_save_and_restart_action')">
         <v-select
           v-model="klipperSaveAndRestartAction"
@@ -83,13 +101,17 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Ref } from 'vue-property-decorator'
+import type { VCombobox } from 'vuetify/lib'
 import StateMixin from '@/mixins/state'
 import { createState } from '@/store/config/state'
 import type { KlipperSaveAndRestartAction, RestoreViewState } from '@/store/config/types'
 
 @Component({})
 export default class FileEditorSettings extends Mixins(StateMixin) {
+  @Ref('rulers')
+  readonly rulersElement!: VCombobox
+
   get confirmDirtyEditorClose(): boolean {
     return this.$typedState.config.uiSettings.editor.confirmDirtyEditorClose
   }
@@ -153,6 +175,24 @@ export default class FileEditorSettings extends Mixins(StateMixin) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.editor.codeLens',
       value,
+      server: true
+    })
+  }
+
+  get rulers(): number[] {
+    return this.$typedState.config.uiSettings.editor.rulers
+  }
+
+  set rulers(value: (number | string)[]) {
+    if (!this.rulersElement.validate(true)) {
+      return
+    }
+
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.editor.rulers',
+      value: [...new Set(value.map(column => Math.max(1, Math.floor(+column))))].sort(
+        (a, b) => a - b
+      ),
       server: true
     })
   }

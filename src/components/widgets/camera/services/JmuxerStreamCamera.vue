@@ -8,7 +8,7 @@
     :style="cameraStyle"
     :crossorigin="crossorigin"
     @play="updateStatus('connected')"
-    @error="updateStatus('error')"
+    @error="handleVideoError"
   />
 </template>
 
@@ -24,34 +24,25 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
   @Ref('streamingElement')
   readonly cameraVideo!: HTMLVideoElement
 
+  get isPlaybackSupported() {
+    return (
+      'MediaSource' in window || 'ManagedMediaSource' in window || 'WebKitMediaSource' in window
+    )
+  }
+
   jmuxer: JMuxer | null = null
   ws: WebSocket | null = null
-  playbackAbortController: AbortController | null = null
 
   // raw H.264 (Annex B) frames over a WebSocket, remuxed to MSE by jMuxer
   loadStream() {
     this.closeStream()
-
-    const abortControllerSignal = this.playbackAbortController?.signal
-
-    if (!abortControllerSignal || abortControllerSignal.aborted) {
-      return
-    }
 
     try {
       this.updateStatus('connecting')
 
       const url = this.buildAbsoluteUrl(this.camera.stream_url || '')
 
-      switch (url.protocol) {
-        case 'http:':
-          url.protocol = 'ws:'
-          break
-
-        case 'https:':
-          url.protocol = 'wss:'
-          break
-      }
+      url.protocol = url.protocol.replace('http', 'ws')
 
       this.jmuxer = markRaw(
         new JMuxer({
@@ -77,13 +68,9 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
       }
 
       ws.onclose = (ev: CloseEvent) => {
-        if (ev.wasClean) {
-          this.updateStatus('disconnected')
-        } else {
-          consola.error('[JmuxerStreamCamera] socket close was not clean', ev)
+        consola.error('[JmuxerStreamCamera] socket closed', ev)
 
-          this.onError()
-        }
+        this.onError()
       }
     } catch (e) {
       consola.error(`[JmuxerStreamCamera] failed to start playback "${this.camera.name}"`, e)
@@ -92,12 +79,12 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
     }
   }
 
-  onError() {
+  handleVideoError() {
+    if (this.isStreamingElementCleared()) {
+      return
+    }
+
     this.updateStatus('error')
-
-    this.closeStream()
-
-    this.scheduleReconnect(this.loadStream, this.playbackAbortController?.signal)
   }
 
   closeStream() {
@@ -112,20 +99,7 @@ export default class JmuxerStreamCamera extends Mixins(CameraMixin) {
     this.jmuxer = null
   }
 
-  startPlayback() {
-    this.playbackAbortController = new AbortController()
-
-    this.loadStream()
-  }
-
-  stopPlayback() {
-    this.playbackAbortController?.abort()
-    this.playbackAbortController = null
-
-    this.updateStatus('disconnected')
-
-    this.closeStream()
-
+  clearStreamingElement() {
     this.cameraVideo.src = ''
   }
 }
