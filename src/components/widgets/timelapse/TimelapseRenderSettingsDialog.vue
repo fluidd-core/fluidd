@@ -66,7 +66,7 @@
         >
           <app-text-field
             :value="minFps"
-            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
             :disabled="minFpsBlocked"
             hide-details="auto"
             filled
