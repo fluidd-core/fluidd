@@ -199,27 +199,29 @@ export default class TimelapseRenderSettingsDialog extends Mixins(StateMixin) {
   @Prop({ type: Boolean, required: true })
   readonly renderable!: boolean
 
-  get lengthEstimate() {
-    const totalFrames = this.frameCount + this.duplicateLastFrameCount
+  get totalFrames(): number {
+    return this.frameCount + this.duplicateLastFrameCount
+  }
 
-    let framerate
-    if (this.settings.variable_fps) {
-      framerate = Math.min(
-        this.settings.variable_fps_max,
-        Math.max(this.settings.variable_fps_min, totalFrames / this.settings.targetlength)
-      )
-    } else {
-      framerate = this.settings.output_framerate
+  get renderFramerate(): number {
+    if (!this.variableFps) {
+      return this.outputFramerate
     }
 
-    const seconds = framerate > 0 ? (totalFrames || 0) / framerate : 0
+    const framerate = Math.floor(this.totalFrames / this.targetLength)
+
+    return Math.max(this.minFps, Math.min(this.maxFps, framerate))
+  }
+
+  get lengthEstimate() {
+    const seconds = this.renderFramerate > 0 ? this.totalFrames / this.renderFramerate : 0
     const minutes = Math.floor(seconds / 60)
 
     return `${minutes ? minutes + 'm' : ''} ${Math.floor(seconds % 60)}s`.trim()
   }
 
   get canRender(): boolean {
-    return this.variableFps ? this.targetLength > 0 : this.outputFramerate > 0
+    return this.renderFramerate > 0 && (!this.variableFps || this.targetLength > 0)
   }
 
   get outputFramerateBlocked(): boolean {
