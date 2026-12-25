@@ -170,6 +170,7 @@
           <app-btn
             v-bind="attrs"
             color="primary"
+            :disabled="!canRender"
             v-on="on"
             @click="renderTimelapse"
           >
@@ -215,6 +216,10 @@ export default class TimelapseRenderSettingsDialog extends Mixins(StateMixin) {
     const minutes = Math.floor(seconds / 60)
 
     return `${minutes ? minutes + 'm' : ''} ${Math.floor(seconds % 60)}s`.trim()
+  }
+
+  get canRender(): boolean {
+    return this.variableFps ? this.targetLength > 0 : this.outputFramerate > 0
   }
 
   get outputFramerateBlocked(): boolean {
