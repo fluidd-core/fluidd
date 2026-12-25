@@ -12,10 +12,10 @@ services:
       - ..:/workspaces/fluidd/:cached
       - node-modules:/workspaces/fluidd/node_modules
     command: sleep infinity
-    network_mode: service:klipper-simulavr
+    network_mode: service:klipper-virtual-mcu
 
-  klipper-simulavr:
-    image: ei99070/docker-klipper-simulavr:latest
+  klipper-virtual-mcu:
+    image: ei99070/docker-klipper-virtual-mcu:latest
     restart: unless-stopped
 
 volumes:

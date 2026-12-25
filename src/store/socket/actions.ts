@@ -1,5 +1,4 @@
 import { consola } from 'consola'
-import { jwtDecode } from 'jwt-decode'
 import { upperFirst, camelCase } from 'lodash-es'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
@@ -9,10 +8,10 @@ import i18n from '@/plugins/i18n'
 import {
   isMoonrakerClientError,
   isMoonrakerNotFoundError,
-  isMoonrakerUnauthorizedError,
-  isSocketError,
-  type SocketError
-} from '@/util/is-socket-error'
+  isMoonrakerError,
+  type MoonrakerError
+} from '@/util/is-moonraker-error'
+import { getAccessToken } from '../auth/helpers'
 import type { TokenKeys } from '../config/types'
 import type { RootState } from '../types'
 import type { SocketState, SocketStatus } from './types'
@@ -70,50 +69,6 @@ const getMoonrakerDatabase = async <T = Record<string, unknown>>(namespace: stri
 
     return {} as T
   }
-}
-
-const isTokenExpired = (rawToken: string): boolean => {
-  try {
-    const { exp } = jwtDecode(rawToken)
-    return exp !== undefined && exp * 1000 < Date.now()
-  } catch {
-    return true
-  }
-}
-
-const getAccessToken = async (keys: TokenKeys): Promise<string | null> => {
-  const token = localStorage.getItem(keys.userToken)
-
-  if (token && !isTokenExpired(token)) {
-    return token
-  }
-
-  const refreshToken = localStorage.getItem(keys.refreshToken)
-
-  if (refreshToken && !isTokenExpired(refreshToken)) {
-    try {
-      const response = await SocketActions.accessRefreshJwt(refreshToken)
-
-      if (response.token) {
-        localStorage.setItem(keys.userToken, response.token)
-
-        return response.token
-      }
-    } catch (e) {
-      consola.error('Error during token refresh', e)
-
-      // if it's NOT an unauthorized error (Moonraker's -32602), bail out without
-      // touching tokens; otherwise fall through to the clear at the bottom.
-      if (!isSocketError(e) || !isMoonrakerUnauthorizedError(e)) {
-        return null
-      }
-    }
-  }
-
-  localStorage.removeItem(keys.userToken)
-  localStorage.removeItem(keys.refreshToken)
-
-  return null
 }
 
 export const actions = {
@@ -183,6 +138,8 @@ export const actions = {
         break
 
       case 'identifying':
+        commit('setHostNotAllowed', false)
+
         await dispatch('runIdentify')
 
         break
@@ -223,7 +180,7 @@ export const actions = {
         // Very old Moonraker that predates server.connection.identify returns
         // JSON-RPC -32601 ("Method not found"). Warn the user and continue
         // loading unauthenticated through the normal bootstrap → ready path.
-        if (isSocketError(e) && isMoonrakerNotFoundError(e)) {
+        if (isMoonrakerError(e) && isMoonrakerNotFoundError(e)) {
           EventBus.$emit(
             i18n
               .t('app.version.label.old_component_version', {
@@ -306,7 +263,7 @@ export const actions = {
    * Fired when the socket encounters an error. ws.onclose always follows and
    * drives the transition; here we just surface RPC error codes.
    */
-  async onSocketError({ state, commit }, payload: SocketError) {
+  async onSocketError({ state, commit }, payload: MoonrakerError) {
     if (state.status === 'ready' && isMoonrakerClientError(payload)) {
       const message = tryGetErrorMessageFromJson(payload.message) || payload.message
 

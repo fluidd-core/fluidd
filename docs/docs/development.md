@@ -159,7 +159,7 @@ At this point all you need to do is open Fluidd folder in VSCode and you should 
 popup indicating that it found a Dev Container configuration file; click the "Reopen in
 Container" to have everything configured.
 
-The configuration includes a container running [docker-klipper-simulavr](https://github.com/pedrolamas/docker-klipper-simulavr),
+The configuration includes a container running [docker-klipper-virtual-mcu](https://github.com/pedrolamas/docker-klipper-virtual-mcu),
 a virtualized Klipper and Moonraker image that makes it easy to debug without a real
 printer.
 

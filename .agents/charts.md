@@ -25,6 +25,8 @@ Read before touching `src/util/chart-*.ts`, `src/store/charts/`, `ThermalChart`,
   and has `date` first — reasons are commented at `AppChart.onData` and `chartBufferSource`
 - Tooltip `param.value` is a positional array with a keyed-columns source — resolve it with the
   `src/util/chart-tooltip.ts` helpers
+- Tooltip formatters return raw HTML: pass names and units through `escapeHtml`
+  (`src/util/html-helpers.ts`)
 - Thermal history (`thermal-history.ts`) is right-aligned on a 1Hz timeline with a padded lead-in.
   The padding is load-bearing: `ThermalChart`'s x-axis is `max: 'dataMax'`,
   `min = max - retention * 1000`. `null` samples become `NaN`, never `0`

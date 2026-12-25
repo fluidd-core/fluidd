@@ -1,11 +1,13 @@
 import consola from 'consola'
 import abortSignalAny from './abort-signal-any'
+import probeHttpEndpoint from './probe-http-endpoint'
 
 export type HttpDiagnosticResult =
   | { kind: 'mixed-content' }
   | { kind: 'cors' }
   | { kind: 'reachable'; status: number }
   | { kind: 'auth-proxy' }
+  | { kind: 'host-not-allowed' }
   | { kind: 'unexpected-response'; status: number }
   | { kind: 'unreachable' }
   | { kind: 'cancelled' }
@@ -13,7 +15,7 @@ export type HttpDiagnosticResult =
 export interface DiagnoseOptions {
   timeout?: number
   signal?: AbortSignal
-  // A path the service never protects, so a redirect, 401 or 403 there comes from a proxy
+  // A path the service never requires a login for
   probePath: string
   isExpectedResponse?: (response: Response) => Promise<boolean>
 }
@@ -54,23 +56,16 @@ const diagnoseHttpEndpoint = async (
     }
   }
 
-  const init: RequestInit = { signal: combinedSignal, cache: 'no-cache', redirect: 'manual' }
-
   try {
-    const response = await fetch(probeUrl, { ...init, credentials: 'include' }).catch(
-      (error: unknown) => {
-        if (combinedSignal.aborted) throw error
+    const { response, rejectedBy } = await probeHttpEndpoint(probeUrl, combinedSignal)
 
-        // Credentialed CORS may not be allowed
-        return fetch(probeUrl, init)
-      }
-    )
+    if (rejectedBy !== null) {
+      const kind = rejectedBy === 'allowed-hosts' ? 'host-not-allowed' : 'auth-proxy'
 
-    if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 403) {
-      debug('auth proxy', response.status)
+      debug(kind, response.status)
 
       return {
-        kind: 'auth-proxy'
+        kind
       }
     }
 

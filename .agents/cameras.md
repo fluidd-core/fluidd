@@ -65,7 +65,8 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
     stopping clears `src`, which fires `error` of its own. It only matches an empty `src`: a
     missing one is normal on iPhones, where hls.js and jMuxer play from a `<source>` child
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
-  services convert `http(s):` to `ws(s):` themselves
+  services convert `http(s):` to `ws(s):` themselves. It only allows `http(s):` and `ws(s):`, as a
+  `javascript:` URL would run in Fluidd's origin
 - `fetch` throws on a URL with `user:pass@` credentials. Only `WebrtcMediamtxCamera` handles them:
   it sends `getUrlBasicAuthorization(url)` (`src/util/url-basic-auth.ts`) as the `Authorization`
   header and clears them from the URL; the stream URL's query (e.g. `?jwt=`) is kept on every

@@ -5,6 +5,8 @@ import type { CameraConnectionStatus, CameraNameMenuItem } from '@/types'
 import abortSignalAny from '@/util/abort-signal-any'
 import sleep from '@/util/sleep'
 
+const allowedProtocols = new Set(['http:', 'https:', 'ws:', 'wss:'])
+
 @Component
 export default class CameraMixin extends Vue {
   @Prop({ type: Object, required: true })
@@ -157,7 +159,14 @@ export default class CameraMixin extends Vue {
   buildAbsoluteUrl(url: string) {
     const { origin } = new URL(document.URL)
 
-    return new URL(url, origin)
+    const absoluteUrl = new URL(url, origin)
+
+    // a `javascript:` URL would run in Fluidd's origin
+    if (!allowedProtocols.has(absoluteUrl.protocol)) {
+      throw new Error(`Unsupported camera URL protocol "${absoluteUrl.protocol}"`)
+    }
+
+    return absoluteUrl
   }
 
   @Emit('update:status')

@@ -1,15 +1,15 @@
 import {
-  isSocketError,
+  isMoonrakerError,
   isMoonrakerClientError,
   isMoonrakerNotFoundError,
   isMoonrakerUnauthorizedError
-} from '../is-socket-error'
+} from '../is-moonraker-error'
 
 const error = (code: number) => ({ code, message: 'error' })
 
-describe('isSocketError', () => {
-  it('Expects a code and message object to be a socket error', () => {
-    expect(isSocketError(error(400))).toBe(true)
+describe('isMoonrakerError', () => {
+  it('Expects a code and message object to be a Moonraker error', () => {
+    expect(isMoonrakerError(error(400))).toBe(true)
   })
 
   it.each([
@@ -19,8 +19,8 @@ describe('isSocketError', () => {
     new Error('error'),
     { code: '401', message: 'error' },
     { code: 401 }
-  ])('Expects %o not to be a socket error', value => {
-    expect(isSocketError(value)).toBe(false)
+  ])('Expects %o not to be a Moonraker error', value => {
+    expect(isMoonrakerError(value)).toBe(false)
   })
 })
 
