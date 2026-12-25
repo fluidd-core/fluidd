@@ -81,6 +81,14 @@ export const Rules = {
     )
   },
 
+  numberInteger(v: unknown) {
+    return (
+      isNullOrEmpty(v) ||
+      Number.isInteger(+v) ||
+      i18n.t('app.general.simple_form.error.invalid_number')
+    )
+  },
+
   numberGreaterThan(min: number) {
     return (v: NullableOrEmpty<number>) =>
       isNullOrEmpty(v) ||
