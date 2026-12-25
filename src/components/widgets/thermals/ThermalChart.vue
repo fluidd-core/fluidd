@@ -56,6 +56,7 @@ import { chartBufferSource } from '@/util/chart-buffer'
 import { smoothChartSource } from '@/util/chart-smoothing'
 import { tooltipValueByDimension } from '@/util/chart-tooltip'
 import getKlipperType from '@/util/get-klipper-type'
+import { escapeHtml } from '@/util/html-helpers'
 
 @Component({})
 export default class ThermalChart extends Mixins(BrowserMixin) {
@@ -369,7 +370,7 @@ export default class ThermalChart extends Mixins(BrowserMixin) {
                 <div>
                   ${param.marker}
                   <span style="font-size:${fontSize}px;color:${fontColor};font-weight:400;margin-left:2px">
-                    ${this.$filters.prettyCase(name)}:
+                    ${escapeHtml(this.$filters.prettyCase(name))}:
                   </span>
                   <span style="float:right;margin-left:20px;font-size:${fontSize}px;color:${fontColor};font-weight:900">
                     ${temperature.toFixed(2)}<small>°C</small>`

@@ -4,6 +4,7 @@ import type { GetterTree } from 'vuex'
 import { Globals } from '@/globals'
 import vuetify from '@/plugins/vuetify'
 import { tooltipDimensionName, tooltipValue } from '@/util/chart-tooltip'
+import { escapeHtml } from '@/util/html-helpers'
 import type { RootState } from '../types'
 import type { ChartState } from './types'
 
@@ -105,10 +106,10 @@ export const getters = {
                   <div style="white-space: nowrap;">
                     ${param.marker}
                     <span style="font-size:${fontSize}px;color:${fontColor};font-weight:400;margin-left:2px">
-                      ${Vue.$filters.prettyCase(param.seriesName)}:
+                      ${escapeHtml(Vue.$filters.prettyCase(param.seriesName))}:
                     </span>
                     <span style="float:right;margin-left:20px;font-size:${fontSize}px;color:${fontColor};font-weight:900">
-                      ${formattedValue}${ySuffix}
+                      ${formattedValue}${escapeHtml(ySuffix)}
                     </span>
                     <div style="clear: both"></div>
                   </div>
