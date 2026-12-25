@@ -27,7 +27,7 @@
       >
         <app-text-field
           :value="outputFramerate"
-          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
           :disabled="outputFramerateBlocked"
           hide-details="auto"
           filled
@@ -46,7 +46,7 @@
         >
           <app-text-field
             :value="targetLength"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
             :disabled="targetLengthBlocked"
             hide-details="auto"
             filled
@@ -66,7 +66,7 @@
         >
           <app-text-field
             :value="minFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
             :disabled="minFpsBlocked"
             hide-details="auto"
             filled
@@ -86,7 +86,7 @@
         >
           <app-text-field
             :value="maxFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThan(0)]"
             :disabled="maxFpsBlocked"
             hide-details="auto"
             filled
@@ -211,7 +211,7 @@ export default class TimelapseRenderSettingsDialog extends Mixins(StateMixin) {
       framerate = this.settings.output_framerate
     }
 
-    const seconds = (totalFrames || 0) / framerate
+    const seconds = framerate > 0 ? (totalFrames || 0) / framerate : 0
     const minutes = Math.floor(seconds / 60)
 
     return `${minutes ? minutes + 'm' : ''} ${Math.floor(seconds % 60)}s`.trim()

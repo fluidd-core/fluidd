@@ -134,7 +134,7 @@
                   :rotate="-90"
                   :size="44"
                   :width="3"
-                  :value="(item.remaining_weight / item.initial_weight) * 100"
+                  :value="item.progress"
                   color="primary"
                   class="mr-4 flex-column"
                 >
