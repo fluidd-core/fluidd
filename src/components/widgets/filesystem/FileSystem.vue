@@ -49,7 +49,6 @@
       :root="currentRoot"
       :dense="dense"
       :loading="filesLoading"
-      :search="search"
       :files="files"
       :path="visiblePath"
       :drag-state.sync="dragState.browserState"
@@ -138,6 +137,7 @@
 
 <script lang="ts">
 import { consola } from 'consola'
+import { get } from 'lodash-es'
 import { Component, Prop, Mixins, Watch } from 'vue-property-decorator'
 import type { DataTableHeader } from 'vuetify'
 import { SocketActions } from '@/api/socketActions'
@@ -569,8 +569,28 @@ export default class FileSystem extends Mixins(
     return this.currentPath
   }
 
-  // Get the available files given the current root and path.
   get files(): FileBrowserEntry[] {
+    const search = this.search?.trim().toLocaleLowerCase()
+
+    if (!search) return this.filteredFiles
+
+    const filterableHeaders = this.headers.filter(header => header.filterable !== false)
+
+    return this.filteredFiles.filter(file =>
+      filterableHeaders.some(header => {
+        const value: unknown = get(file, header.value)
+
+        return (
+          value != null &&
+          typeof value !== 'boolean' &&
+          value.toString().toLocaleLowerCase().includes(search)
+        )
+      })
+    )
+  }
+
+  // Get the available files given the current root, path and filters.
+  get filteredFiles(): FileBrowserEntry[] {
     const files = this.getAllFiles()
 
     const filteredFiles = files.filter(file => {
