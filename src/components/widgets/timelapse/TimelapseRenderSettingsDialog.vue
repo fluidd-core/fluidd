@@ -27,7 +27,7 @@
       >
         <app-text-field
           :value="outputFramerate"
-          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(1)]"
+          :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
           :disabled="outputFramerateBlocked"
           hide-details="auto"
           filled
@@ -46,7 +46,7 @@
         >
           <app-text-field
             :value="targetLength"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(1)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(1)]"
             :disabled="targetLengthBlocked"
             hide-details="auto"
             filled
@@ -66,7 +66,7 @@
         >
           <app-text-field
             :value="minFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
             :disabled="minFpsBlocked"
             hide-details="auto"
             filled
@@ -86,7 +86,7 @@
         >
           <app-text-field
             :value="maxFps"
-            :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+            :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
             :disabled="maxFpsBlocked"
             hide-details="auto"
             filled
@@ -121,7 +121,7 @@
       >
         <app-text-field
           :value="duplicateFrames"
-          :rules="[$rules.required, $rules.numberValid, $rules.numberGreaterThanOrEqual(0)]"
+          :rules="[$rules.required, $rules.numberInteger, $rules.numberGreaterThanOrEqual(0)]"
           :disabled="duplicateFramesBlocked"
           hide-details="auto"
           filled
