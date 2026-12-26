@@ -33,7 +33,7 @@ const createStream = (body: Uint8Array, chunkSize: number) => {
   })
 }
 
-const readFrames = async (body: Uint8Array, chunkSize: number) => {
+const readFrames = async (body: Uint8Array, chunkSize: number, url = 'http://localhost/stream') => {
   vi.stubGlobal(
     'fetch',
     vi.fn(
@@ -46,7 +46,7 @@ const readFrames = async (body: Uint8Array, chunkSize: number) => {
 
   const frames: Uint8Array[] = []
 
-  await mjpegStream('http://localhost/stream', data => frames.push(data))
+  await mjpegStream(url, data => frames.push(data))
 
   return frames
 }
@@ -73,6 +73,23 @@ describe('mjpegStream', () => {
     const body = Uint8Array.from([...encode('--frame\r\nbroken'), ...createBody([frame])])
 
     expect(await readFrames(body, 16)).toEqual([frame])
+  })
+
+  it('sends url credentials as a header', async () => {
+    await readFrames(createBody([]), 16, 'http://user:pass@localhost/stream?a=1')
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0]
+
+    expect(String(url)).toBe('http://localhost/stream?a=1')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(`Basic ${btoa('user:pass')}`)
+  })
+
+  it('sends no authorization without url credentials', async () => {
+    await readFrames(createBody([]), 16)
+
+    const [, init] = vi.mocked(fetch).mock.calls[0]
+
+    expect(new Headers(init?.headers).has('Authorization')).toBe(false)
   })
 
   it('ignores data before the first boundary', async () => {

@@ -67,10 +67,10 @@ Read before touching `src/components/widgets/camera/`, `src/mixins/camera.ts`,
 - Relative stream URLs resolve against the page origin via `buildAbsoluteUrl`. WebSocket-based
   services convert `http(s):` to `ws(s):` themselves. It only allows `http(s):` and `ws(s):`, as a
   `javascript:` URL would run in Fluidd's origin
-- `fetch` throws on a URL with `user:pass@` credentials. Only `WebrtcMediamtxCamera` handles them:
-  it sends `getUrlBasicAuthorization(url)` (`src/util/url-basic-auth.ts`) as the `Authorization`
-  header and clears them from the URL; the stream URL's query (e.g. `?jwt=`) is kept on every
-  WHEP request
+- `fetch` throws on a URL with `user:pass@` credentials. Services using it (MJPEG Stream,
+  camera-streamer, MediaMTX) send `getUrlBasicAuthorization(url)` (`src/util/url-basic-auth.ts`) as
+  the `Authorization` header and clear them from the URL. Cross-origin, that header needs a CORS
+  preflight. MediaMTX also keeps the stream URL's query (e.g. `?jwt=`) on every WHEP request
 - `jmuxer`'s bundle imports Node's `stream`, which the build resolves to an empty stub
   (`vite.config.jmuxer-stream.ts`); it is only used by `createStream()`, which must
   not be called

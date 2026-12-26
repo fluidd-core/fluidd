@@ -1,3 +1,5 @@
+import getUrlBasicAuthorization from '@/util/url-basic-auth'
+
 const chunkSize = 8192 // 8KB chunks for good performance
 
 const initialStorageSize = 65536 // 64KB
@@ -21,8 +23,15 @@ const indexOfBytes = (buffer: Uint8Array, pattern: Uint8Array, startIndex?: numb
 }
 
 const mjpegStream = async (url: string, sendFrame: (data: Uint8Array<ArrayBuffer>) => void) => {
-  const response = await fetch(url, {
-    mode: 'cors'
+  const requestUrl = new URL(url)
+  const authorization = getUrlBasicAuthorization(requestUrl)
+
+  requestUrl.username = ''
+  requestUrl.password = ''
+
+  const response = await fetch(requestUrl, {
+    mode: 'cors',
+    headers: authorization ? { Authorization: authorization } : undefined
   })
 
   if (!response.ok || !response.body) {
