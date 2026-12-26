@@ -22,6 +22,16 @@ const routes: Array<RouteConfig> = [
     }
   },
   {
+    path: '/tab/:sideTabId',
+    name: 'dashboard_tab',
+    component: () => import('@/views/Dashboard.vue'),
+    ...defaultRouteConfig,
+    meta: {
+      ...defaultRouteConfig.meta,
+      dashboard: true
+    }
+  },
+  {
     path: '/console',
     name: 'console',
     component: () => import('@/views/Console.vue'),
@@ -149,6 +159,20 @@ const router = new VueRouter({
 router.beforeEach((to, from, next) => {
   store.typedCommit('config/setContainerColumnCount', 2)
   store.typedCommit('config/setLayoutMode', false)
+
+  if (to.name === 'dashboard_tab') {
+    const sideTabId = typeof to.params.sideTabId === 'string' ? to.params.sideTabId : ''
+    const sideTabs = store.state.config.uiSettings.dashboard.sideTabs ?? []
+
+    if (!sideTabs.some(tab => tab.id === sideTabId)) {
+      next({ name: 'home' })
+      return
+    }
+
+    store.typedCommit('config/setDashboardSideTabId', sideTabId)
+  } else if (to.name === 'home') {
+    store.typedCommit('config/setDashboardSideTabId', null)
+  }
 
   // /login no longer exists as a route — login is rendered as an overlay by
   // App.vue when socket.status === 'authenticating'. On a deep link to /login
