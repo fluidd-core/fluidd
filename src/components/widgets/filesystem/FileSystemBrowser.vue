@@ -8,7 +8,7 @@
     <v-data-table
       v-model="selected"
       :headers="headers"
-      :items="files"
+      :items="sortedFiles"
       :dense="dense"
       :page.sync="pageModel"
       :items-per-page.sync="itemsPerPage"
@@ -16,7 +16,7 @@
         itemsPerPageOptions: [25, 50, 100, -1]
       }"
       :loading="loading"
-      :custom-sort="customSort"
+      :custom-sort="keepOrder"
       :show-select="bulkActions"
       :no-data-text="$t('app.file_system.msg.not_found')"
       item-key="name"
@@ -238,6 +238,10 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     return this.$typedState.config.uiSettings.general.filesAndFoldersDragAndDrop
   }
 
+  get sortedFiles(): FileBrowserEntry[] {
+    return this.customSort([...this.files], [this.sortBy], [this.sortDesc], this.$i18n.locale)
+  }
+
   get allSelected(): boolean {
     return this.selected.length > 0 && this.selected.length === this.files.length
   }
@@ -286,7 +290,20 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   }
 
   handleSelectAll(value: boolean) {
-    this.selected = value ? [...this.files] : []
+    if (!value) {
+      this.selected = []
+
+      return
+    }
+
+    const names = new Set(this.selected.map(item => item.name))
+
+    this.selected = [...this.selected, ...this.sortedFiles.filter(item => !names.has(item.name))]
+  }
+
+  // `sortedFiles` is already sorted, so stop the table from sorting it again
+  keepOrder(items: FileBrowserEntry[]) {
+    return items
   }
 
   customSort(items: FileBrowserEntry[], sortBy: string[], sortDesc: boolean[], locale: string) {
