@@ -1506,6 +1506,9 @@ app:
   sensors:
     title:
       sensors: Sensors
+      sensor_charts: Sensor Charts
+    label:
+      select_metrics: Select up to two measurements
   keyboard_shortcuts:
     title:
       keyboard_shortcuts: Keyboard Shortcuts

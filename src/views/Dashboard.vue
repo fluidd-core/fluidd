@@ -49,6 +49,7 @@ import MmuCard from '@/components/widgets/mmu/MmuCard.vue'
 import OutputsCard from '@/components/widgets/outputs/OutputsCard.vue'
 import RetractCard from '@/components/widgets/retract/RetractCard.vue'
 import RunoutSensorsCard from '@/components/widgets/runout-sensors/RunoutSensorsCard.vue'
+import CombinedSensorsCard from '@/components/widgets/sensors/CombinedSensorsCard.vue'
 import SensorsCard from '@/components/widgets/sensors/SensorsCard.vue'
 import SpoolmanCard from '@/components/widgets/spoolman/SpoolmanCard.vue'
 import PrinterStatusCard from '@/components/widgets/status/PrinterStatusCard.vue'
@@ -75,6 +76,7 @@ import type { LayoutConfig, LayoutContainer } from '@/store/layout/types'
     SpoolmanCard,
     MmuCard,
     SensorsCard,
+    'sensor-charts-card': CombinedSensorsCard,
     RunoutSensorsCard,
     BeaconCard,
     AfcCard
@@ -235,6 +237,7 @@ export default class Dashboard extends Mixins(StateMixin) {
     if (item.id === 'spoolman-card' && !this.supportsSpoolman) return true
     if (item.id === 'mmu-card' && !this.supportsMmu) return true
     if (item.id === 'sensors-card' && !this.hasSensors) return true
+    if (item.id === 'sensor-charts-card' && !this.hasSensors) return true
     if (item.id === 'temperature-card' && !this.hasHeatersOrTemperatureSensors) return true
     if (item.id === 'afc-card' && !this.supportsAfc) return true
 
