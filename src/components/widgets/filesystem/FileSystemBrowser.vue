@@ -10,7 +10,11 @@
       :headers="headers"
       :items="files"
       :dense="dense"
-      disable-pagination
+      :page.sync="pageModel"
+      :items-per-page.sync="itemsPerPage"
+      :footer-props="{
+        itemsPerPageOptions: [25, 50, 100, -1]
+      }"
       :loading="loading"
       :custom-sort="customSort"
       :show-select="bulkActions"
@@ -21,10 +25,18 @@
       must-sort
       :sort-by.sync="sortBy"
       :sort-desc.sync="sortDesc"
-      hide-default-footer
       class="rounded-0"
       fixed-header
     >
+      <template #[`header.data-table-select`]>
+        <v-simple-checkbox
+          class="v-data-table__checkbox"
+          :value="allSelected"
+          :indeterminate="!allSelected && selected.length > 0"
+          @input="handleSelectAll"
+        />
+      </template>
+
       <template #[`body.prepend`]="{ headers }">
         <app-data-table-row
           v-if="parentItem"
@@ -173,6 +185,9 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   @Prop({ type: Array, required: true })
   readonly headers!: DataTableHeader[]
 
+  @PropSync('page', { type: Number, required: true })
+  pageModel!: number
+
   @PropSync('dragState', { type: Boolean, required: true })
   dragStateModel!: boolean
 
@@ -223,6 +238,10 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     return this.$typedState.config.uiSettings.general.filesAndFoldersDragAndDrop
   }
 
+  get allSelected(): boolean {
+    return this.selected.length > 0 && this.selected.length === this.files.length
+  }
+
   get draggedItems() {
     if (this.dragItem) {
       return this.selected.length > 0 ? this.selected : [this.dragItem]
@@ -253,6 +272,21 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
       root: this.root,
       value: value ?? null
     })
+  }
+
+  get itemsPerPage(): number {
+    return this.$typedState.config.uiSettings.fileSystem.itemsPerPage
+  }
+
+  set itemsPerPage(value: number) {
+    // The table also emits when the saved value loads, only save user changes
+    if (value !== this.itemsPerPage) {
+      this.$typedDispatch('config/updateFileSystemItemsPerPage', value)
+    }
+  }
+
+  handleSelectAll(value: boolean) {
+    this.selected = value ? [...this.files] : []
   }
 
   customSort(items: FileBrowserEntry[], sortBy: string[], sortDesc: boolean[], locale: string) {
@@ -348,10 +382,9 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   // Fake a drag image when the user drags a file or folder.
   handleDragStart(item: FileBrowserEntry, event: DragEvent) {
-    if (this.dragStateModel !== true) {
-      this.dragItem = item
-      this.dragStateModel = true
-    }
+    this.handleDragEnd()
+    this.dragItem = item
+    this.dragStateModel = true
 
     if (event.dataTransfer) {
       const draggedItems = this.draggedItems
@@ -388,6 +421,8 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
         this.$emit('move', draggedItems, item)
       }
     }
+
+    this.handleDragEnd()
   }
 
   // Handles highlighting rows as drag over them
@@ -442,12 +477,16 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     const ghost = this.ghost
 
     if (ghost) {
-      document.body.removeChild(ghost)
+      ghost.remove()
       this.ghost = undefined
     }
 
     this.dragItem = null
     this.dragStateModel = false
+  }
+
+  beforeDestroy() {
+    this.handleDragEnd()
   }
 
   getItemValue(
