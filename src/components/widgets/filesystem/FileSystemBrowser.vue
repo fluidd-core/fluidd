@@ -10,7 +10,7 @@
       :headers="headers"
       :items="files"
       :dense="dense"
-      :page.sync="page"
+      :page.sync="pageModel"
       :items-per-page.sync="itemsPerPage"
       :footer-props="{
         itemsPerPageOptions: [25, 50, 100, -1]
@@ -145,7 +145,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Mixins, VModel, PropSync, Watch } from 'vue-property-decorator'
+import { Component, Prop, Mixins, VModel, PropSync } from 'vue-property-decorator'
 import FilesMixin from '@/mixins/files'
 import type { AppDirectory, FileBrowserEntry, RootProperties } from '@/store/files/types'
 
@@ -185,6 +185,9 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   @Prop({ type: Array, required: true })
   readonly headers!: DataTableHeader[]
 
+  @PropSync('page', { type: Number, required: true })
+  pageModel!: number
+
   @PropSync('dragState', { type: Boolean, required: true })
   dragStateModel!: boolean
 
@@ -193,13 +196,6 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   dragItem: FileBrowserEntry | null = null
   ghost?: HTMLDivElement = undefined
-  page = 1
-
-  @Watch('root')
-  @Watch('path')
-  onLocationChange() {
-    this.page = 1
-  }
 
   // Only the name is displayed, the other values are placeholders.
   get parentItem(): AppDirectory | undefined {
