@@ -125,6 +125,17 @@ Refer to each project's documentation for setup instructions.
 - If using MJPEG with Crowsnest, confirm Crowsnest is active by checking the
   service status on the [System page](system-and-notifications.md).
 
+### Password-protected cameras
+
+If your camera is password-protected, and its type is **MJPEG Stream**,
+**WebRTC (camera-streamer)** or **WebRTC (MediaMTX)**,
+put the credentials in the stream URL (`https://user:pass@host/stream`).
+
+If the camera is on a different scheme, host or port than Fluidd, its server
+must also send CORS headers: allow Fluidd's origin and the `Authorization`
+header, and answer `OPTIONS` requests without asking for credentials. If you
+cannot change the server, try **UV4L-MJPEG Stream**, which does not need CORS.
+
 ### Camera feed drops or freezes
 
 Fluidd reconnects a camera that fails or drops, trying again every 2 seconds
