@@ -11,7 +11,7 @@
       :items="files"
       :dense="dense"
       :page.sync="page"
-      :items-per-page="50"
+      :items-per-page.sync="itemsPerPage"
       :footer-props="{
         itemsPerPageOptions: [25, 50, 100, -1]
       }"
@@ -28,6 +28,15 @@
       class="rounded-0"
       fixed-header
     >
+      <template #[`header.data-table-select`]>
+        <v-simple-checkbox
+          class="v-data-table__checkbox"
+          :value="allSelected"
+          :indeterminate="!allSelected && selected.length > 0"
+          @input="handleSelectAll"
+        />
+      </template>
+
       <template #[`body.prepend`]="{ headers }">
         <app-data-table-row
           v-if="parentItem"
@@ -233,6 +242,10 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     return this.$typedState.config.uiSettings.general.filesAndFoldersDragAndDrop
   }
 
+  get allSelected(): boolean {
+    return this.selected.length > 0 && this.selected.length === this.files.length
+  }
+
   get draggedItems() {
     if (this.dragItem) {
       return this.selected.length > 0 ? this.selected : [this.dragItem]
@@ -263,6 +276,21 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
       root: this.root,
       value: value ?? null
     })
+  }
+
+  get itemsPerPage(): number {
+    return this.$typedState.config.uiSettings.fileSystem.itemsPerPage
+  }
+
+  set itemsPerPage(value: number) {
+    // The table also emits when the saved value loads, only save user changes
+    if (value !== this.itemsPerPage) {
+      this.$typedDispatch('config/updateFileSystemItemsPerPage', value)
+    }
+  }
+
+  handleSelectAll(value: boolean) {
+    this.selected = value ? [...this.files] : []
   }
 
   customSort(items: FileBrowserEntry[], sortBy: string[], sortDesc: boolean[], locale: string) {

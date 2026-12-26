@@ -129,7 +129,8 @@ export const createState = (): ConfigState => {
       fileSystem: {
         activeFilters: {},
         sortBy: {},
-        sortDesc: {}
+        sortDesc: {},
+        itemsPerPage: 50
       },
       toolhead: {
         extrudeSpeed: -1,

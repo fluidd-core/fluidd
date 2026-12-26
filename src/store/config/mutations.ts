@@ -196,6 +196,10 @@ export const mutations = {
     Vue.set(state.uiSettings.fileSystem.sortDesc, payload.root, payload.value)
   },
 
+  setFileSystemItemsPerPage(state, payload: number) {
+    state.uiSettings.fileSystem.itemsPerPage = payload
+  },
+
   /**
    * Puts us into layout mode
    */
