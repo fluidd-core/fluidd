@@ -18,7 +18,7 @@
               $expand
             </v-icon>
           </template>
-          <div>
+          <div class="macro-category-header d-flex align-center flex-wrap">
             {{ category.name ?? $t('app.general.label.uncategorized') }}
             <v-chip
               small
@@ -103,5 +103,10 @@ export default class Macros extends Mixins(StateMixin) {
 <style lang="scss" scoped>
 .v-expansion-panel::before {
   box-shadow: none;
+}
+
+.macro-category-header {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 </style>

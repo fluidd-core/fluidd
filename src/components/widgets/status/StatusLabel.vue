@@ -1,7 +1,7 @@
 <template>
   <div class="status-label d-flex align-baseline">
     <div
-      class="status-label__label body-2 secondary--text"
+      class="status-label__label secondary--text"
       :style="{
         flex: `0 0 ${$filters.getPixelsString(labelWidth)}`
       }"
@@ -32,8 +32,20 @@ export default class StatusLabel extends Vue {
   margin: 0 0 2px 0;
 }
 
+.status-label__label {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .status-label__value {
   flex: 1 1 auto;
   min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: 0.75rem;
+  }
 }
 </style>

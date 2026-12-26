@@ -424,4 +424,9 @@ export default class StatusTab extends Mixins(StateMixin, FilesMixin, ToolheadMi
   overflow: hidden;
   pointer-events: none;
 }
+
+.percentComplete {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
 </style>

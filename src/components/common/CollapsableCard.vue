@@ -22,7 +22,7 @@
       >
         <v-col
           align-self="center"
-          class="text-no-wrap"
+          class="text-no-wrap d-flex align-center"
         >
           <slot
             name="title"
@@ -31,7 +31,7 @@
             <v-icon left>
               {{ icon }}
             </v-icon>
-            <span class="font-weight-light">{{ title }}</span>
+            <span>{{ title }}</span>
             <app-inline-help
               v-if="!inLayout && helpTooltip"
               bottom

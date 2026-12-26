@@ -531,11 +531,10 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 }
 
 .printer-title {
-  font-weight: 300;
-  font-family: raleway, sans-serif;
-  @media #{map.get($display-breakpoints, 'sm-and-up')} {
-    font-size: 1.875rem;
-  }
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .printer-title > a {
