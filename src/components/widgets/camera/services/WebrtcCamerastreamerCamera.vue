@@ -18,6 +18,7 @@ import { markRaw } from 'vue'
 import { Component, Ref, Mixins } from 'vue-property-decorator'
 import CameraMixin from '@/mixins/camera'
 import type { RTCConfigurationWithSdpSemantics } from '@/types'
+import getUrlBasicAuthorization from '@/util/url-basic-auth'
 
 const iceServers = [
   {
@@ -217,10 +218,17 @@ export default class WebrtcCamerastreamerCamera extends Mixins(CameraMixin) {
   }
 
   postJson(url: URL, body: unknown, abortControllerSignal: AbortSignal) {
-    return fetch(url, {
+    const requestUrl = new URL(url)
+    const authorization = getUrlBasicAuthorization(requestUrl)
+
+    requestUrl.username = ''
+    requestUrl.password = ''
+
+    return fetch(requestUrl, {
       body: JSON.stringify(body),
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(authorization ? { Authorization: authorization } : undefined)
       },
       method: 'POST',
       signal: abortControllerSignal
