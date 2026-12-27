@@ -49,6 +49,7 @@
       :root="currentRoot"
       :dense="dense"
       :loading="filesLoading"
+      :page.sync="page"
       :files="files"
       :path="visiblePath"
       :drag-state.sync="dragState.browserState"
@@ -215,6 +216,9 @@ export default class FileSystem extends Mixins(
 
   // Maintains search state.
   search = ''
+
+  // Maintains the current page of the browser.
+  page = 1
 
   // Maintains filter state.
   get filters(): FileFilterType[] {
@@ -663,6 +667,12 @@ export default class FileSystem extends Mixins(
   onCurrentPathChange() {
     // A different folder can have files with the same names, so start over.
     this.selected = []
+    this.page = 1
+  }
+
+  @Watch('search')
+  onSearchChange() {
+    this.page = 1
   }
 
   // Determine if we're waiting for a directory load on our current path.

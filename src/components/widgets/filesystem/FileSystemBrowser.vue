@@ -8,11 +8,15 @@
     <v-data-table
       v-model="selected"
       :headers="headers"
-      :items="files"
+      :items="sortedFiles"
       :dense="dense"
-      disable-pagination
+      :page.sync="pageModel"
+      :items-per-page.sync="itemsPerPage"
+      :footer-props="{
+        itemsPerPageOptions: [25, 50, 100, -1]
+      }"
       :loading="loading"
-      :custom-sort="customSort"
+      :custom-sort="keepOrder"
       :show-select="bulkActions"
       :no-data-text="$t('app.file_system.msg.not_found')"
       item-key="name"
@@ -21,10 +25,18 @@
       must-sort
       :sort-by.sync="sortBy"
       :sort-desc.sync="sortDesc"
-      hide-default-footer
       class="rounded-0"
       fixed-header
     >
+      <template #[`header.data-table-select`]>
+        <v-simple-checkbox
+          class="v-data-table__checkbox"
+          :value="allSelected"
+          :indeterminate="!allSelected && selected.length > 0"
+          @input="handleSelectAll"
+        />
+      </template>
+
       <template #[`body.prepend`]="{ headers }">
         <app-data-table-row
           v-if="parentItem"
@@ -173,6 +185,9 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   @Prop({ type: Array, required: true })
   readonly headers!: DataTableHeader[]
 
+  @PropSync('page', { type: Number, required: true })
+  pageModel!: number
+
   @PropSync('dragState', { type: Boolean, required: true })
   dragStateModel!: boolean
 
@@ -223,6 +238,14 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     return this.$typedState.config.uiSettings.general.filesAndFoldersDragAndDrop
   }
 
+  get sortedFiles(): FileBrowserEntry[] {
+    return this.customSort([...this.files], [this.sortBy], [this.sortDesc], this.$i18n.locale)
+  }
+
+  get allSelected(): boolean {
+    return this.selected.length > 0 && this.selected.length === this.files.length
+  }
+
   get draggedItems() {
     if (this.dragItem) {
       return this.selected.length > 0 ? this.selected : [this.dragItem]
@@ -253,6 +276,35 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
       root: this.root,
       value: value ?? null
     })
+  }
+
+  get itemsPerPage(): number {
+    return this.$typedState.config.uiSettings.fileSystem.itemsPerPage
+  }
+
+  set itemsPerPage(value: number) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.fileSystem.itemsPerPage',
+      value,
+      server: true
+    })
+  }
+
+  handleSelectAll(value: boolean) {
+    if (!value) {
+      this.selected = []
+
+      return
+    }
+
+    const names = new Set(this.selected.map(item => item.name))
+
+    this.selected = [...this.selected, ...this.sortedFiles.filter(item => !names.has(item.name))]
+  }
+
+  // Already sorted by `sortedFiles`
+  keepOrder(items: FileBrowserEntry[]) {
+    return items
   }
 
   customSort(items: FileBrowserEntry[], sortBy: string[], sortDesc: boolean[], locale: string) {
@@ -348,10 +400,9 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   // Fake a drag image when the user drags a file or folder.
   handleDragStart(item: FileBrowserEntry, event: DragEvent) {
-    if (this.dragStateModel !== true) {
-      this.dragItem = item
-      this.dragStateModel = true
-    }
+    this.handleDragEnd()
+    this.dragItem = item
+    this.dragStateModel = true
 
     if (event.dataTransfer) {
       const draggedItems = this.draggedItems
@@ -388,6 +439,8 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
         this.$emit('move', draggedItems, item)
       }
     }
+
+    this.handleDragEnd()
   }
 
   // Handles highlighting rows as drag over them
@@ -439,15 +492,14 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   // Drag ended
   handleDragEnd() {
-    const ghost = this.ghost
-
-    if (ghost) {
-      document.body.removeChild(ghost)
-      this.ghost = undefined
-    }
-
+    this.ghost?.remove()
+    this.ghost = undefined
     this.dragItem = null
     this.dragStateModel = false
+  }
+
+  beforeDestroy() {
+    this.handleDragEnd()
   }
 
   getItemValue(
