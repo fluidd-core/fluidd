@@ -283,10 +283,11 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
   }
 
   set itemsPerPage(value: number) {
-    // The table also emits when the saved value loads, only save user changes
-    if (value !== this.itemsPerPage) {
-      this.$typedDispatch('config/updateFileSystemItemsPerPage', value)
-    }
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.fileSystem.itemsPerPage',
+      value,
+      server: true
+    })
   }
 
   handleSelectAll(value: boolean) {
@@ -301,7 +302,7 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
     this.selected = [...this.selected, ...this.sortedFiles.filter(item => !names.has(item.name))]
   }
 
-  // `sortedFiles` is already sorted, so stop the table from sorting it again
+  // Already sorted by `sortedFiles`
   keepOrder(items: FileBrowserEntry[]) {
     return items
   }
@@ -491,13 +492,8 @@ export default class FileSystemBrowser extends Mixins(FilesMixin) {
 
   // Drag ended
   handleDragEnd() {
-    const ghost = this.ghost
-
-    if (ghost) {
-      ghost.remove()
-      this.ghost = undefined
-    }
-
+    this.ghost?.remove()
+    this.ghost = undefined
     this.dragItem = null
     this.dragStateModel = false
   }

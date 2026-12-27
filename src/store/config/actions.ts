@@ -215,14 +215,6 @@ export const actions = {
     )
   },
 
-  async updateFileSystemItemsPerPage({ commit, state }, payload: number) {
-    commit('setFileSystemItemsPerPage', payload)
-    SocketActions.serverDatabasePostItem(
-      'uiSettings.fileSystem.itemsPerPage',
-      state.uiSettings.fileSystem.itemsPerPage
-    )
-  },
-
   /**
    * Toggle a tables header state based on its name and key.
    */
