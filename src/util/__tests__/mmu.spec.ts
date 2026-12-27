@@ -73,6 +73,19 @@ describe('mmuEffectiveConfig', () => {
     })
   })
 
+  it('merges the toolhead section of the given unit', () => {
+    const settings = {
+      'mmu_unit unit0': { toolhead: 'Main' },
+      'mmu_unit_parameters unit0': { gate_homing_endstop: 'encoder' },
+      'mmu_toolhead main': { toolhead_extruder_to_nozzle: 72 },
+      'mmu_toolhead other': { toolhead_extruder_to_nozzle: 50 }
+    }
+    expect(mmuEffectiveConfig(settings, {}, 'unit0')).toEqual({
+      gate_homing_endstop: 'encoder',
+      toolhead_extruder_to_nozzle: 72
+    })
+  })
+
   it('is empty without any section', () => {
     expect(mmuEffectiveConfig({}, {}, 'unit0')).toEqual({})
   })
