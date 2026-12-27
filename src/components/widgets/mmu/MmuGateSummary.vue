@@ -25,7 +25,7 @@
 
 <script lang="ts">
 import { Component, Mixins, Prop } from 'vue-property-decorator'
-import MmuMixin from '@/mixins/mmu'
+import MmuMixin, { mmuGateWeight, mmuGateWeightText } from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuGateDetails } from '@/types'
 
@@ -63,7 +63,7 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   }
 
   get subtitle(): string {
-    return [this.details.material, this.temperatureText, this.speedOverrideText]
+    return [this.details.material, this.temperatureText, this.speedOverrideText, this.tdText]
       .filter(v => v !== null)
       .join(' | ')
   }
@@ -79,6 +79,12 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
   get speedOverrideText(): string | null {
     if (this.details.speedOverride === 100) return null
     return 'Speed: ' + this.details.speedOverride + '%'
+  }
+
+  get tdText(): string | null {
+    const td = this.gateTd(this.details.index)
+
+    return td == null ? null : this.$t('app.mmu.label.td') + ': ' + td
   }
 
   get temperatureText(): string | null {
@@ -101,22 +107,16 @@ export default class MmuGateSummary extends Mixins(StateMixin, MmuMixin) {
     )
   }
 
-  // Only available with Spoolman...
-
   get weightText() {
-    const spoolmanSpool = this.spoolmanSpool(this.details.spoolId)
-    const remaining = spoolmanSpool?.remaining_weight ?? null
-    const total = spoolmanSpool?.initial_weight || spoolmanSpool?.filament?.weight || 0
-    if (remaining === null || total <= 0) return null
+    const spool = this.spoolmanSupport === 'off' ? null : this.spoolmanSpool(this.details.spoolId)
 
-    if (total >= 1000) {
-      let totalRound = Math.floor(total / 1000)
-      if (totalRound !== total / 1000) {
-        totalRound = Math.round(total / 100) / 10
-      }
-      return `${Math.round(remaining)}g / ${totalRound}kg`
-    }
-    return `${Math.round(remaining)} / ${Math.round(total)}g`
+    return mmuGateWeightText(
+      mmuGateWeight(
+        spool ?? null,
+        this.mmuState?.gate_remaining_weight?.[this.details.index],
+        this.mmuState?.gate_initial_weight?.[this.details.index]
+      )
+    )
   }
 
   get lengthText() {

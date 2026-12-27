@@ -122,6 +122,12 @@
       >
         !
       </text>
+      <path
+        v-if="hasRfid"
+        :d="nfcTagIcon"
+        transform="translate(116,330) scale(3)"
+        :fill="contrastColor"
+      />
       <use
         v-if="isEspoolerRewind"
         href="#espool"
@@ -140,7 +146,8 @@
 import { TinyColor } from '@ctrl/tinycolor'
 import Component from 'vue-class-component'
 import { Mixins, Prop, Ref } from 'vue-property-decorator'
-import MmuMixin from '@/mixins/mmu'
+import { Icons } from '@/globals'
+import MmuMixin, { mmuGateWeight, mmuGateWeightPercent } from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuGateDetails } from '@/types'
 
@@ -160,6 +167,8 @@ export default class MmuSpool extends Mixins(StateMixin, MmuMixin) {
 
   @Ref('filament')
   readonly filamentRef!: Element
+
+  readonly nfcTagIcon = Icons.mmuNfcTag
 
   get details(): MmuGateDetails {
     if (this.editGateMap) return this.editGateMap[this.gateIndex]
@@ -189,18 +198,21 @@ export default class MmuSpool extends Mixins(StateMixin, MmuMixin) {
       return 0
     }
 
-    const spoolmanSpool = this.spoolmanSpool(this.details.spoolId)
-    if (!spoolmanSpool) return -1
+    const spool = this.spoolmanSupport === 'off' ? null : this.spoolmanSpool(this.details.spoolId)
 
-    if (!this.details.spoolId || this.details.spoolId <= 0 || this.spoolmanSupport === 'off') {
-      return -1
-    }
+    return mmuGateWeightPercent(
+      mmuGateWeight(
+        spool ?? null,
+        this.mmuState?.gate_remaining_weight?.[this.gateIndex],
+        this.mmuState?.gate_initial_weight?.[this.gateIndex]
+      )
+    )
+  }
 
-    // Pull live from spoolman and calculate percentage
-    const remaining = spoolmanSpool?.remaining_weight ?? null
-    const total = spoolmanSpool?.initial_weight || spoolmanSpool?.filament?.weight || 0
-    if (remaining === null || total <= 0) return -1
-    return Math.ceil(Math.max(0, Math.min(100, (remaining / total) * 100)))
+  get hasRfid(): boolean {
+    return (
+      this.spoolStatus !== this.GATE_EMPTY && !!this.mmuState?.gate_spool_rfid?.[this.gateIndex]
+    )
   }
 
   get filamentColor(): string {
