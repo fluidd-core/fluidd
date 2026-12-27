@@ -547,6 +547,8 @@
         {{ temperatureText }}
       </text>
 
+      <mmu-filament-status-td1 :y-position="td1YPosition" />
+
       <g
         v-if="hasSyncFeedback"
         :class="{ 'buffer-disabled': syncFeedbackState === 'disabled' }"
@@ -690,6 +692,7 @@
 
 <script lang="ts">
 import { Component, Mixins, Watch } from 'vue-property-decorator'
+import MmuFilamentStatusTd1 from '@/components/widgets/mmu/MmuFilamentStatusTd1.vue'
 import MmuMixin, { mmuBufferArrows, mmuBufferLabel, mmuBufferPiston } from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import decimalRound from '@/util/decimal-round'
@@ -957,7 +960,9 @@ const BUFFER_Y = 235
 const PISTON_TENSION_END = 222
 const PISTON_TRAVEL = 24
 
-@Component({})
+@Component({
+  components: { MmuFilamentStatusTd1 }
+})
 export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   readonly ENCODER_Y = ENCODER_Y
   readonly BOWDEN_TEXT_X = BOWDEN_TEXT_X
@@ -1302,6 +1307,10 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
   get syncFeedbackYPosition(): number {
     return 250
+  }
+
+  get td1YPosition(): number {
+    return 190
   }
 
   get bufferArrows(): string {

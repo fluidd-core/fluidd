@@ -1526,6 +1526,24 @@ app:
       show_logos: Show Logos
       show_climate: Show Climate Info
       show_unavailable_spool_color: Show Unavailable Spools
+    td1:
+      title: TD-1
+      scanner: TD-1 scanner %{serial}
+      shared_bowden: Shared bowden
+      color: 'Color: #%{color}'
+      no_reading: No reading
+      td: 'TD: %{td}'
+      mode_enabled: Scans when asked
+      mode_auto: Scans on every load
+      mode_disabled: Disabled
+      measure: Measure
+      measure_moves: Measure (moves filament)
+      read_now: Read Now
+      apply_color: Apply Measured Color
+      auto_off: 'Scan on Every Load: Off'
+      auto_on: 'Scan on Every Load: On'
+      enable: Enable
+      disable: Disable
   sensors:
     title:
       sensors: Sensors
