@@ -88,7 +88,7 @@ const identify = async (keys: TokenKeys) => {
     })
   } catch (e) {
     const tokenRejected =
-      accessToken &&
+      accessToken !== null &&
       isMoonrakerError(e) &&
       isMoonrakerClientError(e) &&
       !isMoonrakerNotFoundError(e)
