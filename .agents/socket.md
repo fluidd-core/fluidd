@@ -60,3 +60,6 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
 - `getAccessToken`: valid access token → use it; expired + valid refresh → `access.refresh_jwt`;
   refresh rejected as unauthorized (`isMoonrakerUnauthorizedError`) → clear both tokens and
   identify anonymously; any other refresh failure → keep tokens, return `null`, retry next cycle
+- `identify` rejected with a client error while sending a token (e.g. 400 `Invalid key ID`) → clear
+  both tokens and identify again anonymously on the same socket. Moonraker validates the token even
+  for a trusted client, so the rejection alone does not mean a login is required
