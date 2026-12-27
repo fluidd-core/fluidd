@@ -236,9 +236,12 @@
               <div class="text--secondary">
                 <strong>{{ $t('app.mmu.label.last_error') }}</strong>
               </div>
-              <div class="text--disabled smaller-font">
-                {{ reasonForPause }}
-              </div>
+              <div class="text--disabled smaller-font text-pre-wrap">{{ reasonForPause }}</div>
+              <div
+                v-if="pauseHint"
+                class="text--secondary smaller-font text-pre-wrap mt-1"
+                >{{ pauseHint }}</div
+              >
             </div>
           </v-col>
         </v-row>

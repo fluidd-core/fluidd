@@ -13,6 +13,19 @@
     </v-card-subtitle>
 
     <v-card-text>
+      <v-alert
+        v-if="reasonForPause"
+        type="error"
+        text
+        dense
+      >
+        <div class="text-pre-wrap">{{ reasonForPause }}</div>
+        <div
+          v-if="pauseHint"
+          class="text-pre-wrap mt-1"
+          >{{ pauseHint }}</div
+        >
+      </v-alert>
       <v-row class="fixed-height">
         <v-col class="col-1" />
         <v-col class="col-5 d-flex justify-center">
