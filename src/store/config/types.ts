@@ -74,6 +74,7 @@ export interface MmuConfig {
   showName: boolean
   showLogos: boolean
   showClimate: boolean
+  showToolNumber: boolean
   showUnavailableSpoolColor: boolean
 }
 

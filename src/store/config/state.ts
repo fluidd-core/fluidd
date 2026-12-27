@@ -171,6 +171,7 @@ export const createState = (): ConfigState => {
         showName: true,
         showLogos: false,
         showClimate: true,
+        showToolNumber: true,
         showUnavailableSpoolColor: false
       },
       afc: {
