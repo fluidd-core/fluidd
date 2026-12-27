@@ -86,8 +86,9 @@ Any probe configured in Klipper (`[probe]`, `[bltouch]`, `[smart_effector]`,
 `[probe_eddy_current]`, `[load_cell_probe]`) is detected automatically, with its
 tools available from the Toolhead card. No extra Fluidd configuration is needed.
 
-The Endstops card shows the probe's current state, except for eddy current and
-load cell probes on Klipper, which cannot be queried.
+The Endstops card shows the probe's last queried state; refresh the card to
+update it. Eddy current and load cell probes on Klipper are not shown there, as
+they cannot be queried.
 
 ### Temperature & humidity sensors
 
