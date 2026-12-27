@@ -4,6 +4,14 @@ import Component from 'vue-class-component'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { MmuGateDetails, SlicerToolDetails, MmuUnitDetails } from '@/types'
+import {
+  mmuEffectiveConfig,
+  mmuEndstopName,
+  mmuSensorKey,
+  SENSOR_ENTRY,
+  SENSOR_EXIT,
+  SENSOR_SHARED_EXIT
+} from '@/util/mmu'
 
 @Component({})
 export default class MmuMixin extends Vue {
@@ -130,10 +138,6 @@ export default class MmuMixin extends Vue {
 
   get isInPrint(): boolean {
     return ['printing', 'pause_locked', 'paused'].includes(this.printState)
-  }
-
-  get isMmuPaused(): boolean {
-    return this.mmuState?.is_paused ?? false
   }
 
   get isMmuPausedAndLocked(): boolean {
@@ -395,7 +399,7 @@ export default class MmuMixin extends Vue {
   readonly ACTION_LOADING = 'Loading'
   readonly ACTION_LOADING_EXTRUDER = 'Loading Ext'
   readonly ACTION_UNLOADING = 'Unloading'
-  readonly ACTION_UNLOADING_EXTRUDER = 'Unloading Ext'
+  readonly ACTION_UNLOADING_EXTRUDER = 'Exiting Ext'
   readonly ACTION_FORMING_TIP = 'Forming Tip'
   readonly ACTION_CUTTING_TIP = 'Cutting Tip'
   readonly ACTION_HEATING = 'Heating'
@@ -405,8 +409,9 @@ export default class MmuMixin extends Vue {
   readonly ACTION_CUTTING_FILAMENT = 'Cutting Filament'
   readonly ACTION_PURGING = 'Purging'
 
+  // Happy Hare 4.x always has a bypass and may stop reporting `has_bypass`
   get hasBypass(): boolean {
-    return this.mmuState?.has_bypass ?? false
+    return this.mmuState?.has_bypass ?? true
   }
 
   // Happy Hare 3.x never reports the bypass filament. `gate_vendor` was added in 4.0.
@@ -435,20 +440,8 @@ export default class MmuMixin extends Vue {
     return this.mmuState?.sync_feedback_bias_modelled ?? 0
   }
 
-  get clogDetectionEnabled(): boolean {
-    return this.mmuState?.clog_detection_enabled !== 0
-  }
-
-  get endlessSpoolEnabled(): boolean {
-    return this.mmuState?.endless_spool_enabled !== 0
-  }
-
   get reasonForPause(): string {
     return this.mmuState?.reason_for_pause ?? ''
-  }
-
-  get extruderFilamentRemaining(): number {
-    return this.mmuState?.extruder_filament_remaining ?? 0
   }
 
   get spoolmanSupport(): string {
@@ -464,8 +457,12 @@ export default class MmuMixin extends Vue {
     return this.mmuState?.sensors ?? {}
   }
 
-  get espoolerActive(): string {
-    return this.mmuState?.espooler_active ?? ''
+  readonly SENSOR_ENTRY = SENSOR_ENTRY
+  readonly SENSOR_EXIT = SENSOR_EXIT
+  readonly SENSOR_SHARED_EXIT = SENSOR_SHARED_EXIT
+
+  sensorKey(sensorName: string): string | undefined {
+    return mmuSensorKey(this.mmuState?.sensors, sensorName)
   }
 
   readonly ESPOOLER_REWIND = 'rewind'
@@ -478,6 +475,7 @@ export default class MmuMixin extends Vue {
   readonly DRYING_STATE_ACTIVE = 'active'
   readonly DRYING_STATE_QUEUED = 'queued'
   readonly DRYING_STATE_COMPLETE = 'complete'
+  readonly DRYING_STATE_CANCELED = 'canceled'
   readonly DRYING_STATE_CANCELLED = 'cancelled'
   readonly DRYING_STATUS_NONE = ''
 
@@ -485,37 +483,56 @@ export default class MmuMixin extends Vue {
    * Optional printer variables based on selector type
    */
   get servo(): string {
-    return this.mmuState?.servo ?? this.$t('app.mmu.label.unknown').toString()
+    return (
+      this.mmuState?.selector?.servo ??
+      this.mmuState?.servo ??
+      this.$t('app.mmu.label.unknown').toString()
+    )
   }
 
   get grip(): string {
-    return this.mmuState?.grip ?? this.$t('app.mmu.label.unknown').toString()
+    return (
+      this.mmuState?.selector?.grip ??
+      this.mmuState?.grip ??
+      this.$t('app.mmu.label.unknown').toString()
+    )
   }
 
   /*
    * Selective Happy Hare configuration parameters
    */
 
-  get configGateHomingEndstop(): string {
-    // TODO ideally make dynamic because of MMU_TEST_CONFIG
-    return this.$typedState.printer.printer.configfile.config.mmu?.gate_homing_endstop ?? 'encoder'
-  }
+  get mmuSettings(): Record<string, unknown> {
+    const printer = this.$typedState.printer.printer
+    const unit = printer.mmu_machine?.[`unit_${Math.max(this.unit, 0)}` as Klipper.MmuUnitKey]
 
-  get configExtruderHomingEndstop(): string {
-    // TODO ideally make dynamic because of MMU_TEST_CONFIG
-    return this.$typedState.printer.printer.configfile.config.mmu?.extruder_homing_endstop ?? 'none'
-  }
-
-  get configExtruderForceHoming(): boolean {
-    // TODO ideally make dynamic because of MMU_TEST_CONFIG
-    return (
-      (this.$typedState.printer.printer.configfile.config.mmu?.extruder_force_homing ?? '0') === '1'
+    return mmuEffectiveConfig(
+      printer.configfile.settings,
+      this.mmuState?.config_changes ?? {},
+      unit?.name ?? ''
     )
   }
 
+  get configGateHomingEndstop(): string {
+    const endstop = this.mmuSettings.gate_homing_endstop
+
+    return mmuEndstopName(typeof endstop === 'string' ? endstop : 'encoder')
+  }
+
+  get configExtruderHomingEndstop(): string {
+    const endstop = this.mmuSettings.extruder_homing_endstop
+
+    return typeof endstop === 'string' ? endstop : 'none'
+  }
+
+  get configExtruderForceHoming(): boolean {
+    return Number(this.mmuSettings.extruder_force_homing ?? 0) === 1
+  }
+
   get configTMacroColor(): string {
-    // TODO ideally make dynamic because of MMU_TEST_CONFIG
-    return this.$typedState.printer.printer.configfile.config.mmu?.t_macro_color ?? 'slicer'
+    const color = this.mmuSettings.t_macro_color
+
+    return typeof color === 'string' ? color : 'slicer'
   }
 
   readonly T_MACRO_COLOR_OPTIONS: string[] = ['slicer', 'allgates', 'gatemap', 'off']
@@ -525,16 +542,20 @@ export default class MmuMixin extends Vue {
       ?.mmu_calibration_bowden_lengths
   }
 
-  get varsFilamentRemaining(): string {
+  get varsFilamentRemaining(): number {
     return (
-      this.$typedState.printer.printer.save_variables?.variables?.mmu_state_filament_remaining ?? 0
+      this.mmuState?.filament_cut_fragment ??
+      this.$typedState.printer.printer.save_variables?.variables?.mmu_state_filament_remaining ??
+      0
     )
   }
 
   get varsFilamentRemainingColor(): string {
     const color =
+      this.mmuState?.filament_remaining_color ??
       this.$typedState.printer.printer.save_variables?.variables
-        ?.mmu_state_filament_remaining_color ?? ''
+        ?.mmu_state_filament_remaining_color ??
+      ''
     if (color) return this.fromColorString(color)
     return color
   }

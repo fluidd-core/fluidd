@@ -562,9 +562,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     const spoolId = this.editGateMap[this.editGateSelected].spoolId ?? -1
     const spool = this.spoolmanSpool(spoolId)
     if (spool) {
-      // Technically this is what spoolman implements but not available in Fluidd:
-      //   let total = spool.initial_weight ?? spool.filament?.weight ?? 0
-      const total = spool.filament?.weight ?? 0
+      const total = spool.initial_weight || spool.filament?.weight || 0
+      if (total <= 0) return '-'
       if (total < 1000) {
         return `${total.toFixed(0)}g`
       }

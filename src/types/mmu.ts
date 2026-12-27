@@ -38,3 +38,12 @@ export interface MmuUnitDetails {
   environmentSensors?: string[]
   filamentHeaters?: string[]
 }
+
+export interface MmuLedSettings {
+  unit?: number
+  enable: boolean
+  animation: boolean
+  entryEffect: string
+  exitEffect: string
+  statusEffect: string
+}
