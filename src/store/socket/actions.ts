@@ -11,7 +11,7 @@ import {
   isMoonrakerError,
   type MoonrakerError
 } from '@/util/is-moonraker-error'
-import { getAccessToken } from '../auth/helpers'
+import { clearTokens, getAccessToken } from '../auth/helpers'
 import type { TokenKeys } from '../config/types'
 import type { RootState } from '../types'
 import type { SocketState, SocketStatus } from './types'
@@ -68,6 +68,40 @@ const getMoonrakerDatabase = async <T = Record<string, unknown>>(namespace: stri
     consola.debug('Error reading database namespace', namespace, e)
 
     return {} as T
+  }
+}
+
+const identify = async (keys: TokenKeys) => {
+  const accessToken = await getAccessToken(keys)
+
+  const params = {
+    client_name: Globals.APP_NAME,
+    version: `${import.meta.env.VERSION || '0.0.0'}-${import.meta.env.HASH || 'unknown'}`.trim(),
+    type: 'web',
+    url: Globals.GITHUB_REPO
+  } as const
+
+  try {
+    await SocketActions.serverConnectionIdentify({
+      ...params,
+      ...(accessToken ? { access_token: accessToken } : {})
+    })
+  } catch (e) {
+    const tokenRejected =
+      accessToken &&
+      isMoonrakerError(e) &&
+      isMoonrakerClientError(e) &&
+      !isMoonrakerNotFoundError(e)
+
+    if (!tokenRejected) throw e
+
+    // Moonraker rejects an invalid token even from a trusted client, which
+    // needs no login, so drop the tokens and retry on the same socket.
+    consola.debug('identify rejected the stored token', e)
+
+    clearTokens(keys)
+
+    await SocketActions.serverConnectionIdentify(params)
   }
 }
 
@@ -150,7 +184,8 @@ export const actions = {
    * Identify flow. Called by onSetStatus when entering `identifying`. Pre-checks
    * token expiry: if the access token is expired but the refresh token is valid,
    * refreshes first. If both are expired, identify is still called but without an
-   * access token (anonymous/trusted identify). Terminal transitions: → `ready` on
+   * access token (anonymous/trusted identify). If Moonraker rejects the token,
+   * clears both and identifies again without one. Terminal transitions: → `ready` on
    * success; → `authenticating` on auth failure; → `ready` with a warning on
    * JSON-RPC -32601 (very old Moonraker that predates `server.connection.identify`).
    * Aborts silently if the socket drops mid-flight.
@@ -161,17 +196,9 @@ export const actions = {
     // as the new user). server.connection.identify is one-shot per connection.
     if (state.connectionId === null) {
       const keys: TokenKeys = rootGetters['config/getTokenKeys']
-      const accessToken = await getAccessToken(keys)
 
       try {
-        await SocketActions.serverConnectionIdentify({
-          client_name: Globals.APP_NAME,
-          version:
-            `${import.meta.env.VERSION || '0.0.0'}-${import.meta.env.HASH || 'unknown'}`.trim(),
-          type: 'web',
-          url: Globals.GITHUB_REPO,
-          ...(accessToken ? { access_token: accessToken } : {})
-        })
+        await identify(keys)
       } catch (e) {
         consola.debug('identify failed', e)
 
