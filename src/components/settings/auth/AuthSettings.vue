@@ -75,7 +75,6 @@
       <add-user-dialog
         v-if="addUserDialogOpen"
         v-model="addUserDialogOpen"
-        @save="handleSaveUser"
       />
 
       <api-key-dialog
@@ -136,16 +135,6 @@ export default class AuthSettings extends Vue {
 
     if (result) {
       await SocketActions.accessDeleteUser(user.username)
-    }
-  }
-
-  async handleSaveUser(user: { username: string; password: string }) {
-    const isFirstUser = this.users.length === 0
-
-    await SocketActions.accessPostUser(user.username, user.password)
-
-    if (isFirstUser) {
-      this.$typedDispatch('auth/checkTrust')
     }
   }
 }
