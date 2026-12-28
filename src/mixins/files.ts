@@ -33,10 +33,14 @@ export default class FilesMixin extends Vue {
     return this.$typedState.config.apiUrl
   }
 
-  get isTrustedUser(): boolean {
+  // With `force_logins`, adding the first user ends trusted HTTP access
+  get canSkipToken(): boolean {
     const currentUser: AppUser | null = this.$typedState.auth.currentUser
 
-    return currentUser?.username === '_TRUSTED_USER_'
+    return (
+      currentUser?.username === '_TRUSTED_USER_' &&
+      this.$typedState.server.config.authorization?.force_logins === false
+    )
   }
 
   getThumbUrl(file: AppFile, root: string, path: string, large: boolean, date?: number) {
@@ -194,7 +198,7 @@ export default class FilesMixin extends Vue {
   async createFileUrlWithToken(filename: string, path: string, signal?: AbortSignal) {
     const url = this.createFileUrl(filename, path)
 
-    return this.isTrustedUser
+    return this.canSkipToken
       ? url
       : `${url}&token=${await SocketActions.accessOneshotToken({ signal })}`
   }
@@ -365,7 +369,7 @@ export default class FilesMixin extends Vue {
     }
 
     const signal = options?.signal instanceof AbortSignal ? options.signal : undefined
-    const token = this.isTrustedUser ? null : await SocketActions.accessOneshotToken({ signal })
+    const token = this.canSkipToken ? null : await SocketActions.accessOneshotToken({ signal })
 
     try {
       return await axios.postForm<Moonraker.Files.UploadResponse>(
