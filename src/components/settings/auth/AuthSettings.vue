@@ -10,6 +10,7 @@
     >
       <app-setting>
         <app-btn
+          v-if="apiKeyEnabled"
           outlined
           small
           color="primary"
@@ -112,6 +113,10 @@ export default class AuthSettings extends Vue {
     const currentUser: AppUser | null = this.$typedState.auth.currentUser
 
     return currentUser?.username ?? ''
+  }
+
+  get apiKeyEnabled(): boolean {
+    return this.$typedState.server.config.authorization?.enable_api_key ?? true
   }
 
   handleAddUserDialog() {
