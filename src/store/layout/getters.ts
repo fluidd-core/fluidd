@@ -3,6 +3,7 @@ import type { GetterTree } from 'vuex'
 import vuetify from '@/plugins/vuetify'
 import type { AppUser } from '../auth/types'
 import type { RootState } from '../types'
+import { buildSpecificLayoutName } from './helpers'
 import type { LayoutState, LayoutContainer, LayoutConfig } from './types'
 
 export const getters = {
@@ -81,20 +82,11 @@ export const getters = {
 
   getSpecificLayoutName: (state, getters, rootState): string => {
     const user: AppUser | null = rootState.auth.currentUser
-    const tabId = rootState.config.dashboardSideTabId
 
-    if (!user) return tabId ? `dashboard-tab-${tabId}` : 'dashboard'
-
-    const size = vuetify.framework.breakpoint.name
-
-    // encode . and % to avoid issues with Moonraker DB keys (dots are JSON path separators)
-    const username = user.username.replace(
-      /[%.]/g,
-      m => `%${m.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`
+    return buildSpecificLayoutName(
+      user?.username ?? null,
+      vuetify.framework.breakpoint.name,
+      rootState.config.dashboardSideTabId
     )
-
-    const tabSegment = tabId ? `tab-${tabId}-` : ''
-
-    return `dashboard-${tabSegment}${size}-${username}`
   }
 } satisfies GetterTree<LayoutState, RootState>
