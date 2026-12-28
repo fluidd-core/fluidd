@@ -132,7 +132,7 @@ pnpm run test           # Vitest unit tests
 ### Klipper/Moonraker Communication
 
 - File operations through Moonraker's file API (`src/store/files/`)
-- File uploads/downloads are the sole consumer of `axios` — direct calls in `src/mixins/files.ts` (for upload/download progress, which `fetch` cannot report for uploads), authenticated with a oneshot token fetched via `SocketActions.accessOneshotToken()`. There is no HTTP client plugin, and the rest of the app uses `fetch` or the WebSocket
+- File uploads/downloads are the sole consumer of `axios` — direct calls in `src/mixins/files.ts` (for upload/download progress, which `fetch` cannot report for uploads), authenticated with a oneshot token fetched via `SocketActions.accessOneshotToken()`, skipped for trusted users unless `force_logins` is on (`canSkipToken`). There is no HTTP client plugin, and the rest of the app uses `fetch` or the WebSocket
 
 ### Component Communication
 
