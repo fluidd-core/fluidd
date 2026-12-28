@@ -331,6 +331,7 @@ import type { SpoolmanRemainingFilamentUnit } from '@/store/config/types'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { AppDataTableHeader } from '@/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
 import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 
@@ -678,7 +679,7 @@ export default class SpoolSelectionDialog extends Mixins(
 
       // set spool_id via SET_GCODE_VARIABLE
       const commands = [
-        `SET_GCODE_VARIABLE MACRO=${this.targetMacro} VARIABLE=spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
+        `SET_GCODE_VARIABLE MACRO=${encodeGcodeParamValue(this.targetMacro)} VARIABLE=spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
       ]
 
       const printerConfig: Klipper.ConfigState = this.$typedGetters['printer/getPrinterConfig']
@@ -686,7 +687,7 @@ export default class SpoolSelectionDialog extends Mixins(
       if (supportsSaveVariables) {
         // persist selected spool across restarts
         commands.push(
-          `SAVE_VARIABLE VARIABLE=${this.targetMacro.toLowerCase()}__spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
+          `SAVE_VARIABLE VARIABLE=${encodeGcodeParamValue(`${this.targetMacro.toLowerCase()}__spool_id`)} VALUE=${this.selectedSpoolId ?? 'None'}`
         )
       }
 

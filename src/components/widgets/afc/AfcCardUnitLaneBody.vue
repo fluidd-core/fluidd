@@ -125,6 +125,7 @@ import AfcUnitLaneInfiniteDialog from '@/components/widgets/afc/dialogs/AfcUnitL
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
 import type { SpoolSelectionDialogState } from '@/store/spoolman/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import AfcFilamentReel from './AfcFilamentReel.vue'
 
 @Component({
@@ -241,7 +242,9 @@ export default class AfcCardUnitLaneBody extends Mixins(StateMixin, AfcMixin) {
       }
 
       if (!dialog.spoolSelectionOnly && dialog.selectedSpoolId !== this.spoolId) {
-        this.sendGcode(`SET_SPOOL_ID LANE=${this.name} SPOOL_ID=${dialog.selectedSpoolId ?? ''}`)
+        this.sendGcode(
+          `SET_SPOOL_ID LANE=${encodeGcodeParamValue(this.name)} SPOOL_ID=${dialog.selectedSpoolId ?? ''}`
+        )
       }
     }
   }
