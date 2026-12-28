@@ -2,7 +2,6 @@
   <app-dialog
     v-model="open"
     :title="$t('app.general.label.change_password')"
-    :cancel-button-loading="loading"
     :save-button-loading="loading"
     max-width="500"
     @save="handleSave"
@@ -81,6 +80,8 @@ export default class UserPasswordDialog extends Vue {
   }
 
   async handleSave() {
+    if (this.loading) return
+
     try {
       this.loading = true
 
