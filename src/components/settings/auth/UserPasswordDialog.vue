@@ -26,7 +26,7 @@
       <app-setting :title="$t('app.general.label.new_password')">
         <v-text-field
           v-model="password"
-          autocomplete="current-password"
+          autocomplete="new-password"
           filled
           dense
           type="password"
@@ -37,6 +37,21 @@
             $rules.lengthGreaterThanOrEqual(4),
             $rules.passwordNotEqualUsername(currentUser)
           ]"
+        />
+      </app-setting>
+
+      <v-divider />
+
+      <app-setting :title="$t('app.general.label.repeat_password')">
+        <v-text-field
+          v-model="repeatPassword"
+          autocomplete="new-password"
+          filled
+          dense
+          type="password"
+          class="mt-0"
+          hide-details="auto"
+          :rules="[$rules.required, $rules.passwordEqual(password)(repeatPassword)]"
         />
       </app-setting>
     </v-card-text>
@@ -56,6 +71,7 @@ export default class UserPasswordDialog extends Vue {
 
   currentPassword = ''
   password = ''
+  repeatPassword = ''
   loading = false
 
   get currentUser() {
