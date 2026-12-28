@@ -88,6 +88,10 @@ client, so a made-up value that used to work can start failing. Copy the current
 [API key](authorization.md#api-keys) into your slicer, and update it there
 whenever the key is replaced.
 
+If `enable_api_key: false` is set in `moonraker.conf`, leave the field empty and
+make sure the computer running the slicer is a
+[trusted client](authorization.md#understanding-forced-logins).
+
 ### Upload succeeds but the print does not start
 
 Check whether your slicer's "start print after upload" option is enabled. If

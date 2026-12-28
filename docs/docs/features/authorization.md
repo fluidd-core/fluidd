@@ -23,7 +23,7 @@ To replace the key, click **Refresh** in the same Fluidd dialog. The old key
 stops working immediately, so update any app or slicer that uses it.
 
 The **Api Key** button is hidden when `enable_api_key: false` is set in the
-`[authorization]` section of `moonraker.conf`, as Moonraker then ignores the key.
+`[authorization]` section of `moonraker.conf`, as the key can't be used then.
 
 ## Setup
 
