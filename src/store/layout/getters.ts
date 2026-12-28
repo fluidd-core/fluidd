@@ -81,8 +81,9 @@ export const getters = {
 
   getSpecificLayoutName: (state, getters, rootState): string => {
     const user: AppUser | null = rootState.auth.currentUser
+    const tabId = rootState.config.dashboardSideTabId
 
-    if (!user) return 'dashboard'
+    if (!user) return tabId ? `dashboard-tab-${tabId}` : 'dashboard'
 
     const size = vuetify.framework.breakpoint.name
 
@@ -92,7 +93,6 @@ export const getters = {
       m => `%${m.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`
     )
 
-    const tabId = rootState.config.dashboardSideTabId
     const tabSegment = tabId ? `tab-${tabId}-` : ''
 
     return `dashboard-${tabSegment}${size}-${username}`

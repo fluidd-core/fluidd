@@ -41,6 +41,7 @@
 </template>
 
 <script lang="ts">
+import { consola } from 'consola'
 import { Component, Mixins, VModel } from 'vue-property-decorator'
 
 import StateMixin from '@/mixins/state'
@@ -61,23 +62,32 @@ export default class AddDashboardSideTabDialog extends Mixins(StateMixin) {
     { value: '$cog', label: 'Settings' }
   ]
 
+  saving = false
+
   async handleSave() {
     const trimmed = this.title.trim()
 
-    if (!trimmed) {
+    if (!trimmed || this.saving) {
       return
     }
 
-    const id = await this.$typedDispatch('config/addDashboardSideTab', {
-      title: trimmed,
-      icon: this.icon
-    })
+    this.saving = true
+    try {
+      const id = await this.$typedDispatch('config/addDashboardSideTab', {
+        title: trimmed,
+        icon: this.icon
+      })
 
-    this.title = ''
-    this.icon = '$tools'
-    this.open = false
+      this.title = ''
+      this.icon = '$tools'
+      this.open = false
 
-    this.$router.push({ name: 'dashboard_tab', params: { sideTabId: id } })
+      this.$router.push({ name: 'dashboard_tab', params: { sideTabId: id } })
+    } catch (error) {
+      consola.error('[AddDashboardSideTabDialog] Failed to save dashboard side tab', error)
+    } finally {
+      this.saving = false
+    }
   }
 }
 </script>

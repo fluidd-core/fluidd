@@ -161,7 +161,7 @@ export const actions = {
   },
 
   async addDashboardSideTab(
-    { dispatch, state },
+    { commit, state },
     payload: { title: string; icon: string }
   ): Promise<string> {
     const id = uuidv4()
@@ -170,7 +170,9 @@ export const actions = {
       { id, title: payload.title.trim(), icon: payload.icon }
     ]
 
-    await dispatch('saveByPath', {
+    await SocketActions.serverDatabasePostItem('uiSettings.dashboard.sideTabs', sideTabs)
+
+    commit('setSaveByPath', {
       path: 'uiSettings.dashboard.sideTabs',
       value: sideTabs,
       server: true

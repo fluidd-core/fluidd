@@ -30,4 +30,16 @@ describe('getSpecificLayoutName', () => {
     expect(layoutGetter).toMatch(/^dashboard-[^-]+-user$/)
     expect(layoutGetter).not.toContain('tab-')
   })
+
+  it('includes the active side tab id in the no-user fallback', () => {
+    const state = createState()
+    const rootState = createRootState('tab-uuid-1')
+    rootState.auth.currentUser = null
+
+    expect(getters.getSpecificLayoutName(state, {}, rootState)).toBe('dashboard-tab-tab-uuid-1')
+
+    const homeRootState = createRootState(null)
+    homeRootState.auth.currentUser = null
+    expect(getters.getSpecificLayoutName(state, {}, homeRootState)).toBe('dashboard')
+  })
 })

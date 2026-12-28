@@ -163,13 +163,14 @@ router.beforeEach((to, from, next) => {
   if (to.name === 'dashboard_tab') {
     const sideTabId = typeof to.params.sideTabId === 'string' ? to.params.sideTabId : ''
     const sideTabs = store.state.config.uiSettings.dashboard.sideTabs ?? []
+    const isSocketReady = store.state.socket.status === 'ready'
 
-    if (!sideTabs.some(tab => tab.id === sideTabId)) {
+    if (isSocketReady && !sideTabs.some(tab => tab.id === sideTabId)) {
       next({ name: 'home' })
       return
     }
 
-    store.typedCommit('config/setDashboardSideTabId', sideTabId)
+    store.typedCommit('config/setDashboardSideTabId', sideTabId || null)
   } else if (to.name === 'home') {
     store.typedCommit('config/setDashboardSideTabId', null)
   }
@@ -183,6 +184,34 @@ router.beforeEach((to, from, next) => {
     next()
   }
 })
+
+store.watch(
+  state => ({
+    status: state.socket.status,
+    sideTabs: state.config.uiSettings.dashboard.sideTabs,
+    activeId: state.config.dashboardSideTabId
+  }),
+  ({ status, sideTabs, activeId }) => {
+    if (router.currentRoute.name !== 'dashboard_tab') return
+
+    const sideTabId =
+      typeof router.currentRoute.params.sideTabId === 'string'
+        ? router.currentRoute.params.sideTabId
+        : ''
+    const exists = sideTabId !== '' && (sideTabs ?? []).some(tab => tab.id === sideTabId)
+
+    if (exists) {
+      if (activeId !== sideTabId) {
+        store.typedCommit('config/setDashboardSideTabId', sideTabId)
+      }
+    } else if (status === 'ready') {
+      if (activeId !== null) {
+        store.typedCommit('config/setDashboardSideTabId', null)
+      }
+      router.replace({ name: 'home' }).catch(() => {})
+    }
+  }
+)
 
 declare module 'vue-router' {
   interface RouteMeta {
