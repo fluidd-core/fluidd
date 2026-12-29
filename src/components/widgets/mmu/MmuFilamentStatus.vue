@@ -778,9 +778,14 @@ function mmuHomingSensors(homing: { endstops?: string[] } | null | undefined): M
   return sensors.filter((sensor): sensor is MmuTipSensor => sensor !== undefined)
 }
 
+// without a bowden the extruder sensor, when fitted, stands in for the shared exit
+function sharedExitIsExtruder(status: MmuTipStatus) {
+  return status.noBowden && status.sensors.extruder !== undefined
+}
+
 function gateHomingEndstop(status: MmuTipStatus) {
   const endstop =
-    status.noBowden && status.gateHomingEndstop === 'sharedExit'
+    sharedExitIsExtruder(status) && status.gateHomingEndstop === 'sharedExit'
       ? 'extruder'
       : status.gateHomingEndstop
   if (endstop === undefined || endstop === 'encoder') return endstop
@@ -854,7 +859,7 @@ function extruderTip(status: MmuTipStatus, places: MmuTipPlaces) {
 function boundsTip(status: MmuTipStatus, sensor: MmuTipSensor) {
   if (status.bypass) return !GATE_SENSORS.has(sensor)
 
-  return !(status.noBowden && sensor === 'sharedExit')
+  return !(sensor === 'sharedExit' && sharedExitIsExtruder(status))
 }
 
 // a sensor past the cut sees the fragment, not the filament
