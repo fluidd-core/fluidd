@@ -439,6 +439,7 @@ import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuLedSettings } from '@/types/mmu'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 import isKeyOf from '@/util/is-key-of'
 
 const isOn = (value: boolean | string): boolean => `${value}`.toLowerCase() === 'true'
@@ -547,17 +548,15 @@ export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   private updateLeds(leds: MmuLedSettings) {
-    const command: string = `
-            MMU_LED QUIET=1
-            ${leds.unit != null ? `UNIT=${leds.unit}` : ''}
-            ENABLE=${leds.enable ? 1 : 0}
-            ANIMATION=${leds.animation ? 1 : 0}
-            ENTRY_EFFECT=${leds.entryEffect}
-            EXIT_EFFECT=${leds.exitEffect}
-            STATUS_EFFECT=${leds.statusEffect}
-        `
-      .replace(/\s+/g, ' ')
-      .trim()
+    const command = gcodeCommandBuilder('MMU_LED', {
+      QUIET: 1,
+      UNIT: leds.unit,
+      ENABLE: leds.enable ? 1 : 0,
+      ANIMATION: leds.animation ? 1 : 0,
+      ENTRY_EFFECT: leds.entryEffect,
+      EXIT_EFFECT: leds.exitEffect,
+      STATUS_EFFECT: leds.statusEffect
+    })
     this.sendGcode(command, this.$waits.onMmuLed)
 
     this.updateTMacroColor()
