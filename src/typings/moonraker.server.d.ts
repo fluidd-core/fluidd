@@ -38,6 +38,8 @@ declare namespace Moonraker.Server {
     server?: ConfigServer
     data_store?: ConfigDataStore
     authorization?: ConfigAuthorization
+    machine?: ConfigMachine
+    spoolman?: ConfigSpoolman
     template?: Record<string, unknown>
   }
 
@@ -51,9 +53,11 @@ declare namespace Moonraker.Server {
     max_upload_size?: number
     ssl_certificate_path?: string | null
     ssl_key_path?: string | null
+    route_prefix?: string | null
+    max_websocket_connections?: number
+    use_xheaders?: boolean
     temperature_store_size?: number
     gcode_store_size?: number
-    spoolman?: ConfigSpoolman
   }
 
   export interface ConfigDataStore {
@@ -64,12 +68,27 @@ declare namespace Moonraker.Server {
   export interface ConfigAuthorization {
     login_timeout?: number
     force_logins?: boolean
+    default_source?: string
+    enable_api_key?: boolean
+    max_login_attempts?: number | null
     cors_domains?: string[]
+    allowed_hosts?: string[]
     trusted_clients?: string[]
+  }
+
+  export interface ConfigMachine {
+    sudo_password?: string | null
+    provider?: 'none' | 'systemd_cli' | 'systemd_dbus' | 'supervisord_cli'
+    shutdown_action?: string
+    supervisord_config_path?: string
+    force_validation?: boolean
+    validate_service?: boolean
+    validate_config?: boolean
   }
 
   export interface ConfigSpoolman {
     server?: string
+    sync_rate?: number
   }
 }
 

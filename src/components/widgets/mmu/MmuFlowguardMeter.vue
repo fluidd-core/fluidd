@@ -191,7 +191,7 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
   DANGER = 0.8
 
   get flowguardEnabled(): boolean {
-    return this.mmuState?.flowguard?.enabled ?? false
+    return !!this.mmuState?.flowguard?.enabled
   }
 
   get flowguardActive(): boolean {

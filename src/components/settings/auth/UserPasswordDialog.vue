@@ -2,7 +2,6 @@
   <app-dialog
     v-model="open"
     :title="$t('app.general.label.change_password')"
-    :cancel-button-loading="loading"
     :save-button-loading="loading"
     max-width="500"
     @save="handleSave"
@@ -26,7 +25,7 @@
       <app-setting :title="$t('app.general.label.new_password')">
         <v-text-field
           v-model="password"
-          autocomplete="current-password"
+          autocomplete="new-password"
           filled
           dense
           type="password"
@@ -37,6 +36,21 @@
             $rules.lengthGreaterThanOrEqual(4),
             $rules.passwordNotEqualUsername(currentUser)
           ]"
+        />
+      </app-setting>
+
+      <v-divider />
+
+      <app-setting :title="$t('app.general.label.repeat_password')">
+        <v-text-field
+          v-model="repeatPassword"
+          autocomplete="new-password"
+          filled
+          dense
+          type="password"
+          class="mt-0"
+          hide-details="auto"
+          :rules="[$rules.required, $rules.passwordEqual(password)(repeatPassword)]"
         />
       </app-setting>
     </v-card-text>
@@ -56,6 +70,7 @@ export default class UserPasswordDialog extends Vue {
 
   currentPassword = ''
   password = ''
+  repeatPassword = ''
   loading = false
 
   get currentUser() {
@@ -65,6 +80,8 @@ export default class UserPasswordDialog extends Vue {
   }
 
   async handleSave() {
+    if (this.loading) return
+
     try {
       this.loading = true
 

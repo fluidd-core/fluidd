@@ -52,7 +52,7 @@
                   >
                     {{ tooltipTitle(g) }}
                   </div>
-                  <div>{{ tooltipText(g) }}</div>
+                  <div class="text-pre-wrap">{{ tooltipText(g) }}</div>
                 </div>
               </v-tooltip>
             </template>

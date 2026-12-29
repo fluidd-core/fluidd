@@ -14,7 +14,10 @@
         lg="3"
         xl="2"
       >
-        <v-form @submit.prevent="handleLogin">
+        <v-form
+          ref="form"
+          @submit.prevent="handleLogin"
+        >
           <div class="text-center">
             <p>
               <span class="text-pre-wrap">{{ $t('app.general.msg.welcome_back') }}</span>
@@ -24,7 +27,7 @@
               v-if="error"
               type="error"
             >
-              {{ $t('app.general.simple_form.error.credentials') }}
+              <span class="text-pre-wrap">{{ error }}</span>
             </v-alert>
 
             <v-text-field
@@ -35,6 +38,7 @@
               filled
               dense
               hide-details="auto"
+              :rules="[$rules.required]"
               :disabled="loading"
               class="mb-4"
             />
@@ -47,6 +51,7 @@
               dense
               type="password"
               hide-details="auto"
+              :rules="[$rules.required]"
               :disabled="loading"
               class="mb-4"
             />
@@ -104,15 +109,20 @@
 
 <script lang="ts">
 import { consola } from 'consola'
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Ref } from 'vue-property-decorator'
+import type { VForm } from 'vuetify/lib'
 import { SocketActions } from '@/api/socketActions'
 import StateMixin from '@/mixins/state'
+import { isMoonrakerError } from '@/util/is-moonraker-error'
 
 @Component({})
 export default class Login extends Mixins(StateMixin) {
+  @Ref('form')
+  readonly form!: VForm
+
   username = ''
   password = ''
-  error = false
+  error = ''
   loading = false
   source = 'moonraker'
   availableSources = [this.source]
@@ -135,7 +145,9 @@ export default class Login extends Mixins(StateMixin) {
   }
 
   async handleLogin() {
-    this.error = false
+    if (!this.form.validate()) return
+
+    this.error = ''
     this.loading = true
     try {
       await this.$typedDispatch('auth/login', {
@@ -143,8 +155,14 @@ export default class Login extends Mixins(StateMixin) {
         password: this.password,
         source: this.source
       })
-    } catch {
-      this.error = true
+    } catch (e) {
+      const message = isMoonrakerError(e) || e instanceof Error ? e.message : ''
+
+      // Moonraker rejects LDAP logins with just "Unauthorized"
+      this.error =
+        message && message !== 'Unauthorized'
+          ? message
+          : this.$tc('app.general.simple_form.error.credentials')
     }
     this.loading = false
   }

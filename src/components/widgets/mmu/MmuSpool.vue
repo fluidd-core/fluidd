@@ -198,10 +198,8 @@ export default class MmuSpool extends Mixins(StateMixin, MmuMixin) {
 
     // Pull live from spoolman and calculate percentage
     const remaining = spoolmanSpool?.remaining_weight ?? null
-    // Technically this is what spoolman implements but not available in Fluidd:
-    //   const total = spoolmanSpool?.initial_weight ?? spoolmanSpool?.filament?.weight ?? null
-    const total = spoolmanSpool?.filament?.weight ?? null
-    if (remaining === null || total === null) return -1
+    const total = spoolmanSpool?.initial_weight || spoolmanSpool?.filament?.weight || 0
+    if (remaining === null || total <= 0) return -1
     return Math.ceil(Math.max(0, Math.min(100, (remaining / total) * 100)))
   }
 

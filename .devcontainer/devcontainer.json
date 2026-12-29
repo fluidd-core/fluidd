@@ -39,29 +39,38 @@
         },
         "[javascript]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "[typescript]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "[vue]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "[json]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "[jsonc]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "[scss]": {
           "editor.defaultFormatter": "oxc.oxc-vscode",
-          "editor.formatOnSave": true
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file"
         },
         "i18n-ally.localesPaths": ["src/locales"],
+        "i18n-ally.keystyle": "nested",
+        "js/ts.tsdk.path": "node_modules/typescript/lib",
+        "js/ts.tsdk.promptToUseWorkspaceVersion": true,
         "terminal.integrated.defaultProfile.linux": "zsh",
         "terminal.integrated.profiles.linux": {
           "zsh": {

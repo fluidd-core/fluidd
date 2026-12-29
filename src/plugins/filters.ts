@@ -184,6 +184,11 @@ export const Rules = {
       i18n.t('app.general.simple_form.error.password_username')
   },
 
+  passwordEqual(password: string) {
+    return (v: string) =>
+      v === password || i18n.t('app.general.simple_form.error.password_mismatch')
+  },
+
   aspectRatioValid(v: string) {
     return /^\d+\s*[:/]\s*\d+$/.test(v) || i18n.t('app.general.simple_form.error.invalid_aspect')
   },

@@ -291,37 +291,37 @@
         font-size: 16;
       "
     >
-      <g v-if="hasSensor('mmu_pre_gate')">
+      <g v-if="hasSensor(SENSOR_ENTRY)">
         <circle
           cx="258"
           cy="50"
           r="8"
           style="stroke-width: 1"
-          :class="sensorClass('mmu_pre_gate')"
+          :class="sensorClass(SENSOR_ENTRY)"
         />
         <text
           x="278"
           y="55"
-          :class="{ 'text-disabled': !isSensorEnabled('mmu_pre_gate') }"
+          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_ENTRY) }"
         >
-          {{ $t('app.mmu.label.pre_gate') }}
+          {{ entrySensorName }}
         </text>
       </g>
 
-      <g v-if="hasSensor('mmu_gear')">
+      <g v-if="hasSensor(SENSOR_EXIT)">
         <circle
           cx="258"
           cy="80"
           r="8"
           style="stroke-width: 1"
-          :class="sensorClass('mmu_gear')"
+          :class="sensorClass(SENSOR_EXIT)"
         />
         <text
           x="278"
           y="85"
-          :class="{ 'text-disabled': !isSensorEnabled('mmu_gear') }"
+          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_EXIT) }"
         >
-          {{ $t('app.mmu.label.gear') }}
+          {{ exitSensorName }}
         </text>
         <text
           v-if="homedToGear"
@@ -333,18 +333,18 @@
         </text>
       </g>
 
-      <g v-if="hasSensor('mmu_gate')">
+      <g v-if="hasSensor(SENSOR_SHARED_EXIT)">
         <circle
           cx="258"
           cy="110"
           r="8"
           style="stroke-width: 1"
-          :class="sensorClass('mmu_gate')"
+          :class="sensorClass(SENSOR_SHARED_EXIT)"
         />
         <text
           x="278"
           y="115"
-          :class="{ 'text-disabled': !isSensorEnabled('mmu_gate') }"
+          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_SHARED_EXIT) }"
         >
           {{ gateSensorName }}
         </text>
@@ -376,12 +376,14 @@
         <text
           x="278"
           y="145"
+          :class="{ 'text-disabled': !encoderEnabled }"
         >
           {{ $t('app.mmu.label.encoder') }}
         </text>
         <text
           x="345"
           y="145"
+          :class="{ 'text-disabled': !encoderEnabled }"
           font-size="11px"
         >
           {{ encoderPosText }}
@@ -638,22 +640,22 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
       if (this.isSensorTriggered('toolhead')) return POSITIONS.TOOLHEAD
       if (this.isSensorTriggered('extruder')) return POSITIONS.EXTRUDER
-      if (this.isSensorTriggered('mmu_gear')) return POSITIONS.AFTER_GEAR
-      if (this.isSensorTriggered('mmu_pre_gate')) return POSITIONS.AFTER_PRE_GATE
+      if (this.isSensorTriggered(this.SENSOR_EXIT)) return POSITIONS.AFTER_GEAR
+      if (this.isSensorTriggered(this.SENSOR_ENTRY)) return POSITIONS.AFTER_PRE_GATE
 
       return POSITIONS.BEFORE_PRE_GATE
     }
 
     if (this.filamentPos === this.FILAMENT_POS_UNLOADED) {
-      if (this.isSensorTriggered('mmu_gear')) return POSITIONS.AFTER_GEAR
-      if (this.isSensorTriggered('mmu_pre_gate')) return POSITIONS.AFTER_PRE_GATE
+      if (this.isSensorTriggered(this.SENSOR_EXIT)) return POSITIONS.AFTER_GEAR
+      if (this.isSensorTriggered(this.SENSOR_ENTRY)) return POSITIONS.AFTER_PRE_GATE
 
       return POSITIONS.BEFORE_PRE_GATE
     }
 
     if (this.filamentPos === this.FILAMENT_POS_HOMED_GATE) {
-      if (this.configGateHomingEndstop === 'mmu_gear') return POSITIONS.GEAR
-      if (this.configGateHomingEndstop === 'mmu_gate') return POSITIONS.GATE
+      if (this.configGateHomingEndstop === this.SENSOR_EXIT) return POSITIONS.GEAR
+      if (this.configGateHomingEndstop === this.SENSOR_SHARED_EXIT) return POSITIONS.GATE
       if (this.configGateHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
 
       return POSITIONS.AFTER_GATE
@@ -693,6 +695,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     if (
       this.configExtruderHomingEndstop === 'none' ||
       this.configExtruderHomingEndstop === 'collision' ||
+      this.configExtruderHomingEndstop === 'encoder' ||
       this.configExtruderHomingEndstop === 'mmu_gear_touch' ||
       this.configExtruderHomingEndstop === 'filament_compression'
     ) {
@@ -745,11 +748,26 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     return `${this.encoderPos}`
   }
 
+  get entrySensorName(): string {
+    return this.hasV4SensorName(this.SENSOR_ENTRY)
+      ? this.$t('app.mmu.label.entry').toString()
+      : this.$t('app.mmu.label.pre_gate').toString()
+  }
+
+  get exitSensorName(): string {
+    return this.hasV4SensorName(this.SENSOR_EXIT)
+      ? this.$t('app.mmu.label.exit').toString()
+      : this.$t('app.mmu.label.gear').toString()
+  }
+
   get gateSensorName(): string {
-    if (this.unitDetails(this.unit).multiGear) {
-      return 'Hub (Gate)'
+    if (this.hasV4SensorName(this.SENSOR_SHARED_EXIT)) {
+      return this.$t('app.mmu.label.shared_exit').toString()
     }
-    return 'Gate'
+    if (this.unitDetails(this.unit).multiGear) {
+      return this.$t('app.mmu.label.hub_gate').toString()
+    }
+    return this.$t('app.mmu.label.gate').toString()
   }
 
   get temperatureClass(): string {
@@ -764,17 +782,26 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     return ''
   }
 
+  private hasV4SensorName(sensorName: string): boolean {
+    return this.sensorKey(sensorName) === sensorName
+  }
+
   private hasSensor(sensorName: string): boolean {
-    return sensorName in this.sensors
+    return this.sensorKey(sensorName) !== undefined
+  }
+
+  private sensorValue(sensorName: string): boolean | null | undefined {
+    const key = this.sensorKey(sensorName)
+
+    return key === undefined ? undefined : this.sensors[key]
   }
 
   private isSensorEnabled(sensorName: string): boolean {
-    return this.sensors[sensorName] != null
+    return this.sensorValue(sensorName) != null
   }
 
   private isSensorTriggered(sensorName: string): boolean {
-    const value = this.sensors[sensorName]
-    return value !== null && value === true
+    return this.sensorValue(sensorName) === true
   }
 
   sensorClass(sensorName: string): string {
@@ -792,11 +819,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   }
 
   get encoderClass(): string {
-    let eClass = ''
-    // TODO: Need to separate encoder runout disable from general availability (like other sensors)
-    if (this.filamentPos === this.FILAMENT_POS_UNLOADED) eClass = 'sensor-disabled'
-    eClass = this.encoderPos ? 'sensor-triggered' : 'sensor-open'
-    return eClass
+    return this.encoderEnabled ? 'sensor-open' : 'sensor-disabled'
   }
 
   get hasSyncFeedback(): boolean {
@@ -853,14 +876,14 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
   get homedToGear(): boolean {
     return (
-      this.configGateHomingEndstop === 'mmu_gear' &&
+      this.configGateHomingEndstop === this.SENSOR_EXIT &&
       this.filamentPos === this.FILAMENT_POS_HOMED_GATE
     )
   }
 
   get homedToGate(): boolean {
     return (
-      this.configGateHomingEndstop === 'mmu_gate' &&
+      this.configGateHomingEndstop === this.SENSOR_SHARED_EXIT &&
       this.filamentPos === this.FILAMENT_POS_HOMED_GATE
     )
   }
