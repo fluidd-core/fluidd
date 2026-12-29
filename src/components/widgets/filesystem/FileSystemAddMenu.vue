@@ -99,9 +99,7 @@
     <input
       ref="uploadFile"
       type="file"
-      :accept="accepts"
       style="display: none"
-      multiple
       @change="fileChanged"
     />
   </v-menu>
@@ -132,10 +130,6 @@ export default class FileSystemAddMenu extends Mixins(StateMixin, BrowserMixin) 
     return this.$typedGetters['files/getRootProperties'](this.root)
   }
 
-  get accepts() {
-    return this.isIOS ? undefined : this.rootProperties.accepts.join(',')
-  }
-
   get printerReady() {
     return !this.printerPrinting && !this.printerPaused && this.klippyReady
   }
@@ -144,6 +138,7 @@ export default class FileSystemAddMenu extends Mixins(StateMixin, BrowserMixin) 
     this.andPrint = startPrint
     this.uploadFile.multiple = !startPrint // Can't start print with multiple files
     this.uploadFile.webkitdirectory = folder
+    this.uploadFile.accept = folder || this.isIOS ? '' : this.rootProperties.accepts.join(',')
     this.uploadFile.click()
   }
 
