@@ -1315,7 +1315,8 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   get bufferArrows(): string {
     return mmuBufferArrows(
       this.sensorValue('filament_tension'),
-      this.sensorValue('filament_compression')
+      this.sensorValue('filament_compression'),
+      this.syncFeedbackState
     )
   }
 

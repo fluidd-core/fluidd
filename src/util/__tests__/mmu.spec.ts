@@ -1,4 +1,5 @@
 import {
+  mmuBufferArrows,
   mmuEffectiveConfig,
   mmuEndstopName,
   mmuSensorKey,
@@ -88,5 +89,26 @@ describe('mmuEffectiveConfig', () => {
 
   it('is empty without any section', () => {
     expect(mmuEffectiveConfig({}, {}, 'unit0')).toEqual({})
+  })
+})
+
+describe('mmuBufferArrows', () => {
+  it.each([
+    [true, false, 'inactive', 'tension'],
+    [false, true, 'inactive', 'compression'],
+    [true, true, 'neutral', 'neutral'],
+    [false, false, 'tension', ''],
+    [null, null, 'tension', '']
+  ])('follows the switches (%s, %s, %s)', (tension, compression, state, expected) => {
+    expect(mmuBufferArrows(tension, compression, state)).toBe(expected)
+  })
+
+  it.each([
+    ['tension', 'tension'],
+    ['compressed', 'compression'],
+    ['neutral', ''],
+    ['inactive', '']
+  ])('follows the %s state without switches', (state, expected) => {
+    expect(mmuBufferArrows(undefined, undefined, state)).toBe(expected)
   })
 })

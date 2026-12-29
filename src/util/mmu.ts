@@ -68,8 +68,14 @@ export function mmuBufferName(unitConfig: Record<string, unknown> | undefined) {
 
 export function mmuBufferArrows(
   tension: boolean | null | undefined,
-  compression: boolean | null | undefined
+  compression: boolean | null | undefined,
+  state: string
 ) {
+  // Happy Hare 3.x: a proportional buffer has no switches
+  if (tension === undefined && compression === undefined) {
+    if (state === 'tension') return 'tension'
+    if (state === 'compressed') return 'compression'
+  }
   if (tension && compression) return 'neutral'
   if (tension) return 'tension'
   if (compression) return 'compression'
