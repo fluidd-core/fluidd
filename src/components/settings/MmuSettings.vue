@@ -92,6 +92,16 @@
 
       <v-divider />
 
+      <app-setting :title="$t('app.mmu.setting.show_tool_number')">
+        <v-switch
+          v-model="showToolNumber"
+          hide-details
+          class="mt-0 mb-4"
+        />
+      </app-setting>
+
+      <v-divider />
+
       <app-setting :title="$t('app.setting.label.reset')">
         <app-btn
           outlined
@@ -207,6 +217,18 @@ export default class MmuSettings extends Mixins(StateMixin, MmuMixin) {
   set showClimate(value: boolean) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.mmu.showClimate',
+      value,
+      server: true
+    })
+  }
+
+  get showToolNumber(): boolean {
+    return this.$typedState.config.uiSettings.mmu.showToolNumber
+  }
+
+  set showToolNumber(value: boolean) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.mmu.showToolNumber',
       value,
       server: true
     })
