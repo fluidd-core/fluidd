@@ -492,9 +492,9 @@ export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixi
               unit,
               enable: isOn(leds.enabled),
               animation: isOn(leds.animation),
-              entryEffect: leds.entry_effect,
-              exitEffect: leds.exit_effect,
-              statusEffect: leds.status_effect
+              entryEffect: String(leds.entry_effect),
+              exitEffect: String(leds.exit_effect),
+              statusEffect: String(leds.status_effect)
             }
           ]
         : []

@@ -681,6 +681,7 @@ declare namespace Klipper {
     analog?: {
       value: number
       count: number
+      max_speed: number
     }
   }
 
@@ -709,6 +710,7 @@ declare namespace Klipper {
     humidity_target: number | null
     start_time: number | null
     end_time: number | null
+    rotate: boolean
   }
 
   export interface MmuNfcReaderState {
@@ -734,9 +736,22 @@ declare namespace Klipper {
     modes: (number | null)[]
   }
 
+  export interface MmuPendingNfcTag {
+    uid: string
+    unit: number | null
+    deep_read: boolean
+  }
+
+  export interface MmuPendingTd1 {
+    td: number | null
+    color: string | null
+    scan_time: string
+  }
+
   export type MmuSyncFeedbackState =
     | 'compressed'
     | 'tension'
+    | 'expanded' // `tension` before Happy Hare 3.4.1
     | 'neutral'
     | 'inactive'
     | 'disabled'
@@ -746,6 +761,7 @@ declare namespace Klipper {
   // Optional fields are not reported by every Happy Hare version
   export interface MmuState {
     enabled: boolean
+    kalico?: number
     num_gates: number
     is_homed: boolean
     print_state: string
@@ -756,7 +772,10 @@ declare namespace Klipper {
     num_toolchanges: number
     last_tool: number
     next_tool: number
+    slicer_purge?: number
     toolchange_purge_volume: number
+    toolchange_material_purge_volume?: number
+    purge_change_min_volume?: number
     last_toolchange: string
     operation: string
     filament: string
@@ -767,8 +786,19 @@ declare namespace Klipper {
     filament_cut_fragment?: number
     filament_cut_fragment_position?: number | null
     filament_remaining_color?: string
-    homing?: { endstops: string[] } | null
+    filament_remaining_material?: string
+    filament_remaining_temp?: number
+    extruder_name?: string
+    homing?: {
+      endstops: string[]
+      triggered: boolean
+    } | null
     config_changes?: Record<string, Record<string, unknown>>
+    telemetry_mode?: string
+    pending_spool_id?: number
+    pending_spool_id_timeout?: number | null
+    pending_nfc_tag?: MmuPendingNfcTag | null
+    pending_td1?: MmuPendingTd1 | null
     ttg_map: number[]
     endless_spool_groups: number[]
     gate_status: number[]
@@ -791,17 +821,20 @@ declare namespace Klipper {
     tool_extrusion_multipliers: number[]
     tool_speed_multipliers: number[]
     slicer_tool_map: {
-      tools: {
-        color: string
-        material: string
-        temp: number
-        name: string
-        in_use: boolean
-      }[]
+      tools: Record<
+        string,
+        {
+          color: string
+          material: string
+          temp: number
+          name: string
+          in_use: boolean
+        }
+      >
       referenced_tools: number[]
-      initial_tool: null
-      purge_volumes: unknown[]
-      total_toolchanges: null
+      initial_tool: number | null
+      purge_volumes: number[][]
+      total_toolchanges: number | null
       skip_automap: boolean
     }
     action: string
@@ -810,10 +843,10 @@ declare namespace Klipper {
     sync_mode?: number
     sync_feedback_state: MmuSyncFeedbackState | null
     sync_feedback_enabled: boolean | null
-    sync_feedback_flow_rate: number | null
+    sync_feedback_flow_rate?: number | null
     sync_feedback_flow_rate_calibrated?: number | null
     sync_feedback_rd_correction?: number | null
-    sync_feedback_bias_modelled: number | null
+    sync_feedback_bias_modelled?: number | null
     sync_feedback_bias_raw?: number | null
     flowguard?: MmuFlowguardState | null
     tangle_prevention?: MmuTanglePreventionState | null
@@ -821,9 +854,12 @@ declare namespace Klipper {
     print_start_detection: number
     reason_for_pause: string
     pause_hint?: string
+    hotend_off_time?: number | null
+    idle_timeout_time?: number | null
     spoolman_support: string
-    enable_spoolman: number
+    enable_spoolman?: number
     bowden_progress: number
+    extruder_progress?: number
     espooler?: string[]
     espooler_active?: string
     selector?: MmuSelectorState
@@ -853,9 +889,9 @@ declare namespace Klipper {
     logo: number
     enabled: boolean | string
     animation: boolean | string
-    exit_effect: string
-    entry_effect: string
-    status_effect: string
+    exit_effect: string | number[]
+    entry_effect: string | number[]
+    status_effect: string | number[]
     logo_effect: string | number[]
     num_gates: number
   }
@@ -863,6 +899,7 @@ declare namespace Klipper {
   type MmuMachineStateBaseType = {
     [key in MmuUnitKey]?: {
       name: string
+      display_name?: string
       vendor: string
       version: string
       num_gates: number
@@ -876,6 +913,7 @@ declare namespace Klipper {
       can_crossload: boolean
       has_bypass: boolean
       multi_gear: boolean
+      filament_buffer?: boolean
       environment_sensor?: string
       filament_heater?: string
       environment_sensors?: string[]
@@ -883,7 +921,11 @@ declare namespace Klipper {
       encoders?: string[]
       fan?: string
       fans?: string[]
+      vent_servo?: string
+      vent_servos?: string[]
+      nfc_reader?: string
       nfc_readers?: (string | null)[]
+      td1_device?: string
       td1_devices?: (string | null)[]
     }
   }
