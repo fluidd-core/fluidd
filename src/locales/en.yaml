@@ -288,6 +288,8 @@ app:
       color_by_tool: Tool
       current_layer_height: Current Layer Height
       exclude_object: Exclude Object
+      object_map: Map
+      object_list: List
       follow_progress: Follow progress
       layer: Layer
       layers: Layers
