@@ -398,7 +398,7 @@ import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { Filament, Spool, SpoolSelectionDialogState } from '@/store/spoolman/types'
 import type { MmuGateDetails } from '@/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { encodeGcodeParamValue, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({
   components: { MmuMachine }
@@ -718,7 +718,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
   executeResetGateMap() {
     this.initialize()
-    this.sendGcode('MMU_GATE_MAP RESET=1', this.$waits.onMmuGateMap)
+    const command = gcodeCommandBuilder('MMU_GATE_MAP', {
+      RESET: 1,
+      // Required by Happy Hare 4.x, but makes 3.x overwrite the default temperatures
+      GATES: this.hasVendor && this.gateMap.map(gate => gate.index).join(',')
+    })
+    this.sendGcode(command, this.$waits.onMmuGateMap)
   }
 
   close() {
