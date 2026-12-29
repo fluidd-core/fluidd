@@ -695,6 +695,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     if (
       this.configExtruderHomingEndstop === 'none' ||
       this.configExtruderHomingEndstop === 'collision' ||
+      this.configExtruderHomingEndstop === 'encoder' ||
       this.configExtruderHomingEndstop === 'mmu_gear_touch' ||
       this.configExtruderHomingEndstop === 'filament_compression'
     ) {
