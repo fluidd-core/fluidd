@@ -1525,6 +1525,7 @@ app:
       show_name: Show Unit Name
       show_logos: Show Logos
       show_climate: Show Climate Info
+      show_tool_number: Show Tool Number
       show_unavailable_spool_color: Show Unavailable Spools
   sensors:
     title:
