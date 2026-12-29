@@ -147,9 +147,9 @@ export default class FileSystemAddMenu extends Mixins(StateMixin, BrowserMixin) 
     this.uploadFile.click()
   }
 
-  async fileChanged(event: Event) {
+  fileChanged(event: Event) {
     if (event.target instanceof HTMLInputElement) {
-      const files = await getFilesWithPathFromHTMLInputElement(event.target)
+      const files = getFilesWithPathFromHTMLInputElement(event.target)
 
       if (files) {
         this.$emit('upload', files, this.andPrint)
