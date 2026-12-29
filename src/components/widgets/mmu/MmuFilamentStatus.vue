@@ -984,7 +984,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
       encoderTravel: this.encoderTravel,
       direction: this.filamentDirection,
       idle: this.action === this.ACTION_IDLE,
-      parkedPastEndstop: Number(this.mmuSettings.gate_parking_distance ?? 0) > 0,
+      parkedPastEndstop: this.parkedPastEndstop,
       noBowden: this.noBowden,
       cutFragment: this.upperNozzleFull,
       gateCut: this.action === this.ACTION_CUTTING_FILAMENT,
@@ -997,6 +997,13 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
         toolhead: this.sensorValue('toolhead')
       }
     }
+  }
+
+  // Happy Hare 4.x: a positive distance parks past the endstop; 3.x: a negative one
+  get parkedPastEndstop(): boolean {
+    const distance = Number(this.mmuSettings.gate_parking_distance ?? 0)
+
+    return this.mmuUnitConfig ? distance > 0 : distance < 0
   }
 
   get tipPlaces(): MmuTipPlaces {
