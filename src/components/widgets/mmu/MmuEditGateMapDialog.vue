@@ -734,6 +734,13 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   commit() {
+    // The form only validates the fields of the selected gate
+    const invalidTdGate = this.editGateTd.findIndex(td => !this.isValidTd(td))
+    if (invalidTdGate !== -1) {
+      this.editGateSelected = invalidTdGate
+      return
+    }
+
     if (this.editGateSelected !== -1) {
       this.adjustSpoolId() // Get rid of null possibility
       this.adjustTemperature() // Enter submits without blurring the field
@@ -742,7 +749,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     this.sendGcode(`MMU_GATE_MAP MAP=${encodeGcodeParamValue(mapStr)} QUIET=1`)
     this.editGateTd.forEach((value, gate) => {
       const td = String(value ?? '').trim()
-      if (td === String(this.initialGateTd[gate] ?? '') || !this.isValidTd(td)) return
+      if (td === String(this.initialGateTd[gate] ?? '')) return
 
       this.sendGcode(`MMU_GATE_MAP GATE=${gate} TD=${td} QUIET=1`)
     })
