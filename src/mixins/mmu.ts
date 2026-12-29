@@ -424,11 +424,14 @@ export default class MmuMixin extends Vue {
   }
 
   get syncFeedbackState(): string {
-    return this.mmuState?.sync_feedback_state ?? this.SYNC_FEEDBACK_NONE
+    const state = this.mmuState?.sync_feedback_state ?? this.SYNC_FEEDBACK_NONE
+
+    return state === this.SYNC_FEEDBACK_EXPANDED ? this.SYNC_FEEDBACK_TENSION : state
   }
 
   readonly SYNC_FEEDBACK_COMPRESSED = 'compressed'
   readonly SYNC_FEEDBACK_TENSION = 'tension'
+  readonly SYNC_FEEDBACK_EXPANDED = 'expanded' // `tension` before Happy Hare 3.4.1
   readonly SYNC_FEEDBACK_NEUTRAL = 'neutral'
   readonly SYNC_FEEDBACK_NONE = ''
 
