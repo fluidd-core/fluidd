@@ -442,7 +442,8 @@ import type { MmuLedSettings } from '@/types/mmu'
 import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 import isKeyOf from '@/util/is-key-of'
 
-const isOn = (value: boolean | string): boolean => `${value}`.toLowerCase() === 'true'
+const isOn = (value: boolean | string): boolean =>
+  ['1', 'yes', 'true', 'on'].includes(`${value}`.toLowerCase())
 
 @Component({})
 export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
