@@ -3,7 +3,8 @@ import { camelCase, mergeWith } from 'lodash-es'
 import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
 import abortSignalAny from '@/util/abort-signal-any'
-import type { SocketError } from '@/util/is-socket-error'
+import type { MoonrakerError } from '@/util/is-moonraker-error'
+import probeHttpEndpoint from '@/util/probe-http-endpoint'
 
 const LOG_PREFIX = '[WEBSOCKET]'
 
@@ -21,30 +22,32 @@ const AUTH_PROXY_RELOAD_KEY = 'authProxyReload'
 // Arrays are replaced, not merged index by index
 const mergeCustomizer = (dest: unknown, src: unknown) => (Array.isArray(dest) ? src : undefined)
 
-// Moonraker never protects /access/info
+type AuthProxyProbeResult = 'auth-proxy' | 'host-not-allowed' | 'none' | 'inconclusive'
+
+// Moonraker never requires a login for /access/info
 const probeAuthProxy = async (
   apiUrl: string,
   signal?: AbortSignal
-): Promise<boolean | undefined> => {
+): Promise<AuthProxyProbeResult> => {
   try {
-    const response = await fetch(`${apiUrl}/access/info`, {
-      redirect: 'manual',
-      cache: 'no-store',
-      credentials: 'include',
-      signal: abortSignalAny(
-        [signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean)
-      )
-    })
+    const { response, credentialed, rejectedBy } = await probeHttpEndpoint(
+      `${apiUrl}/access/info`,
+      abortSignalAny([signal, AbortSignal.timeout(AUTH_PROXY_PROBE_TIMEOUT)].filter(Boolean))
+    )
 
     consola.debug(`${LOG_PREFIX} Auth proxy probe:`, response.type, response.status)
 
     response.body?.cancel().catch(() => {})
 
-    return response.type === 'opaqueredirect' || response.status === 401 || response.status === 403
+    if (rejectedBy === 'allowed-hosts') return 'host-not-allowed'
+
+    if (!credentialed) return 'inconclusive'
+
+    return rejectedBy === 'proxy' ? 'auth-proxy' : 'none'
   } catch (error) {
     consola.debug(`${LOG_PREFIX} Auth proxy probe failed:`, error)
 
-    return undefined
+    return 'inconclusive'
   }
 }
 
@@ -56,7 +59,7 @@ const retryDelay = (attempt: number): number => {
 
 // A 5xx is never suppressible — a 503 drives klippy recovery in socket/onSocketError.
 const shouldSuppressError = (
-  error: SocketError,
+  error: MoonrakerError,
   suppressError: SuppressError | undefined
 ): boolean => {
   if (error.code >= 500) {
@@ -192,9 +195,7 @@ export class WebSocketClient {
                 value: request
               })
 
-              if (request.onRejected) {
-                request.onRejected(socketResponse.error)
-              }
+              request.onRejected(socketResponse.error)
             }
 
             consola.debug(`${LOG_PREFIX} Response error:`, socketResponse.error)
@@ -222,10 +223,8 @@ export class WebSocketClient {
               this.store.dispatch(request.dispatch, result)
             }
 
-            if (request.onFulfilled) {
-              // Unchecked: trusted to match the method's result
-              request.onFulfilled(socketResponse.result)
-            }
+            // Unchecked: trusted to match the method's result
+            request.onFulfilled(socketResponse.result)
           }
 
           return
@@ -316,8 +315,8 @@ export class WebSocketClient {
     }
   }
 
-  isAuthProxyLoginRequired() {
-    return probeAuthProxy(this.store.state.config.apiUrl)
+  async isAuthProxyLoginRequired() {
+    return (await probeAuthProxy(this.store.state.config.apiUrl)) === 'auth-proxy'
   }
 
   private async checkAuthProxy() {
@@ -325,15 +324,19 @@ export class WebSocketClient {
 
     const { signal } = (this.authProxyCheck = new AbortController())
 
-    const loginRequired = await probeAuthProxy(this.store.state.config.apiUrl, signal)
+    const result = await probeAuthProxy(this.store.state.config.apiUrl, signal)
 
     if (signal.aborted) return
 
-    if (loginRequired === undefined) {
+    if (result === 'inconclusive' || result === 'host-not-allowed') {
       this.authProxyProbed = false
     }
 
-    if (!loginRequired || this.store.state.socket.status !== 'connecting') return
+    if (this.store.state.socket.status !== 'connecting') return
+
+    this.store.typedCommit('socket/setHostNotAllowed', result === 'host-not-allowed')
+
+    if (result !== 'auth-proxy') return
 
     consola.warn(`${LOG_PREFIX} Authentication proxy requires a login`)
 
@@ -414,7 +417,9 @@ export class WebSocketClient {
   ) {
     return new Promise<R>((resolve, reject) => {
       try {
-        const { wait, params, dispatch, suppressError } = options
+        const { wait, params, dispatch, suppressError, signal } = options
+
+        signal?.throwIfAborted()
 
         // Any non-'disconnected' state is eligible to emit; physical readiness
         // is enforced by the readyState check below.
@@ -439,14 +444,24 @@ export class WebSocketClient {
             packet.params = params
           }
 
+          const handleAbort = () => reject(signal?.reason)
+
           const request: Request<EmitOptions<M>['params'], R> = {
             id,
             dispatch,
             params,
             wait,
             suppressError,
-            onFulfilled: resolve,
-            onRejected: reject
+            onFulfilled: value => {
+              signal?.removeEventListener('abort', handleAbort)
+
+              resolve(value)
+            },
+            onRejected: reason => {
+              signal?.removeEventListener('abort', handleAbort)
+
+              reject(reason)
+            }
           }
 
           if (wait) {
@@ -455,6 +470,8 @@ export class WebSocketClient {
 
           this.requests.set(id, request)
           this.connection.send(JSON.stringify(packet))
+
+          signal?.addEventListener('abort', handleAbort, { once: true })
         } else {
           consola.debug(
             `${LOG_PREFIX} Not ready, or closed.`,
@@ -475,9 +492,7 @@ export class WebSocketClient {
     this.cache = null
 
     for (const request of this.requests.values()) {
-      if (request.onRejected) {
-        request.onRejected(new Error('Socket disconnected'))
-      }
+      request.onRejected(new Error('Socket disconnected'))
     }
 
     this.requests.clear()
@@ -518,12 +533,14 @@ interface SocketPluginOptions {
   store: TypedStore
 }
 
-export type SuppressError = boolean | ((error: SocketError) => boolean)
+export type SuppressError = boolean | ((error: MoonrakerError) => boolean)
 
 export interface RequestOptions {
   dispatch?: string
   wait?: string
   suppressError?: SuppressError
+  /** Only releases the caller, Moonraker still runs the request */
+  signal?: AbortSignal
 }
 
 // skipLibCheck hides .d.ts errors, so validate the Methods shape here
@@ -581,7 +598,7 @@ interface SocketApiResponse extends SocketResponseBase {
 
 interface SocketApiErrorResponse extends SocketResponseBase {
   id: number
-  error: SocketError
+  error: MoonrakerError
 }
 
 type SocketNotificationResponse = {

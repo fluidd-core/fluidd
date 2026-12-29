@@ -190,6 +190,10 @@ app:
       cors_note: >-
         This may mean you need to modify your Moonraker configuration. Please see
         the documentation on multi printer setups <a href="%{url}" target="_blank">here</a>
+      host_not_allowed: >-
+        Moonraker doesn't allow connections through this address. Add its host
+        to allowed_hosts in the [authorization] section of moonraker.conf, then
+        restart Moonraker.
       mixed_content: >-
         Fluidd is served over HTTPS but this address uses HTTP. Browsers block
         mixed (insecure) connections. Use an HTTPS/secure address, or open
@@ -486,6 +490,7 @@ app:
       moonraker: Moonraker
       name: Name
       new_password: New password
+      repeat_password: Repeat password
       no_data: No data
       no_notifications: No notifications
       'on': 'On'
@@ -585,6 +590,7 @@ app:
         max: Max %{max}
         min: Min %{min}
         min_or_0: Min %{min} or 0
+        password_mismatch: Passwords do not match
         password_username: Cannot match username
         required: Required
         invalid_aspect: Invalid Aspect Ratio
@@ -605,6 +611,8 @@ app:
         confirm_load_bedmesh_profile: The printer is currently busy. Are you
           sure you want to load profile %{name}?
         confirm_reboot_host: Are you sure? This will reboot your host system.
+        confirm_refresh_api_key: Are you sure? This will replace the current API
+          key, and any app or slicer using it will stop working until updated.
         confirm_remove_camera: Are you sure you want to remove the camera
           %{name}?
         confirm_remove_console_filter: Are you sure you want to remove the
@@ -1000,6 +1008,7 @@ app:
       auth_proxy_login: Your authentication proxy session has expired or was refused. Sign in
         again to continue.
       connecting: Connecting to Moonraker...
+      host_not_allowed: Host not allowed by Moonraker. Check allowed_hosts in moonraker.conf.
       no_connection: No Moonraker connection. Please check Moonraker status and
         / or refresh.
       retrying_in: Unable to connect to Moonraker. Retrying in {seconds} seconds...

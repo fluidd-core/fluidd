@@ -18,7 +18,8 @@ app:
       not_found: Geen bedmeshes gevonden.
       not_loaded: Geen meshes geladen
     tooltip:
-      calibrate: Begint een nieuwe calibratie, opgeslagen als 'default'
+      calibrate: Start een nieuwe kalibratie en slaat die op als profiel 
+        'default'
       delete: Verwijder profiel
       load: Laad profiel
       save: Slaat afgesteld profiel op naar printer.cfg
@@ -27,16 +28,17 @@ app:
     label:
       current: Huidig
       item: Item
-      power: Kracht
-      target: Doelwit
+      power: Vermogen
+      target: Doel
       rate_of_change: Wijzig
       target_temperature: Doeltemperatuur
       turn_off: Zet Uit
+      fan_breakpoints: Ventilatorbreekpunten
     tooltip:
       help: >-
-        Houd <kbd>shift</kbd> ingedrukt om te zoomen.<br />Klik op een item om deze
-        aan of uit te schakelen in de grafiek.<br />Click a power to toggle in the
-        graph.
+        Houd <kbd>Shift</kbd> ingedrukt om te zoomen.<br />Klik op een item om het
+        in de grafiek aan of uit te zetten.<br />Klik op een vermogen om het in de
+        grafiek aan of uit te zetten.
     title:
       pid_calibrate: PID Kalibreer {name}
       mpc_calibrate: MPC Kalibreer {name}
@@ -54,8 +56,14 @@ app:
         zeker dat dit het juiste adres is?
       cors_error: geblokkeerd door CORS-beleid
       cors_note: >-
-        Dit betekent dat er iets mis is met je moonraker instellingen. Bekijk alsjeblieft
-        de documentatie omtrent multiprinter configuraties <a href="%{url}" target="_blank">hier</a>
+        Mogelijk moet je je Moonraker-configuratie aanpassen. Bekijk <a href="%{url}"
+        target="_blank">hier</a> de documentatie over opstellingen met meerdere printers
+      mixed_content: Fluidd wordt via HTTPS geladen, maar dit adres gebruikt 
+        HTTP. Browsers blokkeren gemengde (onveilige) verbindingen. Gebruik een 
+        HTTPS-adres, of open Fluidd via HTTP.
+      websocket_failed: De server reageerde via HTTP, maar de 
+        WebSocket-verbinding is mislukt. Gebruik je een reverse proxy, zorg dan 
+        dat die WebSocket-verbindingen upgradet en doorstuurt.
     hint:
       add_printer: V.B, http://fluidd.local
     msg:
@@ -73,6 +81,8 @@ app:
         triggered: GERAAKT
     msg:
       subtitle: Gebruik de ververs knop om je endstopstatus bij te werken.
+    label:
+      endstop: Endstop %{name}
   file_system:
     filters:
       label:
@@ -97,6 +107,7 @@ app:
     msg:
       not_found: Geen bestanden gevonden
       processing: Verwerken
+      upload_failed: Kan {filepath} niet uploaden
     title:
       add_dir: Map toevoegen
       add_file: Bestand toevoegen
@@ -105,10 +116,11 @@ app:
       rename_file: Bestand hernoemen
       upload_file: Upload bestand | Bestanden uploaden
       go_to_file: Ga naar bestand
-      command_palette: Command Palette
+      command_palette: Opdrachtenpalet
       duplicate_file: Dupliceer Bestand
       duplicate_dir: Dupliceer Directory
       devices: Apparaten
+      save_as: Opslaan als
     tooltip:
       low_on_space: Weinig geheugen over op de schijf
       root_disabled: '{root} is niet beschikbaar. Controleer je logs.'
@@ -144,12 +156,33 @@ app:
       exclude_object: Uitsluiten Object
       show_current_layer: Toon huidige laag
       show_parts: Toon onderdelen
+      color_by_fan: Ventilatorsnelheid (%)
+      color_by_feature: Featuretype
+      color_by_speed: Snelheid (mm/s)
+      color_by_temp: Temperatuur (°C)
+      color_by_tool: Tool
     msg:
       confirm: >-
         Het bestand "%{filename}" is %{size}, dit kan resource-intensief zijn voor
         uw systeem. Weet je het zeker?
     overlay:
       drag_file_load: <strong>Sleep</strong> hier een gcode bestand om te laden
+    role:
+      bridge_infill: Brug-infill
+      custom: Aangepast
+      external_perimeter: Buitenste perimeter
+      gap_fill: Gatvulling
+      internal_infill: Interne infill
+      ironing: Strijken
+      none: Onbekend
+      overhang_perimeter: Overhang-perimeter
+      perimeter: Perimeter
+      skirt: Skirt/brim
+      solid_infill: Massieve infill
+      support_material: Support
+      support_material_interface: Support-interface
+      top_solid_infill: Massieve bovenlaag
+      wipe_tower: Wipe tower
   general:
     btn:
       add: Toevoegen
@@ -182,7 +215,7 @@ app:
       rename: Hernoemen
       reprint: Herprinten
       reset_file: Reset bestand
-      reset_layout: Reset
+      reset_layout: Terugzetten
       restart_firmware: Firmware herstart
       restart_service: Start %{service} opnieuw
       restart_service_klipper: Klipper herstart
@@ -202,12 +235,12 @@ app:
       auth_unsure: Niet zeker waarom je dit ziet?
       save_config_and_restart: Opslaan configuratie & herstarten
       reload: Herladen
-      print: Print
+      print: Printen
       delete: Verwijder
       logout: Uitloggen
       reset_default_layout: Reset Standaard
       upload_folder: Upload Map
-      reset_stats: Reset Stats
+      reset_stats: Statistieken resetten
       return_dashboard: Ga terug naar het dashboard
       snooze: Sluimeren
       go_to_file: Ga naar bestand
@@ -231,17 +264,26 @@ app:
       copied: Gekopieerd
       copy: Kopieer
       power_on_printer: Zet Printer Aan
+      clear: Wissen
+      discard: Verwerpen
+      export_csv: CSV exporteren
+      no: Nee
+      open_online_docs: Online documentatie openen
+      reset_to_default: Standaard herstellen
+      scroll_to_latest: Naar nieuwste scrollen
+      socket_retry_now: Nu opnieuw proberen
+      perform_time_analysis: Tijdanalyse uitvoeren
+      yes: Ja
     error:
       app_setup_link: >-
-        Fluidd opstart vereisten kan je <a target="_blank" href="%{url}">hier</a>
-        vinden
+        De installatievereisten van Fluidd vind je <a target="_blank" href="%{url}">hier</a>.
       app_warnings_found: '%{appName} waarschuwingen gevonden.'
       components_config: >-
         Moonraker plugin configuratie kan je <a target="_blank" href="%{url}">hier</a>
         vinden
       failed_components: >-
-        Moonraker heeft falende plugins, controleer je logs, update je
-        configuratie en herstart moonraker.
+        Moonraker heeft mislukte plug-ins. Controleer je logs, werk je configuratie
+        bij en herstart Moonraker.
       printer_powered_off: |-
         De printer is momenteel uitgeschakeld.
 
@@ -271,7 +313,7 @@ app:
       free: Vrij
       high: Hoog
       host: Host
-      layout: Layout
+      layout: Indeling
       longest_job: Langste taak
       low: Laag
       name: Naam
@@ -279,7 +321,7 @@ app:
       no_notifications: Geen notificaties
       'off': Uit
       password: Wachtwoord
-      power: Kracht
+      power: Vermogen
       printers: Printers
       progress: Vooruitgang
       requested_speed: Gevraagde Snelheid
@@ -295,9 +337,9 @@ app:
       total_print_time: Totale printtijd
       total_print_time_avg: Gemiddelde per print
       total_time: Totale tijd
-      total_time_avg: Gemiddelde tijd
+      total_time_avg: Gemiddelde per print
       uncategorized: Zonder categorie
-      unretract_speed: Terugduw lengte
+      unretract_speed: Terugduwsnelheid
       used: gebruikt
       velocity: Snelheid
       visible: Zichtbaar
@@ -355,6 +397,22 @@ app:
       length_in_kilometers: Lengte in kilometers
       time_in_days: Tijd in dagen
       z_hop_height: Z-Hop Hoogte
+      bars: Balken
+      clean_nozzle: Nozzle reinigen
+      environment_facing: Naar omgeving gericht
+      load_filament: Filament laden
+      minimum_cruise_ratio: Minimale cruise-ratio
+      disconnected: Verbinding verbroken
+      no_data: Geen gegevens
+      numeric_prefix_sort: Sorteren op numeriek voorvoegsel
+      park_toolhead: Toolhead parkeren
+      pressure_advance: Pressure advance
+      smooth_time: Smooth time
+      toolchange: Toolwissel
+      unload_filament: Filament ontladen
+      unretract_extra_length: Extra lengte bij terugduwen
+      user_facing: Naar gebruiker gericht
+      stepper_driver: '%{name}-driver'
     msg:
       password_changed: Wachtwoord aangepast
       offline_ready: Fluidd is nu klaar om offline te werken.
@@ -371,6 +429,12 @@ app:
       not_valid_fluidd_backup_file: Niet een geldig Fluidd backup bestand!
       fluidd_settings_backup_failed: Backup Fluidd instellingen mislukt!
       fluidd_settings_restore_failed: Herstellen Fluidd instellingen mislukt!
+      rolledover_logs: 'De volgende applicatielogs zijn geroteerd: %{applications}'
+      gcode_preview_failed: Voorbeeld van G-code-bestand mislukt!
+      gcode_preview_truncated: G-code-bestand is te groot, alleen een deel wordt
+        getoond
+      throttled_warning: Dit kan tot throttling leiden en een mislukte print 
+        veroorzaken
     simple_form:
       error:
         arrayofnums: Alleen nummers
@@ -378,7 +442,7 @@ app:
         invalid_url: Invalide URL
         max: Max %{max}
         min: Min %{min}
-        min_or_0: Min %{min} or 0
+        min_or_0: Min %{min} of 0
         password_username: Gebruikersnaam en wachtwoord komen niet overeen
         required: Vereist
         invalid_number: Ongeldig Getal
@@ -427,6 +491,12 @@ app:
           %{name} wilt verwijderen?
         confirm_change_beacon_model: De printer is momenteel bezig. Weet je 
           zeker dat je het beacon model wilt wijzigen?
+        confirm_emergency_stop: Weet je zeker dat je een noodstop van de printer
+          wilt uitvoeren?
+        confirm_restore_backup: Weet je zeker dat je deze back-up wilt 
+          terugzetten? Moonraker herstart direct nadat dit verzoek is verwerkt.
+        save_unsaved_changes: Je hebt niet-opgeslagen wijzigingen. Wil je ze 
+          opslaan voordat je sluit?
     table:
       header:
         actions: Acties
@@ -450,18 +520,29 @@ app:
         start_time: Gestart
         status: Status
         total_duration: Totale duur
-        filament_type: Filament type
+        filament_type: Filamenttype
         filament_name: Filament naam
         time_in_queue: Tijd in Wachtrij
         chamber_temp: Ruimte temp
         time_added: Tijd Toegevoegd
-        nozzle_diameter: Nozzle diameter
+        nozzle_diameter: Nozzlediameter
         extruder_colors: Extruder kleuren
         filament_weights: Filament gewichten
-        filament_temps: Filament temps
+        filament_temps: Filamenttemperaturen
         filament_change_count: Filament wijzigingen
         filament_colors: Filament kleuren
         user: Gebruiker
+        file_processors: Bestandsverwerkers
+        metadata_errors: Metadatafouten
+        mmu_print: MMU-print
+        printer_model: Printermodel
+        printer_variant: Printervariant
+        printer_vendor: Printerfabrikant
+        profile_version: Profielversie
+        referenced_tools: Gebruikte tools
+      footer:
+        item_range: '%{pageStart}-%{pageStop} van %{itemsLength}'
+        item_range_loaded: '%{pageStart}-%{pageStop} van %{itemsLength} geladen'
     title:
       add_printer: Printer toevoegen
       bedmesh: Bed Mesh
@@ -474,18 +555,18 @@ app:
       fans_outputs: Ventilators & Outputs
       gcode_preview: Gcode-voorbeeld
       history: Takenhistoriek
-      home: Dashbord
+      home: Dashboard
       jobs: Taken
       limits: Printer Limieten
-      macros: Macros
+      macros: Macro's
       retract: Firmwarematisch intrekken
-      runout_sensors: Runout Sensors
+      runout_sensors: Runout-sensoren
       settings: Instellingen
       stats: Printer Statistieken
       system: Systeem
       system_overview: Systeeminformatie
       temperature: Temperaturen
-      tool: Werktuig
+      tool: Tool
       tune: Afstellen
       other_files: Andere Bestanden
       timelapse: Tijdsverloop
@@ -497,22 +578,33 @@ app:
       diagnostics: Diagnostiek
       macro_category_settings: Macro Categorie Instellingen
       login: Inloggen
+      beacon: Beacon
+      metrics_explorer: Metrics-verkenner
+      rollover_logs: Logs roteren
     tooltip:
       estop: Noodstop
-      reload_klipper: Herlaad de klipper configuratie.
-      reload_restart_klipper: Herlaad de klipper configuratie en herstart de 
-        MCUs.
-      restart_klipper: Start klipper opnieuw op.
+      reload_klipper: Laadt de Klipper-configuratie opnieuw
+      reload_restart_klipper: Laadt de Klipper-configuratie opnieuw en herstart 
+        de MCU's
+      restart_klipper: Herstart de Klipper-systeemservice
       notifications: Notificaties
       file_browser_configuration_help: Kopieer bestanden en mappen naar de 
         Configuratie Bestanden door ze vanaf hier daar naartoe te slepen
-      managed_by_moonraker: Beheerd door je moonraker configuratie
+      managed_by_moonraker: Beheerd door je Moonraker-configuratie
       run_collector: Uitvoeren collector
       file_browser_help: Sleep bestanden of mappen hier in de browser om deze up
         te loaden<br>Verplaats bestanden en mappen door ze op submappen of ".." 
         te slepen
       browse_metrics: Bekijk beschikbare statistieken
       exit_layout: Sluit layout modus
+      power_on_printer: Zet de stroom van de printer aan
+      reset_layout: Huidige indeling terugzetten naar de serverbrede 
+        standaardindeling
+      reset_default_layout: Serverbrede standaardindeling terugzetten naar de 
+        fabrieksinstellingen
+      rollover_logs: Logs roteren
+      set_default_layout: Huidige indeling instellen als serverbrede 
+        standaardindeling
   printer:
     state:
       busy: Bezig
@@ -522,35 +614,44 @@ app:
       paused: Gepauzeerd
       printing: Printen
       ready: Klaar
-      standby: Standby
+      standby: Stand-by
       cancelled: Geannuleerd
     title:
-      printer_status: Printer Status
+      printer_status: Printerstatus
+      stepper_driver_overheating: Stepperdriver '%{name}' raakt oververhit
     msg:
       possible_print_failure: Dit kan een mislukte print veroorzaken
+    url:
+      stepper_driver_overheating: '%{klipperDomain}/TMC_Drivers.html#tmc-reports-error-ot1overtemperror'
   setting:
     btn:
       add_camera: Camera toevoegen
       add_thermal_preset: Voorkeur toevoegen
       add_user: Voeg gebruiker toe
-      reset: Reset
+      reset: Resetten
       select_theme: Selecteer Theme
       add_filter: Filter Toevoegen
       add_category: Categorie Toevoegen
-      backup: Backup
+      backup: Back-up
       restore: Herstellen
+      add_metric: Metric toevoegen
     camera_type_options:
-      mjpegadaptive: MJPEG Adaptive
-      mjpegstream: MJPEG Stream
-      hlsstream: HLS Stream
+      mjpegadaptive: MJPEG adaptief
+      mjpegstream: MJPEG-stream
+      hlsstream: HLS-stream
       iframe: HTTP pagina
       webrtc_camera_streamer: WebRTC (camera-streamer)
+      html_video: HTML-video
+      jmuxer_stream: Ruwe H.264-stream (jMuxer)
+      uv4l_mjpeg_stream: UV4L-MJPEG-stream
+      webrtc_go2rtc: WebRTC (go2rtc)
+      webrtc_mediamtx: WebRTC (MediaMTX)
     label:
       all_off: Alles uit
       all_on: Alles aan
       camera_flip_x: Flip horizontaal
-      camera_flip_y: Flip vertikaal
-      camera_stream_type: Stream type
+      camera_flip_y: Verticaal spiegelen
+      camera_stream_type: Streamtype
       confirm_on_estop: Bevestiging vereist bij noodstop
       dark_mode: Donker modus
       default_extrude_length: Standaard extrudelengte
@@ -577,7 +678,7 @@ app:
       retraction_icon_size: Grootte van pictogram voor intrekken
       show_animations: Toon animaties
       theme_preset: Community thema
-      thermal_preset_gcode: GCode
+      thermal_preset_gcode: G-code
       thermal_preset_name: Voorkeursnaam
       z_adjust_values: Z Aanpassingswaardes
       dotted: Gestippeld
@@ -640,6 +741,8 @@ app:
       dashed: Gestreept
       camera_fullscreen_action:
         title: Volledig scherm actie
+        embed: Insluiten
+        rawstream: Ruwe stream
       fluidd_settings_in_moonraker_db: Fluidd instellingen in Moonraker database
       print_progress_calculation: Print Voortgang calculatie
       axes: Assen
@@ -658,23 +761,82 @@ app:
       service_restart: Service Herstarten
       keyboard_shortcuts: Toetsenbord sneltoetsen
       metrics: Statistieken
+      auto: Automatisch
+      camera_url_snapshot: Camera-URL snapshot
+      camera_url_stream: Camera-URL stream
+      collector: Verzamelaar
+      confirm_on_save_config_and_restart: Openstaande configuratiewijzigingen 
+        bekijken voor Opslaan & herstarten
+      draw_origin: Oorsprong tekenen
+      enable_diagnostics: Diagnose inschakelen
+      fill_opacity: Dekking vulling
+      hide_single_part_bounding_box: Omkadering verbergen bij het printen van 
+        één onderdeel
+      power_toggle_in_top_nav: Aan/uit-schakelaar in de bovenste navigatie
+      print_in_progress_layout: Indeling tijdens het printen
+      printer_power_device: Stroomapparaat van de printer
+      save_and_restore_view_state: Weergavestatus opslaan en herstellen
+      sections_to_ignore_pending_configuration_changes: Secties om te negeren 
+        bij openstaande configuratiewijzigingen
+      sensor_color: Sensorkleur
+      show_rate_of_change: Temperatuurverandering per tijd tonen
+      solid: Massief
+      toolhead_control_style: Stijl toolhead-bediening
+      warn_on_cpu_throttled: Waarschuwen bij CPU-throttling
+      warn_on_stepper_driver_overheating: Waarschuwen als een stepperdriver 
+        oververhit raakt
+      thermal_chart_smoothing: Temperatuurgrafiek afvlakken
+      show_screws_tilt_adjust_dialog_automatically: Screws Tilt Adjust-venster 
+        automatisch tonen
+      show_probe_accuracy_dialog_automatically: Probe Accuracy-venster 
+        automatisch tonen
     timer_options:
       filament: Filament
       file: Bestand
       slicer: Slicer
+      absolute_file_position: Absolute bestandspositie
+      relative_file_position: Relatieve bestandspositie
+      slicer_m73: Slicer (M73)
     title:
       authentication: Authentificatie
       camera: Camera | Camera's
       gcode_preview: Gcode-voorbeeld
       general: Algemeen
-      macros: Macros
-      theme: Theme
+      macros: Macro's
+      theme: Thema
       thermal_presets: Temperatuurvoorkeuren
-      tool: Werktuig
+      tool: Tool
       console: Console
+      file_browser: Bestandsbrowser
+      file_editor: Bestandseditor
+      warnings: Waarschuwingen
     tooltip:
       gcode_coords: Gebruik GCode positie in plaats van toolhead positie op het 
         dashboard
+      average_calculation: Als er meer dan één optie geselecteerd is, wordt een 
+        gemiddelde berekend
+      diagnostics_performance: '[BETA] Het loggen van diagnose-informatie kan de prestaties
+        beïnvloeden'
+      keyboard_shortcuts: "[BETA] Schakel in en druk op '?' om de lijst met beschikbare
+        sneltoetsen te zien"
+      show_manual_probe_dialog_automatically: Toont automatisch een hulpvenster 
+        als een Manual Probe-tool wordt uitgevoerd
+      show_bed_screws_adjust_dialog_automatically: Toont automatisch een 
+        hulpvenster als de BED_SCREWS_ADJUST-tool wordt uitgevoerd
+      show_screws_tilt_adjust_dialog_automatically: Toont automatisch een 
+        hulpvenster als de SCREWS_TILT_CALCULATE-tool wordt uitgevoerd
+      show_probe_accuracy_dialog_automatically: Toont automatisch een venster 
+        met resultaten na het uitvoeren van PROBE_ACCURACY
+      theme_disclaimer: Deze thema's bevatten merknamen en logo's die het 
+        intellectuele eigendom zijn van hun respectieve eigenaren.<br> Deze 
+        namen en logo's zijn opgenomen met toestemming van de merken.<br> Let er
+        wel op dat deze thema's niet officieel door de betreffende merken worden
+        onderhouden.<br> Problemen of vragen over de thema's kun je richten aan 
+        het Fluidd-team.<br> Merknamen en logo's worden alleen voor decoratieve 
+        en esthetische doeleinden gebruikt; er is geen officiële band met of 
+        goedkeuring door de merken.
+      warn_on_cpu_throttled: CPU-throttling kan prints laten mislukken
+      warn_on_stepper_driver_overheating: Alleen Trinamic-drivers
     camera_rotate_options:
       none: Geen
       '90': 90°
@@ -684,8 +846,12 @@ app:
     msg:
       connecting: Verbinden met Moonraker...
       no_connection: >-
-        Geen verbinding met Moonraker, controleer Moonraker status en/of
-        ververs.
+        Geen verbinding met Moonraker. Controleer de status van Moonraker en/of ververs
+        de pagina.
+      retrying_in: Kan geen verbinding maken met Moonraker. Opnieuw proberen 
+        over {seconds} seconden...
+      stalled: Wachten op antwoord van Moonraker...
+      unable_to_connect: Kan geen verbinding maken met Moonraker.
   system_info:
     label:
       capacity: Capaciteit
@@ -695,14 +861,14 @@ app:
       distribution_name: Distributie
       hardware_desc: Hardwarebeschrijving
       hostname: Hostnaam
-      klipper_load: Klipper Load
+      klipper_load: Klipper-belasting
       manufactured: Gemaakt
       manufacturer: Maker
       mcu_awake: '{mcu} Awake Tijd'
       mcu_bandwidth: '{mcu} bandbreedte'
-      mcu_load: '{mcu} Load'
+      mcu_load: '{mcu}-belasting'
       model: CPU model
-      moonraker_load: Moonraker Load
+      moonraker_load: Moonraker-belasting
       processor_desc: Processor
       product_name: Productnaam
       serial_number: Serienummer
@@ -711,7 +877,7 @@ app:
       system_utilization: Systeemgebruik
       total_memory: Totaal geheugen
       mcu_information: '{mcu} Informatie'
-      micro_controller: Micro-Controller
+      micro_controller: Microcontroller
       frequency: Frequentie
       operating_system: Besturingssysteem
       network: Netwerk
@@ -723,9 +889,17 @@ app:
       constants: Constanten
       non_critical_connection: Niet-kritieke verbinding
       last_stats: Laatste Statistieken
+      awake_time: wektijd
+      load: belasting
+      build_configuration: Buildconfiguratie
     msg:
       no_devices_found: Geen apparaten gevonden
       no_devices_searched: Gebruik de ververs knop om te zoeken naar apparaten
+      canbus_warning: Alleen niet-toegewezen CAN-busnodes kunnen worden 
+        gedetecteerd.<br> Sluit bij voorkeur maar één niet-toegewezen apparaat 
+        tegelijk aan op de CAN-bus om communicatieproblemen te voorkomen.<br> 
+        Meer informatie vind je <a target="_blank" 
+        href="https://moonraker.readthedocs.io/en/latest/external_api/machine/#query-unassigned-canbus-uuids">hier.</a>
   tool:
     btn:
       home_x: X
@@ -735,16 +909,50 @@ app:
       extruder_disabled: >-
         extruder uitgeschakeld, onder de min_extrude_temp
         (%{min}<small>°C</small>)
-      home_xy: Home XY
-      home_z: Home Z
+      home_xy: XY homen
+      home_z: Z homen
       select_tool: Selecteer tool %{tool}
       manual_probe: Handmatige Probe
       motors_off: Motors Uitschakelen
+      absolute_positioning: Absolute positionering
+      extruding: Extruderen
+      relative_positioning: Relatieve positionering
+      retracting: Terugtrekken
+      tools: Tools
     title:
       manual_probe: Handmatige Probe
+      bed_screws_adjust: Bed Screws Adjust
+      probe_accuracy: Probe Accuracy
+      screws_tilt_adjust: Screws Tilt Adjust
+    msg:
+      probe_accuracy_error: Niet nauwkeurig genoeg voor bednivellering
+      probe_accuracy_success: Goede herhaalbaarheid
+      probe_accuracy_warning: Acceptabele herhaalbaarheid
+    label:
+      average: Gemiddelde
+      coarse_adjustment: Grove afstelling
+      fine_adjustment: Fijne afstelling
+      maximum: Maximum
+      median: Mediaan
+      minimum: Minimum
+      range: Bereik
+      standard_deviation: Standaardafwijking
+      stats_active_extruder: <span class="secondary--text">De actieve 
+        extruderconfiguratie is ingesteld op</span> %{filamentDiameter} mm 
+        filament <span class="secondary--text">en een</span> %{nozzleDiameter} 
+        mm nozzle
+      stats_volumetric_flow: Bij extruderen op %{extrudeSpeed} mm/s<span 
+        class="secondary--text"> levert de extruder naar schatting een</span> 
+        volumetrische flow van %{estimatedVolumetricFlow} mm³/s
+      stats_extruded_length: Het extruderen van %{extrudeLength} mm filament op 
+        %{extrudeFactor} % flow<span class="secondary--text"> geeft een</span> 
+        geschatte uitvoerlengte van %{estimatedExtrudedLength} mm
+      stats_max_speed: <span class="secondary--text">Uitgaande van een</span> 
+        laaghoogte van %{layerHeight} mm<span class="secondary--text"> is 
+        de</span> geschatte maximale printsnelheid %{estimatedMaxSpeed} mm/s
   version:
     btn:
-      check_for_updates: Controleer voor updates
+      check_for_updates: Controleren op updates
       finish: Klaar
       update: Updaten
       view_versions: Bekijk versies
@@ -752,18 +960,21 @@ app:
     label:
       commit_history: Versiehistoriek
       commits_on: commits op
-      committed: Committed
-      dirty: DIRTY
+      committed: Gecommit
+      dirty: GEWIJZIGD
       invalid: FOUTIEF
       os_packages: OS Updates
       package_list: Pakketlijst
-      up_to_date: UP TO DATE
+      up_to_date: BIJGEWERKT
       updates_available: Updates zijn beschikbaar
       packages: '{count} pakket | {count} pakketten'
+      old_component_version: |-
+        Je gebruikt een oude versie van %{name} die niet alle functies van Fluidd ondersteunt.
+        Werk %{name} bij naar minimaal %{version}.
     status:
       finished: Updates klaar
       updating: Updaten...
-    title: Software Updates
+    title: Software-updates
     tooltip:
       commit_history: Commit geschiedenis
       dirty: Of je head is detached, niet op de master of ergens een invalide 
@@ -801,6 +1012,9 @@ app:
       used_weight: Gebruikte Gewicht
       price: Prijs
       active_spool: Actieve Spool
+      bed_temp: Bedtemperatuur
+      extruder_temp: Extrudertemperatuur
+      lot_nr: Lotnummer
     setting:
       auto_open_qr_camera: Open camera automatisch voor QR code detectie
       warn_on_not_enough_filament: Toon een waarschuwing als de geselecteerde 
@@ -811,8 +1025,12 @@ app:
         filament van de spoel en slicer niet overeenkomen
       card_fields: Velden om te tonen in de Spoolman kaart
       remaining_filament_unit: Toon resterende filament als
+      auto_select_spool_on_match: Spoelselectie automatisch bevestigen bij een 
+        overeenkomende QR-code
+      prefer_device_camera: Camera van het apparaat gebruiken voor 
+        QR-codeherkenning, indien beschikbaar
     btn:
-      scan_code: Scan Code
+      scan_code: Code scannen
       manage_spools: Beheer Spoelen
       select: Selecteer | Selecteer voor {macro}
     msg:
@@ -830,6 +1048,10 @@ app:
       error:
         spool_not_existant: De spoel die je hebt gescand komt niet voor in de 
           database.
+        cors: Er ging iets mis bij het openen van de camerabeelden. Controleer 
+          of je webcamserver CORS-toegang toestaat.
+        no_image_data: Er ging iets mis bij het openen van de camerabeelden. 
+          Controleer je cameraconfiguratie of probeer een andere camerabron.
       no_spool: Je hebt geen spoel geselecteerd. Weet je zeker dat je wilt 
         printen zonder filament tracking?
       mismatched_filament: Het materiaal van het geselecteerde filament past 
@@ -838,9 +1060,21 @@ app:
       tracking_inactive: Filament tracking is niet actief. Selecteer een spoel 
         om te beginnen.
       not_connected: Spoolman server niet beschikbaar.
+      live_updates:
+        cors: Live-updates van Spoolman werken niet. Spoolman blokkeert de 
+          browser-origin van Fluidd; pas je Spoolman-configuratie aan om die toe
+          te staan.
+        mixed_content: Live-updates van Spoolman werken niet. Fluidd wordt via 
+          HTTPS geladen, maar het Spoolman-adres gebruikt HTTP, dus de browser 
+          blokkeert de directe verbinding.
+        unreachable: Live-updates van Spoolman werken niet. De browser van 
+          Fluidd kan de Spoolman-server niet direct bereiken.
+        failed: Live-updates van Spoolman werken niet. De directe verbinding met
+          Spoolman is om een onbekende reden mislukt.
     title:
       scan_spool: Scan Spoel
       spool_selection: Spoel selectie | Spool selectie voor macro {macro}
+      spoolman: Spoolman
   job_queue:
     tooltip:
       help: Zet opdrachten in de wachtrij door bestanden vanuit Jobs hiernaartoe
@@ -855,6 +1089,7 @@ app:
       filament: Filament
       print_time: Print tijd
       unknown_jobs: Onbekende jobs
+      eta: ETA
   timelapse:
     setting:
       parkpos:
@@ -865,26 +1100,58 @@ app:
         center: Midden
         y_only: Verplaats Y alleen
         front_left: Vooraan Links
+        label: Parkeerpositie
+        custom: Aangepast
       targetlength: Doel lengte
       previewimage: Genereer Thumbnail
       mode_layermacro: Laag Macro
-      mode: Mode
+      mode: Modus
       duplicatelastframe: Dupliceer laatste frames
       enable: Ingeschakeld
       saveframes: Frames Opslaan
       stream_delay_compensation: Vertraging Compensatie
+      auto_render: Automatisch renderen
+      crf: Constant Rate Factor
+      fw_retract: Firmware-retractie gebruiken
+      gcode_verbose: Uitgebreide G-code
+      mode_hyperlapse: Hyperlapse
+      hyperlapse_cycle: Hyperlapse-cyclus
+      output_framerate: Framerate uitvoer
+      park_retract_distance: Intrekafstand bij parkeren
+      park_retract_speed: Intreksnelheid bij parkeren
+      park_extrude_distance: Extrusieafstand bij parkeren
+      park_extrude_speed: Extrusiesnelheid bij parkeren
+      parkhead: Kop parkeren
+      park_time: Parkeertijd
+      park_travel_speed: Verplaatssnelheid bij parkeren
+      park_custom_pos_x: Parkeerpositie X
+      park_custom_pos_y: Parkeerpositie Y
+      park_custom_pos_dz: Parkeerpositie Z-hop
+      variable_fps: Variabele FPS
+      variable_fps_min: Minimale framerate
+      variable_fps_max: Maximale framerate
     label:
       length: 'Geschatte lengte: %{length}'
+      frame: Frame | Frames
     title:
       render_settings: Render Instellingen
+      timelapse_settings: Timelapse-instellingen
+      timelapse_status: Timelapse-status
     btn:
       save_frames: Frames Opslaan
+      render: Renderen
+    error:
+      newframe: Fout bij het maken van een timelapse-frame
   history:
     msg:
       confirm_jobs: Weet je het zeker? Dit zal alle opdrachten verwijderen.
       confirm_stats: Weet je het zeker? Dit zal alle statistieken wissen.
       confirm: Weet je het zeker? Dit zal alle geschiedenis en printer 
         statistieken wissen
+      export_failed: Exporteren van de printgeschiedenis mislukt
+    tooltip:
+      help: Bij het verbinden worden alleen de recentste taken geladen. Gebruik 
+        Alles laden om de volledige geschiedenis op te halen.
   keyboard_shortcuts:
     label:
       pause: Pauze
@@ -892,6 +1159,10 @@ app:
       open_keyboard_shortcut_help: Open toetsenbord sneltoets help
       cancel: Annuleren
       navigation: Navigatie
+      emergency_stop: Noodstop
+      home_all: Alles homen
+      printing: Printen
+      tool: Tool
     title:
       keyboard_shortcuts: Toetsenbord Sneltoetsen
   beacon:
@@ -902,6 +1173,10 @@ app:
       model_name: Model Naam
       remove_model: Verwijder %{name} model
       active: actief
+    msg:
+      hint: Als je opslaat onder een andere naam dan %{name}, kun je er ook voor
+        kiezen het model %{name} te verwijderen
+      not_found: Geen bestaande Beacon-modellen gevonden.
   mmu:
     btn:
       eject: Uitwerpen
@@ -914,6 +1189,26 @@ app:
       off: Uit
       down: Beneden
       move: Beweeg
+      change_tool: Tool wisselen
+      check_all_gates: Alle gates controleren
+      check_gate: Gate controleren
+      load_ext: Ext laden
+      unload_ext: Ext ontladen
+      preload: Voorladen
+      print_stats: Printstatistieken
+      recover: Herstellen
+      sync_spoolman: Spoolman synchroniseren
+      unlock: Ontgrendelen
+      mmu_maintenance: MMU-onderhoud
+      recover_state: MMU-status herstellen
+      edit_gate_map: Filamenten bewerken
+      edit_ttg_map: Tools / filamenten toewijzen
+      sync: Synchroniseren
+      unsync: Synchronisatie opheffen
+      home: Homen
+      grip: Grijpen
+      release: Loslaten
+      reset: Resetten
     label:
       animation: Animatie
       unknown: Onbekend
@@ -931,9 +1226,55 @@ app:
       spoolman_today: Vandaag
       spoolman_yesterday: Gisteren
       spoolman_days_ago: '%{days} dagen geleden'
+      clog_tangle_detection: Verstoppings-/verstrikkingsdetectie
+      tool_mapping: Tooltoewijzing
+      spoolman: Spoolman
+      spoolman_id: Spoolman-ID
+      load_speed: Laadsnelheid overschrijven
+      reset: Resetten
+      motor_sync: Extrudermotor synchroniseren
+      extruder_only: Alleen extruder
+      extruder_tx: Tools Tx
+      selector: Selector
+      leds: Leds
+      ui_visual: UI-weergave
+      config: Configuratie
+      enable: Inschakelen
+      skip_automap: Automatisch toewijzen overslaan
+      all_tools: Alle tools
+      ok: OK
+      gate: Gate
+      endless_spool: ES ∞
+      drying: Drogen
+      heater: Verwarming
+      drying_queued: Drogen in wachtrij
+      drying_complete: Drogen voltooid
+      drying_cancelled: Drogen geannuleerd
+      active: ACTIEF
+      auto: Auto
+      bypass: BYPASS
+      clog: VERSTOPT
+      compression: Compressie
+      encoder: Encoder
+      entry: Ingang
+      exit: Uitgang
+      extruder: Extruder
+      filament_position: Filamentpositie
+      flow: FLOW
+      gear: Gear
+      last_error: Laatste fout
+      neutral: Neutraal
+      pre_gate: Pre-gate
+      status: Status
+      tangle: VERSTRIKT
+      tension: Spanning
+      tool: Tool
+      toolhead: Toolhead
+      tools: Tools
     tooltip:
       empty: Leeg
       color: Kleur
+      spoolid: Spoel-ID
     msg:
       no_spool_id: Geen spoel ID
       warning_prefix: Waarschuwing-
@@ -943,7 +1284,253 @@ app:
       color: Kleur
       material: Materiaal
       temperature: Temperatuur
+      reset_gate_map_confirmation: Hiermee wordt de hele gate map teruggezet 
+        naar de standaard uit 'mmu_parameters.cfg', of naar een lege map als er 
+        geen standaard is
+      reset_ttg_map_confirmation: Hiermee worden de hele 
+        tool-naar-gate-toewijzing en de endless spool-groepen teruggezet naar de
+        standaard uit 'mmu_parameters.cfg', of naar een 1:1-toewijzing als er 
+        geen standaard is
+      select_gate: Selecteer de gate/spoel waarvan je de gegevens wilt bewerken
+      spoolman_off: Spoolman-ondersteuning staat op "%{mode}" in Happy Hare. Een
+        spoel-ID aan een gate toewijzen is uitgeschakeld
+      spoolman_other: Spoolman-ondersteuning staat op "%{mode}". Je kunt 
+        optioneel een spoel-ID toewijzen of de gate-eigenschappen direct 
+        bewerken
+      spoolman_pull: Spoolman-ondersteuning staat in de modus "%{mode}". Lokaal 
+        bewerken van de meeste gate-eigenschappen is uitgeschakeld. Wijs 
+        spoelen/gates direct toe in de Spoolman-database of gebruik het commando
+        MMU_SPOOLMAN
+      no_matching_spool: Geen overeenkomende spoel gevonden
+      bad_temperature: Temperatuur buiten bereik
+      filament_available: Filament beschikbaar in gate
+      filament_unknown: Onbekende filamentstatus (stel deze in)
+      maintenance_intro: Beheer specifieke MMU-functies en een deel van de 
+        configuratie direct.
+      recover_intro: Dit is een herstel op laag niveau voor als Happy Hare niet 
+        meer synchroon loopt met je MMU. Probeer eerst het automatische herstel;
+        dit is echter nodig om de huidige tool of gate te corrigeren (bij een 
+        Type-A-MMU kun je ook ontladen en de selector homen).
+      no_custom_controls: Geen aangepaste bediening
+      filament_loaded: Is het filament volledig tot in de extruder geladen of 
+        volledig ontladen?
+      gate_bypass: Gate staat op bypass!
+      no_gate: Er moet een gate geselecteerd zijn
+      no_position: Proberen de positie te herstellen
+      no_tool: Er moet een tool geselecteerd zijn
+      remap: Hiermee wordt de gate opnieuw toegewezen aan %{tool}
+      set_gate: Instellen op de huidige gate
+      set_tool: Instellen op de huidige tool
+      tool_bypass: Tool staat op bypass!
+      recover_filament_position: Filamentpositie herstellen
+      multi_color: Dit lijkt een multi-material-print met één extruder die 
+        %{numTools} tools gebruikt. Controleer waarschijnlijk de tooltoewijzing
+      single_color: Dit lijkt een print in één kleur, maar de bypass is niet 
+        geselecteerd op je MMU. Controleer eventueel de gekozen tool
+      map_slicer_tools: Slicertools aan MMU-gates toewijzen voor de print
+      map_tools: Tools aan MMU-gates toewijzen
+      tool_not_used: Tool %{tool} wordt niet gebruikt in deze print, kies de 
+        standaardtoewijzing
+      mismatch: Mogelijk verkeerd filament
+      no_gate_data: Geen gate-gegevens
+      no_slicer_info: Geen slicerinformatie, kies de standaardtoewijzing voor 
+        %{tool}
+      select_tool: Selecteer de tool die je wilt toewijzen en kies daarna een 
+        gate uit de lijst
     setting:
       show_details: Toon Filament Details
       show_logos: Toon Logos
       show_unavailable_spool_color: Toon Onbeschikbare Spoelen
+      large_filament_status: Grote filamentstatus
+      show_clog_detection: Verstoppings-/verstrikkingsdetectie tonen
+      show_ttg_map: TTG map tonen
+      show_name: Unitnaam tonen
+      show_climate: Klimaatinformatie tonen
+    title:
+      headline: MMU
+      mmu_maintenance: MMU-onderhoud
+      recover_state: MMU-status herstellen (foutherstel)
+      edit_gate_map: Filamenten bewerken (gate map bewerken)
+      edit_ttg_map: Tools / filamenten toewijzen (TTG map bewerken)
+  afc:
+    AfcSettings: AFC-instellingen
+    BedTemp: Bedtemperatuur
+    BedTempSubtitle: Bedtemperatuur voor dit filament, in °C.
+    BrushNozzle: Nozzle borstelen
+    BufferDisabled: Buffer niet actief
+    BypassActive: Filament geladen in bypass, toolwissels zijn uitgeschakeld!
+    Calibrate: Kalibreren
+    Cancel: Annuleren
+    CaptureTd: TD vastleggen
+    ClearSpoolId: Toegewezen spoel-ID wissen
+    DebugJson: Debug-JSON
+    Detected: Gedetecteerd
+    EjectFilament: Filament uitwerpen
+    Ejecting: Uitwerpen
+    Empty: Leeg
+    Error: Fout
+    ExtruderTemp: Extrudertemperatuur
+    ExtruderTempSubtitle: Extrudertemperatuur voor dit filament, in °C.
+    FilamentForLane: Filament voor {name}
+    FilamentId: Orca-filament-ID
+    FilamentIdSubtitle: De ID van de OrcaSlicer-filamentvoorinstelling voor dit 
+      filament, bijvoorbeeld OFDSrzZ8.
+    FilamentName: Filamentnaam
+    FilamentNameSubtitle: De naam van dit filament, bijvoorbeeld PolyTerra PLA.
+    Functions: Functies
+    Headline: AFC
+    Hub: Hub
+    HubLoad: Hub geladen
+    Idle: Inactief
+    InfiniteSpoolDescription: Volgende lane om te laden als {name} leeg raakt
+    InfiniteSpoolHeadline: Oneindige spoel
+    Initialized: Geïnitialiseerd
+    LaneControls: Lane-bediening
+    LaneLoaded: Lane geladen
+    LaneLoadedNone: GEEN
+    LaneMapping: Lane-toewijzing
+    LaneMappingToCommand: '{name} aan toolcommando toewijzen'
+    LedOff: Leds uit
+    LedOn: Leds aan
+    LoadedInLane: Geladen in {lane}
+    Loading: Laden
+    LoadLane: Lane laden
+    ManualEntry: Handmatige invoer
+    Material: Materiaal
+    MaterialSubtitle: Bijvoorbeeld ABS, PETG, PLA enz.
+    Moving: Bewegen
+    ParkNozzle: Nozzle parkeren
+    PostExtruderSensor: Sensor na extruder
+    PreExtruderSensor: Sensor voor extruder
+    PrepDetected: Filament gedetecteerd maar niet geladen
+    Printing: Printen
+    PrintStartDialog:
+      AutoMap: Automatisch toewijzen
+      AutoMapNoLanes: Geen lane met geladen filament
+      AutoMapUnchanged: Lanes komen al overeen met het bestand
+      AutoMapUnmapped: Geen geladen lane over voor {tools}
+      StartJob: Taak starten
+      Title: AFC-lanetoewijzing
+      NoLane: Geen lane
+      NoLaneMapped: Geen lane toegewezen aan {tool}
+      NoFilamentLoaded: Geen filament geladen in {lane}
+      FilamentTypeMismatch: 'Materiaaltype komt niet overeen: bestand vereist {file},
+        lane heeft {lane}'
+      FilamentWeightNotEnough: 'Niet genoeg filament in lane {lane}: nodig {required},
+        beschikbaar {available}'
+      Question: Wil je {filename} gaan printen?
+      QuestionWithSpool: Wil je {filename} gaan printen met de actieve spoel?
+      SpoolId: 'ID #{id}'
+      SpoolWeightRemaining: '{remaining}g over ({used}g gebruikt)'
+      LaneWeightRemaining: Resterend gewicht {weight}g
+    RammingSensor: Ramming-sensor
+    Restoring: Herstellen
+    SelectTool: Tool selecteren
+    SetSpool: Spoel instellen
+    Settings: Instellingen
+    SettingsDialog:
+      BowdenLength: Bowdenlengte
+      BowdenLengthDescription: De lengte van de bowdenbuis tussen de hub en de 
+        toolhead.
+      DistHub: Afstand tot hub
+      DistHubDescription: Afstand van de extrudertandwielen van de lane tot de 
+        hub, in mm.
+      Help: Help
+      Length: Lengte
+      LoadUnloadLane: Lane laden / ontladen
+      LoadUnloadLaneDescription: Klik op de knoppen om het filament van de lane 
+        naar de extruder te laden of terug te ontladen.
+      SaveExtruderValues: Extruderwaarden opslaan
+      SaveExtruderValuesDescription: Hiermee worden de huidige extruderwaarden 
+        naar het configuratiebestand van de huidige extruder geschreven.
+      SaveHubDist: Lanewaarden opslaan
+      SaveHubDistDescription: Sla de waarden van deze lane op in het 
+        configuratiebestand.
+      SensorAfterExtruder: Sensor na extruder
+      SettingsForTitle: Instellingen voor {name}
+      ToolSensorAfterExtruder: Toolsensor na extruder
+      ToolSensorAfterExtruderDescription: Afstand van de extrudertandwielen tot 
+        de tool_end-sensor, in mm. Wordt gebruikt om het filament uit de 
+        extrudertandwielen te halen nadat de tool_end-sensor niet meer 
+        geactiveerd is.
+      ToolStn: Laadlengte tool
+      ToolStnDescriptionWithEndSensor: Afstand van de tool_end-sensor tot het 
+        begin van de smeltzone, in mm.
+      ToolStnDescriptionWithoutEndSensor: Afstand van de tool_start-sensor tot 
+        het begin van de smeltzone, in mm.
+      ToolStnDescriptionWithRamming: Afstand van de extrudertandwielen tot het 
+        begin van de smeltzone, in mm.
+      ToolStnUnload: Ontlaadlengte tool
+      ToolStnUnloadDescription: Afstand waarover het filament wordt 
+        teruggetrokken om het uit de tool te ontladen, in mm.
+      WriteToFile: Naar bestand schrijven
+    SettingsForLane: Instellingen voor {lane}
+    ShowFilamentName: Filamentnaam tonen
+    ShowLaneInfinite: Knop oneindige spoel tonen
+    ShowTool: Tool "{name}" tonen
+    ShowUnit: Unit "{name}" tonen
+    ShowUnitIcons: Unit-pictogrammen tonen
+    ShowTd1Color: TD-1-kleur tonen
+    ToolSwap: Toolheads wisselen
+    ToolPickup: Toolhead oppakken
+    ToolDock: Toolhead docken
+    Unloading: Ontladen
+    UnloadLane: Lane ontladen
+    Unknown: Onbekend
+    UnselectTool: Tool deselecteren
+    Vendor: Fabrikant
+    VendorSubtitle: De fabrikant of het merk van het filament, bijvoorbeeld 
+      Polymaker.
+    Weight: Gewicht
+    WeightRemaining: '{weight} g over'
+    WeightSubtitle: Het gewicht van het filament in grammen (zonder spoel).
+    WeightUsed: '{weight} g gebruikt'
+  firmware:
+    btn:
+      refresh: Verversen
+      update: Bijwerken
+      update_all: Alles bijwerken
+      view: Firmware bekijken
+    label:
+      enable_notifications: Meldingen inschakelen
+      host: Klipper-service
+      host_hint: MCU-firmware wordt met deze versie vergeleken
+      loading: Firmware controleren...
+      malformed_status: De firmware-agent stuurde een status die Fluidd niet kon
+        lezen.
+      not_running: De aldis-firmware-agent draait niet. Start de aldis-service 
+        vanuit de lijst met services in het Host-menu.
+      restart_pending_hint: Herstart Klipper vanuit de lijst met services in het
+        Host-menu.
+      status_error: 'Kan firmwarestatus niet lezen: %{message}. Ververs om het opnieuw
+        te proberen.'
+      unknown_version: onbekend
+      unsupported_api: Deze versie van Fluidd ondersteunt aldis-API-versie 
+        %{version} niet.
+      updates_available: Er zijn firmware-updates beschikbaar
+    state:
+      current: BIJGEWERKT
+      externally_managed: EXTERN
+      indeterminate: ONBEPAALD
+      not_identified: NIET HERKEND
+      not_responding: REAGEERT NIET
+      unsupported_legacy: VEROUDERD
+      unsupported_mcu: NIET ONDERSTEUND
+      update_available: UPDATE BESCHIKBAAR
+    status:
+      finished: Firmware-updates voltooid
+      lost_run: Het verloop van de update is uit beeld geraakt; controleer het 
+        log onder logs/aldis.
+      updating: Firmware bijwerken...
+    title: Firmware-updates
+  database:
+    btn:
+      compact_database: Database comprimeren
+      create_backup: Back-up maken
+    label:
+      moonraker_database: Moonraker-database
+    msg:
+      not_found: Geen bestaande databaseback-ups gevonden.
+    tooltip:
+      restore_backup: Back-up terugzetten
+      delete_backup: Back-up verwijderen

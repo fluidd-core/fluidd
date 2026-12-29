@@ -58,7 +58,7 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 }
 ```
 
-**Available mixins** (`src/mixins/`): `StateMixin`, `FilesMixin`, `ServicesMixin`, `BrowserMixin`, `CameraMixin`, `ToolheadMixin`, `AfcMixin`, `MmuMixin`
+**Available mixins** (`src/mixins/`): `StateMixin`, `FilesMixin`, `ServicesMixin`, `BrowserMixin`, `CameraMixin`, `ToolheadMixin`, `AfcMixin`, `MmuMixin`, `PrintStartMixin`
 
 ### State Management
 
@@ -71,6 +71,9 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 
 - All printer communication through `SocketActions` in `src/api/socketActions.ts` (not direct HTTP)
 - Pattern: `baseEmit(method, { dispatch, wait, params })` — `method` must be a key of `Moonraker.Methods`; `params` and the result type are inferred from it, never passed as a type argument
+- Send G-code with `sendGcode()` (`StateMixin`). Wrap every interpolated string parameter value in
+  `encodeGcodeParamValue()` (`src/util/gcode-helpers.ts`), which quotes and escapes it when needed:
+  `` `SET_PIN PIN=${encodeGcodeParamValue(name)} VALUE=${value}` ``. Numbers don't need it
 - Use `wait` parameter for UI loading states: `wait: Waits.onPrintStart`
 - Wait constants defined in `src/globals.ts` (`Waits` object)
 - Real-time updates handled via store mutations from socket events
@@ -132,7 +135,7 @@ pnpm run test           # Vitest unit tests
 ### Klipper/Moonraker Communication
 
 - File operations through Moonraker's file API (`src/store/files/`)
-- File uploads/downloads are the sole consumer of `axios` — direct calls in `src/mixins/files.ts` (for upload/download progress, which `fetch` cannot report for uploads), authenticated with a oneshot token fetched via `SocketActions.accessOneshotToken()`. There is no HTTP client plugin, and the rest of the app uses `fetch` or the WebSocket
+- File uploads/downloads are the sole consumer of `axios` — direct calls in `src/mixins/files.ts` (for upload/download progress, which `fetch` cannot report for uploads), authenticated with a oneshot token fetched via `SocketActions.accessOneshotToken()`, skipped for trusted users only when `force_logins` is `false` (`canSkipToken`). There is no HTTP client plugin, and the rest of the app uses `fetch` or the WebSocket
 
 ### Component Communication
 

@@ -12,16 +12,24 @@ Fluidd supports JWT authorization through Moonraker's authentication endpoints.
 
 ## API Keys
 
-Moonraker stores API keys in its internal database. To retrieve your API key:
+Moonraker stores its API key in its internal database. To retrieve it:
 
+- In Fluidd, go to **Settings → Authentication** and click **Api Key** to copy the
+  key or scan it as a QR code
 - From a trusted client, navigate to `http://{moonraker-host}/access/api_key`
 - Or run `~/moonraker/scripts/fetch-apikey.sh` on the host machine
+
+To replace the key, click **Refresh** in the same Fluidd dialog. The old key
+stops working immediately, so update any app or slicer that uses it.
+
+The **Api Key** button is hidden when `enable_api_key: false` is set in the
+`[authorization]` section of `moonraker.conf`, as the key can't be used then.
 
 ## Setup
 
 If authorization is not yet enabled:
 
-1. Open Fluidd and go to **Settings → Authorization**
+1. Open Fluidd and go to **Settings → Authentication**
 2. Click **Add User** and create your first user account with a username and password
 3. Once a user exists, login is required when `force_logins: true` is set in
    `moonraker.conf`, or when the connecting client is not in `trusted_clients`.

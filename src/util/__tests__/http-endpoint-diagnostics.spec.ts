@@ -41,6 +41,18 @@ describe('diagnoseHttpEndpoint', () => {
   })
 
   it.each([
+    [403, 'host-not-allowed'],
+    [401, 'auth-proxy']
+  ])('returns the result for a Moonraker error (status %i)', async (status, kind) => {
+    const body = { error: { code: status, message: 'Forbidden', traceback: 'Traceback' } }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body, { status })))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', { probePath: '/access/info' })
+
+    expect(result).toEqual({ kind })
+  })
+
+  it.each([
     ['accepts', true, { kind: 'reachable', status: 200 }],
     ['rejects', false, { kind: 'unexpected-response', status: 200 }]
   ])('returns the result when isExpectedResponse %s the response', async (_, expected, result) => {
@@ -95,6 +107,23 @@ describe('diagnoseHttpEndpoint', () => {
 
         return Promise.reject(new DOMException('aborted', 'AbortError'))
       }
+    })
+
+    expect(result).toEqual({ kind: 'cancelled' })
+  })
+
+  it('returns cancelled when the signal aborts while reading a rejection body', async () => {
+    const controller = new AbortController()
+    const json = () => {
+      controller.abort()
+
+      return Promise.reject(new DOMException('aborted', 'AbortError'))
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'basic', status: 403, json }))
+
+    const result = await diagnoseHttpEndpoint('http://printer.local', {
+      probePath: '/access/info',
+      signal: controller.signal
     })
 
     expect(result).toEqual({ kind: 'cancelled' })

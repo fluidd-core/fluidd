@@ -308,6 +308,29 @@ from. The default list in the [configuration example](#example-configuration) co
 most user configurations for internal networks. Note that these ranges are in CIDR
 format.
 
+#### Allowed Hosts
+
+Newer Moonraker versions also check the address used to reach Moonraker (the `Host`
+header). This is the same address you open Fluidd with, unless you added the printer by a
+different one.
+
+By default, this only affects trusted clients opening Fluidd from the same address as
+Moonraker. If you open Fluidd through a custom domain and unexpectedly get the login screen,
+add that domain to [`cors_domains`](#cors-domains).
+
+The optional `allowed_hosts` setting is stricter: Moonraker rejects every request made
+through an address that isn't listed, and Fluidd tells you that the host is not allowed.
+List each address without the protocol, and include the port unless it is the default one:
+
+```ini title="moonraker.conf"
+[authorization]
+allowed_hosts:
+  printer.local
+  192.168.1.150:7125
+```
+
+Restart Moonraker after changing this setting.
+
 ### [history]
 
 Enables job history, reprinting failed or cancelled prints, and sorting the

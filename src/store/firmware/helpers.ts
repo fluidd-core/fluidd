@@ -1,5 +1,5 @@
 import type { ConsoleLogEntry } from '@/store/console/types'
-import { isSocketError } from '@/util/is-socket-error'
+import { isMoonrakerError } from '@/util/is-moonraker-error'
 import type { FirmwareState } from './types'
 
 export const SUPPORTED_API_VERSION = 1
@@ -203,7 +203,7 @@ const isAgentError = (value: unknown): value is Aldis.AgentError =>
   typeof value.message === 'string'
 
 export const agentErrorMessage = (error: unknown): string => {
-  if (isSocketError(error)) {
+  if (isMoonrakerError(error)) {
     return 'data' in error && isAgentError(error.data) ? error.data.message : error.message
   }
 

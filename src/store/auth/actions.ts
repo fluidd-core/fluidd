@@ -3,6 +3,7 @@ import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import type { TokenKeys } from '../config/types'
 import type { RootState } from '../types'
+import { clearTokens, setTokens } from './helpers'
 import type { AuthState } from './types'
 
 export const actions = {
@@ -37,8 +38,7 @@ export const actions = {
     // which will re-identify (reading the fresh token from localStorage) and
     // run the post-auth bootstrap on the transition to `ready`.
     const keys: TokenKeys = rootGetters['config/getTokenKeys']
-    localStorage.setItem(keys.userToken, user.token)
-    localStorage.setItem(keys.refreshToken, user.refresh_token)
+    setTokens(keys, user.token, user.refresh_token)
     commit('setCurrentUser', {
       username: user.username,
       source: user.source
@@ -72,8 +72,7 @@ export const actions = {
     }
 
     const keys: TokenKeys = rootGetters['config/getTokenKeys']
-    localStorage.removeItem(keys.userToken)
-    localStorage.removeItem(keys.refreshToken)
+    clearTokens(keys)
 
     commit('setCurrentUser', null)
 

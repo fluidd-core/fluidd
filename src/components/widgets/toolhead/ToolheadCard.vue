@@ -183,6 +183,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { Macro } from '@/store/macros/types'
+import type { KlippyApp } from '@/store/printer/types'
 import Toolhead from './Toolhead.vue'
 
 type Tool = {
@@ -214,6 +215,10 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
     return this.$typedGetters['printer/getPrinterSettings']
   }
 
+  get klippyApp(): KlippyApp {
+    return this.$typedGetters['printer/getKlippyApp']
+  }
+
   get printerSupportsBedScrewsAdjust(): boolean {
     return this.printerSettings.bed_screws != null
   }
@@ -230,13 +235,23 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
     return this.printerSettings.delta_calibrate != null
   }
 
+  get printerHasEddyCurrentProbe(): boolean {
+    return Object.keys(this.printerSettings).some(x => x.startsWith('probe_eddy_current '))
+  }
+
+  get printerSupportsProbeAccuracy(): boolean {
+    return this.printerSupportsProbeCalibrate || this.printerHasEddyCurrentProbe
+  }
+
   get printerSupportsProbeCalibrate(): boolean {
     return (
       this.printerSettings.probe != null ||
       this.printerSettings.bltouch != null ||
       this.printerSettings.smart_effector != null ||
+      this.printerSettings.load_cell_probe != null ||
       this.printerSettings.cartographer != null ||
-      Object.keys(this.printerSettings).some(x => x.startsWith('probe_eddy_current '))
+      // Klipper does not support PROBE_CALIBRATE for eddy current probes, but Kalico does
+      (this.klippyApp.isKalico && this.printerHasEddyCurrentProbe)
     )
   }
 
@@ -421,12 +436,15 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
       wait: this.$waits.onManualProbe
     })
 
-    if (this.printerSupportsProbeCalibrate) {
+    if (this.printerSupportsProbeAccuracy) {
       tools.push({
         name: 'PROBE_ACCURACY',
         disabled: !this.allHomed,
         wait: this.$waits.onProbeAccuracy
       })
+    }
+
+    if (this.printerSupportsProbeCalibrate) {
       tools.push({
         name: 'PROBE_CALIBRATE',
         disabled: !this.allHomed,

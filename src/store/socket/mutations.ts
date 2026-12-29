@@ -8,7 +8,7 @@ export const mutations = {
   },
 
   setStatus(state, payload: SocketStatus) {
-    if (state.status !== payload) state.status = payload
+    state.status = payload
   },
 
   setAcceptNotifications(state, payload: boolean) {
@@ -29,5 +29,9 @@ export const mutations = {
 
   setAuthProxyLoginRequired(state, payload: boolean) {
     state.authProxyLoginRequired = payload
+  },
+
+  setHostNotAllowed(state, payload: boolean) {
+    state.hostNotAllowed = payload
   }
 } satisfies MutationTree<SocketState>

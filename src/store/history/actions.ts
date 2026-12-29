@@ -3,7 +3,7 @@ import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError, isSocketError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError, isMoonrakerError } from '@/util/is-moonraker-error'
 import type { RootState } from '../types'
 import type { HistoryState } from './types'
 
@@ -67,7 +67,7 @@ export const actions = {
 
             return job
           } catch (error) {
-            if (!isSocketError(error) || !isMoonrakerNotFoundError(error)) {
+            if (!isMoonrakerError(error) || !isMoonrakerNotFoundError(error)) {
               commit('setRemoveUnresolvedJobIds', [jobId])
             }
 

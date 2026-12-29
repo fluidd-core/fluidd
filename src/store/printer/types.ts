@@ -126,7 +126,7 @@ export interface RunoutSensor
 export interface Endstop {
   name: string
   prettyName: string
-  state: number
+  state: number | boolean
 }
 
 export interface Probe extends Klipper.ProbeState {

@@ -9,9 +9,19 @@ app:
       wireframe: Trådram
       active: aktiv
       remove_profile: Ta bort %{name} profil
+      box_scale: Skala för rutor
+      probed_matrix: Probed matris
     msg:
       hint: Om det sparas som något annat än %{name}, kan du välja att också ta 
         bort %{name} profilen
+      not_found: Inga befintliga bäddnätor hittades.
+      not_loaded: Inget nät inläst
+    tooltip:
+      calibrate: Startar en ny kalibrering och sparar den som profilen 'default'
+      delete: Ta bort profil
+      load: Läs in profil
+      save: Överför kalibrerad profil till printer.cfg
+      download_image: Ladda ner bilden av bäddnät
   afc:
     AfcSettings: AFC-Inställningar
     BufferDisabled: Buffer inte aktiv
@@ -30,3 +40,1489 @@ app:
     Functions: Funktioner
     Headline: AFC
     Hub: Hubb
+    BedTemp: Bäddtemp
+    BedTempSubtitle: Bäddtemperatur för denna filament, i °C.
+    ClearSpoolId: Rensa tilldelat Spool- ID
+    ExtruderTemp: Exkräktartempo
+    ExtruderTempSubtitle: Extrudertemperatur för denna filament, i °C.
+    FilamentId: Id- identitet för Orca Filament
+    FilamentIdSubtitle: OrcaSlicer-filamentets förinställda ID för denna 
+      filament, t.ex. OFDSrzZ8.
+    FilamentName: filamentets namn
+    FilamentNameSubtitle: Namnet på denna filament, till exempel PolyTerra PLA.
+    HubLoad: Hubbelastning
+    Idle: Tomgång
+    InfiniteSpoolDescription: Nästa bana att läsa in om {name} tar slut
+    InfiniteSpoolHeadline: Obegränsad spole
+    Initialized: Initierad
+    LaneControls: banans kontroll
+    LaneLoaded: Lane laddad
+    LaneLoadedNone: INGEN
+    LaneMapping: Kartläggning av bana
+    LaneMappingToCommand: Ändra {name} till verktygskommando
+    LedOff: Avstängning av lysdioder
+    LedOn: Lysdioder på
+    LoadedInLane: Laddad i {lane}
+    Loading: Läser in
+    LoadLane: Ladda bana
+    ManualEntry: Manuell post
+    Material: Väsentliga
+    MaterialSubtitle: Till exempel ABS PETG PLA etc.
+    Moving: Rörlighet
+    ParkNozzle: Parkmunstycke
+    PostExtruderSensor: Sensor för efterextruder
+    PreExtruderSensor: Förextrudersensor
+    PrepDetected: Filament detekterat men inte laddat
+    Printing: Tryckning
+    PrintStartDialog:
+      AutoMap: Automatisk avbildning
+      AutoMapNoLanes: Inget bana med filament laddad
+      AutoMapUnchanged: Lanes matchar redan filen
+      AutoMapUnmapped: Ingen laddad fil kvar för {tools}
+      StartJob: Starta jobb
+      Title: AFC Lane-förordnande
+      NoLane: Inget bana
+      NoLaneMapped: Ingen fil mappad till {tool}
+      NoFilamentLoaded: Ingen filament laddad till {lane}
+      FilamentTypeMismatch: 'Missmatchning av filmaterialtyp: filen kräver {file},
+        bana har {lane}'
+      FilamentWeightNotEnough: 'Inte tillräckligt med filament på bana {lane}: kräver
+        {required}, tillgängligt {available}'
+      Question: Vill du börja skriva ut {filename}?
+      QuestionWithSpool: Vill du börja skriva ut {filename} med den aktiva 
+        spolen?
+      SpoolId: 'Identitet # {id}'
+      SpoolWeightRemaining: '{remaining} g återstår ( {used}g används)'
+      LaneWeightRemaining: Kvarvarande vikt {weight}g
+    RammingSensor: Rammingssensor
+    Restoring: Återställning
+    SelectTool: Välj verktyg
+    SetSpool: Ställ in Spool
+    Settings: Inställningar
+    SettingsDialog:
+      BowdenLength: Boglängd
+      BowdenLengthDescription: Detta är längden på Bowden röret mellan Hub och 
+        Toolhead.
+      DistHub: Distans till Hub
+      DistHubDescription: Avstånd från banans utskjutsväxlarna till navet i mm.
+      Help: Hjälp
+      Length: Längd
+      LoadUnloadLane: Ladda / ladda ur bana
+      LoadUnloadLaneDescription: Klicka på knapparna för att ladda eller lossa 
+        filamenten från banan till extrudern.
+      SaveExtruderValues: Spara extrudervärden
+      SaveExtruderValuesDescription: Det här skriver de nuvarande 
+        extrudervärdena till inställningsfilen för den nuvarande extrudern.
+      SaveHubDist: Spara banans värden
+      SaveHubDistDescription: Spara värdena från det specifika banan till 
+        inställningsfilen.
+      SensorAfterExtruder: Sensor efter Extruder
+      SettingsForTitle: Inställningar för {name}
+      ToolSensorAfterExtruder: Verktygssensor efter strängsprutare
+      ToolSensorAfterExtruderDescription: Avstånd från extruderväxlarna till 
+        verktyg_end-sensorn i mm. Detta används för att lossa filamenten från 
+        extruder-växlarna efter att verktyget_end-sensorn inte utlöses längre.
+      ToolStn: Verktygets belastningslängd
+      ToolStnDescriptionWithEndSensor: Avstånd från verktyget_end sensor till 
+        början av smältzonen i mm.
+      ToolStnDescriptionWithoutEndSensor: Avstånd från verktyget_startsensorn 
+        till början av smältzonen i mm.
+      ToolStnDescriptionWithRamming: Avstånd från extruderväxeln till början av 
+        smältzonen i mm.
+      ToolStnUnload: Verktygets avlastningslängd
+      ToolStnUnloadDescription: Avstånd för att dra in filamenten för att lossa 
+        filamenten från verktyget i mm.
+      WriteToFile: Skriv till fil
+    SettingsForLane: Inställningar för {lane}
+    ShowFilamentName: Visa Filamentnamn
+    ShowLaneInfinite: Visa oändlig knapp
+    ShowTool: Visa verktyg " {name}"
+    ShowUnit: Visa enhet " {name}"
+    ShowUnitIcons: Visa enhetsikoner
+    ShowTd1Color: Visa TD-1 färg
+    ToolSwap: Byta verktygshuvuden
+    ToolPickup: Plocka upp verktygshuvudet
+    ToolDock: Dockningsverktyg
+    Unloading: Avlastning
+    UnloadLane: Ladda ur bana
+    Unknown: Okänd
+    UnselectTool: Avmarkera verktyg
+    Vendor: Leverantör
+    VendorSubtitle: filamentsleverantören eller varumärket, till exempel 
+      Polymaker.
+    Weight: Vikt
+    WeightRemaining: '{weight} g återstår'
+    WeightSubtitle: filamentets vikt i gram (utan spole).
+    WeightUsed: '{weight} g använd'
+  chart:
+    label:
+      current: Aktuellt
+      fan_breakpoints: Fläktbrytpunkter
+      item: Namn
+      power: Effekt
+      rate_of_change: Förändring
+      target_temperature: Måltemperatur
+      target: Mål
+      turn_off: Stäng av
+    title:
+      mpc_calibrate: MPC-kalibrering {name}
+      pid_calibrate: PID-kalibrering {name}
+    tooltip:
+      help: Håll<kbd>Shift</kbd>för att zooma.<br />Klicka på ett objekt för att
+        växla i grafen.<br />Klicka på en ström för att växla i grafen.
+  console:
+    label:
+      hide_temp_waits: Dölj temp-väntningar
+    tooltip:
+      help: Ange "help" för kommandon<br />Använd <kbd>Tab</kbd> för automatisk 
+        komplettering<br />Använd <kbd>&uarr;</kbd> och <kbd>&darr;</kbd> för 
+        historiken
+  endpoint:
+    error:
+      auth_proxy: En autentiseringsproxy framför skrivaren ber dig logga in. 
+        Logga in genom proxyn, till exempel genom att ladda om sidan eller öppna
+        skrivarens adress på en ny flik, och sedan lägga till skrivaren igen.
+      cant_connect: Något gick fel, och Fluidd kan inte nå destinationen. Är du 
+        säker på att detta är rätt adress?
+      cors_error: blockerad av CORS-policyn
+      cors_note: Det kan betyda att du måste ändra din Moonraker-inställning. Se
+        dokumentationen för multiskrivares inställningar<a href="%{url}" 
+        target="_blank">här</a>
+      mixed_content: Fluided serveras via HTTPS, men den här adressen använder 
+        HTTP. Webbläsare blockerar blandade (osäkra) anslutningar. Använd en 
+        HTTPS/säker adress, eller öppna Fluid över HTTP.
+      not_moonraker: Den här adressen svarade, men inte som Moonraker. 
+        Kontrollera adressen, eller att din omvända proxy vidarebefordrar 
+        Moonrakers sökvägar, såsom /websocket och /access, till den.
+      websocket_failed: Servern svarade via HTTP, men anslutningen WebSocket 
+        misslyckades. Om du ligger bakom en omvänd proxy, se till att den är 
+        konfigurerad för att uppgradera och framåt WebSocket anslutningar.
+      host_not_allowed: Moonraker tillåter inte anslutningar via denna adress. 
+        Lägg till dess värd i `allowed_hosts` under avsnittet `[authorization]` 
+        i `moonraker.conf` och starta sedan om Moonraker.
+    hint:
+      add_printer: T.ex. http://fluidd.local
+    msg:
+      trouble: Har du problem?<a href="%{url}" target="_blank">Se här</a>för mer
+        information.
+    tooltip:
+      endpoint_examples: Ange din API-URL.<br />Några exempel kan vara;<br 
+        /><blockquote>fluidd.local, https://192.168.1.150</blockquote>
+  endstop:
+    states:
+      label:
+        open: ÖPPEN
+        triggered: UTLÖST
+    label:
+      endstop: Ändlägesgivare %{name}
+    msg:
+      subtitle: Använd uppdateringsknappen för att uppdatera endstop-status.
+  file_system:
+    filters:
+      label:
+        crowsnest_backup_files: Filter Crowsnest säkerhetskopieringsfiler
+        print_start_time: Filtrera utskrivna
+        hidden_files: Filtrera dolda filer och mappar
+        klipper_backup_files: Filtrera Klipper-säkerhetskopior
+        moonraker_backup_files: Filtrera Moonraker-säkerhetskopior
+        moonraker_temporary_upload_files: Filter Moonraker temporära 
+          uppladdningsfiler
+        rolled_log_files: Filtrera rullade loggfiler
+    label:
+      dir_name: Katalognamn
+      disk_usage: Diskanvändning
+      diskinfo: Diskinformation
+      sd_card_info: Information om SD-kort
+      downloaded: Nerladdad
+      file_name: Filnamn
+      transfer_rate: Överföringshastighet
+      uploaded: Uppladdad
+      view_section_documentation: Visa dokumentation '% %{section}'
+    msg:
+      not_found: Inga filer hittades
+      processing: Bearbetar
+      upload_failed: Kunde inte ladda upp {filepath}
+    overlay:
+      drag_files_folders_upload: <strong>Dra</strong>-filer och mappar här för 
+        att ladda upp
+      drag_files_enqueue: <strong>Dra</strong>-filer här för att köa
+    title:
+      add_dir: Lägg till katalog
+      add_file: Lägg till fil
+      command_palette: Kommandopalett
+      devices: Enheter
+      download_file: Hämtar fil
+      duplicate_dir: Duplicera katalog
+      duplicate_file: Duplicera fil
+      go_to_file: Gå till fil
+      rename_dir: Byt namn på katalog
+      rename_file: Byt namn på fil
+      save_as: Spara som
+      upload_file: Laddar upp fil  och laddar upp filer
+    tooltip:
+      low_on_space: Lågt diskutrymme
+      items_count: '{count} post  och {count} poster'
+      root_disabled: Roten {root} är inte tillgänglig. Kontrollera loggarna.
+    url:
+      klipper_config: '% %{klipperDomain}/Config_Reference.html#% %{hash}'
+      moonraker_config: 
+        https://moonraker.readthedocs.io/en/latest/configuration/#%{hash}
+      moonraker_telegram_bot_config: 
+        https://github.com/nlef/moonraker-telegram-bot/wiki/Sample-config#%{hash}
+      crowsnest_config: 
+        https://crowsnest.mainsail.xyz/configuration/%{hash}-section
+  gcode:
+    btn:
+      load_current_file: Ladda aktuell fil
+    label:
+      color_by_fan: Fläkthastighet (%)
+      color_by_feature: Typ av funktion
+      color_by_speed: Varvtal (mm/s)
+      color_by_temp: Temperatur (°C)
+      color_by_tool: Verktyg
+      current_layer_height: Nuvarande lagerhöjd
+      exclude_object: Uteslut objekt
+      follow_progress: Följ utvecklingen
+      layer: Lager
+      layers: Lager
+      parsed: Tolkad
+      show_current_layer: Visa aktuellt lager
+      show_extrusions: Visa extruderingar
+      show_moves: Visa rörelser
+      show_next_layer: Visa nästa lager
+      show_parts: Visa delar
+      show_previous_layer: Visa föregående lager
+      show_retractions: Visa indrag
+      parsing_file: Tolkningsfil
+    msg:
+      confirm: Filen "% %{filename}" är% %{size}, det kan vara resursintensiv 
+        för ditt system. Är du säker?
+    overlay:
+      drag_file_load: <strong>Dra</strong>en gcode-fil här för att ladda
+    role:
+      bridge_infill: Bryggutfyllnad
+      custom: Anpassad
+      external_perimeter: Yttre omkrets
+      gap_fill: Fyllning av glapp
+      internal_infill: Invärtes utfyllnad
+      ironing: Strykning
+      none: Okänd
+      overhang_perimeter: Överhäng omkrets
+      perimeter: Omkrets
+      skirt: Kjol/Brim
+      solid_infill: Fast utfyllnad
+      support_material: Stödmaterial
+      support_material_interface: Stödmaterialgränssnitt
+      top_solid_infill: Högsta fasta utfyllnad
+      wipe_tower: Torka tornet
+  general:
+    btn:
+      abort: Avbryt
+      accept: Acceptera
+      add: Lägg till
+      add_dir: Lägg till katalog
+      add_file: Lägg till fil
+      add_printer: Lägg till skrivare
+      add_to_queue: Lägg till i kö
+      adjust_layout: Justera översiktens layout
+      adjusted: Justerad
+      all: Alla
+      auth_unsure: Är du inte säker på varför du ser det här?
+      calibrate: Kalibrera
+      cancel: Avbryt
+      clear: Rensa
+      clear_profile: Rensa profil
+      close: Stäng
+      config_reference: Inställningsreferens
+      copied: Kopierad
+      copy: Kopiera
+      create_zip_archive: Skapa ZIP- arkiv
+      delete: Ta bort
+      discard: Förkasta
+      download: Ladda ner
+      duplicate: Duplicera
+      edit: Redigera
+      exit_layout: Avsluta
+      export_csv: Exportera CSV
+      extrude: Utbryt
+      filter: Filter
+      flip_layout: Vänd layout
+      forgot_password: Glömt lösenordet?
+      go_to_file: Gå till fil
+      heaters_off: Avstängning av värmeelement
+      load_all: Ladda alla
+      login: Logga in
+      logout: Logga ut
+      more_information: Ytterligare upplysningar
+      multiply: Multipelt
+      no: Ej tillämpligt
+      open_online_docs: Öppna online-dokument
+      pause: Paus
+      power_on_printer: Slå på skrivaren
+      preheat: Förvärm
+      presets: Förinställningar
+      preview_gcode: Förhandsgranskning Gcode
+      print: Skriv ut
+      reboot: Starta om
+      recover: Återvinning
+      refresh: Uppdatera
+      refresh_metadata: Uppdatera metadata
+      reload: Ladda om
+      remove: Ta bort
+      remove_all: Ta bort alla
+      rename: Byt namn
+      reprint: Skriv ut igen
+      reset_file: Rensa fil
+      reset_layout: Återställ
+      reset_default_layout: Återställ förval
+      reset_to_default: Återställ till förval
+      restart_firmware: Start av fast programvara
+      restart_service: Starta om% %{service}
+      restart_service_klipper: Starta om Klipper
+      resume: Återuppta
+      retract: Dra tillbaka
+      retry: Försök igen
+      return_dashboard: Tillbaka till översikten
+      save: Spara
+      save_as: Spara som
+      save_restart: Spara & starta om
+      save_config_and_restart: Spara inställning och omstart
+      scroll_to_latest: Rulla till senaste
+      select_columns: Välj kolumner
+      send: Skicka
+      set_color: Ange färg
+      set_default_layout: Spara som standard
+      shutdown: Stäng av
+      snooze: Snodd
+      socket_reauthenticate: Logga in igen
+      socket_reconnect: Återkoppling
+      socket_refresh: Tvinga uppdatering
+      socket_retry_now: Försök igen.
+      perform_time_analysis: Utför tidsanalys
+      thumbnail_size: Storlek på tumnagel
+      upload: Ladda upp
+      upload_files: Ladda upp filer
+      upload_folder: Ladda upp katalog
+      upload_print: Ladda upp och skriv ut
+      view: Visa
+      reset_stats: Återställ status
+      yes: Ja, det är jag.
+    error:
+      app_setup_link: Vätskeinställningskrav finns<a target="_blank" 
+        href="%{url}">här</a>.
+      app_warnings_found: '% %{appName} varningar hittades.'
+      components_config: Moonraker plugin konfiguration kan hittas<a 
+        target="_blank" href="%{url}">här.</a>
+      failed_components: Moonraker har misslyckats plugins, kontrollera dina 
+        loggar, uppdatera din konfiguration och starta om Moonraker.
+      printer_powered_off: |-
+        Skrivaren är avstängd.
+
+        Klicka på knappen till vänster för att slå på skrivaren.
+    label:
+      accel_to_decel: Accelerera till Decel
+      acceleration: Accelerering
+      accepted_screws: Godtagna skruvar
+      actual_time: Aktuellt
+      add_camera: Lägg till kamera
+      add_filter: Lägg till filter
+      add_preset: Lägg till förinställning
+      add_user: Lägg till användare
+      all: Alla
+      api_key: Api- nyckel
+      api_url: API-webbadress
+      auth_source: Behörighetskontrollkälla
+      bars: Stång
+      category: Tillämpningsområde
+      change_password: Ändra lösenord
+      clean_nozzle: Rena munstycken
+      clear_all: Rensa alla
+      color: Färg
+      command: Kommando
+      confirm: Bekräfta
+      cross: Över
+      circle: Cirkel
+      compact: Kompakt
+      connected: Ansluten
+      current_password: Nuvarande lösenord
+      current_user: Nuvarande användare
+      default: Standard
+      device: Enhet
+      disabled_while_printing: Inaktiverad vid utskrift
+      edit_camera: Redigera kamera
+      edit_filter: Redigera filter
+      edit_preset: Redigera förinställning
+      edit_user: Redigera användare
+      environment_facing: Miljöskydd
+      extrude_length: Utbryt längd
+      extrude_speed: Utbryt hastighet
+      filament: filament
+      file: Fil
+      finish_time: Avsluta
+      flow: Flöde
+      free: fri
+      heaters_busy: Skrivaren är för närvarande upptagen. Stänga av värmaren kan
+        resultera i ett fel utskrift.
+      high: Hög
+      host: Värddator
+      layer: Lager
+      layout: Planläggning
+      ldap: LDAP
+      length_in_kilometers: Längd i kilometer
+      load_filament: Ladda Filament
+      longest_job: Det längsta jobbet
+      low: Låg
+      manage_accounts: Hantera konton
+      minimum_cruise_ratio: Minsta kryssningsförhållande
+      user_managed_source: Användare hanterad av autentisering av% %{source}
+      m117: M117
+      disconnected: Inkopplad
+      moonraker: Moonraker
+      name: Namn
+      new_password: Nytt lösenord
+      no_data: Inga uppgifter
+      no_notifications: Inga anmälningar
+      'on': På
+      'off': Av
+      numeric_prefix_sort: Typ av numerisk prefix
+      park_toolhead: Parkverktygshuvud
+      password: Lösenord
+      partial_of_total: '%{partial} av %{total}'
+      pause_at_layer: Paus på lager
+      pause_at_next_layer: Pausa i nästa lager
+      pause_at_layer_number: Paus vid lagernummer
+      power: Effekt
+      pressure_advance: Tryckförskjutning
+      printers: Skrivare
+      progress: Förlopp
+      range: Räckvidd
+      requested_speed: Varvtal
+      retract_length: Dra upp längd
+      retract_speed: Återvinningshastighet
+      save_as: Spara som
+      screw_index: Skruvindex
+      screw_name: Skruvnamn
+      screw_number: Skruv% %{index}
+      services: Tjänster
+      slicer: Skärare
+      smooth_time: Smidig tid
+      speed: Varvtal
+      sqv: Kvadrathörnets hastighet
+      stepper_enabled: Stegmotor aktiverad
+      synced_extruder: Synkroniserad strängsprutare
+      thumbnail_size: Storlek på tumnagel
+      time_in_days: Tid i dagar
+      toolchange: Verktygsbyte
+      total: Totalt
+      total_filament: Total använd filament
+      total_filament_avg: Genomsnitt per utskrift
+      total_jobs: Totala utskriftsjobb
+      total_print_time: Total utskriftstid
+      total_print_time_avg: Genomsnitt per utskrift
+      total_time: Total tid
+      total_time_avg: Genomsnitt per utskrift
+      turn_device_on: Aktivera% %{device}
+      turn_device_off: Stäng av% %{device}
+      uncategorized: Okategoriserade
+      unknown: Okänd
+      unload_filament: Avlasta Filament
+      unretract_extra_length: Oåterdragbar extra längd
+      unretract_speed: Ouppåtgående hastighet
+      upload_and_print: Ladda upp och skriv ut
+      used: använd
+      user_facing: Användarens inställning
+      username: Användarnamn
+      velocity: Hastighet
+      version_sort: Versionssorter
+      visible: Synligt
+      z_offset: Z- förskjutning
+      z_hop_height: Z-Hop höjd
+      unsaved_changes: Osparade förändringar
+      alias: Alias
+      apply_z_offset: Tillämpa och spara Z_Offset
+      edit_category: Redigera kategori
+      add_category: Lägg till kategori
+      file_time: Fil
+      stepper_driver: '% %{name} Drivrutin'
+    msg:
+      password_changed: Lösenord ändrat
+      bed_screws_adjust: Klicka på<b>Justerad</b>om en betydande justering är 
+        nödvändig på den aktuella skruven; annars, klicka på<b>Acceptera</b>att 
+        fortsätta.
+      welcome_back: |-
+        Välkommen tillbaka.
+        Logga in nedan för att hålla kontakten med skrivaren.
+      offline_ready: Fluidd är nu redo att arbeta offline.
+      needs_refresh: Nytt innehåll tillgängligt, klicka på<b>Reload</b>knappen 
+        för att uppdatera.
+      pending_configuration_sections_deleted: Följande avsnitt är markerade för 
+        radering
+      rolledover_logs: 'Följande programloggar har rullats över: % %{applications}'
+      not_valid_fluidd_backup_file: Inte en giltig Fluid-backup-fil!
+      fluidd_settings_backup_failed: Misslyckades säkerhetskopiera Fluid- 
+        inställningar!
+      fluidd_settings_restore_failed: Misslyckades återställa Fluid- 
+        inställningar!
+      gcode_preview_failed: Misslyckades förhandsgranska G- kodfil!
+      gcode_preview_truncated: G- kodfilen är för stor, bara en del av den 
+        förhandsgranskas
+      throttled_warning: Detta kan leda till en gaspedal tillstånd och resultera
+        i ett fel tryck
+    simple_form:
+      error:
+        arrayofnums: Endast siffror
+        credentials: Ogiltiga referenser
+        exists: Finns redan
+        invalid_number: Ogiltigt nummer
+        invalid_url: Ogiltig webbadress
+        invalid_expression: Ogiltigt uttryck
+        max: Max % %{max}
+        min: Min % %{min}
+        min_or_0: Min % %{min} eller 0
+        password_username: Kan inte matcha användarnamn
+        required: Obligatorisk
+        invalid_aspect: Ogiltig proportion
+      msg:
+        confirm: Är du säker?
+        confirm_cancel_print: Är du säker på att du vill avbryta nuvarande 
+          utskrift?
+        confirm_change_beacon_model: Skrivaren är för närvarande upptagen. Är du
+          säker på att du vill ändra fyrmodellen?
+        confirm_clear_mesh: Skrivaren är för närvarande upptagen. Är du säker på
+          att du vill rensa bäddnäten?
+        confirm_delete: Är du säker? Det här tar bort det markerade objektet. Är
+          du säker? Det tar bort objekt som är markerade med {count}.
+        confirm_emergency_stop: Är du säker på att du vill stoppa skrivaren?
+        confirm_exclude_object: Är du säker på att du vill utesluta objektet 
+          från utskrift?
+        confirm_forcemove_toggle: Det här kan skada skrivaren.
+        confirm_load_bedmesh_profile: Skrivaren är för närvarande upptagen. Är 
+          du säker på att du vill ladda profilen% %{name}?
+        confirm_reboot_host: Är du säker? Detta kommer att starta om ditt 
+          värdsystem.
+        confirm_remove_camera: Är du säker på att du vill ta bort kameran% 
+          %{name}?
+        confirm_remove_console_filter: Är du säker på att du vill ta bort 
+          konsolfiltret% %{name}?
+        confirm_remove_macro_category: Är du säker på att du vill ta bort 
+          makrokategorin% %{name}?
+        confirm_remove_printer: Är du säker på att du vill ta bort skrivaren% 
+          %{name}?
+        confirm_remove_thermal_preset: Är du säker på att du vill ta bort 
+          termiskt förinställda% %{name}?
+        confirm_remove_user: Är du säker på att du vill ta bort användaren% 
+          %{username}?
+        confirm_restore_backup: Är du säker på att du vill återställa den här 
+          säkerhetskopian? Moonraker startar om omedelbart efter att denna 
+          begäran har behandlats.
+        confirm_shutdown_host: Det här stänger av värdsystemet.
+        confirm_service_start: Är du säker på att du vill starta tjänsten% 
+          %{name}?
+        confirm_service_restart: Är du säker på att du vill starta om tjänsten% 
+          %{name}?
+        confirm_service_stop: Är du säker på att du vill stoppa tjänsten% 
+          %{name}?
+        confirm_power_device_toggle: Är du säker? Detta kommer att växla kraften
+          i den här enheten.
+        save_unsaved_changes: Vill du spara dem innan du stänger?
+        no_file_preview: '% %{name} kan för närvarande inte förhandsgranskas.'
+    table:
+      footer:
+        item_range: '% %{pageStart}-% %{pageStop} av% %{itemsLength}'
+        item_range_loaded: '% %{pageStart}-% %{pageStop} av% %{itemsLength} laddad'
+      header:
+        actions: Åtgärder
+        chamber_temp: Kammartemperatur
+        end_time: Avslutad
+        estimated_time: Beräknad tid
+        extruder_colors: Extruderfärger
+        filament_change_count: Förändringar i fibrerna
+        filament_colors: filamentsfärger
+        filament_name: filamentets namn
+        filament_temps: filamentstempo
+        filament_type: filamenttyp
+        filament_used: Begagnade fibrer
+        filament_weight_total: filamentets vikt
+        filament_weights: filamentsvikter
+        filament: filament
+        file_processors: Filprocessorer
+        first_layer_bed_temp: Första lager bädd temp
+        first_layer_extr_temp: Första lagerextrudertemperatur
+        first_layer_height: Första lagrets höjd
+        height: Höjd
+        last_printed: Senast tryckt
+        layer_height: Lagerhöjd
+        metadata_errors: Fel i metadata
+        mmu_print: MMU- utskrift
+        modified: Ändrad
+        name: Namn
+        nozzle_diameter: Munstyckets diameter
+        print_duration: Utskriftstid
+        printer_model: Skrivarmodell
+        printer_variant: Skrivarvariant
+        printer_vendor: Leverantör av skrivare
+        profile_version: Profilversion
+        referenced_tools: Referensverktyg
+        time_added: Tillagd tid
+        time_in_queue: Tid i kö
+        size: Storlek
+        slicer: Skärare
+        slicer_version: Slicerversion
+        start_time: Börjad
+        status: Status
+        total_duration: Total varaktighet
+        user: Användare
+    title:
+      add_chart: Lägg till diagram
+      add_printer: Lägg till skrivare
+      beacon: Bäver
+      bedmesh: Bäddnät
+      bedmesh_controls: Kontroller för bäddnät
+      camera: Kameror
+      config_files: Inställningsfiler
+      configure: Inställning
+      console: Konsol
+      diagnostics: Diagnostik
+      edit_chart: Redigera diagram
+      endstops: Ändstopp
+      fans_outputs: Fläktar och utgångar
+      gcode_preview: Förhandsgranskning av Gcode
+      history: Bakgrund
+      home: Hemma
+      jobs: Arbete
+      job_queue: Jobbkö
+      limits: Skrivarbegränsningar
+      login: Logga in
+      macros: Makron
+      metrics_explorer: Metrisk Utforskare
+      not_found: 404 hittades inte
+      other_files: Andra filer
+      pending_configuration_changes: I väntan på inställningsändringar
+      retract: Tillbakadragande av fast programvara
+      rollover_logs: Överrullningsloggar
+      runout_sensors: Utloppssensorer
+      settings: Inställningar
+      macro_category_settings: Inställningar av makrokategori
+      stats: Skrivarstatistik
+      system: Systemet
+      system_overview: Systeminformation
+      temperature: Termisk värme
+      timelapse: Tidsförlopp
+      tool: Verktyg
+      tune: Ton
+    tooltip:
+      browse_metrics: Bläddra bland tillgängliga mätvärden
+      estop: Nödstopp
+      exit_layout: Utgångsläge
+      managed_by_moonraker: Hanterad av din Moonraker-konfiguration
+      notifications: Anmälningar
+      power_on_printer: Sätter på strömmen till skrivaren
+      reload_klipper: Laddar om Klipper-inställning
+      reload_restart_klipper: 'Laddar om Klippers inställning och startar om MCU:
+        s'
+      reset_layout: Återställ nuvarande layout till servertäckande 
+        standardlayout
+      reset_default_layout: Återställ serveromfattande standardlayout till 
+        fabriksinställningar
+      restart_klipper: Startar om Klippers systemtjänst
+      run_collector: Kör insamlare
+      rollover_logs: Överrullningsloggar
+      set_default_layout: Ställ in nuvarande layout som förvald layout för hela 
+        servern
+      file_browser_help: Dra och släpp filer eller mappar från utsidan av 
+        webbläsaren för att ladda upp dem här<br>Flytta filer och mappar genom 
+        att dra och släppa dem på undermappar eller ". ".
+      file_browser_configuration_help: Kopiera filer och mappar till 
+        konfigurationsfilerna genom att dra dem härifrån och släppa dem där
+  history:
+    msg:
+      confirm: Är du säker? Detta kommer att rensa all historia, och 
+        skrivarstatistik
+      confirm_jobs: Det här kommer att rensa alla jobb.
+      confirm_stats: Det här kommer att rensa alla siffror.
+      export_failed: Misslyckades exportera utskriftshistoriken
+    tooltip:
+      help: Endast de senaste jobben laddas på connect. Använd Ladda alla för 
+        att hämta hela historiken.
+  job_queue:
+    msg:
+      confirm: Är du säker? Detta kommer att rensa hela skrivarkön
+    label:
+      eta: ETA
+      filament: filament
+      number_of_copies: Antal kopior
+      print_time: Trycktid
+      unknown_jobs: Okända jobb
+    title:
+      multiply_job: Multiplicera jobb  på flera olika sätt
+    tooltip:
+      help: Köa jobb genom att dra filer från jobben och släppa dem 
+        här<br>Justera ordningen för köade jobb genom att dra dem upp eller ner
+  printer:
+    state:
+      busy: Upptagen
+      cancelled: Inställd
+      complete: Fullständigt
+      idle: Tomgång
+      loading: Läser in
+      paused: Pausad
+      printing: Tryckning
+      ready: Färdig
+      standby: Vänta.
+    title:
+      printer_status: Skrivarstatus
+      stepper_driver_overheating: Stepper- drivrutinen% %{name} är överhettad
+    msg:
+      possible_print_failure: Detta kan leda till ett fel på utskriften
+    url:
+      stepper_driver_overheating: '% %{klipperDomain}/TMC_Drivers.html#tmc-rapporter-terror-ot1övertampter'
+  setting:
+    btn:
+      add_camera: Lägg till kamera
+      add_category: Lägg till kategori
+      add_filter: Lägg till filter
+      add_metric: Lägg till metrisk
+      add_thermal_preset: Lägg till förinställning
+      add_user: Lägg till användare
+      backup: Säkerhetskopiering
+      reset: Återställ
+      restore: Återställ
+      select_theme: Välj tema
+    camera_type_options:
+      mjpegadaptive: MJPEG Adaptiv
+      mjpegstream: MJPEG-ström
+      hlsstream: HLS-ström
+      webrtc_camera_streamer: WebRTC (kameraströmställare)
+      html_video: HTML- video
+      jmuxer_stream: Rå H.264 Ström (jMuxer)
+      iframe: HTTP- sida
+      uv4l_mjpeg_stream: UV4L-MJPEG-ström
+      webrtc_go2rtc: WebRTC (go2rtc)
+      webrtc_mediamtx: WebRTC (MediaMTX)
+    camera_rotate_options:
+      '90': 90° höjd
+      '180': 180°
+      '270': 270°
+      none: Ingen
+    label:
+      all_off: Alla är avstängda.
+      all_on: Allt på
+      aspect_ratio: Aspektförhållande
+      aspect_ratio_format: '[bredd: höjd]'
+      auto_edit_extensions: Utökningar för att automatiskt öppna i 
+        redigeringsläge
+      auto_follow_on_file_load: Följ automatiskt förloppet vid filbelastning
+      auto_load_on_print_start: Ladda filen automatiskt vid utskriftsstart
+      auto_load_mobile_on_print_start: Ladda automatiskt filen på mobila enheter
+      auto: Automatisk
+      axes: Axlar
+      camera_flip_x: Vänd horisontellt
+      camera_flip_y: Vänd vertikalt
+      camera_fullscreen_action:
+        title: Fullskärmsåtgärd
+        embed: Bädda
+        rawstream: Råström
+      camera_rotate_by: Rotera genom
+      camera_stream_type: Strömtyp
+      camera_url_snapshot: Ögonblicksbild av kameran
+      camera_url_stream: Kamera Urlström
+      card: Kort
+      collector: Samlare
+      confirm_on_estop: Kräv bekräftelse på nödstopp
+      confirm_on_power_device_change: Kräv bekräftelse på enhetseffektändringar
+      confirm_on_save_config_and_restart: Granska väntande inställningsändringar
+        innan spara och starta om
+      confirm_dirty_editor_close: Kräv bekräftelse när editorn stängs med 
+        osparade ändringar
+      contains: Innehåller
+      dark_mode: Mörkt läge
+      dashed: Uttorkad
+      default_extrude_length: Förvald extrudlängd
+      default_extrude_speed: Förvald utgångshastighet
+      default_min_layer_height: Förvald lägsta lagerhöjd
+      default_toolhead_move_length: Standardlängd för verktygshuvudets rörelse
+      default_toolhead_xy_speed: Standardverktygshuvud XY- hastighet
+      default_toolhead_z_speed: Standardverktygshuvudets Z-hastighet
+      dotted: Toppade
+      draw_background: Rita bakgrund
+      draw_origin: Rita ursprung
+      enable: Aktivera
+      enable_diagnostics: Aktivera diagnostik
+      enable_notifications: Aktivera anmälningar
+      enable_xy_homing: Aktivera XY- Homing
+      expression: Uttryck
+      extrusion_line_width: Bredd på utskjutande linje
+      firmware_restart: Start av fast programvara
+      flip_horizontal: Horisontell flip
+      flip_vertical: Vertikal vridning
+      fill_color: Fyll färg
+      fill_opacity: Fyll opacitet
+      filter: Filter  på filter
+      fluidd_settings_in_moonraker_db: Vätska inställningar i 
+        Moonraker-databasen
+      fps_target: FPS-mål
+      fps_idle_target: FPS-mål när det inte är i fokus
+      height: Höjd
+      hide_single_part_bounding_box: Dölj den del som avgränsar vid utskrift av 
+        en enda del
+      gcode_coords: Använd GCode- koordinater
+      host_restart: Start av värddatorn
+      icon: Ikon
+      invert_x_control: Invertera X-kontrollen
+      invert_y_control: Inverterbar Y-kontroll
+      invert_z_control: Invertera Z-styrning
+      keyboard_shortcuts: Kortkommandon
+      klipper_save_and_restart_action: Klipper Spara och starta om åtgärd
+      language: Visa språk
+      last_result: Senaste resultat
+      left_y: Vänster Y- axis
+      line_color: Linjefärg
+      line_style: Radstil
+      min: Lägsta
+      max: Högst
+      metrics: Tröghetsmätare
+      move_line_width: Flytta linjebredd
+      name: Namn
+      never: Aldrig
+      none: Ingen
+      optional: Valfri
+      power_toggle_in_top_nav: Strömbrytare i toppnavigation
+      primary_color: Primär färg
+      print_eta_calculation: Beräkning av utskrift ETA
+      print_in_progress_layout: Skriv ut i förloppslayout
+      print_progress_calculation: Beräkning av utskriftsförlopp
+      printer_name: Skrivarnamn
+      printer_power_device: Strömförsörjningsenhet för skrivare
+      reset: Återställ inställningar
+      retraction_icon_size: Ikonstorlek för hämtning
+      right_y: Höger Y-Axis
+      save_and_restore_view_state: Spara och återställa visningstillstånd
+      sections_to_ignore_pending_configuration_changes: Avsnitt för att ignorera
+        väntande inställningsändringar
+      sensor_color: Sensorfärg
+      service_restart: Starta om tjänsten
+      show_animations: Visa animeringar
+      show_barometric_pressure: Visa barometertryck
+      show_chart: Visa diagram
+      show_code_lens: Visa codeLens
+      show_gas_resistance: Visa gasmotstånd
+      show_legend: Visa legend
+      show_logo_on_background: Visa logotyp i bakgrunden
+      show_rate_of_change: Visa förändringshastighet
+      show_relative_humidity: Visa relativ luftfuktighet
+      show_save_config_and_restart: Spara Konfigurera och starta om knappen i 
+        toppnavigation
+      show_upload_and_print: Visa knappen Ladda upp och skriv ut i 
+        toppnavigation
+      solid: Fast ämne
+      starts_with: Börjar med
+      theme_preset: Gemenskapens förinställda
+      thermal_preset_gcode: Kod för kod
+      thermal_preset_name: Förinställd namn
+      title: Avdelning
+      to_browser_local_storage: Till lokal lagring i webbläsaren
+      to_browser_session_storage: Till webbläsarsessionslagring
+      toolhead_control_style: Verktygshuvudets styrstil
+      toolhead_move_distances: Värde för avstånd till verktygshuvudet
+      toolhead_xy_move_distances: Verktygshuvud XY avståndsvärden
+      toolhead_z_move_distances: Verktygshuvud Z avståndsvärden
+      type: Typ
+      unit: Enhet
+      warn_on_cpu_throttled: Varna om CPU strypning upptäcks
+      warn_on_stepper_driver_overheating: Varna om stepern föraren överhettas
+      z_adjust_values: Z Justera värden
+      date_format: Datumformat
+      time_format: Tidsformat
+      thermal_chart_smoothing: Utjämning av värmediagram
+      text_sort_order: Textsorteringsordning
+      drag_and_drop_functionality_for_files_and_folders: 
+        Dra-och-släpp-funktionalitet för filer och mappar
+      force_move_toggle_warning: Kräver bekräftelse när du aktiverar FORCE_MOVE
+      show_manual_probe_dialog_automatically: Visa manuell dialogruta 
+        automatiskt
+      show_bed_screws_adjust_dialog_automatically: Visa sängskruvar Justera 
+        dialogrutan automatiskt
+      show_screws_tilt_adjust_dialog_automatically: Visa dialogrutan Skruvar 
+        Tilt Justera automatiskt
+      show_probe_accuracy_dialog_automatically: Visa dialogrutan Probe Accuracy 
+        automatiskt
+      hide_fps_counter: Dölj FPS-räknare
+      editor_rulers: Visa linjaler vid kolumner
+      show_voc_index: Visa VOC-index
+    timer_options:
+      absolute_file_position: Absolut filposition
+      filament: filament
+      file: Fil
+      relative_file_position: Relativ filposition
+      slicer: Skärare
+      slicer_m73: Slicer (M73)
+    title:
+      authentication: Behörighetskontroll
+      console: Konsol
+      camera: Kameror
+      file_browser: Filbläddrare
+      file_editor: Fileditorn
+      gcode_preview: Förhandsgranskning av Gcode
+      general: Allmänt
+      macros: Makron
+      theme: Tema
+      thermal_presets: Termiska förinställningar
+      tool: Verktyg
+      warnings: Varning
+    tooltip:
+      average_calculation: Om fler än ett alternativ väljs, beräknas ett 
+        genomsnitt
+      diagnostics_performance: '[BETA] Loggning diagnostik info kan påverka prestanda'
+      gcode_coords: Använd GCode position istället för verktygshuvud position på
+        instrumentpanelen
+      keyboard_shortcuts: "[BETA] Aktivera och tryck på '?' för att visa listan med
+        tillgängliga snabbtangenter"
+      show_manual_probe_dialog_automatically: Visa automatiskt hjälpdialogrutan 
+        om du kör ett manuellt projektverktyg
+      show_bed_screws_adjust_dialog_automatically: Visa automatiskt 
+        hjälpdialogrutan om du kör BED_ SCREWS_ ADENAST- verktyg
+      show_screws_tilt_adjust_dialog_automatically: Visar automatiskt 
+        hjälpdialogrutan om du kör SCREWS_ TILLT_ CALCULATE- verktyg
+      show_probe_accuracy_dialog_automatically: Visa resultatdialogrutan 
+        automatiskt efter att PROBE_ ACCURACY- verktyg har körts
+      theme_disclaimer: Dessa teman har varumärken och logotyper som tillhör 
+        respektive ägare.<br>Införandet av dessa namn och logotyper sker med 
+        tillstånd från varumärkena.<br>Observera dock att dessa teman inte 
+        officiellt upprätthålls av respektive varumärken.<br>Alla frågor eller 
+        förfrågningar som rör teman bör riktas till 
+        Fluid-teamet.<br>Användningen av varumärken och logotyper är endast för 
+        dekorativa och estetiska ändamål, och ingen officiell koppling till 
+        eller godkännande av varumärkena är underförstådd.
+      warn_on_cpu_throttled: CPU strypning kan orsaka utskrifter att misslyckas
+      warn_on_stepper_driver_overheating: Endast förare av trinamic
+  socket:
+    msg:
+      auth_proxy_login: Din autentiseringsproxysession har gått ut eller har 
+        vägrats. Logga in igen för att fortsätta.
+      connecting: Ansluter till Moonraker...
+      no_connection: Ingen Moonraker-anslutning. Kontrollera Moonraker-status 
+        och / eller uppdatera.
+      retrying_in: Kan inte ansluta till Moonraker. Försöker på {seconds} 
+        sekunder...
+      stalled: Väntar på att Moonraker ska svara...
+      unable_to_connect: Kan inte ansluta till Moonraker.
+      host_not_allowed: Värd inte tillåten av Moonraker. Kontrollera 
+        allowed_hosts i moonraker.conf.
+  system_info:
+    label:
+      application: Tillämpning
+      awake_time: vaken tid
+      capacity: Kapacitet
+      constants: Konstanter
+      cpu_desc: Beskrivning av processorn
+      devices: Enheter
+      distribution_codename: Kodnamn
+      distribution_like: Distribution like
+      distribution_name: Fördelning
+      frequency: Vanliga
+      hardware_desc: Hårdvarubeskrivning
+      hostname: Värddatornamn
+      klipper_load: Klapperlast
+      load: belastning
+      manufactured: Tillverkade
+      manufacturer: Tillverkare
+      memory_used: Använda minnen
+      mcu_awake: Vaken tid för {mcu}
+      mcu_bandwidth: Bandbredd för {mcu}
+      mcu_information: '{mcu} Information'
+      mcu_load: Belastning för {mcu}
+      micro_controller: Mikrokontrollerare
+      model: Processormodell
+      moonraker_load: Moonraker-belastning
+      last_stats: Senaste statistik
+      build_configuration: Bygginställning
+      network: Nätverk
+      non_critical_connection: Icke-kritisk anslutning
+      processor_desc: Bearbetningsföretaget
+      product_name: Produktnamn
+      serial_number: Löpnummer
+      system_load: Systembelastning
+      system_memory: Systemminne
+      system_utilization: Systemanvändning
+      total_memory: Totalt minne
+      operating_system: Operativt system
+      version: Översättning
+      virtualization: Virtualisering
+    msg:
+      canbus_warning: Endast otilldelade CAN-bussnoder kan upptäckas.<br>Det 
+        rekommenderas att bara ha en otilldelad enhet ansluten till CAN-bussen 
+        för att undvika kommunikationsproblem.<br>Mer information kan hittas<a 
+        target="_blank" 
+        href="https://moonraker.readthedocs.io/en/latest/external_api/machine/#query-unassigned-canbus-uuids">här.</a>
+      no_devices_found: Inga enheter hittades
+      no_devices_searched: Använd knappen Uppdatera för att söka efter enheter
+  tool:
+    btn:
+      home_x: X
+      home_y: Y
+      home_all: Alla
+    title:
+      bed_screws_adjust: Sängskruvar justera
+      manual_probe: Manuell prob
+      probe_accuracy: Bevisa exakthet
+      screws_tilt_adjust: Skruvar Tiltjustera
+    msg:
+      probe_accuracy_error: Inte korrekt nog för sängutjämning
+      probe_accuracy_success: Bra repeterbarhet
+      probe_accuracy_warning: Godtagbar repeterbarhet
+    tooltip:
+      absolute_positioning: Absolut positionering
+      extruder_disabled: Extruder inaktiverad, under min_extrud_temp (% 
+        %{min}<small>°C</small>)
+      extruding: Extruderande
+      home_xy: Hem XY
+      home_z: Hem Z
+      manual_probe: Manuell prob
+      motors_off: Avstängda motorer
+      relative_positioning: Relativ positionering
+      retracting: Reträtt
+      select_tool: Välj verktyg% %{tool}
+      tools: Verktyg
+    label:
+      average: Genomsnitt
+      coarse_adjustment: Ojämn justering
+      fine_adjustment: Finjustering
+      maximum: Högst
+      median: Medianvärde
+      minimum: Lägsta
+      range: Räckvidd
+      standard_deviation: Standardavvikelse
+      stats_active_extruder: <span class="secondary--text">Den aktiva extrudern 
+        är inställd för</span> %{filamentDiameter} mm mm filamentdiameter <span 
+        class="secondary--text">och</span> %{nozzleDiameter} mm mm munstycke
+      stats_volumetric_flow: Extrudering vid % %{extrudeSpeed} mm/s<span 
+        class="secondary--text">, bör extrudern kunna ge ett</span>uppskattat 
+        volymflöde på % %{estimatedVolumetricFlow} mm3/s
+      stats_extruded_length: Extrudering av %{extrudeLength} mm filament vid 
+        %{extrudeFactor} % flöde<span class="secondary--text">, vilket ger 
+        en</span> uppskattad utmatningslängd på %{estimatedExtrudedLength} mm
+      stats_max_speed: <span class="secondary--text">Om</span>% %{layerHeight} 
+        mm lagerhöjd<span class="secondary--text">, beräknas</span>högsta 
+        utskriftshastighet vara % %{estimatedMaxSpeed} mm/s
+  firmware:
+    btn:
+      refresh: Uppdatera
+      update: Uppdatera
+      update_all: Uppdatera alla
+      view: Visa inbyggd programvara
+    label:
+      enable_notifications: Aktivera anmälningar
+      host: Klipper-tjänsten
+      host_hint: MCU firmware jämförs mot denna version
+      loading: Kontrollerar firmware...
+      malformed_status: Den inbyggda programvaran agent skickade en status Fluid
+        kunde inte läsa.
+      not_running: Agenten aldis firmware kör inte. Starta aldis- tjänsten från 
+        tjänstelistan i värdmenyn.
+      restart_pending_hint: Starta om Klipper från tjänstelistan i värdmenyn.
+      status_error: Kunde inte läsa firmware status:% %{message}. Uppdatera för 
+        att försöka igen.
+      unknown_version: okänd
+      unsupported_api: Denna version av Fluid stöder inte aldis API version% 
+        %{version}.
+      updates_available: Uppdateringar av fast programvara finns tillgängliga
+    state:
+      current: UPP TILL DATUM
+      externally_managed: YTTRE
+      indeterminate: OBEROENDE
+      not_identified: Inte identififierbara
+      not_responding: INTE UPPGIFTANDE
+      unsupported_legacy: LAGSTIFTNING
+      unsupported_mcu: UPPHÄVD
+      update_available: UPPDATERING TILLGÄNGLIG
+    status:
+      finished: Uppdateringar av fast programvara färdiga
+      lost_run: Förlorat spår av körningen. Kontrollera körloggen under 
+        loggar/aldis.
+      updating: Uppdaterar firmware...
+    title: Uppdateringar av fast programvara
+  version:
+    btn:
+      check_for_updates: Sök efter uppdateringar
+      finish: Avsluta
+      update: Uppdatera
+      update_all: Uppdatera alla
+      view_versions: Visa versioner
+    label:
+      commit_history: Kommit med historik
+      commits_on: åtaganden om
+      committed: Överlåten
+      dirty: DIRTY
+      invalid: INVALID
+      os_packages: OS- paket
+      package_list: Förpackningslista
+      packages: '{count} paket  på {count} paket'
+      up_to_date: UPP TILL DATUM
+      updates_available: Uppdateringar finns tillgängliga
+      old_component_version: |-
+        Du använder en äldre version av %{name} som inte stöder alla funktioner i Fluidd.
+        Uppdatera %{name} till minst %{version}.
+    status:
+      finished: Uppdateringar färdiga
+      updating: Uppdaterar...
+    title: Programuppdateringar
+    tooltip:
+      commit_history: Kommittéhistorik
+      dirty: anger ett lossnat huvud, inte på befälhavaren eller ett ogiltigt 
+        ursprung
+      invalid: indikerar lokala förändringar i repovärdet
+      packages: Förpackningar
+      release_notes: Utgivningsfakta
+  timelapse:
+    btn:
+      render: Rendera
+      save_frames: Spara ramar
+    error:
+      newframe: Fel när timelapse- ram skulle tas
+    label:
+      length: Beräknad längd:% %{length}
+      frame: Ramar och ramar
+    title:
+      timelapse_settings: Inställningar av timelapse
+      timelapse_status: Tidsförloppsstatus
+      render_settings: Rendera inställningar
+    setting:
+      enable: Aktiverad
+      auto_render: Automatisk återbetalning
+      crf: Faktor med konstant frekvens
+      duplicatelastframe: Duplicera de sista ramarna
+      fw_retract: Använd återvinning av fast programvara
+      gcode_verbose: Verbose Gcode
+      mode: Läge
+      mode_layermacro: Lagermakro
+      mode_hyperlapse: Hyperlapse
+      hyperlapse_cycle: Hyperlapse cykel
+      output_framerate: Utmatningsramar
+      park_retract_distance: Parkens avstånd till återtag
+      park_retract_speed: Parkeringshastighet
+      park_extrude_distance: Park Extrud avstånd
+      park_extrude_speed: Park Extruderingshastighet
+      parkhead: Parkhuvud
+      park_time: Parkeringstid
+      park_travel_speed: Fart för parkeringsresor
+      park_custom_pos_x: Parkera position X
+      park_custom_pos_y: Parkeringsplats Y
+      park_custom_pos_dz: Parkposition Z-Hop
+      parkpos:
+        label: Plats för parken
+        custom: Anpassad
+        front_left: Främre vänster
+        front_right: Framifrån till höger
+        center: I mitten
+        back_left: Bakåt till vänster
+        back_right: Tillbaka till höger
+        x_only: Flytta bara X
+        y_only: Flytta bara Y
+      previewimage: Skapa tumnagel
+      saveframes: Spara ramar
+      stream_delay_compensation: Försenad ersättning
+      targetlength: Mållängd
+      variable_fps: Variabelt FPS
+      variable_fps_min: Minimiramsats
+      variable_fps_max: Maximal ramfrekvens
+  spoolman:
+    btn:
+      manage_spools: Hantera spolar
+      scan_code: Avsökningskod
+      select: Välj Välj {macro}
+    title:
+      spoolman: Spoolman
+      spool_selection: Spool Selection  och Spool Selection för makro {macro}
+      scan_spool: Skanna Spool
+    label:
+      active_spool: Aktiv spole
+      bed_temp: Bäddtemp
+      change_spool: Ändra spole
+      colors: Färger
+      comment: Anmärkningar
+      density: Täthet
+      device_camera: Enhet
+      diameter: Diameter
+      extruder_temp: Exkräktartempo
+      filament_name: filament
+      first_used: Första använda
+      id: Id- kod
+      initial_length: Ursprunglig längd
+      initial_weight: Ursprunglig vikt
+      last_used: Senast använd
+      length: Längd
+      location: Plats
+      lot_nr: Del Nr
+      material: Väsentliga
+      price: Pris
+      remaining_length: Återstående längd
+      remaining_weight: Återstående vikt
+      remaining: Återstående
+      used_length: Använd längd
+      used_weight: Använd vikt
+      used: Använda
+      vendor: Leverantör
+      weight: Vikt
+    msg:
+      no_spool: Du har inte valt en spole. Är du säker på att du vill skriva ut 
+        utan filamentspårning?
+      no_filament: Poolen du valde kanske inte har tillräckligt med filament 
+        kvar på den för att framgångsrikt avsluta utskriftsjobbet. Är du säker 
+        på att du vill fortsätta?
+      no_required_length: Mängden filament som krävs för att skriva ut den 
+        markerade filen är okänd. Vill du fortsätta?
+      mismatched_filament: Materialet i den valda filamenten matchar inte det 
+        valda materialet i skivningsprogrammet. Är du säker på att du vill 
+        fortsätta?
+      tracking_inactive: Filamentspårning är inaktiv. För att komma igång, välj 
+        en spole.
+      not_connected: Spoolman- servern är inte tillgänglig.
+      live_updates:
+        auth_proxy: Liveuppdateringar från Spoolman fungerar inte. En 
+          autentiseringsproxy framför Spoolman ber dig logga in.
+        cors: Live uppdateringar från Spoolman fungerar inte. Spoolman blockerar
+          Fluidd webbläsare ursprung - kontrollera din Spoolman konfiguration 
+          för att tillåta det.
+        mixed_content: Live uppdateringar från Spoolman fungerar inte. Fluid 
+          serveras över HTTPS men Spoolman adress använder HTTP, så webbläsaren 
+          blockerar den direkta anslutningen.
+        unreachable: Live-uppdateringar från Spoolman fungerar inte. Fluidds 
+          webbläsare når inte Spoolman-servern direkt.
+        failed: Liveuppdateringar från Spoolman fungerar inte. 
+          Direktanslutningen till Spoolman misslyckades av en okänd anledning.
+      info:
+        howto: Visa din spole QR- kod till kameran. Fönstret stängs så fort en 
+          spole upptäcks.
+      warning:
+        code_not_recognized: Den här koden ser inte ut som en kompatibel QR-kod.
+        invalid_spool_id: Spool-ID:et i denna QR-kod är ogiltigt.
+      error:
+        cors: Det var ett fel att komma åt kamerorna. Se till att din 
+          webbkamera-server tillåter tillgång till CORS.
+        spool_not_existant: Spolen du skannade finns inte i databasen.
+        no_image_data: Det var ett fel att komma åt kamerornas kanal. 
+          Kontrollera kamerans inställning eller prova en annan kamerakälla.
+    setting:
+      auto_open_qr_camera: Automatiskt öppen kamera för QR-koddetektering
+      auto_select_spool_on_match: Gör automatiskt val av spole vid QR- 
+        kodmatchning
+      card_fields: Fält att visa i Spoolman-kortet
+      prefer_device_camera: Använd enhetskamera för QR-koddetektering om 
+        tillgänglig
+      show_spool_selection_dialog_on_print_start: Visa inställningsdialogruta 
+        för spool vid utskriftsstart
+      warn_on_not_enough_filament: Visa en varning när den valda spolen inte har
+        tillräckligt med filament kvar för att avsluta utskriften
+      warn_on_filament_type_mismatch: Visa en varning när spolens filamenttyp 
+        och den valda i skivningsprogrammet inte matchar
+      remaining_filament_unit: Visa återstående filament som
+  mmu:
+    btn:
+      change_tool: Ändra verktyg
+      check_all_gates: Kontrollera alla portar
+      check_gate: Kontrollera port
+      select: Välj
+      eject: Utmatning
+      load: Ladda
+      load_ext: Ladda ext
+      unload: Avlasta
+      unload_ext: Ladda ur ext
+      preload: Förladda
+      print_stats: Skriv ut statistik
+      recover: Återvinning
+      sync_spoolman: Synkronisera Spoolman
+      unlock: Lås upp
+      cancel: Avbryt
+      mmu_maintenance: Underhåll av MMU
+      recover_state: Rätta MMU tillstånd
+      edit_gate_map: Redigera Filament
+      edit_ttg_map: Kartverktyg / Filament
+      sync: Synkronisera
+      unsync: Osynkronisera
+      off: Av
+      on: På
+      home: Hemma
+      up: Upp
+      down: Ner
+      move: Rör på er
+      grip: Grip
+      release: Släpp
+      reset: Återställ
+    title:
+      headline: '- Jag vet inte.'
+      mmu_maintenance: Underhåll av MMU
+      recover_state: Fixa MMU-tillstånd (Error Recover)
+      edit_gate_map: Redigera Filament (Edit Gate Map)
+      edit_ttg_map: Kartverktyg/Filament (Redigera TTG-karta)
+    label:
+      clog_tangle_detection: Detektion av Clog/Tangle
+      tool_mapping: Verktygsavbildning
+      spoolman: Spoolman
+      spoolman_id: ID för Spoolman
+      choose_spool: Välj spole
+      filament_name: filamentets namn
+      load_speed: Överskridning av lasthastighet
+      material: Väsentliga
+      reset: Återställ
+      temperature: Temperatur
+      motor_sync: Extrudermotorsynkronisering
+      extruder_only: Endast extruder
+      mmu_motors: MMU-motorer
+      extruder_tx: Verktyg Tx
+      selector: Väljare
+      leds: LED-lampor
+      ui_visual: Visuell användargränssnitt
+      animation: Animering
+      config: Inställning
+      enable: Aktivera
+      unknown: Okänd
+      skip_automap: Hoppa över automatisk avbildning
+      all_tools: Alla verktyg
+      ok: Okej.
+      save: Spara
+      cancel: Avbryt
+      gate: Porten
+      endless_spool: ES ∞
+      filament_info: Uppgifter om fibrerna
+      slicer_expects: Slicer förväntar sig
+      spoolman_last_used: Senast använd
+      spoolman_never: Aldrig
+      spoolman_today: I dag
+      spoolman_yesterday: I går
+      spoolman_days_ago: '% %{days} dagar sedan'
+      drying: Torkning
+      heater: Värmare
+      drying_queued: Torkning köad
+      drying_complete: Torkning färdig
+      drying_cancelled: Torkning inställd
+      active: VERKSAMHET
+      auto: Automatisk
+      bypass: BYPASS
+      clog: CLOG
+      compression: Kompression
+      encoder: Kodare
+      entry: Införsel
+      exit: Avsluta
+      extruder: Extruder
+      filament_position: filamentets position
+      flow: UPPFÖLJNING
+      gear: Redskap
+      last_error: Senaste fel
+      neutral: Neutralt
+      pre_gate: Pre-Gate
+      status: Status
+      tangle: TANGLE
+      tension: Spänning
+      tool: Verktyg
+      toolhead: Verktygshuvud
+      tools: Verktyg
+    tooltip:
+      empty: Tom
+      color: Färg
+      spoolid: Id- kod för spolar
+    msg:
+      reset_gate_map_confirmation: Detta återställer hela grindkartan tillbaka 
+        till standardvärdet som definieras i 'mmu_parameters.cfg' eller tom 
+        karta om inga standardvärden är tillgängliga
+      reset_ttg_map_confirmation: Detta återställer hela mappningsverktyget till
+        gate och ändlösa spolgrupper tillbaka till standardvärdet som definieras
+        i 'mmu_parameters.cfg' eller standard 1:1 mappning i inga standardvärden
+        är tillgängliga.
+      select_gate: Välj gate/pool- info som du vill redigera
+      spoolman_off: Stöd för Spoolman är "% %{mode}" i Happy Hare. Tilldela 
+        spool- id till en grind är inaktiverad
+      spoolman_other: Stöd för Spoolman är "% %{mode}". Du kan välja att 
+        tilldela en spool- id eller redigera grindattribut direkt
+      spoolman_pull: Stöd för Spoolman är i läge "% %{mode}". Lokal redigering 
+        av de flesta gateegenskaper inaktiveras. Tilldela spool/gate- 
+        kartläggning i spoolman DB direkt eller använd kommandot MMU_ SPOOLMAN
+      no_matching_spool: Ingen matchande spole hittades
+      are_you_sure: Är du säker?
+      bad_temperature: Temperatur utanför räckvidd
+      filament_available: filament finns i grinden
+      filament_unknown: Okänt filamentstillstånd (var god ställ in)
+      filament_empty: Filamentet är inte tillgängligt
+      maintenance_intro: Direkt hantera specifika MMU-funktioner och selektiv 
+        konfiguration.
+      recover_intro: 'Detta är en låg nivå återhämtning för användning när Happy Hare
+        är ur synk med din MMU. Det rekommenderas att prova automatisk återhämtning
+        först men detta kommer att krävas för att korrigera det aktuella verktyget
+        eller porten (Alternativt på Typ-A MMU: s kan du avlasta och hem väljaren).'
+      no_custom_controls: Inga egna kontroller
+      filament_loaded: Är filamenten helt laddad till extrudern eller helt 
+        lossad?
+      gate_bypass: Porten är inställd på Bypass!
+      no_gate: En grind måste väljas
+      no_position: Försök att återfå positionen
+      no_tool: Ett verktyg måste väljas
+      remap: Det här ändrar gate till% %{tool}
+      set_gate: Ställ in till nuvarande grind
+      set_tool: Ställ in till aktuellt verktyg
+      tool_bypass: Verktyget är inställd på Bypass!
+      warning_prefix: Varning...
+      no_spool_id: Inget spool- ID
+      recover_filament_position: Återvinningsplats
+      multi_color: Detta ser ut som ett multimaterial enda extruder utskrift 
+        med% %{numTools} verktyg. Du bör förmodligen granska verktygsmappning
+      single_color: Detta ser ut som ett enda färgtryck, men du har inte 
+        bypassen vald på din MMU. Du kanske vill kontrollera det valda verktyget
+      map_slicer_tools: Kartskivningsverktyg till MMU grindar för utskrift
+      map_tools: Karta verktyg till MMU grindar
+      tool_not_used: Verktyg% %{tool} används inte i utskriften, välj 
+        standardkartläggning
+      mismatch: Eventuell felmatchning mellan fibrerna
+      color: Färg
+      material: Väsentliga
+      temperature: Temperatur
+      no_gate_data: Inga grinddata
+      no_slicer_info: Ingen hackarinformation, välj standardkartläggning för% 
+        %{tool}
+      select_tool: Välj Verktyg att avbilda och välj sedan grind från listan
+    setting:
+      large_filament_status: Status för stora fibrer
+      show_clog_detection: Visa Clog/ Tangle Detection
+      show_details: Visa detaljer för Filament
+      show_ttg_map: Visa TTG- karta
+      show_name: Visa enhetsnamn
+      show_logos: Visa logotyper
+      show_climate: Visa klimatinformation
+      show_unavailable_spool_color: Visa ej tillgängliga spolar
+  sensors:
+    title:
+      sensors: Sensorer
+  keyboard_shortcuts:
+    title:
+      keyboard_shortcuts: Kortkommandon
+    label:
+      actions: Åtgärder
+      cancel: Avbryt
+      emergency_stop: Nödstopp
+      home_all: Hem alla
+      navigation: Navigering
+      open_keyboard_shortcut_help: Öppna snabbtangenthjälp
+      pause: Paus
+      printing: Tryckning
+      tool: Verktyg
+  beacon:
+    label:
+      active: aktiv
+      model_name: Modellnamn
+      remove_model: Ta bort modellen% %{name}
+    msg:
+      hint: Om du sparar som något annat än% %{name}, kan du välja att också ta 
+        bort modellen% %{name}
+      not_found: Inga befintliga fyrmodeller hittades.
+    tooltip:
+      delete: Ta bort modell
+      load: Ladda modell
+  database:
+    btn:
+      compact_database: Kompakt databas
+      create_backup: Skapa säkerhetskopiering
+    label:
+      moonraker_database: Moonraker-databas
+    msg:
+      not_found: Inga befintliga säkerhetskopior hittades.
+    tooltip:
+      restore_backup: Återställ säkerhetskopiering
+      delete_backup: Ta bort säkerhetskopiering

@@ -6,7 +6,7 @@
       'aspect-ratio': (camera.aspect_ratio || '16:9').replace(':', '/'),
       ...cameraStyle
     }"
-    @load="updateStatus('connected')"
+    @load="handleLoad"
     @error="updateStatus('error')"
   />
 </template>
@@ -28,6 +28,12 @@ export default class IframeCamera extends Mixins(CameraMixin) {
     this.cameraIframe.src = url
 
     this.updateRawCameraUrl(url)
+  }
+
+  handleLoad() {
+    if (!this.isStreamingElementCleared()) {
+      this.updateStatus('connected')
+    }
   }
 
   clearStreamingElement() {

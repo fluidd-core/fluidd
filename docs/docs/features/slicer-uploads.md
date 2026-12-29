@@ -31,8 +31,8 @@ complete example.
     2. In the **Connection** section, set **Host Type** to **OctoPrint**.
     3. Enter your printer URL in the **Hostname, IP or URL** field — for
        example `http://printer.local` or `http://192.168.1.100`.
-    4. Enter any non-empty string in the **API Key** field — the value is not
-       validated.
+    4. Enter your Moonraker [API key](authorization.md#api-keys) in the **API Key**
+       field.
     5. Click **Test** to verify the connection.
 
     After slicing, use the **Print** or **Send** button to upload directly to
@@ -48,7 +48,8 @@ complete example.
     5. Enter your printer URL in the **Hostname, IP or URL** field — for
        example `printer.local` or `192.168.1.100`. You may need to append the
        Moonraker port (e.g. `:7125`) depending on your setup.
-    6. Enter any non-empty string in the **API Key** field.
+    6. Enter your Moonraker [API key](authorization.md#api-keys) in the **API Key**
+       field.
     7. Click **Test** to verify the connection.
 
     ![PrusaSlicer physical printer configuration with connection details](/assets/images/physical-printer.png)
@@ -63,7 +64,8 @@ complete example.
     1. Open **Settings** and select **OctoPrint** under **Printers**.
     2. Click **Add** and enter your printer URL — for example
        `http://printer.local` or `http://192.168.1.100`.
-    3. Enter any non-empty string in the **API Key** field.
+    3. Enter your Moonraker [API key](authorization.md#api-keys) in the **API Key**
+       field.
     4. Click **Connect** to verify.
 
     After slicing, use the **Print with OctoPrint** button to upload.
@@ -81,8 +83,14 @@ complete example.
 
 ### API key is invalid
 
-The API key field is not validated by Moonraker — any non-empty string will
-work. If your slicer rejects the key, ensure the field is not blank.
+Recent Moonraker versions reject an incorrect API key, even from a trusted
+client, so a made-up value that used to work can start failing. Copy the current
+[API key](authorization.md#api-keys) into your slicer, and update it there
+whenever the key is replaced.
+
+If `enable_api_key: false` is set in `moonraker.conf`, leave the field empty and
+make sure the computer running the slicer is a
+[trusted client](authorization.md#understanding-forced-logins).
 
 ### Upload succeeds but the print does not start
 

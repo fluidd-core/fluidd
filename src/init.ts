@@ -43,41 +43,29 @@ const getApiConfig = async (
 
     if (typeof instancesValue === 'string') {
       const instances = JSON.parse(instancesValue) as InstanceConfig[]
-      if (instances && instances.length) {
-        if (apiUrlHash) {
-          for (const config of instances) {
-            if (md5(config.apiUrl) === apiUrlHash) {
-              consola.debug('API Config from Local Storage', config)
-              return config
-            }
-          }
-        }
-        for (const config of instances) {
-          if (config.active) {
-            consola.debug('API Config from Local Storage', config)
-            return config
-          }
-        }
+      const config =
+        (apiUrlHash && instances?.find(({ apiUrl }) => md5(apiUrl) === apiUrlHash)) ||
+        instances?.find(({ active }) => active)
+
+      if (config) {
+        consola.debug('API Config from Local Storage', config)
+
+        return config
       }
     }
   }
 
   // If local storage not set, then ping the browser url.
   const endpoints: string[] = []
-  const blacklist: string[] = []
-
-  if (hostConfig && 'blacklist' in hostConfig && hostConfig.blacklist.length) {
-    blacklist.push(...hostConfig.blacklist)
-  }
 
   // If endpoints are defined in the hostConfig file,
   // we want to load these on initial application launch
-  if (hostConfig && 'endpoints' in hostConfig && hostConfig.endpoints.length) {
+  if (hostConfig.endpoints?.length) {
     endpoints.push(...hostConfig.endpoints.map(sanitizeEndpoint).filter(Boolean))
   }
 
   // Add the browsers url to our endpoints list, unless black listed.
-  if (blacklist.findIndex(s => s.includes(document.location.hostname)) === -1) {
+  if (!hostConfig.blacklist?.some(s => s.includes(document.location.hostname))) {
     // Add the browser url.
     endpoints.push(`${document.location.protocol}//${document.location.host}`)
 

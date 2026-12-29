@@ -52,7 +52,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import StateMixin from '@/mixins/state'
-import type { Endstop, Probe } from '@/store/printer/types'
+import type { Endstop, KlippyApp, Probe } from '@/store/printer/types'
 
 @Component({
   components: {}
@@ -66,8 +66,22 @@ export default class EndStopsCard extends Mixins(StateMixin) {
     return this.$typedGetters['printer/getSteppers'].length > 0
   }
 
+  get klippyApp(): KlippyApp {
+    return this.$typedGetters['printer/getKlippyApp']
+  }
+
   get probe(): Probe | undefined {
-    return this.$typedGetters['printer/getProbe']
+    const probe: Probe | undefined = this.$typedGetters['printer/getProbe']
+
+    // Klipper rejects QUERY_PROBE for these probes, but Kalico supports it
+    if (
+      !this.klippyApp.isKalico &&
+      (probe?.name === 'load_cell_probe' || probe?.name.startsWith('probe_eddy_current '))
+    ) {
+      return undefined
+    }
+
+    return probe
   }
 
   get endstopsAndProbes() {

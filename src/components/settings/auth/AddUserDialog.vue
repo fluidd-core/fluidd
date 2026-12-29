@@ -3,6 +3,7 @@
     v-model="open"
     :title="$t('app.general.label.add_user')"
     :save-button-text="$t('app.general.btn.add')"
+    :save-button-loading="loading"
     max-width="500"
     @save="handleSave"
   >
@@ -25,6 +26,7 @@
       <app-setting :title="$t('app.general.label.password')">
         <v-text-field
           v-model="password"
+          autocomplete="new-password"
           filled
           dense
           type="password"
@@ -37,12 +39,28 @@
           ]"
         />
       </app-setting>
+
+      <v-divider />
+
+      <app-setting :title="$t('app.general.label.repeat_password')">
+        <v-text-field
+          v-model="repeatPassword"
+          autocomplete="new-password"
+          filled
+          dense
+          type="password"
+          class="mt-0"
+          hide-details="auto"
+          :rules="[$rules.required, $rules.passwordEqual(password)(repeatPassword)]"
+        />
+      </app-setting>
     </v-card-text>
   </app-dialog>
 </template>
 
 <script lang="ts">
 import { Component, Vue, VModel } from 'vue-property-decorator'
+import { SocketActions } from '@/api/socketActions'
 
 @Component({})
 export default class AddUserDialog extends Vue {
@@ -51,14 +69,29 @@ export default class AddUserDialog extends Vue {
 
   username: string = ''
   password: string = ''
+  repeatPassword: string = ''
+  loading = false
 
-  handleSave() {
-    this.$emit('save', {
-      username: this.username,
-      password: this.password
-    })
+  async handleSave() {
+    if (this.loading) return
 
-    this.open = false
+    const isFirstUser = this.$typedState.auth.users.length === 0
+
+    try {
+      this.loading = true
+
+      await SocketActions.accessPostUser(this.username, this.password)
+
+      if (isFirstUser) {
+        this.$typedDispatch('auth/checkTrust')
+      }
+
+      this.open = false
+    } catch {
+      // Swallow the rejection — the error already toasts via socket/onSocketError.
+    } finally {
+      this.loading = false
+    }
   }
 }
 </script>

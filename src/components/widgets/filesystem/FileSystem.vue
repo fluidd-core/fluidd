@@ -49,7 +49,7 @@
       :root="currentRoot"
       :dense="dense"
       :loading="filesLoading"
-      :search="search"
+      :page.sync="page"
       :files="files"
       :path="visiblePath"
       :drag-state.sync="dragState.browserState"
@@ -138,11 +138,12 @@
 
 <script lang="ts">
 import { consola } from 'consola'
+import { get } from 'lodash-es'
 import { Component, Prop, Mixins, Watch } from 'vue-property-decorator'
 import type { DataTableHeader } from 'vuetify'
 import { SocketActions } from '@/api/socketActions'
-import AfcMixin from '@/mixins/afc'
 import FilesMixin from '@/mixins/files'
+import PrintStartMixin from '@/mixins/print-start'
 import ServicesMixin from '@/mixins/services'
 import StateMixin from '@/mixins/state'
 import type { KlipperSaveAndRestartAction } from '@/store/config/types'
@@ -189,7 +190,12 @@ import FileSystemToolbar from './FileSystemToolbar.vue'
     FilePreviewDialog
   }
 })
-export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesMixin, AfcMixin) {
+export default class FileSystem extends Mixins(
+  StateMixin,
+  FilesMixin,
+  ServicesMixin,
+  PrintStartMixin
+) {
   // Can be a list of roots, or a single root.
   @Prop({ type: [String, Array], required: true })
   readonly roots!: string | string[]
@@ -210,6 +216,9 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
 
   // Maintains search state.
   search = ''
+
+  // Maintains the current page of the browser.
+  page = 1
 
   // Maintains filter state.
   get filters(): FileFilterType[] {
@@ -564,8 +573,28 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
     return this.currentPath
   }
 
-  // Get the available files given the current root and path.
   get files(): FileBrowserEntry[] {
+    const search = this.search?.trim().toLocaleLowerCase()
+
+    if (!search) return this.filteredFiles
+
+    const filterableHeaders = this.headers.filter(header => header.filterable !== false)
+
+    return this.filteredFiles.filter(file =>
+      filterableHeaders.some(header => {
+        const value: unknown = get(file, header.value)
+
+        return (
+          value != null &&
+          typeof value !== 'boolean' &&
+          value.toString().toLocaleLowerCase().includes(search)
+        )
+      })
+    )
+  }
+
+  // Get the available files given the current root, path and filters.
+  get filteredFiles(): FileBrowserEntry[] {
     const files = this.getAllFiles()
 
     const filteredFiles = files.filter(file => {
@@ -638,6 +667,12 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
   onCurrentPathChange() {
     // A different folder can have files with the same names, so start over.
     this.selected = []
+    this.page = 1
+  }
+
+  @Watch('search')
+  onSearchChange() {
+    this.page = 1
   }
 
   // Determine if we're waiting for a directory load on our current path.
@@ -962,54 +997,7 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
 
     const filename = file.path ? `${file.path}/${file.filename}` : file.filename
 
-    // AFC check — show lane mapping dialog when AFC is installed. If metadata
-    // is not yet loaded we open the dialog anyway (it will fetch on open);
-    // if metadata is loaded, this panel should show for both single-color
-    // and multi-color prints to allow the user to remap lanes(if needed)
-    // before starting their print.
-    if (this.shouldShowAfcDialog(file)) {
-      this.$typedCommit('afc/setDialogState', {
-        show: true,
-        filename
-      })
-
-      return
-    }
-
-    if (this.$typedState.printer.printer.mmu?.enabled === true) {
-      if ('referenced_tools' in file) {
-        const mmuPrint =
-          (file.referenced_tools?.length ?? 1) > 1 ||
-          this.$typedState.printer.printer.mmu?.gate !== -2
-        if (mmuPrint) {
-          this.$typedCommit('mmu/setDialogState', {
-            show: true,
-            filename
-          })
-
-          return
-        }
-      }
-    }
-
-    const spoolmanSupported: boolean = this.$typedGetters['spoolman/getAvailable']
-    const autoSpoolSelectionDialog: boolean =
-      this.$typedState.config.uiSettings.spoolman.autoSpoolSelectionDialog
-    if (spoolmanSupported && autoSpoolSelectionDialog) {
-      this.$typedCommit('spoolman/setDialogState', {
-        show: true,
-        filename
-      })
-
-      return
-    }
-
-    SocketActions.printerPrintStart(filename)
-
-    // If we aren't on the dashboard, push the user back there.
-    if (this.$route.name !== 'home') {
-      this.$router.push({ name: 'home' })
-    }
+    this.requestPrint(filename)
   }
 
   async handleSaveAsFileChanges(contents: string, serviceToRestart?: string) {

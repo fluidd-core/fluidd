@@ -134,7 +134,7 @@
                   :rotate="-90"
                   :size="44"
                   :width="3"
-                  :value="(item.remaining_weight / item.initial_weight) * 100"
+                  :value="item.progress"
                   color="primary"
                   class="mr-4 flex-column"
                 >
@@ -325,13 +325,15 @@ import { SocketActions } from '@/api/socketActions'
 import QRReader from '@/components/widgets/spoolman/QRReader.vue'
 import AfcMixin from '@/mixins/afc'
 import BrowserMixin from '@/mixins/browser'
+import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { SpoolmanRemainingFilamentUnit } from '@/store/config/types'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { Spool } from '@/store/spoolman/types'
 import type { AppDataTableHeader } from '@/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 
 type SpoolWithAfcLoadedLane = Spool & {
   afc_loaded_lane?: string
@@ -342,13 +344,20 @@ type SpoolWithAfcLoadedLane = Spool & {
     QRReader
   }
 })
-export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixin, AfcMixin) {
+export default class SpoolSelectionDialog extends Mixins(
+  StateMixin,
+  BrowserMixin,
+  AfcMixin,
+  PrintStartMixin
+) {
   search = ''
   selectedSpoolId: number | null = null
 
   cameraScanSource: null | string = null
 
   hasDeviceCamera = false
+
+  abortController = new AbortController()
 
   async mounted() {
     this.hasDeviceCamera = await QrScanner.hasCamera()
@@ -382,6 +391,10 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
           this.$nextTick(() => (this.cameraScanSource = autoOpenCameraId))
         }
       }
+    } else {
+      // Stop waiting for a pending spool change or print start
+      this.abortController.abort()
+      this.abortController = new AbortController()
     }
   }
 
@@ -649,6 +662,8 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       return
     }
 
+    const { signal } = this.abortController
+
     if (!this.selectedSpoolId) {
       // no spool selected
 
@@ -664,7 +679,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
 
       // set spool_id via SET_GCODE_VARIABLE
       const commands = [
-        `SET_GCODE_VARIABLE MACRO=${this.targetMacro} VARIABLE=spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
+        `SET_GCODE_VARIABLE MACRO=${encodeGcodeParamValue(this.targetMacro)} VARIABLE=spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
       ]
 
       const printerConfig: Klipper.ConfigState = this.$typedGetters['printer/getPrinterConfig']
@@ -672,7 +687,7 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       if (supportsSaveVariables) {
         // persist selected spool across restarts
         commands.push(
-          `SAVE_VARIABLE VARIABLE=${this.targetMacro.toLowerCase()}__spool_id VALUE=${this.selectedSpoolId ?? 'None'}`
+          `SAVE_VARIABLE VARIABLE=${encodeGcodeParamValue(`${this.targetMacro.toLowerCase()}__spool_id`)} VALUE=${this.selectedSpoolId ?? 'None'}`
         )
       }
 
@@ -749,14 +764,16 @@ export default class SpoolSelectionDialog extends Mixins(StateMixin, BrowserMixi
       }
     }
 
-    await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined)
+    try {
+      await SocketActions.serverSpoolmanPostSpoolId(this.selectedSpoolId ?? undefined, { signal })
 
-    if (this.filename) {
-      await SocketActions.printerPrintStart(this.filename)
-
-      if (this.$route.name !== 'home') {
-        this.$router.push({ name: 'home' })
+      if (this.filename) {
+        await this.startPrint(this.filename, signal)
       }
+    } catch (error) {
+      if (signal.aborted) return
+
+      throw error
     }
 
     this.open = false

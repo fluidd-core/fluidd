@@ -186,8 +186,8 @@ export const getters = {
     const { filament_used } = state.printer.print_stats ?? {}
     const { filament_total } = printerFile ?? {}
 
-    if (filament_used != null && filament_total != null) {
-      return filament_used / filament_total
+    if (filament_used != null && filament_total != null && filament_total > 0) {
+      return Math.min(1, filament_used / filament_total)
     }
 
     return state.printer.virtual_sdcard?.progress || 0

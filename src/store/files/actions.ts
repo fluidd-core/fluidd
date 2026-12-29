@@ -3,7 +3,7 @@ import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
 import getFilePaths from '@/util/get-file-paths'
-import { isMoonrakerNotFoundError } from '@/util/is-socket-error'
+import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
 import type { RootState } from '../types'
 import type { FilesState, FilePaths, FileUpload, FileDownload } from './types'
 

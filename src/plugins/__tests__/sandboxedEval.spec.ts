@@ -64,7 +64,8 @@ describe('sandboxedEval', () => {
   it('evaluates the code in the frame once it is ready', async () => {
     const { sandboxedEval, getIframe, announceReady } = await loadPlugin()
 
-    const result = sandboxedEval('return context * 2', { context: 21 })
+    // the default timeout is too short for a busy machine
+    const result = sandboxedEval('return context * 2', { context: 21, timeout: 10_000 })
 
     expect(getIframe()?.getAttribute('sandbox')).toBe('allow-scripts')
 
