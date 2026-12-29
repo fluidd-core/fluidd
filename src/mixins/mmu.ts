@@ -646,12 +646,13 @@ export default class MmuMixin extends Vue {
     const unit = this.unitDetails(Math.max(this.unit, 0))
     const variables: Record<string, unknown> =
       this.$typedState.printer.printer.save_variables?.variables ?? {}
-    const lengths =
-      variables[`mmu_${unit.name}_bowden_lengths`.toLowerCase()] ??
-      variables.mmu_calibration_bowden_lengths
+    // Happy Hare 4.x: one list per unit; 3.x: one list for the gates of all units
+    const unitLengths = variables[`mmu_${unit.name}_bowden_lengths`.toLowerCase()]
+    const lengths = unitLengths ?? variables.mmu_calibration_bowden_lengths
     if (!Array.isArray(lengths)) return undefined
 
-    const gate = unit.variableBowdenLengths ? this.gate - unit.firstGate : 0
+    const firstGate = unitLengths ? unit.firstGate : 0
+    const gate = unit.variableBowdenLengths ? this.gate - firstGate : 0
     const length = lengths[gate] ?? lengths[0]
 
     return typeof length === 'number' && length > 0 ? length : undefined
