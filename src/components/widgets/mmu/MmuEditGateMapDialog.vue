@@ -411,6 +411,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   readonly initialGate!: number | null
 
   private editGateMap: MmuGateDetails[] = []
+  private initialGateTd: (number | null)[] = []
   private editGateTd: (number | string | null)[] = []
   private editGateSelected: number = -1
 
@@ -427,7 +428,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   private initialize() {
     if (this.open) {
       this.editGateMap = Array.from(this.gateMap)
-      this.editGateTd = Array.from(this.mmuState?.gate_td ?? [])
+      this.initialGateTd = Array.from(this.mmuState?.gate_td ?? [])
+      this.editGateTd = Array.from(this.initialGateTd)
 
       if (
         typeof this.initialGate === 'number' &&
@@ -520,15 +522,17 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   onSpoolIdChanged(newSpoolId: number | null) {
     if (newSpoolId !== null && newSpoolId > 0) {
       const spool = this.spoolmanSpool(newSpoolId)
+      if (!spool) return
+
       this.editGateMap[this.editGateSelected].filamentName =
-        spool?.filament?.name ?? this.$t('app.mmu.label.unknown').toString()
+        spool.filament?.name ?? this.$t('app.mmu.label.unknown').toString()
       this.editGateMap[this.editGateSelected].material =
-        spool?.filament?.material ?? this.$t('app.mmu.label.unknown').toString()
-      this.editGateMap[this.editGateSelected].vendor = spool?.filament?.vendor?.name ?? ''
-      const color = this.fromColorString(spool?.filament?.color_hex ?? '')
+        spool.filament?.material ?? this.$t('app.mmu.label.unknown').toString()
+      this.editGateMap[this.editGateSelected].vendor = spool.filament?.vendor?.name ?? ''
+      const color = this.fromColorString(spool.filament?.color_hex ?? '')
       this.editGateMap[this.editGateSelected].color = color
       this.editGateMap[this.editGateSelected].temperature =
-        spool?.filament?.settings_extruder_temp ?? -1
+        spool.filament?.settings_extruder_temp ?? -1
     }
   }
 
@@ -731,10 +735,9 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     }
     const mapStr = this.generateMapString(this.editGateMap)
     this.sendGcode(`MMU_GATE_MAP MAP=${encodeGcodeParamValue(mapStr)} QUIET=1`)
-    const gateTd = this.mmuState?.gate_td ?? []
     this.editGateTd.forEach((value, gate) => {
       const td = String(value ?? '').trim()
-      if (td === String(gateTd[gate] ?? '') || !this.isValidTd(td)) return
+      if (td === String(this.initialGateTd[gate] ?? '') || !this.isValidTd(td)) return
 
       this.sendGcode(`MMU_GATE_MAP GATE=${gate} TD=${td} QUIET=1`)
     })
