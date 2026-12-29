@@ -107,6 +107,17 @@
           </v-list-item-title>
         </v-list-item-content>
       </v-list-item>
+
+      <v-list-item @click="showToolNumber = !showToolNumber">
+        <v-list-item-action class="my-0">
+          <v-checkbox :input-value="showToolNumber" />
+        </v-list-item-action>
+        <v-list-item-content>
+          <v-list-item-title>
+            {{ $t('app.mmu.setting.show_tool_number') }}
+          </v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
     </v-list>
   </v-menu>
 </template>
@@ -197,6 +208,18 @@ export default class MmuSettings extends Mixins(StateMixin, MmuMixin) {
   set showLogos(value: boolean) {
     this.$typedDispatch('config/saveByPath', {
       path: 'uiSettings.mmu.showLogos',
+      value,
+      server: true
+    })
+  }
+
+  get showToolNumber(): boolean {
+    return this.$typedState.config.uiSettings.mmu.showToolNumber
+  }
+
+  set showToolNumber(value: boolean) {
+    this.$typedDispatch('config/saveByPath', {
+      path: 'uiSettings.mmu.showToolNumber',
       value,
       server: true
     })
