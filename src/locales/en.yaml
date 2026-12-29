@@ -490,6 +490,7 @@ app:
       moonraker: Moonraker
       name: Name
       new_password: New password
+      repeat_password: Repeat password
       no_data: No data
       no_notifications: No notifications
       'on': 'On'
@@ -589,6 +590,7 @@ app:
         max: Max %{max}
         min: Min %{min}
         min_or_0: Min %{min} or 0
+        password_mismatch: Passwords do not match
         password_username: Cannot match username
         required: Required
         invalid_aspect: Invalid Aspect Ratio
@@ -609,6 +611,8 @@ app:
         confirm_load_bedmesh_profile: The printer is currently busy. Are you
           sure you want to load profile %{name}?
         confirm_reboot_host: Are you sure? This will reboot your host system.
+        confirm_refresh_api_key: Are you sure? This will replace the current API
+          key, and any app or slicer using it will stop working until updated.
         confirm_remove_camera: Are you sure you want to remove the camera
           %{name}?
         confirm_remove_console_filter: Are you sure you want to remove the
@@ -1426,9 +1430,11 @@ app:
       filament_position: Filament Position
       flow: FLOW
       gear: Gear
+      hub_gate: Hub (Gate)
       last_error: Last Error
       neutral: Neutral
       pre_gate: Pre-Gate
+      shared_exit: Shared Exit
       status: Status
       tangle: TANGLE
       tension: Tension
@@ -1466,7 +1472,6 @@ app:
         of sync with your MMU. It is recommended to try automatic recovery first
         however this will be required to correct the current tool or gate
         (Alternatively on Type-A MMU's you can unload and home the selector).
-      no_custom_controls: No Custom Controls
       filament_loaded: Is the filament completely loaded to the extruder or
         completely unloaded?
       gate_bypass: Gate is set to Bypass!

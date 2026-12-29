@@ -234,8 +234,9 @@ export default class MmuUnitFooter extends Mixins(BrowserMixin, StateMixin, MmuM
             parts.push(`${dryingLabel}: ${this.target(heaterObj) ?? ''}`.trim())
           } else if (state === this.DRYING_STATE_QUEUED) parts.push(queued)
           else if (state === this.DRYING_STATE_COMPLETE) parts.push(complete)
-          else if (state === this.DRYING_STATE_CANCELLED) parts.push(cancelled)
-          else parts.push(`${heaterLabel}: ${this.target(heaterObj) ?? ''}`.trim())
+          else if (state === this.DRYING_STATE_CANCELED || state === this.DRYING_STATE_CANCELLED) {
+            parts.push(cancelled)
+          } else parts.push(`${heaterLabel}: ${this.target(heaterObj) ?? ''}`.trim())
         } else {
           parts.push(`${heaterLabel}: ${this.target(heaterObj) ?? ''}`.trim())
         }
