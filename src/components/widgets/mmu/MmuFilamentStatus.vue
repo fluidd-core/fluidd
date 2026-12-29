@@ -1456,7 +1456,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
   @Watch('filamentTip', { immediate: true })
   onFilamentTipChanged(tip: number) {
-    if (!this.isHoming) this.heldTip = tip
+    if (!this.isHoming || this.heldTip === null) this.heldTip = tip
   }
 
   @Watch('isHoming')
