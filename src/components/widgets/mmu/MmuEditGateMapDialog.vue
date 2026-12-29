@@ -398,6 +398,7 @@ import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { Filament, Spool, SpoolSelectionDialogState } from '@/store/spoolman/types'
 import type { MmuGateDetails } from '@/types'
+import { encodeGcodeParamValue } from '@/util/gcode-helpers'
 
 @Component({
   components: { MmuMachine }
@@ -729,8 +730,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
       this.adjustTemperature() // Enter submits without blurring the field
     }
     const mapStr = this.generateMapString(this.editGateMap)
-    const cmd = `MMU_GATE_MAP MAP="${mapStr}" QUIET=1`
-    this.sendGcode(cmd)
+    this.sendGcode(`MMU_GATE_MAP MAP=${encodeGcodeParamValue(mapStr)} QUIET=1`)
     const gateTd = this.mmuState?.gate_td ?? []
     this.editGateTd.forEach((value, gate) => {
       const td = String(value ?? '').trim()
@@ -752,23 +752,23 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
       speed_override: number
       vendor?: string
     }
-    const mapObject: Record<number, GateDetails> = {}
-    gateMap.forEach(gate => {
-      mapObject[gate.index] = {
-        status: gate.status ?? this.GATE_UNKNOWN,
+
+    const entries = gateMap.map(gate => {
+      const details: GateDetails = {
+        status: gate.status,
         spool_id: gate.spoolId ?? -1,
         material: gate.material ?? '',
         color: gate.color.replace(this.NO_FILAMENT_COLOR, '').replace('#', ''),
         name: gate.filamentName ?? '',
-        temp: gate.temperature ?? -1,
-        speed_override: gate.speedOverride ?? 100
+        temp: gate.temperature,
+        speed_override: gate.speedOverride,
+        vendor: this.hasVendor ? (gate.vendor ?? '') : undefined
       }
-      if (this.hasVendor) mapObject[gate.index].vendor = gate.vendor ?? ''
+
+      return `${gate.index}: ${JSON.stringify(details)}`
     })
-    const jsonString = JSON.stringify(mapObject)
-      .replace(/"(\d+)":/g, '$1: ')
-      .replace(/"/g, "'")
-    return jsonString
+
+    return `{${entries.join(',')}}`
   }
 
   mounted() {
