@@ -414,7 +414,12 @@
         />
         <g
           :class="{ 'encoder-reset': canResetEncoder }"
+          :role="canResetEncoder ? 'button' : undefined"
+          :tabindex="canResetEncoder ? 0 : undefined"
+          :aria-label="canResetEncoder ? $t('app.mmu.tooltip.reset_encoder').toString() : undefined"
           @click="resetEncoder"
+          @keydown.enter.prevent="resetEncoder"
+          @keydown.space.prevent="resetEncoder"
         >
           <title v-if="encoderTitle">{{ encoderTitle }}</title>
           <circle
