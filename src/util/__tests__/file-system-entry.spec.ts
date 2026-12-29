@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { getFilesWithPathFromHTMLInputElement } from '../file-system-entry'
 
 const createFile = (name: string, webkitRelativePath = '') => {
@@ -8,20 +11,29 @@ const createFile = (name: string, webkitRelativePath = '') => {
   return file
 }
 
-const createInput = (files: File[], staleFile?: File) =>
-  ({
-    files,
-    webkitEntries: staleFile
-      ? [
-          {
-            isFile: true,
-            isDirectory: false,
-            name: staleFile.name,
-            file: (resolve: FileCallback) => resolve(staleFile)
-          }
-        ]
-      : []
-  }) as unknown as HTMLInputElement
+const createInput = (files: File[], staleFile?: File) => {
+  const input = document.createElement('input')
+
+  input.type = 'file'
+
+  const webkitEntries = staleFile
+    ? [
+        {
+          isFile: true,
+          isDirectory: false,
+          name: staleFile.name,
+          file: (resolve: FileCallback) => resolve(staleFile)
+        }
+      ]
+    : []
+
+  Object.defineProperties(input, {
+    files: { value: files },
+    webkitEntries: { value: webkitEntries }
+  })
+
+  return input
+}
 
 describe('getFilesWithPathFromHTMLInputElement', () => {
   it('Returns the selected files', () => {
