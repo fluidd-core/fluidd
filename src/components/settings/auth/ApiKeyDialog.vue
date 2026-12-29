@@ -5,7 +5,7 @@
     max-width="500"
   >
     <v-card-text>
-      <v-text-field
+      <app-text-field-with-copy
         :value="apiKey"
         filled
         dense
@@ -53,8 +53,14 @@ export default class ApiKeyDialog extends Vue {
     return this.$typedState.auth.apiKey
   }
 
-  handleRefreshApiKey() {
-    this.$typedDispatch('auth/refreshApiKey')
+  async handleRefreshApiKey() {
+    const result = await this.$confirm(
+      this.$tc('app.general.simple_form.msg.confirm_refresh_api_key')
+    )
+
+    if (result) {
+      await this.$typedDispatch('auth/refreshApiKey')
+    }
   }
 }
 </script>
