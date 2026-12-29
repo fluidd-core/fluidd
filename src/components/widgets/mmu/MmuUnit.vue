@@ -230,9 +230,11 @@ function mmuGateMenu(status: MmuGateMenuStatus): MmuGateMenuEntry[] {
     return [menuEntry('select', '', selected || !unloaded), load, unload]
   }
 
+  const reachable = selected ? !loaded : unloaded || !status.selectedOnSameUnit || canCrossload
+
   const entries = [
     menuEntry('select', '', selected || loaded),
-    menuEntry('preload', `MMU_PRELOAD GATE=${gate}`, selected ? loaded : !canCrossload),
+    menuEntry('preload', `MMU_PRELOAD GATE=${gate}`, !reachable),
     // Change Tool needs a tool mapped to the gate
     selected ? load : menuEntry('changeTool', `MMU_CHANGE_TOOL GATE=${gate}`, !status.hasTool),
     unload,
@@ -241,7 +243,6 @@ function mmuGateMenu(status: MmuGateMenuStatus): MmuGateMenuEntry[] {
   ]
 
   if (status.hasNfcReader) {
-    const reachable = selected ? !loaded : unloaded || !status.selectedOnSameUnit || canCrossload
     const blocked = status.nfcReaderDisabled || status.gateEmpty || !reachable
     entries.push(menuEntry('scanNfc', `MMU_NFC_SCAN GATE=${gate}`, blocked))
   }
