@@ -48,8 +48,6 @@ export const getFilesFromDataTransfer = async (dataTransfer: DataTransfer) => {
   }
 }
 
-// Do not use `input.webkitEntries` here: Safari keeps returning the first selection
-// until the page is reloaded, even after the input value is reset.
 export const getFilesWithPathFromHTMLInputElement = (input: HTMLInputElement) => {
   if (input.files?.length) {
     return convertFilesToFilesWithPath(input.files)
