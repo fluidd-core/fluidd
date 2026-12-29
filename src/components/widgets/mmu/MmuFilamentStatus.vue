@@ -690,9 +690,10 @@
 
 <script lang="ts">
 import { Component, Mixins, Watch } from 'vue-property-decorator'
-import MmuMixin, { mmuBufferArrows, mmuBufferLabel, mmuBufferPiston } from '@/mixins/mmu'
+import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import decimalRound from '@/util/decimal-round'
+import { mmuBufferArrows, mmuBufferLabel, mmuBufferPiston } from '@/util/mmu'
 
 type MmuTipSensor = 'entry' | 'exit' | 'sharedExit' | 'encoder' | 'extruder' | 'toolhead'
 
