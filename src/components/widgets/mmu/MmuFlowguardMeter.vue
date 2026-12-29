@@ -369,7 +369,8 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
   onDashOffsetChanged(newValue: number) {
     if (!this.dialCircle) return
 
-    const currentOffset = parseFloat(this.dialCircle?.style?.strokeDashoffset) || this.CIRCUMFERENCE
+    const currentOffset =
+      parseFloat(getComputedStyle(this.dialCircle).strokeDashoffset) || this.CIRCUMFERENCE
     const difference = Math.abs(currentOffset - newValue)
     const duration = (difference / this.CIRCUMFERENCE) * this.ROTATION_TIME
     this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`

@@ -228,7 +228,8 @@ export default class MmuClogMeter extends Mixins(StateMixin, MmuMixin) {
   onDashOffsetChanged(newValue: number) {
     if (!this.dialCircle) return
 
-    const currentOffset = parseFloat(this.dialCircle.style.strokeDashoffset) || this.circumference
+    const currentOffset =
+      parseFloat(getComputedStyle(this.dialCircle).strokeDashoffset) || this.circumference
     const difference = Math.abs(currentOffset - newValue)
     const duration = (difference / this.circumference) * this.rotationTime
     this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
