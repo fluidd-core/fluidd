@@ -1428,7 +1428,6 @@ app:
       exit: Exit
       extruder: Extruder
       filament_position: Filament Position
-      flow: FLOW
       gear: Gear
       hub_gate: Hub (Gate)
       last_error: Last Error
