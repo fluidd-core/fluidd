@@ -220,6 +220,8 @@ pnpm run test           # Vitest unit tests
 - **Signed-off-by** line required on all commits (use `git commit -s`): `Signed-off-by: Your Name <your@email>`
 - **AI disclosure**: end commits you helped write with `Assisted-by: AGENT_NAME:MODEL_VERSION` (e.g.
   `Assisted-by: Claude:claude-opus-5-6`), using your actual agent and model.
+  Add one line for each model used, and keep the `Assisted-by` lines already there when amending or
+  squashing.
   **Never add yourself as `Co-authored-by`**, even if your tool does so by default: that line is for
   people. `Signed-off-by` is always the human contributor's, never the AI's
 - **PR titles must follow conventional commits** — CI-enforced via `amannn/action-semantic-pull-request` (scope optional)

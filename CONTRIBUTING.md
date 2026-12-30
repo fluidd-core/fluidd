@@ -64,7 +64,13 @@ change was made and keeps the project history honest.
   Signed-off-by: Your Name <your@email>
   ```
 
-- Add one line per model if you used several.
+- Disclose every model that helped with the commit, with one `Assisted-by` line for each:
+
+  ```text
+  Assisted-by: Claude:claude-opus-5-6
+  Assisted-by: Claude:claude-sonnet-5-6
+  ```
+
 - AI assistants must not add themselves as `Co-authored-by`. That line is for people: an AI tool
   can't be an author or take responsibility for a change. Many tools add it by default, so check
   your commits and replace it with `Assisted-by`.
