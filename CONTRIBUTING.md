@@ -93,7 +93,7 @@ pnpm run test
 ```
 
 CI runs the same checks (plus a production build) on
-every pull request. They no longer stop at the first failure, so a single run reports
+every pull request. They don't stop at the first failure, so a single run reports
 lint (including circular imports), format, type and test problems together.
 
 CI also comments on each pull request with the gzip bundle-size difference against the
@@ -108,10 +108,10 @@ not edit non-English files in `src/locales/` directly. New strings should be add
 [Localization section](https://docs.fluidd.xyz/development/#localization) of the
 Development guide for more.
 
-## A note on `CLAUDE.md`
+## A note on `AGENTS.md`
 
-The `CLAUDE.md` file in the repository root is an exhaustive reference written for AI
-coding assistants (Claude Code, Cursor, and similar tools). It documents architecture,
-patterns, and gotchas in detail. Humans are welcome to read it as a deeper second
-source, but the canonical onboarding doc for human contributors is the
-[Development guide](https://docs.fluidd.xyz/development/).
+The `AGENTS.md` file in the repository root is a reference written for AI coding assistants
+(Claude Code, Cursor, and similar tools). Together with the topic guides in `.agents/`, it
+documents architecture, patterns, and gotchas in detail. `CLAUDE.md` is a link to it.
+Humans are welcome to read it as a deeper second source, but the canonical onboarding doc for
+human contributors is the [Development guide](https://docs.fluidd.xyz/development/).
