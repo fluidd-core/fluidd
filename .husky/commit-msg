@@ -25,8 +25,11 @@ EOF
 COMMIT_HEAD="^(merge |(fixup|squash|amend)! |(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|types|i18n)(\([^)]+\))?: .{1,50}$)"
 COMMIT_SIGNED_OFF="signed-off-by: .*<.*@.*>"
 
+# Without UTF-8 continuation bytes, each character is one byte, whatever the user's locale is
+export LC_ALL=C
+
 # The subject is the first line that is neither blank nor a comment
-if ! grep -vE '^(#|[[:space:]]*$)' "$1" | head -n 1 | grep -iqE "$COMMIT_HEAD"; then
+if ! grep -vE '^(#|[[:space:]]*$)' "$1" | head -n 1 | tr -d '\200-\277' | grep -iqE "$COMMIT_HEAD"; then
   die
 fi
 

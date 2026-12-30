@@ -32,7 +32,8 @@ tour of the codebase, see the
   commit message. Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
   `test`, `build`, `ci`, `chore`, `revert`, `types`, `i18n`.
 - The first line of the commit message must be **50 characters or fewer**, excluding the
-  type and scope — enforced by the `commit-msg` Git hook.
+  type and scope — enforced by the `commit-msg` Git hook. Merge, `fixup!`, `squash!` and
+  `amend!` commits are exempt from the type and length checks.
 - Every commit must include a `Signed-off-by` line. The easiest way is to commit with
   `git commit -s`. Signing off acknowledges the
   [Developer Certificate of Origin](./developer-certificate-of-origin) and must
@@ -71,6 +72,8 @@ change was made and keeps the project history honest.
   Assisted-by: Claude:claude-sonnet-5-6
   ```
 
+- Keep every `Assisted-by` line when amending or squashing. Git drops the message of `fixup!`
+  commits, so copy their lines into the final commit.
 - AI assistants must not add themselves as `Co-authored-by`. That line is for people: an AI tool
   can't be an author or take responsibility for a change. Many tools add it by default, so check
   your commits and replace it with `Assisted-by`.

@@ -216,7 +216,7 @@ pnpm run test           # Vitest unit tests
 ## Git & Contribution Policy
 
 - **Conventional commits** required: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `types`, `i18n`
-- **Commit first line max 50 characters, excluding type and scope** — hard-enforced by `.husky/commit-msg` hook
+- **Commit first line max 50 characters, excluding type and scope** — hard-enforced by `.husky/commit-msg` hook, which exempts merge, `fixup!`, `squash!` and `amend!` commits from the type and length checks
 - **Signed-off-by** line required on all commits (use `git commit -s`): `Signed-off-by: Your Name <your@email>`
 - **AI disclosure**: end commits you helped write with `Assisted-by: AGENT_NAME:MODEL_VERSION` (e.g.
   `Assisted-by: Claude:claude-opus-5-6`), using your actual agent and model.

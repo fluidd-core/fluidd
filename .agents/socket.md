@@ -54,7 +54,9 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
   is usable), then awaits the bootstrap — Fluidd's DB namespaces, `server.info`, `server.config`,
   `machine.proc_stats`, `machine.system_info`, `server.files.list('config')` — before `ready`.
   Only a failed `identify` → `authenticating`, except "method not found" (very old Moonraker),
-  which warns and continues. Failed bootstrap requests are tolerated and still reach `ready`
+  which warns and continues. The five requests after the DB load may fail and `ready` is still
+  reached, but a rejected DB root `dispatch` (e.g. the legacy cameras migration) leaves the status
+  stuck at `identifying`
 - `identify` is one-shot per socket: re-login on the same socket (`connectionId` set) runs only the
   bootstrap. `auth/login` stores tokens then transitions to `identifying`; `auth/logout` and
   `notifyUserLoggedOut` transition to `authenticating`, keeping the socket open
