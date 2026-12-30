@@ -59,7 +59,7 @@
             {{ $t('app.system_info.msg.no_devices_searched') }}
           </template>
 
-          <template v-else-if="peripheralGroup.count == 0">
+          <template v-else-if="peripheralGroup.count === 0">
             {{ $t('app.system_info.msg.no_devices_found') }}
 
             <v-alert

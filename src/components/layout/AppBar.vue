@@ -282,8 +282,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 
     return (
       sectionsToIgnore.length === 0 ||
-      Object.keys(this.saveConfigPendingItems).filter(key => !sectionsToIgnore.includes(key))
-        .length > 0
+      Object.keys(this.saveConfigPendingItems).some(key => !sectionsToIgnore.includes(key))
     )
   }
 

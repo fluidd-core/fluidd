@@ -27,7 +27,10 @@ export default defineConfigWithVueTs(
     rules: {
       ...vueLayoutRulesOff,
       // oxlint skips `no-unused-vars` in `.vue` files, as the template may use them
-      '@typescript-eslint/no-unused-vars': 'error'
+      '@typescript-eslint/no-unused-vars': 'error',
+      'vue/eqeqeq': ['error', 'always', { null: 'ignore' }],
+      'vue/no-template-target-blank': 'error',
+      'vue/no-v-text': 'error'
     }
   }
 )

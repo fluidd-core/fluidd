@@ -50,8 +50,7 @@ import {
   thermalSubKeys
 } from '@/store/charts/thermal-columns'
 import type { ThermalSubKey } from '@/store/charts/thermal-columns'
-import type { ChartBuffer, ChartDataSource } from '@/store/charts/types'
-import type { ChartSelectedLegends } from '@/store/charts/types'
+import type { ChartBuffer, ChartDataSource, ChartSelectedLegends } from '@/store/charts/types'
 import { chartBufferSource } from '@/util/chart-buffer'
 import { smoothChartSource } from '@/util/chart-smoothing'
 import { tooltipValueByDimension } from '@/util/chart-tooltip'
