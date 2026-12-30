@@ -67,7 +67,7 @@ export default class CameraMixin extends Vue {
     }
 
     if (rotation !== 0) {
-      transformsArray.push(`rotate(${rotation}deg`)
+      transformsArray.push(`rotate(${rotation}deg)`)
     }
 
     return transformsArray.join(' ')
