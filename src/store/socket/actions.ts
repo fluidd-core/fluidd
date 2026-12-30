@@ -247,20 +247,21 @@ export const actions = {
           roots.map(async root => {
             const value = root.name ? data[root.name] : data
 
-            if (root.migrate_only) {
-              if (value) {
-                await dispatch(root.dispatch, value, { root: true })
-              }
-            } else {
-              if (!value) {
-                try {
-                  await SocketActions.serverDatabasePostItem(root.name, {}, NAMESPACE)
-                } catch (e) {
-                  consola.debug('Error creating database item', e)
-                }
-              }
+            if (!value) {
+              if (root.migrate_only) return
 
+              try {
+                await SocketActions.serverDatabasePostItem(root.name, {}, NAMESPACE)
+              } catch (e) {
+                consola.debug('Error creating database item', e)
+              }
+            }
+
+            // A throw here would leave the status stuck at `identifying`
+            try {
               await dispatch(root.dispatch, value || {}, { root: true })
+            } catch (e) {
+              consola.error('Error initializing from database', root.dispatch, e)
             }
           })
         )
