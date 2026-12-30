@@ -1,11 +1,18 @@
 <template>
-  <g id="parts">
+  <g :id="interactive ? undefined : 'parts'">
     <template v-for="part in parts">
       <g
         v-if="part.polygon && part.polygon.length > 0 && part.center && part.center.length >= 2"
         :key="part.name"
         :class="iconClasses(part)"
         class="layer"
+        :role="interactive ? 'button' : undefined"
+        :aria-label="interactive ? part.name : undefined"
+        :aria-disabled="interactive ? part.isExcluded : undefined"
+        :tabindex="interactive && !part.isExcluded ? 0 : undefined"
+        @click="selectPart(part)"
+        @keydown.enter.prevent="selectPart(part)"
+        @keydown.space.prevent="selectPart(part)"
       >
         <path
           class="partOutline"
@@ -22,7 +29,7 @@
         >
           <path :d="iconCancelled" />
           <path
-            v-if="!part.isExcluded"
+            v-if="!interactive && !part.isExcluded"
             v-touch:tap="() => $emit('cancel', part.name)"
             :d="iconCircle"
             class="hitarea"
@@ -43,6 +50,15 @@ import type { ExcludeObjectPart } from '@/store/printer/types'
 export default class ExcludeObjects extends Mixins(StateMixin) {
   @Prop({ type: String })
   readonly shapeRendering?: string
+
+  @Prop({ type: Boolean })
+  readonly interactive!: boolean
+
+  selectPart(part: ExcludeObjectPart) {
+    if (this.interactive && !part.isExcluded) {
+      this.$emit('cancel', part.name)
+    }
+  }
 
   get parts(): ExcludeObjectPart[] {
     return this.$typedGetters['printer/getExcludeObjectParts']
@@ -77,6 +93,33 @@ export default class ExcludeObjects extends Mixins(StateMixin) {
 <style lang="scss" scoped>
 .layer {
   filter: brightness(140%);
+
+  &[role='button'] {
+    .partIcon {
+      pointer-events: none;
+      fill-opacity: 1;
+    }
+
+    &.partExcluded {
+      fill: currentColor;
+      stroke: currentColor;
+      opacity: 0.5;
+
+      .partOutline {
+        fill-opacity: 0.2;
+        stroke-dasharray: 3 2;
+      }
+    }
+  }
+
+  &[tabindex] {
+    cursor: pointer;
+
+    &:hover .partOutline,
+    &:focus-visible .partOutline {
+      filter: none;
+    }
+  }
 
   & > path {
     stroke-linecap: round;

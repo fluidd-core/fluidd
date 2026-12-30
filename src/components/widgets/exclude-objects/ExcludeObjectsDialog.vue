@@ -6,7 +6,53 @@
     no-actions
   >
     <v-card-text>
-      <v-simple-table>
+      <v-btn-toggle
+        v-if="layout"
+        v-model="showMap"
+        mandatory
+        dense
+        class="my-3"
+        color="primary"
+      >
+        <v-btn :value="true">
+          <v-icon
+            left
+            small
+            >$parts</v-icon
+          >
+          {{ $t('app.gcode.label.object_map') }}
+        </v-btn>
+        <v-btn :value="false">
+          <v-icon
+            left
+            small
+            >$list</v-icon
+          >
+          {{ $t('app.gcode.label.object_list') }}
+        </v-btn>
+      </v-btn-toggle>
+      <svg
+        v-if="layout && showMap"
+        class="object-map"
+        :viewBox="layout.viewBox"
+        :aria-label="$tc('app.gcode.label.object_map')"
+      >
+        <rect
+          :x="bed.minX"
+          :y="bed.minY"
+          :width="bed.maxX - bed.minX"
+          :height="bed.maxY - bed.minY"
+          fill="none"
+          stroke="currentColor"
+          stroke-opacity="0.5"
+        />
+        <exclude-objects
+          interactive
+          :transform="layout.transform"
+          @cancel="cancelObject"
+        />
+      </svg>
+      <v-simple-table v-else>
         <tbody>
           <tr
             v-for="part in parts"
@@ -47,8 +93,10 @@ import { Component, Mixins, VModel } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { ExcludeObjectPart } from '@/store/printer/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import ExcludeObjects from './ExcludeObjects.vue'
+import { objectMapLayout } from './object-map'
 
-@Component({})
+@Component({ components: { ExcludeObjects } })
 export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
@@ -57,12 +105,26 @@ export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
     return this.$typedGetters['printer/getExcludeObjectParts']
   }
 
+  showMap = true
+
+  get bed() {
+    return this.$typedGetters['printer/getBedSize']
+  }
+
+  get layout() {
+    return objectMapLayout(
+      this.parts,
+      this.bed,
+      this.$typedState.config.uiSettings.gcodePreview.flip
+    )
+  }
+
   async cancelObject(name: string) {
     const result = await this.$confirm(
-      this.$tc('app.general.simple_form.msg.confirm_exclude_object')
+      `${this.$tc('app.general.simple_form.msg.confirm_exclude_object')}\n${name}`
     )
 
-    if (result) {
+    if (result && this.parts.some(part => part.name === name && !part.isExcluded)) {
       const reqId = name.toUpperCase().replace(/\s/g, '_')
 
       this.sendGcode(`EXCLUDE_OBJECT NAME=${encodeGcodeParamValue(reqId)}`)
@@ -72,6 +134,13 @@ export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
 </script>
 
 <style lang="scss" scoped>
+.object-map {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  touch-action: manipulation;
+}
+
 .partName {
   word-break: break-all;
 }
