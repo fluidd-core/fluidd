@@ -13,7 +13,8 @@
         rows="1"
         :value="saveConfigPendingItems"
         spellcheck="false"
-        style="width: 100%; font-family: monospace; font-size: 1rem; font-weight: 100 !important"
+        class="console-command"
+        style="width: 100%; font-family: monospace; font-size: 1rem"
       />
     </v-card-text>
   </app-dialog>

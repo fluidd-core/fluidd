@@ -3,12 +3,13 @@
 .v-card.collapsable-card .v-card__title.collapsable-card-title {
   position: relative;
   z-index: 4;
-  font-size: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   min-height: 36px;
   padding-top: 0;
   padding-bottom: 0;
   @media #{map.get($display-breakpoints, 'sm-and-up')} {
-    font-size: 1.125rem;
     min-height: 42px;
   }
 }

@@ -13,7 +13,7 @@
         no-gutters
       >
         <v-col
-          class="text-h6 font-weight-light text-center"
+          class="text-h6 text-center"
           cols="12"
           sm="6"
         >

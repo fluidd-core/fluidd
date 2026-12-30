@@ -1,5 +1,16 @@
 @use 'sass:map';
 
+.v-data-table > .v-data-table__wrapper > table {
+  > thead > tr > th {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  > tbody > tr > td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 // Subdue dark mode selection checkboxes (and radios), against the brighter icons.active override
 .theme--dark.v-data-table .v-simple-checkbox .v-icon {
   color: rgba(map.get($shades, 'white'), 0.4);

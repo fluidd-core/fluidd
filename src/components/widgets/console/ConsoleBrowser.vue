@@ -118,7 +118,6 @@ export default class ConsoleBrowser extends Mixins(StateMixin) {
 .console-wrapper {
   font-family: monospace;
   font-size: 1rem; // 15 px
-  font-weight: 100 !important;
   padding-left: 4px;
 }
 

@@ -220,7 +220,10 @@ iframe.camera-image {
 .camera-name,
 .camera-frames {
   bottom: 0;
-  font-weight: 100;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .camera-fullscreen {

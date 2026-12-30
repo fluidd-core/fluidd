@@ -44,7 +44,7 @@
               {{ category.name }}
               <v-chip
                 small
-                class="ms-1 me-4"
+                class="flex-shrink-0 ms-1 me-4"
               >
                 {{ category.visible }} / {{ category.count }}
               </v-chip>
@@ -80,7 +80,7 @@
             {{ $t('app.general.label.uncategorized') }}
             <v-chip
               small
-              class="ms-1"
+              class="flex-shrink-0 ms-1"
             >
               {{ uncategorizedMacros.visible }} / {{ uncategorizedMacros.count }}
             </v-chip>

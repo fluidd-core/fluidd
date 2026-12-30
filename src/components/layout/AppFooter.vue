@@ -32,7 +32,8 @@ export default class AppFooter extends Vue {
 .footer {
   span {
     flex: 0 0 auto;
-    font-weight: 100;
+    font-size: 0.75rem;
+    font-weight: 400;
   }
 }
 </style>

@@ -626,16 +626,26 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
 }
 
 .temperature-table > :deep(.v-data-table__wrapper > table) {
-  .temp-name,
+  .temp-name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
   .temp-power {
-    font-size: 1rem;
+    font-size: 0.75rem;
   }
 
   .temp-actual {
-    font-weight: 300;
-    font-size: 1.125rem;
+    font-weight: 500;
+    font-size: 0.875rem;
     white-space: nowrap;
     text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    small {
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
   }
 
   > thead > tr > th {

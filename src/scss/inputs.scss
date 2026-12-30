@@ -1,4 +1,27 @@
-/* Extra dense text inputs */
+// Keep 16px on touch devices to avoid iOS Safari auto-zoom on focus
+@media (hover: hover) and (pointer: fine) {
+  .v-text-field:not(.console-command) input,
+  .v-text-field:not(.console-command) textarea,
+  .v-select__selection {
+    font-size: 0.8125rem;
+  }
+}
+
+.v-text-field__suffix,
+.v-text-field__prefix {
+  font-size: 0.75rem;
+}
+
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+
+// Inline labels match body text; floating text field labels keep Vuetify's size, as they scale down
+.v-input--selection-controls .v-label,
+.v-input__slider .v-label {
+  font-size: 0.8125rem;
+}
+
 .v-input--text-right input {
   text-align: right;
 }
@@ -11,6 +34,7 @@
   width: 140px;
 }
 
+/* Extra dense text inputs */
 .v-input--x-dense .v-select__selections {
   padding: 2px 0 !important;
 }
