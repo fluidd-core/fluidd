@@ -216,8 +216,12 @@ pnpm run test           # Vitest unit tests
 ## Git & Contribution Policy
 
 - **Conventional commits** required: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `types`, `i18n`
-- **Commit subject max 50 characters** — hard-enforced by `.husky/commit-msg` hook
+- **Commit first line max 50 characters, excluding type and scope** — hard-enforced by `.husky/commit-msg` hook
 - **Signed-off-by** line required on all commits (use `git commit -s`): `Signed-off-by: Your Name <your@email>`
+- **AI disclosure**: end commits you helped write with `Assisted-by: AGENT_NAME:MODEL_VERSION` (e.g.
+  `Assisted-by: Claude:claude-opus-5-6`), using your actual agent and model.
+  **Never add yourself as `Co-authored-by`**, even if your tool does so by default: that line is for
+  people. `Signed-off-by` is always the human contributor's, never the AI's
 - **PR titles must follow conventional commits** — CI-enforced via `amannn/action-semantic-pull-request` (scope optional)
 - **PR branches** must be off a branch other than `develop` or `master`
 - **Clean develop** preferred: squash and rebase feature branches prior to merge
@@ -243,9 +247,3 @@ pnpm run test           # Vitest unit tests
   it, `engine-strict` included). Use `pnpm dlx` in place of `npx`, and install pnpm itself from
   outside the clone
 - **Translations managed via Weblate** — do not directly edit non-English locale files in `src/locales/`
-
-## Communication Style
-
-- Be extremely concise in responses
-- Sacrifice grammar for brevity
-- Focus on essential info only

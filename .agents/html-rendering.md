@@ -5,7 +5,7 @@ Read before using `v-safe-html`, rendering user/macro/Moonraker text, or touchin
 ## Plain text vs HTML
 
 - Render plain text as `<span class="text-pre-wrap">{{ value }}</span>`, on one line so
-  `pre-wrap` doesn't reveal template whitespace. Not `v-text` (lint rejects it on components).
+  `pre-wrap` doesn't reveal template whitespace. Not `v-text` (lint rejects it).
   Not `v-safe-html`: it parses HTML, so `<none>` vanishes and an unterminated `<min` eats the rest
 - Plain-text renderers: `AppNamedSwitch`/`Select`/`Slider`/`TextField`, `StatusLabel`,
   `CollapsableCard`'s `subTitle`. Put markup in their `label` slot instead (see `OutputFan`).

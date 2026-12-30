@@ -4,7 +4,9 @@ Read before touching `.devcontainer/`, `Dockerfile`, or `server/nginx/`.
 
 ## Dev Container
 
-- Bundles a `docker-klipper-virtual-mcu` container: Klipper/Moonraker on port 7125, Fluidd on 8080
+- Bundles a `docker-klipper-virtual-mcu` container: Klipper/Moonraker on port 7125, MJPEG
+  streamer on 8080. Both services share one network, so Vite's dev server (also set to 8080) may
+  pick the next free port: use the URL it prints
 - Base image `mcr.microsoft.com/devcontainers/javascript-node:26` **must stay glibc** —
   `typescript-native-bridge` has no musl build and segfaults on Alpine even with `gcompat`
 - No Dockerfile: `docker-compose.yml` uses the image directly. The service sets `user: node` and
