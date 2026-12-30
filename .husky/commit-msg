@@ -29,7 +29,7 @@ COMMIT_SIGNED_OFF="signed-off-by: .*<.*@.*>"
 export LC_ALL=C
 
 # The subject is the first line that is neither blank nor a comment
-if ! grep -vE '^(#|[[:space:]]*$)' "$1" | head -n 1 | tr -d '\200-\277' | grep -iqE "$COMMIT_HEAD"; then
+if ! git stripspace --strip-comments < "$1" | head -n 1 | tr -d '\200-\277' | grep -iqE "$COMMIT_HEAD"; then
   die
 fi
 
