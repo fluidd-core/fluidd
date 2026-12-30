@@ -544,6 +544,7 @@ app:
       add_category: Lägg till kategori
       file_time: Fil
       stepper_driver: '% %{name} Drivrutin'
+      repeat_password: Upprepa lösenord
     msg:
       password_changed: Lösenord ändrat
       bed_screws_adjust: Klicka på<b>Justerad</b>om en betydande justering är 
@@ -582,6 +583,7 @@ app:
         password_username: Kan inte matcha användarnamn
         required: Obligatorisk
         invalid_aspect: Ogiltig proportion
+        password_mismatch: Lösenorden matchar inte
       msg:
         confirm: Är du säker?
         confirm_cancel_print: Är du säker på att du vill avbryta nuvarande 
@@ -626,6 +628,9 @@ app:
           i den här enheten.
         save_unsaved_changes: Vill du spara dem innan du stänger?
         no_file_preview: '% %{name} kan för närvarande inte förhandsgranskas.'
+        confirm_refresh_api_key: Är du säker? Detta kommer att ersätta den 
+          nuvarande API-nyckeln, och alla appar eller slicer-program som 
+          använder den kommer att sluta fungera tills de har uppdaterats.
     table:
       footer:
         item_range: '% %{pageStart}-% %{pageStop} av% %{itemsLength}'
@@ -1416,6 +1421,8 @@ app:
       tool: Verktyg
       toolhead: Verktygshuvud
       tools: Verktyg
+      hub_gate: Nav (port)
+      shared_exit: Delad utgång
     tooltip:
       empty: Tom
       color: Färg
@@ -1487,6 +1494,7 @@ app:
       show_logos: Visa logotyper
       show_climate: Visa klimatinformation
       show_unavailable_spool_color: Visa ej tillgängliga spolar
+      show_tool_number: Visa verktygsnummer
   sensors:
     title:
       sensors: Sensorer
