@@ -36,7 +36,7 @@
       </v-list-item>
 
       <v-list-item
-        v-if="klippyApp.isKalicoOrDangerKlipper"
+        v-if="klippyApp.isKalico"
         :disabled="!klippyReady || printerPrinting || !heaterUsesMpcControl || heater.disconnected"
         @click="$emit('mpc-calibrate', heater)"
       >

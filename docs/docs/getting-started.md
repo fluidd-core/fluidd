@@ -17,6 +17,9 @@ Fluidd requires three components to run:
 
 The easiest way to install all three is with KIAUH.
 
+See the [minimum supported versions](features/updates.md#supported-versions) if
+you already have Klipper and Moonraker installed.
+
 ## KIAUH
 
 [KIAUH](https://github.com/dw-0/kiauh) (Klipper Installation And Update
