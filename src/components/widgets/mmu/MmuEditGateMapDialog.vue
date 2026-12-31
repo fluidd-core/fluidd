@@ -412,12 +412,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
   private adjustName() {
     const filamentName = this.editGateMap[this.editGateSelected].filamentName ?? ''
-    this.editGateMap[this.editGateSelected].filamentName = filamentName.trim().replace(/[#'"]/g, '')
+    this.editGateMap[this.editGateSelected].filamentName = filamentName.trim()
   }
 
   private adjustMaterial() {
     const material = this.editGateMap[this.editGateSelected].material ?? ''
-    this.editGateMap[this.editGateSelected].material = material.trim().replace(/[#'"]/g, '')
+    this.editGateMap[this.editGateSelected].material = material.trim()
   }
 
   get spoolId(): number | null {
