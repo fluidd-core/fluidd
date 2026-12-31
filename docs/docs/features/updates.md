@@ -22,8 +22,9 @@ Fluidd supports these versions or newer:
 | [Moonraker](https://moonraker.readthedocs.io/) | `v0.8.0-309`    | `v0.9.0`                       |
 
 The number after the dash counts the commits since that release, so
-`v0.12.0-387` is 387 commits after `v0.12.0`. You can see your installed
-versions in **Settings → Software Updates**.
+`v0.12.0-387` is 387 commits after `v0.12.0`. If Moonraker's `update_manager`
+is configured, you can see your installed versions in
+**Settings → Software Updates**.
 
 Fluidd still connects to older versions, but some features may not work
 correctly.
