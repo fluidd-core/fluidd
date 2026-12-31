@@ -7,6 +7,8 @@ describe('gcode', () => {
     [gcode`SET_PIN PIN=${'my fan'} VALUE=${0}`, 'SET_PIN PIN="my fan" VALUE=0'],
     [gcode`TEST X=${'a"b\\c'}`, 'TEST X="a\\"b\\\\c"'],
     [gcode`TEST X=${'a\nM112'}`, 'TEST X="a M112"'],
+    [gcode`TEST X=${'\n'}`, 'TEST X=" "'],
+    [gcode`TEST X=${"Joe's PLA"}`, 'TEST X="Joe\'s PLA"'],
     [gcode`TEST X=${'nan'}`, 'TEST X=nan'],
     [gcode`SET_SPOOL_ID LANE=${'lane1'} SPOOL_ID=${''}`, 'SET_SPOOL_ID LANE=lane1 SPOOL_ID='],
     [gcode`TEST X=${`a_${'b c'}`}`, 'TEST X="a_b c"'],

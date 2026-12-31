@@ -21,6 +21,9 @@ export const isBasicGcodeCommand = (commandName: string) => {
   return basicGcodeCommandRegexp.test(commandName)
 }
 
+// Klipper splits scripts on newlines before parsing quotes, so quoting can't protect these
+const replaceControlChars = (value: string) => value.replace(controlCharsRegexp, ' ')
+
 export const getParamValueAsString = (param: GcodeParamValue) => {
   if (param && typeof param === 'object') {
     param = param.value
@@ -34,12 +37,11 @@ export const getParamValueAsString = (param: GcodeParamValue) => {
     return ''
   }
 
-  return param.toString()
+  return replaceControlChars(param.toString())
 }
 
 export const encodeGcodeParamValue = (value: string) => {
-  // Klipper splits scripts on newlines before parsing quotes, so quoting can't protect these
-  value = value.replace(controlCharsRegexp, ' ')
+  value = replaceControlChars(value)
 
   if (quotableCharsRegexp.test(value)) {
     return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
