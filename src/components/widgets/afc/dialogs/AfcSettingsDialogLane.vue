@@ -13,6 +13,8 @@
           label="dist_hub"
           :value="currentDistHub"
           :reset-value="settingsDistHub"
+          type="number"
+          :rules="[$rules.required, $rules.numberValid]"
           suffix="mm"
           submit-on-change
           @submit="setHubDist"
@@ -41,7 +43,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcSettingsDialogLane extends Mixins(StateMixin, AfcMixin) {
@@ -77,12 +79,12 @@ export default class AfcSettingsDialogLane extends Mixins(StateMixin, AfcMixin) 
 
   setHubDist(value: number) {
     this.changedValue = true
-    this.sendGcode(`SET_HUB_DIST LANE=${encodeGcodeParamValue(this.name)} LENGTH=${value}`)
+    this.sendGcode(gcode`SET_HUB_DIST LANE=${this.name} LENGTH=${value}`)
   }
 
   saveHubDist() {
     this.changedValue = false
-    this.sendGcode(`SAVE_HUB_DIST LANE=${encodeGcodeParamValue(this.name)}`)
+    this.sendGcode(gcode`SAVE_HUB_DIST LANE=${this.name}`)
   }
 }
 </script>

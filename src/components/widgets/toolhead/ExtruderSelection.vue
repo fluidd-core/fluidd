@@ -18,7 +18,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { KnownExtruder } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ExtruderSelection extends Mixins(StateMixin) {
@@ -31,10 +31,7 @@ export default class ExtruderSelection extends Mixins(StateMixin) {
   }
 
   set extruder(extruder: string) {
-    this.sendGcode(
-      `ACTIVATE_EXTRUDER EXTRUDER=${encodeGcodeParamValue(extruder)}`,
-      this.$waits.onExtruderChange
-    )
+    this.sendGcode(gcode`ACTIVATE_EXTRUDER EXTRUDER=${extruder}`, this.$waits.onExtruderChange)
   }
 }
 </script>

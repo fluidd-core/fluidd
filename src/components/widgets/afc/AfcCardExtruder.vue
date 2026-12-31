@@ -82,7 +82,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcCardExtruder extends Mixins(StateMixin, AfcMixin) {
@@ -271,7 +271,7 @@ export default class AfcCardExtruder extends Mixins(StateMixin, AfcMixin) {
       return
     }
 
-    this.sendGcode(`AFC_SELECT_TOOL TOOL=${encodeGcodeParamValue(this.name)}`)
+    this.sendGcode(gcode`AFC_SELECT_TOOL TOOL=${this.name}`)
   }
 }
 </script>

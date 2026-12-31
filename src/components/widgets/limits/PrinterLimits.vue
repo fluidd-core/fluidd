@@ -108,6 +108,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import StateMixin from '@/mixins/state'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class PrinterLimits extends Mixins(StateMixin, BrowserMixin) {
@@ -163,27 +164,27 @@ export default class PrinterLimits extends Mixins(StateMixin, BrowserMixin) {
   }
 
   setVelocity(val: number) {
-    this.sendGcode(`SET_VELOCITY_LIMIT VELOCITY=${val}`, this.$waits.onSetVelocity)
+    this.sendGcode(gcode`SET_VELOCITY_LIMIT VELOCITY=${val}`, this.$waits.onSetVelocity)
   }
 
   setAccel(val: number) {
-    this.sendGcode(`SET_VELOCITY_LIMIT ACCEL=${val}`, this.$waits.onSetAcceleration)
+    this.sendGcode(gcode`SET_VELOCITY_LIMIT ACCEL=${val}`, this.$waits.onSetAcceleration)
   }
 
   setAccelToDecel(val: number) {
-    this.sendGcode(`SET_VELOCITY_LIMIT ACCEL_TO_DECEL=${val}`, this.$waits.onSetAccelToDecel)
+    this.sendGcode(gcode`SET_VELOCITY_LIMIT ACCEL_TO_DECEL=${val}`, this.$waits.onSetAccelToDecel)
   }
 
   setMinimumCruiseRatio(val: number) {
     this.sendGcode(
-      `SET_VELOCITY_LIMIT MINIMUM_CRUISE_RATIO=${val / 100}`,
+      gcode`SET_VELOCITY_LIMIT MINIMUM_CRUISE_RATIO=${val / 100}`,
       this.$waits.onSetMinimumCruiseRatio
     )
   }
 
   setSquareCornerVelocity(val: number) {
     this.sendGcode(
-      `SET_VELOCITY_LIMIT SQUARE_CORNER_VELOCITY=${val}`,
+      gcode`SET_VELOCITY_LIMIT SQUARE_CORNER_VELOCITY=${val}`,
       this.$waits.onSetSquareCornerVelocity
     )
   }

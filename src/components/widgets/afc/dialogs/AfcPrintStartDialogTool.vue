@@ -268,7 +268,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 interface FilamentInfo {
   color: string
@@ -454,9 +454,7 @@ export default class AfcPrintStartDialogTool extends Mixins(StateMixin, AfcMixin
   changeLaneMapping(lane: string) {
     if (lane === this.laneName) return
 
-    this.sendGcode(
-      `SET_MAP LANE=${encodeGcodeParamValue(lane)} MAP=${encodeGcodeParamValue(this.toolName)}`
-    )
+    this.sendGcode(gcode`SET_MAP LANE=${lane} MAP=${this.toolName}`)
   }
 }
 </script>

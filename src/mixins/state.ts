@@ -3,6 +3,7 @@ import { Component } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import type { Macro } from '@/store/macros/types'
 import type { PrinterStatus } from '@/store/printer/types'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component
 export default class StateMixin extends Vue {
@@ -114,11 +115,11 @@ export default class StateMixin extends Vue {
   /**
    * Send a gcode script.
    */
-  sendGcode(gcode: string, wait?: string) {
-    SocketActions.printerGcodeScript(gcode, {
+  sendGcode(script: string, wait?: string) {
+    SocketActions.printerGcodeScript(script, {
       wait
     })
-    this.addConsoleEntry(gcode)
+    this.addConsoleEntry(script)
   }
 
   sendMoveGcode(
@@ -130,33 +131,36 @@ export default class StateMixin extends Vue {
     const macro: Macro | undefined =
       this.$typedGetters['macros/getMacroByName']('_CLIENT_LINEAR_MOVE')
 
-    const paramSeparator = macro ? '=' : ''
-    const movementGcode = Object.entries(movement)
-      .map(([key, value]) => `${key}${paramSeparator}${value}`)
-      .join(' ')
+    const params = {
+      ...movement,
+      F: rate * 60
+    }
 
-    const gcode = macro
-      ? `${macro.name.toUpperCase()} ${movementGcode} F=${rate * 60}${absolute ? ' ABSOLUTE=1' : ''}`
+    const script = macro
+      ? gcodeCommandBuilder('_CLIENT_LINEAR_MOVE', {
+          ...params,
+          ABSOLUTE: absolute && 1
+        })
       : `SAVE_GCODE_STATE NAME=_ui_movement
-G9${absolute ? 0 : 1}
-G1 ${movementGcode} F${rate * 60}
+${absolute ? 'G90' : 'G91'}
+${gcodeCommandBuilder('G1', params)}
 RESTORE_GCODE_STATE NAME=_ui_movement`
 
-    this.sendGcode(gcode, wait)
+    this.sendGcode(script, wait)
   }
 
   sendExtrudeGcode(amount: number, rate: number, wait?: string) {
     const macro: Macro | undefined =
       this.$typedGetters['macros/getMacroByName']('_CLIENT_LINEAR_MOVE')
 
-    const gcode = macro
-      ? `${macro.name.toUpperCase()} E=${amount} F=${rate * 60}`
-      : `SAVE_GCODE_STATE NAME=_ui_retract
+    const script = macro
+      ? gcode`_CLIENT_LINEAR_MOVE E=${amount} F=${rate * 60}`
+      : gcode`SAVE_GCODE_STATE NAME=_ui_retract
 M83
 G1 E${amount} F${rate * 60}
 RESTORE_GCODE_STATE NAME=_ui_retract`
 
-    this.sendGcode(gcode, wait)
+    this.sendGcode(script, wait)
   }
 
   addConsoleEntry(message: string) {

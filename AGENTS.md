@@ -71,9 +71,17 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 
 - All printer communication through `SocketActions` in `src/api/socketActions.ts` (not direct HTTP)
 - Pattern: `baseEmit(method, { dispatch, wait, params })` — `method` must be a key of `Moonraker.Methods`; `params` and the result type are inferred from it, never passed as a type argument
-- Send G-code with `sendGcode()` (`StateMixin`). Wrap every interpolated string parameter value in
-  `encodeGcodeParamValue()` (`src/util/gcode-helpers.ts`), which quotes and escapes it when needed:
-  `` `SET_PIN PIN=${encodeGcodeParamValue(name)} VALUE=${value}` ``. Numbers don't need it
+- Send G-code with `sendGcode()` (`StateMixin`). Build it with the `gcode` template tag
+  (`src/util/gcode-helpers.ts`), which quotes and escapes every interpolated string when needed, and
+  throws on non-finite numbers: `` gcode`SET_PIN PIN=${name} VALUE=${value}` ``
+  - Use `gcodeCommandBuilder()` (same file) instead when a parameter name is dynamic or a parameter is
+    optional: it leaves out empty values. Parameters that must be sent empty (`SPOOL_ID=`) need the tag
+  - Only values go through the tag. Keep dynamic command names outside it, joined with `+`
+  - Interpolate whole string values: `` STEPPER=${`stepper_${axis}`} ``, not `STEPPER=stepper_${axis}`.
+    Numbers never need quoting, so interpolate them directly (`MAP=T${tool}`), which keeps the finite check
+  - Never add quotes around an interpolation (`NAME="${name}"`)
+  - Join prebuilt G-code with `+`; interpolating it would quote it
+  - The tag isn't available in Vue `<template>`s: call a method instead
 - Use `wait` parameter for UI loading states: `wait: Waits.onPrintStart`
 - Wait constants defined in `src/globals.ts` (`Waits` object)
 - Real-time updates handled via store mutations from socket events
