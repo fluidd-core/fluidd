@@ -1288,7 +1288,13 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   }
 
   get canResetEncoder(): boolean {
-    return this.canSend && this.mmuState?.selector !== undefined && this.unit >= 0
+    return (
+      this.klippyReady &&
+      this.enabled &&
+      this.canSend &&
+      this.mmuState?.selector !== undefined &&
+      this.unit >= 0
+    )
   }
 
   get encoderTitle(): string {
@@ -1652,18 +1658,15 @@ svg text.buffer-value {
 }
 
 /* the nozzle changes once the filament tip has arrived */
-.nozzle-enter-active,
-.nozzle-leave-active {
-  transition: opacity 0.05s linear var(--tip-duration);
+.nozzle-tip {
+  transition:
+    opacity 0.05s linear var(--tip-duration),
+    fill 0.15s linear var(--tip-duration);
 }
 
 .nozzle-enter,
 .nozzle-leave-to {
   opacity: 0;
-}
-
-.nozzle-tip {
-  transition: fill 0.15s linear var(--tip-duration);
 }
 
 /* the arriving filament wipes the fragment away from the top, a frame ahead of the tip */
