@@ -19,8 +19,16 @@ describe('gcodeCommandBuilder', () => {
     [{ command: 'TEST', params: { X: 'a#b#c' } }, 'TEST X="a#b#c"'],
     [{ command: 'TEST', params: { X: 'a;b;c' } }, 'TEST X="a;b;c"'],
     [{ command: 'TEST', params: { X: 'a=b=c' } }, 'TEST X="a=b=c"'],
-    [{ command: 'TEST', params: { X: 'a\\b\\c' } }, 'TEST X="a\\\\b\\\\c"']
+    [{ command: 'TEST', params: { X: 'a\\b\\c' } }, 'TEST X="a\\\\b\\\\c"'],
+    [{ command: 'TEST', params: { X: 'a\nM112' } }, 'TEST X="a M112"'],
+    [{ command: 'TEST', params: { X: 'a b\r\nM112' } }, 'TEST X="a b M112"'],
+    [{ command: 'TEST', params: { X: 'a\tb' } }, 'TEST X="a b"']
   ])('Expects params of "%s", to be %s', ({ command, params }, expected) => {
     expect(gcodeCommandBuilder(command, params)).toStrictEqual(expected)
+  })
+
+  it.each([Number.NaN, Infinity, -Infinity])('throws on %s', value => {
+    expect(() => gcodeCommandBuilder('TEST', { X: value })).toThrow(RangeError)
+    expect(() => gcodeCommandBuilder('G1', { X: { value } })).toThrow(RangeError)
   })
 })

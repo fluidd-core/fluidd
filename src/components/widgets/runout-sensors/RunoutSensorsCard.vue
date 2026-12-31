@@ -56,7 +56,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { RunoutSensor } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class RunoutSensorsCard extends Mixins(StateMixin) {
@@ -68,9 +68,7 @@ export default class RunoutSensorsCard extends Mixins(StateMixin) {
   }
 
   changeSensor(item: RunoutSensor, value: boolean) {
-    const gcodes = [
-      `SET_FILAMENT_SENSOR SENSOR=${encodeGcodeParamValue(item.name)} ENABLE=${+value}`
-    ]
+    const gcodes = [gcode`SET_FILAMENT_SENSOR SENSOR=${item.name} ENABLE=${+value}`]
 
     if (item.name === 'hall_filament_width_sensor') {
       // Older Klipper versions do not sync the runout state with the width sensor

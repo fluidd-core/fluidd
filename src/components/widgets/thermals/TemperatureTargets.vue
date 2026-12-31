@@ -375,8 +375,8 @@ import { isThermalLegendSelected, thermalColumn } from '@/store/charts/thermal-c
 import type { ChartBuffer, ChartSelectedLegends } from '@/store/charts/types'
 import type { Fan, Heater, Sensor } from '@/store/printer/types'
 import { chartBufferRateOfChange } from '@/util/chart-buffer'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
-import isNullOrEmpty, { type NullableOrEmpty } from '@/util/is-null-or-empty'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
+import type { NullableOrEmpty } from '@/util/is-null-or-empty'
 import HeaterContextMenu from './HeaterContextMenu.vue'
 import HeaterMpcCalibrateDialog from './HeaterMpcCalibrateDialog.vue'
 import HeaterPidCalibrateDialog from './HeaterPidCalibrateDialog.vue'
@@ -461,15 +461,11 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
   }
 
   setHeaterTargetTemp(heater: string, target: number) {
-    this.sendGcode(
-      `SET_HEATER_TEMPERATURE HEATER=${encodeGcodeParamValue(heater)} TARGET=${target}`
-    )
+    this.sendGcode(gcode`SET_HEATER_TEMPERATURE HEATER=${heater} TARGET=${target}`)
   }
 
   setFanTargetTemp(fan: string, target: number) {
-    this.sendGcode(
-      `SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=${encodeGcodeParamValue(fan)} TARGET=${target}`
-    )
+    this.sendGcode(gcode`SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=${fan} TARGET=${target}`)
   }
 
   getRateOfChange(item: Heater | Sensor) {
@@ -591,9 +587,7 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
   }
 
   handlePidCalibrate(heater: Heater, targetTemperature: number) {
-    this.sendGcode(
-      `PID_CALIBRATE HEATER=${encodeGcodeParamValue(heater.name)} TARGET=${targetTemperature}`
-    )
+    this.sendGcode(gcode`PID_CALIBRATE HEATER=${heater.name} TARGET=${targetTemperature}`)
   }
 
   handleMpcCalibrateDialog(heater: Heater) {
@@ -609,7 +603,11 @@ export default class TemperatureTargets extends Mixins(StateMixin) {
     fanBreakpoints: NullableOrEmpty<number>
   ) {
     this.sendGcode(
-      `MPC_CALIBRATE HEATER=${encodeGcodeParamValue(heater.name)} TARGET=${targetTemperature}${!isNullOrEmpty(fanBreakpoints) ? ` FAN_BREAKPOINTS=${fanBreakpoints}` : ''}`
+      gcodeCommandBuilder('MPC_CALIBRATE', {
+        HEATER: heater.name,
+        TARGET: targetTemperature,
+        FAN_BREAKPOINTS: fanBreakpoints
+      })
     )
   }
 }

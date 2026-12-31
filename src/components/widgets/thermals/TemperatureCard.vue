@@ -128,7 +128,7 @@ import TemperatureTargets from '@/components/widgets/thermals/TemperatureTargets
 import ThermalChart from '@/components/widgets/thermals/ThermalChart.vue'
 import type { ChartSelectedLegends } from '@/store/charts/types'
 import type { TemperaturePreset } from '@/store/config/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import TemperaturePresetsMenu from './TemperaturePresetsMenu.vue'
 
 @Component({
@@ -250,13 +250,11 @@ export default class TemperatureCard extends Mixins(StateMixin, BrowserMixin) {
         for (const key in preset.values) {
           const item = preset.values[key]
           if (item.type === 'heater' && item.active && item.value > -1) {
-            this.sendGcode(
-              `SET_HEATER_TEMPERATURE HEATER=${encodeGcodeParamValue(key)} TARGET=${item.value}`
-            )
+            this.sendGcode(gcode`SET_HEATER_TEMPERATURE HEATER=${key} TARGET=${item.value}`)
           }
           if (item.type === 'fan' && item.active && item.value > -1) {
             this.sendGcode(
-              `SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=${encodeGcodeParamValue(key)} TARGET=${item.value}`
+              gcode`SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=${key} TARGET=${item.value}`
             )
           }
         }

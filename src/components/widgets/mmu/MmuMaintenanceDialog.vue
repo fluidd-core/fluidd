@@ -151,7 +151,7 @@
                   :disabled="!canSend"
                   class="btn-small-text"
                   color="secondary"
-                  @click="sendGcode(`MMU_HOME UNIT=${index}`, $waits.onMmuHome)"
+                  @click="homeUnit(index)"
                 >
                   <v-icon left> $mmuHome </v-icon>
                   {{ $t('app.mmu.btn.home') }}
@@ -211,7 +211,7 @@
                   :disabled="!canSend"
                   class="btn-small-text"
                   color="secondary"
-                  @click="sendGcode(`MMU_HOME UNIT=${index}`, $waits.onMmuHome)"
+                  @click="homeUnit(index)"
                 >
                   <v-icon left> $mmuHome2 </v-icon>
                   {{ $t('app.mmu.btn.home') }}
@@ -227,7 +227,7 @@
                   :disabled="!canSend || (isActiveUnit(index) && servo === 'Up')"
                   class="btn-small-text"
                   color="secondary"
-                  @click="sendGcode(`MMU_SERVO UNIT=${index} POS=up`, $waits.onMmuServo)"
+                  @click="moveServo(index, 'up')"
                 >
                   <v-icon left> $mmuUp </v-icon>
                   {{ $t('app.mmu.btn.up') }}
@@ -243,7 +243,7 @@
                   :disabled="!canSend || (isActiveUnit(index) && servo === 'Down')"
                   class="btn-small-text"
                   color="secondary"
-                  @click="sendGcode(`MMU_SERVO UNIT=${index} POS=down`, $waits.onMmuServo)"
+                  @click="moveServo(index, 'down')"
                 >
                   <v-icon left> $mmuDown </v-icon>
                   {{ $t('app.mmu.btn.down') }}
@@ -259,7 +259,7 @@
                   :disabled="!canSend || (isActiveUnit(index) && servo === 'Move')"
                   class="btn-small-text"
                   color="secondary"
-                  @click="sendGcode(`MMU_SERVO UNIT=${index} POS=move`, $waits.onMmuServo)"
+                  @click="moveServo(index, 'move')"
                 >
                   <v-icon left> $mmuMove </v-icon>
                   {{ $t('app.mmu.btn.move') }}
@@ -439,7 +439,7 @@ import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuLedSettings } from '@/types/mmu'
-import { gcodeCommandBuilder } from '@/util/gcode-helpers'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 import isKeyOf from '@/util/is-key-of'
 
 const isOn = (value: boolean | string): boolean =>
@@ -548,6 +548,14 @@ export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixi
     return `MMU #${unitIndex + 1} - ${name}`
   }
 
+  private homeUnit(unitIndex: number) {
+    this.sendGcode(gcode`MMU_HOME UNIT=${unitIndex}`, this.$waits.onMmuHome)
+  }
+
+  private moveServo(unitIndex: number, position: 'up' | 'down' | 'move') {
+    this.sendGcode(gcode`MMU_SERVO UNIT=${unitIndex} POS=${position}`, this.$waits.onMmuServo)
+  }
+
   private updateLeds(leds: MmuLedSettings) {
     const command = gcodeCommandBuilder('MMU_LED', {
       QUIET: 1,
@@ -564,7 +572,7 @@ export default class MmuMaintenanceDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   private updateTMacroColor() {
-    const command: string = `MMU_TEST_CONFIG QUIET=1 t_macro_color=${this.localTMacroColor}`
+    const command = gcode`MMU_TEST_CONFIG QUIET=1 t_macro_color=${this.localTMacroColor}`
     this.sendGcode(command, this.$waits.onMmuTestConfig)
   }
 }

@@ -163,6 +163,7 @@ import {
   setFileDataTransferDataInDataTransfer
 } from '@/util/file-data-transfer'
 import { getFilesFromDataTransfer, hasFilesInDataTransfer } from '@/util/file-system-entry'
+import { gcode } from '@/util/gcode-helpers'
 import FileEditorDialog from './FileEditorDialog.vue'
 import FileNameDialog from './FileNameDialog.vue'
 import FilePreviewDialog from './FilePreviewDialog.vue'
@@ -1190,13 +1191,13 @@ export default class FileSystem extends Mixins(
       this.klippyReady
     ) {
       if (file.first_layer_extr_temp > 0) {
-        this.sendGcode(`M104 S${file.first_layer_extr_temp}`)
+        this.sendGcode(gcode`M104 S${file.first_layer_extr_temp}`)
       }
       if (file.first_layer_bed_temp > 0) {
-        this.sendGcode(`M140 S${file.first_layer_bed_temp}`)
+        this.sendGcode(gcode`M140 S${file.first_layer_bed_temp}`)
       }
       if (file.chamber_temp && file.chamber_temp > 0) {
-        this.sendGcode(`M141 S${file.chamber_temp}`)
+        this.sendGcode(gcode`M141 S${file.chamber_temp}`)
       }
     }
   }

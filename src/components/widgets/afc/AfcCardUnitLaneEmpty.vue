@@ -38,7 +38,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component
 export default class AfcCardUnitLaneEmpty extends Mixins(StateMixin, AfcMixin) {
@@ -60,7 +60,7 @@ export default class AfcCardUnitLaneEmpty extends Mixins(StateMixin, AfcMixin) {
   }
 
   ejectLane() {
-    this.sendGcode(`LANE_UNLOAD LANE=${encodeGcodeParamValue(this.name)}`)
+    this.sendGcode(gcode`LANE_UNLOAD LANE=${this.name}`)
   }
 }
 </script>

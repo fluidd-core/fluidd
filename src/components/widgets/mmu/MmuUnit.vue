@@ -168,6 +168,7 @@ import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuGateDetails } from '@/types'
+import { gcode } from '@/util/gcode-helpers'
 
 type MenuDisabled = boolean | ((gate: number) => boolean)
 
@@ -331,7 +332,7 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
     this.closeContextMenu()
 
     if (item.action.kind === 'gcode') {
-      this.sendGcode(`${item.action.command} GATE=${gate}`, item.wait)
+      this.sendGcode(item.action.command + gcode` GATE=${gate}`, item.wait)
     } else {
       item.action.fn(gate)
     }

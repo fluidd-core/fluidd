@@ -121,6 +121,7 @@ import { Component, Mixins } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import StateMixin from '@/mixins/state'
 import type { KlippyApp } from '@/store/printer/types'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class Retract extends Mixins(StateMixin, BrowserMixin) {
@@ -204,26 +205,26 @@ export default class Retract extends Mixins(StateMixin, BrowserMixin) {
   }
 
   setRetractLength(val: number) {
-    this.sendGcode(`SET_RETRACTION RETRACT_LENGTH=${val}`, this.$waits.onSetRetractLength)
+    this.sendGcode(gcode`SET_RETRACTION RETRACT_LENGTH=${val}`, this.$waits.onSetRetractLength)
   }
 
   setRetractSpeed(val: number) {
-    this.sendGcode(`SET_RETRACTION RETRACT_SPEED=${val}`, this.$waits.onSetRetractSpeed)
+    this.sendGcode(gcode`SET_RETRACTION RETRACT_SPEED=${val}`, this.$waits.onSetRetractSpeed)
   }
 
   setUnretractSpeed(val: number) {
-    this.sendGcode(`SET_RETRACTION UNRETRACT_SPEED=${val}`, this.$waits.onSetUnretractSpeed)
+    this.sendGcode(gcode`SET_RETRACTION UNRETRACT_SPEED=${val}`, this.$waits.onSetUnretractSpeed)
   }
 
   setUnRetractExtraLength(val: number) {
     this.sendGcode(
-      `SET_RETRACTION UNRETRACT_EXTRA_LENGTH=${val}`,
+      gcode`SET_RETRACTION UNRETRACT_EXTRA_LENGTH=${val}`,
       this.$waits.onSetUnretractExtraLength
     )
   }
 
   setZHopHeight(val: number) {
-    this.sendGcode(`SET_RETRACTION Z_HOP_HEIGHT=${val}`, this.$waits.onSetZHopHeight)
+    this.sendGcode(gcode`SET_RETRACTION Z_HOP_HEIGHT=${val}`, this.$waits.onSetZHopHeight)
   }
 }
 </script>

@@ -61,6 +61,7 @@ import ToolheadMixin from '@/mixins/toolhead'
 import type { ChartDataSource } from '@/store/charts/types'
 import { tooltipValue } from '@/util/chart-tooltip'
 import decimalRound from '@/util/decimal-round'
+import { gcode } from '@/util/gcode-helpers'
 
 interface ProbeAccuracyStats {
   maximum: number
@@ -263,7 +264,7 @@ export default class ProbeAccuracyDialog extends Mixins(StateMixin, ToolheadMixi
 
   retry() {
     this.sendGcode(
-      `PROBE_ACCURACY SAMPLES=${this.samples?.length ?? 10}`,
+      gcode`PROBE_ACCURACY SAMPLES=${this.samples?.length ?? 10}`,
       this.$waits.onProbeAccuracy
     )
     this.probeAccuracyDialogOpen = false

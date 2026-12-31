@@ -149,7 +149,7 @@ import {
   getFileDataTransferDataFromDataTransfer,
   hasFileDataTransferTypeInDataTransfer
 } from '@/util/file-data-transfer'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import GcodePreview from './GcodePreview.vue'
 import GcodePreviewParserProgressDialog from './GcodePreviewParserProgressDialog.vue'
 
@@ -412,7 +412,7 @@ export default class GcodePreviewCard extends Mixins(StateMixin, FilesMixin, Bro
     if (result) {
       const reqId = id.toUpperCase().replace(/\s/g, '_')
 
-      this.sendGcode(`EXCLUDE_OBJECT NAME=${encodeGcodeParamValue(reqId)}`)
+      this.sendGcode(gcode`EXCLUDE_OBJECT NAME=${reqId}`)
     }
   }
 

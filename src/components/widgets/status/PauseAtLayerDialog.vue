@@ -82,7 +82,7 @@
 import { Component, VModel, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { Macro } from '@/store/macros/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 type PauseNextLayer = {
   enable: boolean
@@ -145,9 +145,7 @@ export default class PauseAtLayerDialog extends Mixins(StateMixin) {
 
     if (this.setPauseNextLayerMacro) {
       if (this.pauseNextLayer.enable) {
-        gcodes.push(
-          `SET_PAUSE_NEXT_LAYER ENABLE=1 MACRO=${encodeGcodeParamValue(this.pauseNextLayer.call)}`
-        )
+        gcodes.push(gcode`SET_PAUSE_NEXT_LAYER ENABLE=1 MACRO=${this.pauseNextLayer.call}`)
       } else {
         gcodes.push('SET_PAUSE_NEXT_LAYER ENABLE=0')
       }
@@ -156,7 +154,7 @@ export default class PauseAtLayerDialog extends Mixins(StateMixin) {
     if (this.setPauseAtLayerMacro) {
       if (this.pauseAtLayer.enable) {
         gcodes.push(
-          `SET_PAUSE_AT_LAYER ENABLE=1 LAYER=${this.pauseAtLayer.layer} MACRO=${encodeGcodeParamValue(this.pauseAtLayer.call)}`
+          gcode`SET_PAUSE_AT_LAYER ENABLE=1 LAYER=${this.pauseAtLayer.layer} MACRO=${this.pauseAtLayer.call}`
         )
       } else {
         gcodes.push('SET_PAUSE_AT_LAYER ENABLE=0')
