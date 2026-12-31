@@ -201,7 +201,7 @@ export default class Retract extends Mixins(StateMixin, BrowserMixin) {
   }
 
   get supportsZHopHeight() {
-    return this.klippyApp.isKalicoOrDangerKlipper
+    return this.klippyApp.isKalico
   }
 
   setRetractLength(val: number) {

@@ -41,7 +41,6 @@ documentation page for:
 
 - [Klipper](https://www.klipper3d.org/Config_Reference.html)
 - [Kalico](https://docs.kalico.gg/Config_Reference.html)
-- [Danger Klipper](https://dangerklipper.io/Config_Reference.html)
 - [Moonraker](https://moonraker.readthedocs.io/en/latest/configuration/)
 - [crowsnest](https://crowsnest.mainsail.xyz/)
 - [moonraker-telegram-bot](https://github.com/nlef/moonraker-telegram-bot/wiki)
