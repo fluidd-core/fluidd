@@ -133,6 +133,7 @@
 import { Component, Mixins, Watch } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ManualProbeDialog extends Mixins(StateMixin, ToolheadMixin) {
@@ -173,7 +174,7 @@ export default class ManualProbeDialog extends Mixins(StateMixin, ToolheadMixin)
   }
 
   sendTestZ(zValue: string) {
-    this.sendGcode(`TESTZ Z=${zValue}`)
+    this.sendGcode(gcode`TESTZ Z=${zValue}`)
   }
 
   sendAbort() {

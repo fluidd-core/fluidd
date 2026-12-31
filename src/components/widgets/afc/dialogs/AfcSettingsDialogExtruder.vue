@@ -32,6 +32,8 @@
           label="tool_stn"
           :value="currentToolStn"
           :reset-value="settingsToolStn"
+          type="number"
+          :rules="[$rules.required, $rules.numberValid]"
           suffix="mm"
           submit-on-change
           @submit="updateToolheadSensors('TOOL_STN', $event)"
@@ -48,6 +50,8 @@
           label="tool_stn_unload"
           :value="currentToolStnUnload"
           :reset-value="settingsToolStnUnload"
+          type="number"
+          :rules="[$rules.required, $rules.numberValid]"
           suffix="mm"
           submit-on-change
           @submit="updateToolheadSensors('TOOL_STN_UNLOAD', $event)"
@@ -65,6 +69,8 @@
             label="tool_sensor_after_extruder"
             :value="currentToolSensorAfterExtruder"
             :reset-value="settingsToolSensorAfterExtruder"
+            type="number"
+            :rules="[$rules.required, $rules.numberValid]"
             suffix="mm"
             submit-on-change
             @submit="updateToolheadSensors('TOOL_AFTER_EXTRUDER', $event)"
@@ -94,7 +100,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcSettingsDialogExtruder extends Mixins(StateMixin, AfcMixin) {
@@ -184,24 +190,27 @@ export default class AfcSettingsDialogExtruder extends Mixins(StateMixin, AfcMix
 
   toggleLane(lane: string) {
     if (this.lane_loaded === lane) {
-      this.sendGcode(`TOOL_UNLOAD LANE=${encodeGcodeParamValue(lane)}`)
+      this.sendGcode(gcode`TOOL_UNLOAD LANE=${lane}`)
 
       return
     }
 
-    this.sendGcode(`CHANGE_TOOL LANE=${encodeGcodeParamValue(lane)}`)
+    this.sendGcode(gcode`CHANGE_TOOL LANE=${lane}`)
   }
 
   updateToolheadSensors(name: string, value: number) {
     this.changedValue = true
     this.sendGcode(
-      `UPDATE_TOOLHEAD_SENSORS EXTRUDER=${encodeGcodeParamValue(this.name)} ${name}=${value}`
+      gcodeCommandBuilder('UPDATE_TOOLHEAD_SENSORS', {
+        EXTRUDER: this.name,
+        [name]: value
+      })
     )
   }
 
   saveExtruderValues() {
     this.changedValue = false
-    this.sendGcode(`SAVE_EXTRUDER_VALUES EXTRUDER=${encodeGcodeParamValue(this.name)}`)
+    this.sendGcode(gcode`SAVE_EXTRUDER_VALUES EXTRUDER=${this.name}`)
   }
 }
 </script>

@@ -46,7 +46,7 @@
 import { Component, Mixins, VModel } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { ExcludeObjectPart } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
@@ -65,7 +65,7 @@ export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
     if (result) {
       const reqId = name.toUpperCase().replace(/\s/g, '_')
 
-      this.sendGcode(`EXCLUDE_OBJECT NAME=${encodeGcodeParamValue(reqId)}`)
+      this.sendGcode(gcode`EXCLUDE_OBJECT NAME=${reqId}`)
     }
   }
 }

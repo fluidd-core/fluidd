@@ -105,7 +105,6 @@ export const getters = {
     return {
       name,
       isKalico: name === 'kalico',
-      isKalicoOrDangerKlipper: name === 'kalico' || name === 'danger-klipper',
       ...Globals.SUPPORTED_SERVICES.KLIPPER[name]
     }
   },

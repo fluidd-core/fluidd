@@ -82,7 +82,7 @@ import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import { autoMap, type AutoMapLane, type AutoMapTool } from '@/util/afc-auto-map'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
 
 @Component({
@@ -204,15 +204,12 @@ export default class AfcPrintStartDialog extends Mixins(
     const mapping = autoMap(tools, lanes)
     const unmapped = tools.filter(({ tool }) => !mapping.has(tool)).map(({ tool }) => `T${tool}`)
 
-    const gcode = [...mapping]
+    const commands = [...mapping]
       .filter(([tool, lane]) => !isMapped(lane, tool))
-      .map(
-        ([tool, lane]) =>
-          `SET_MAP LANE=${encodeGcodeParamValue(lane)} MAP=${encodeGcodeParamValue(`T${tool}`)}`
-      )
+      .map(([tool, lane]) => gcode`SET_MAP LANE=${lane} MAP=T${tool}`)
 
-    if (gcode.length) {
-      this.sendGcode(gcode.join('\n'))
+    if (commands.length) {
+      this.sendGcode(commands.join('\n'))
     }
 
     if (unmapped.length) {
@@ -222,7 +219,7 @@ export default class AfcPrintStartDialog extends Mixins(
         }).toString(),
         { type: 'warning' }
       )
-    } else if (!gcode.length) {
+    } else if (!commands.length) {
       EventBus.$emit(this.$t('app.afc.PrintStartDialog.AutoMapUnchanged').toString(), {
         type: 'success'
       })

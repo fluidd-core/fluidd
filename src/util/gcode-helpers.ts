@@ -2,6 +2,7 @@ import isKeyOf from './is-key-of'
 
 const basicGcodeCommandRegexp = /^[gm]\d+$/i
 const quotableCharsRegexp = /[ '"#;=\\]/
+const controlCharsRegexp = /\p{Cc}+/gu
 
 export type GcodeParamValueType = number | string | false | null | undefined
 export type GcodeParamValue = GcodeParamValueType | { value: GcodeParamValueType }
@@ -20,25 +21,54 @@ export const isBasicGcodeCommand = (commandName: string) => {
   return basicGcodeCommandRegexp.test(commandName)
 }
 
+// Klipper splits scripts on newlines before parsing quotes, so quoting can't protect these
+const replaceControlChars = (value: string) => value.replace(controlCharsRegexp, ' ')
+
 export const getParamValueAsString = (param: GcodeParamValue) => {
   if (param && typeof param === 'object') {
     param = param.value
+  }
+
+  if (typeof param === 'number' && !Number.isFinite(param)) {
+    throw new RangeError(`Invalid G-code number: ${param}`)
   }
 
   if (!param && param !== 0) {
     return ''
   }
 
-  return param.toString()
+  return replaceControlChars(param.toString())
 }
 
 export const encodeGcodeParamValue = (value: string) => {
+  value = replaceControlChars(value)
+
   if (quotableCharsRegexp.test(value)) {
     return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
   }
 
   return value
 }
+
+/**
+ * Template tag for G-code, encoding every interpolated value. Interpolate whole string values
+ * (`` X=${`a_${text}`} ``, not `X=a_${text}`), but numbers directly (`X=T${number}`). Join prebuilt
+ * G-code and dynamic names with `+` instead of interpolating them.
+ */
+export const gcode = (strings: TemplateStringsArray, ...values: (string | number)[]) =>
+  strings.reduce((result, part, index) => {
+    const value = values[index - 1]
+
+    if (typeof value === 'string') {
+      return `${result}${encodeGcodeParamValue(value)}${part}`
+    }
+
+    if (!Number.isFinite(value)) {
+      throw new RangeError(`Invalid G-code number after "${result}": ${value}`)
+    }
+
+    return `${result}${value}${part}`
+  })
 
 export const gcodeCommandBuilder = (
   commandName: string,

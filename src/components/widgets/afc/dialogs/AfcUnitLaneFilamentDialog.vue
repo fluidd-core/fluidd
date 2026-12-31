@@ -139,7 +139,7 @@ import { Component, Mixins, Prop, Watch, VModel } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
 import type { GcodeCommands } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMixin) {
@@ -233,27 +233,23 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
   }
 
   setSpool() {
-    const gcode: string[] = []
+    const commands: string[] = []
 
     if (this.clearSpoolId) {
-      gcode.push(`SET_SPOOL_ID LANE=${encodeGcodeParamValue(this.name)} SPOOL_ID=`)
+      commands.push(gcode`SET_SPOOL_ID LANE=${this.name} SPOOL_ID=`)
     }
 
     if (this.clearSpoolId || this.color !== this.currentColor) {
       const cleanedColor = this.color.substring(1)
-      gcode.push(
-        `SET_COLOR LANE=${encodeGcodeParamValue(this.name)} COLOR=${encodeGcodeParamValue(cleanedColor)}`
-      )
+      commands.push(gcode`SET_COLOR LANE=${this.name} COLOR=${cleanedColor}`)
     }
 
     if (this.clearSpoolId || this.material !== this.currentMaterial) {
-      gcode.push(
-        `SET_MATERIAL LANE=${encodeGcodeParamValue(this.name)} MATERIAL=${encodeGcodeParamValue(this.material)}`
-      )
+      commands.push(gcode`SET_MATERIAL LANE=${this.name} MATERIAL=${this.material}`)
     }
 
     if (this.clearSpoolId || this.weight !== this.currentWeight) {
-      gcode.push(`SET_WEIGHT LANE=${encodeGcodeParamValue(this.name)} WEIGHT=${this.weight}`)
+      commands.push(gcode`SET_WEIGHT LANE=${this.name} WEIGHT=${this.weight}`)
     }
 
     if (this.hasFilamentInfoMacro) {
@@ -263,13 +259,13 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
       const filamentIdChanged = this.clearSpoolId || this.filamentId !== this.currentFilamentId
 
       if (vendorChanged || filamentNameChanged || filamentIdChanged) {
-        const params = [`LANE=${encodeGcodeParamValue(this.name)}`]
+        const params = [gcode`LANE=${this.name}`]
 
-        if (vendorChanged) params.push(`VENDOR=${encodeGcodeParamValue(this.vendor)}`)
-        if (filamentNameChanged) params.push(`NAME=${encodeGcodeParamValue(this.filamentName)}`)
-        if (filamentIdChanged) params.push(`FILAMENT_ID=${encodeGcodeParamValue(this.filamentId)}`)
+        if (vendorChanged) params.push(gcode`VENDOR=${this.vendor}`)
+        if (filamentNameChanged) params.push(gcode`NAME=${this.filamentName}`)
+        if (filamentIdChanged) params.push(gcode`FILAMENT_ID=${this.filamentId}`)
 
-        gcode.push(`SET_FILAMENT_INFO ${params.join(' ')}`)
+        commands.push('SET_FILAMENT_INFO ' + params.join(' '))
       }
     }
 
@@ -280,14 +276,17 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
         this.bedTemp !== this.currentBedTemp)
     ) {
       // Only include BED_TEMP parameter if the lane reports a bed_temp
-      const bedTempParam = this.bedTemp !== null ? ` BED_TEMP=${this.bedTemp}` : ''
-      gcode.push(
-        `AFC_SET_SPOOL_TEMP LANE=${encodeGcodeParamValue(this.name)}${bedTempParam} EXTRUDER_TEMP=${this.extruderTemp}`
+      commands.push(
+        gcodeCommandBuilder('AFC_SET_SPOOL_TEMP', {
+          LANE: this.name,
+          BED_TEMP: this.bedTemp,
+          EXTRUDER_TEMP: this.extruderTemp
+        })
       )
     }
 
-    if (gcode.length) {
-      this.sendGcode(gcode.join('\n'))
+    if (commands.length) {
+      this.sendGcode(commands.join('\n'))
     }
 
     this.show = false

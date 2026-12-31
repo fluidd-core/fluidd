@@ -240,7 +240,7 @@ import vuetify from '@/plugins/vuetify'
 import type { AppUser } from '@/store/auth/types'
 import { createState } from '@/store/layout/state'
 import type { OutputPin } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import AppSaveConfigAndRestartBtn from './AppSaveConfigAndRestartBtn.vue'
 import AppUploadAndPrintBtn from './AppUploadAndPrintBtn.vue'
 
@@ -282,8 +282,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
 
     return (
       sectionsToIgnore.length === 0 ||
-      Object.keys(this.saveConfigPendingItems).filter(key => !sectionsToIgnore.includes(key))
-        .length > 0
+      Object.keys(this.saveConfigPendingItems).some(key => !sectionsToIgnore.includes(key))
     )
   }
 
@@ -464,7 +463,7 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
         case 'klipper': {
           const value = device.value !== 0 ? 0 : device.scale
           this.sendGcode(
-            `SET_PIN PIN=${encodeGcodeParamValue(device.name)} VALUE=${value}`,
+            gcode`SET_PIN PIN=${device.name} VALUE=${value}`,
             `${this.$waits.onSetOutputPin}${device.name}`
           )
           break

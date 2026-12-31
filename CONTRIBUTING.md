@@ -31,8 +31,9 @@ tour of the codebase, see the
 - Use [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) for every
   commit message. Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
   `test`, `build`, `ci`, `chore`, `revert`, `types`, `i18n`.
-- The commit subject must be **50 characters or fewer** — enforced by the
-  `commit-msg` Git hook.
+- The first line of the commit message must be **50 characters or fewer**, excluding the
+  type and scope — enforced by the `commit-msg` Git hook. Merge, `fixup!`, `squash!` and
+  `amend!` commits are exempt from the type and length checks.
 - Every commit must include a `Signed-off-by` line. The easiest way is to commit with
   `git commit -s`. Signing off acknowledges the
   [Developer Certificate of Origin](./developer-certificate-of-origin) and must
@@ -45,6 +46,39 @@ tour of the codebase, see the
 
   Signed-off-by: Your Name <your@email>
   ```
+
+## AI-assisted contributions
+
+AI tools are welcome, and we ask you to be open about using them: it tells reviewers how a
+change was made and keeps the project history honest.
+
+- If an AI tool helped write a commit, add an `Assisted-by` line naming the agent and the model,
+  in the [format used by the Linux kernel](https://docs.kernel.org/process/coding-assistants.html),
+  `Assisted-by: AGENT_NAME:MODEL_VERSION`. Example:
+
+  ```text
+  feat: my feature
+
+  Some description of what changed and why.
+
+  Assisted-by: Claude:claude-opus-5-6
+  Signed-off-by: Your Name <your@email>
+  ```
+
+- Disclose every model that helped with the commit, with one `Assisted-by` line for each:
+
+  ```text
+  Assisted-by: Claude:claude-opus-5-6
+  Assisted-by: Claude:claude-sonnet-5-6
+  ```
+
+- Keep every `Assisted-by` line when amending or squashing. Git drops the message of `fixup!`
+  commits, so copy their lines into the final commit.
+- AI assistants must not add themselves as `Co-authored-by`. That line is for people: an AI tool
+  can't be an author or take responsibility for a change. Many tools add it by default, so check
+  your commits and replace it with `Assisted-by`.
+- The `Signed-off-by` line must always be your own, never the AI tool's. By signing off, you
+  confirm that you have reviewed and understood the change, and that you take responsibility for it.
 
 ## Code quality
 
@@ -59,7 +93,7 @@ pnpm run test
 ```
 
 CI runs the same checks (plus a production build) on
-every pull request. They no longer stop at the first failure, so a single run reports
+every pull request. They don't stop at the first failure, so a single run reports
 lint (including circular imports), format, type and test problems together.
 
 CI also comments on each pull request with the gzip bundle-size difference against the
@@ -74,10 +108,10 @@ not edit non-English files in `src/locales/` directly. New strings should be add
 [Localization section](https://docs.fluidd.xyz/development/#localization) of the
 Development guide for more.
 
-## A note on `CLAUDE.md`
+## A note on `AGENTS.md`
 
-The `CLAUDE.md` file in the repository root is an exhaustive reference written for AI
-coding assistants (Claude Code, Cursor, and similar tools). It documents architecture,
-patterns, and gotchas in detail. Humans are welcome to read it as a deeper second
-source, but the canonical onboarding doc for human contributors is the
-[Development guide](https://docs.fluidd.xyz/development/).
+The `AGENTS.md` file in the repository root is a reference written for AI coding assistants
+(Claude Code, Cursor, and similar tools). Together with the topic guides in `.agents/`, it
+documents architecture, patterns, and gotchas in detail. `CLAUDE.md` is a link to it.
+Humans are welcome to read it as a deeper second source, but the canonical onboarding doc for
+human contributors is the [Development guide](https://docs.fluidd.xyz/development/).

@@ -91,6 +91,7 @@ import { Mixins, VModel, Watch } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({})
 export default class MmuRecoverStateDialog extends Mixins(BrowserMixin, StateMixin, MmuMixin) {
@@ -243,13 +244,20 @@ export default class MmuRecoverStateDialog extends Mixins(BrowserMixin, StateMix
   }
 
   commit() {
-    let cmd = `MMU_RECOVER TOOL=${this.localTool} GATE=${this.localGate}`
-    if (this.localFilamentPos === this.FILAMENT_POS_UNLOADED) {
-      cmd += ' LOADED=0'
-    } else if (this.localFilamentPos === this.FILAMENT_POS_LOADED) {
-      cmd += ' LOADED=1'
-    }
-    this.sendGcode(cmd)
+    const loaded =
+      this.localFilamentPos === this.FILAMENT_POS_LOADED
+        ? 1
+        : this.localFilamentPos === this.FILAMENT_POS_UNLOADED
+          ? 0
+          : undefined
+
+    this.sendGcode(
+      gcodeCommandBuilder('MMU_RECOVER', {
+        TOOL: this.localTool,
+        GATE: this.localGate,
+        LOADED: loaded
+      })
+    )
     this.open = false
   }
 }

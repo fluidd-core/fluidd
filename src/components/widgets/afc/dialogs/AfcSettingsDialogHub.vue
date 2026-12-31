@@ -12,6 +12,7 @@
         :value="currentLength"
         :reset-value="settingsLength"
         type="number"
+        :rules="[$rules.required, $rules.numberValid]"
         suffix="mm"
         submit-on-change
         @submit="setBowdenLength"
@@ -25,7 +26,7 @@
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcSettingsDialogHub extends Mixins(StateMixin, AfcMixin) {
@@ -49,7 +50,7 @@ export default class AfcSettingsDialogHub extends Mixins(StateMixin, AfcMixin) {
   }
 
   setBowdenLength(value: number) {
-    this.sendGcode(`SET_BOWDEN_LENGTH HUB=${encodeGcodeParamValue(this.name)} LENGTH=${value}`)
+    this.sendGcode(gcode`SET_BOWDEN_LENGTH HUB=${this.name} LENGTH=${value}`)
   }
 }
 </script>

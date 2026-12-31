@@ -1,11 +1,11 @@
 import { consola } from 'consola'
-import { gte, valid } from 'semver'
 import Vue from 'vue'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import i18n from '@/plugins/i18n'
 import sandboxedEval from '@/plugins/sandboxedEval'
 import type { DiagnosticsCardContainer } from '@/store/diagnostics/types'
+import isVersionOutdated from '@/util/is-version-outdated'
 import {
   handleAddChartEntry,
   handleAddSensorChartEntry,
@@ -88,15 +88,9 @@ export const actions = {
   async checkKlipperMinVersion({ state, getters, dispatch }) {
     const klipperVersion = state.info?.software_version ?? '?'
 
-    const fullKlipperVersion = klipperVersion.includes('-') ? klipperVersion : `${klipperVersion}-0`
-
     const klippyApp: KlippyApp = getters['getKlippyApp']
 
-    if (
-      valid(klipperVersion) &&
-      valid(klippyApp.minVersion) &&
-      !gte(fullKlipperVersion, klippyApp.minVersion)
-    ) {
+    if (isVersionOutdated(klipperVersion, klippyApp.minVersion)) {
       const klippyAppName = Vue.$filters.prettyCase(klippyApp.name)
 
       dispatch(

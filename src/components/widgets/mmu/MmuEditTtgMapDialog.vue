@@ -290,6 +290,7 @@ import PrintStartMixin from '@/mixins/print-start'
 import StateMixin from '@/mixins/state'
 import type { AppFileWithMeta } from '@/store/files/types'
 import type { SlicerToolDetails, MmuGateDetails } from '@/types'
+import { gcode } from '@/util/gcode-helpers'
 import getFilePaths from '@/util/get-file-paths'
 
 @Component({
@@ -593,11 +594,11 @@ export default class MmuEditTtgMapDialog extends Mixins(
     const mapStr = this.localTtgMap.join(',')
     const esGrpStr = this.localEndlessSpoolGroups.join(',')
 
-    const gcode = `MMU_SLICER_TOOL_MAP SKIP_AUTOMAP=${this.skipAutomap ? 1 : 0}
-MMU_TTG_MAP MAP="${mapStr}" QUIET=1
-MMU_ENDLESS_SPOOL GROUPS="${esGrpStr}" QUIET=1`
+    const commands = gcode`MMU_SLICER_TOOL_MAP SKIP_AUTOMAP=${+this.skipAutomap}
+MMU_TTG_MAP MAP=${mapStr} QUIET=1
+MMU_ENDLESS_SPOOL GROUPS=${esGrpStr} QUIET=1`
 
-    this.sendGcode(gcode)
+    this.sendGcode(commands)
 
     // Mimick Fluidd workflow: If called prior to print, start print now
     if (this.filename) {

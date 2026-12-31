@@ -48,12 +48,10 @@ interface MapConstructor {
   new <K = unknown, V = unknown>(): Map<K, V>
 }
 
-// oxlint-disable-next-line no-unused-vars
 interface Map<K, V> {
   has(value: K | (TSReset.WidenLiteral<K> & {})): boolean
 }
 
-// oxlint-disable-next-line no-unused-vars
 interface ReadonlyMap<K, V> {
   has(value: K | (TSReset.WidenLiteral<K> & {})): boolean
 }

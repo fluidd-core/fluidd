@@ -71,9 +71,17 @@ export default class PrinterWidget extends Mixins(StateMixin) {
 
 - All printer communication through `SocketActions` in `src/api/socketActions.ts` (not direct HTTP)
 - Pattern: `baseEmit(method, { dispatch, wait, params })` — `method` must be a key of `Moonraker.Methods`; `params` and the result type are inferred from it, never passed as a type argument
-- Send G-code with `sendGcode()` (`StateMixin`). Wrap every interpolated string parameter value in
-  `encodeGcodeParamValue()` (`src/util/gcode-helpers.ts`), which quotes and escapes it when needed:
-  `` `SET_PIN PIN=${encodeGcodeParamValue(name)} VALUE=${value}` ``. Numbers don't need it
+- Send G-code with `sendGcode()` (`StateMixin`). Build it with the `gcode` template tag
+  (`src/util/gcode-helpers.ts`), which quotes and escapes every interpolated string when needed, and
+  throws on non-finite numbers: `` gcode`SET_PIN PIN=${name} VALUE=${value}` ``
+  - Use `gcodeCommandBuilder()` (same file) instead when a parameter name is dynamic or a parameter is
+    optional: it leaves out empty values. Parameters that must be sent empty (`SPOOL_ID=`) need the tag
+  - Only values go through the tag. Keep dynamic command names outside it, joined with `+`
+  - Interpolate whole string values: `` STEPPER=${`stepper_${axis}`} ``, not `STEPPER=stepper_${axis}`.
+    Numbers never need quoting, so interpolate them directly (`MAP=T${tool}`), which keeps the finite check
+  - Never add quotes around an interpolation (`NAME="${name}"`)
+  - Join prebuilt G-code with `+`; interpolating it would quote it
+  - The tag isn't available in Vue `<template>`s: call a method instead
 - Use `wait` parameter for UI loading states: `wait: Waits.onPrintStart`
 - Wait constants defined in `src/globals.ts` (`Waits` object)
 - Real-time updates handled via store mutations from socket events
@@ -216,8 +224,14 @@ pnpm run test           # Vitest unit tests
 ## Git & Contribution Policy
 
 - **Conventional commits** required: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `types`, `i18n`
-- **Commit subject max 50 characters** — hard-enforced by `.husky/commit-msg` hook
+- **Commit first line max 50 characters, excluding type and scope** — hard-enforced by `.husky/commit-msg` hook, which exempts merge, `fixup!`, `squash!` and `amend!` commits from the type and length checks
 - **Signed-off-by** line required on all commits (use `git commit -s`): `Signed-off-by: Your Name <your@email>`
+- **AI disclosure**: end commits you helped write with `Assisted-by: AGENT_NAME:MODEL_VERSION` (e.g.
+  `Assisted-by: Claude:claude-opus-5-6`), using your actual agent and model.
+  Add one line for each model used, and keep the `Assisted-by` lines already there when amending or
+  squashing.
+  **Never add yourself as `Co-authored-by`**, even if your tool does so by default: that line is for
+  people. `Signed-off-by` is always the human contributor's, never the AI's
 - **PR titles must follow conventional commits** — CI-enforced via `amannn/action-semantic-pull-request` (scope optional)
 - **PR branches** must be off a branch other than `develop` or `master`
 - **Clean develop** preferred: squash and rebase feature branches prior to merge
@@ -243,9 +257,3 @@ pnpm run test           # Vitest unit tests
   it, `engine-strict` included). Use `pnpm dlx` in place of `npx`, and install pnpm itself from
   outside the clone
 - **Translations managed via Weblate** — do not directly edit non-English locale files in `src/locales/`
-
-## Communication Style
-
-- Be extremely concise in responses
-- Sacrifice grammar for brevity
-- Focus on essential info only

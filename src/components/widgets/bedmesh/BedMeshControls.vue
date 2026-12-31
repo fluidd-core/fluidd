@@ -282,7 +282,7 @@ import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { MeshState, MatrixType, BedMeshProfileListEntry } from '@/store/mesh/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import SaveMeshDialog from './SaveMeshDialog.vue'
 
 @Component({
@@ -380,23 +380,23 @@ export default class BedMeshControls extends Mixins(StateMixin, ToolheadMixin) {
       (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_clear_mesh')))
 
     if (result) {
-      this.sendGcode(`BED_MESH_PROFILE LOAD=${encodeGcodeParamValue(name)}`)
+      this.sendGcode(gcode`BED_MESH_PROFILE LOAD=${name}`)
     }
   }
 
   removeProfile(name: string) {
-    this.sendGcode(`BED_MESH_PROFILE REMOVE=${encodeGcodeParamValue(name)}`)
+    this.sendGcode(gcode`BED_MESH_PROFILE REMOVE=${name}`)
   }
 
   handleMeshSave(config: { name: string; removeDefault: boolean }) {
     const profileName = this.currentMesh?.profile_name
 
     if (config.name !== profileName) {
-      this.sendGcode(`BED_MESH_PROFILE SAVE=${encodeGcodeParamValue(config.name)}`)
+      this.sendGcode(gcode`BED_MESH_PROFILE SAVE=${config.name}`)
     }
 
     if (config.removeDefault && profileName) {
-      this.sendGcode(`BED_MESH_PROFILE REMOVE=${encodeGcodeParamValue(profileName)}`)
+      this.sendGcode(gcode`BED_MESH_PROFILE REMOVE=${profileName}`)
     }
   }
 

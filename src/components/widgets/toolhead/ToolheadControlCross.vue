@@ -190,6 +190,7 @@ import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { ToolheadAxis } from '@/store/printer/types'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMixin) {
@@ -245,7 +246,7 @@ export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMix
       const accel = this.getAxisMoveAccel(axis)
 
       this.sendGcode(
-        `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
+        gcode`FORCE_MOVE STEPPER=${`stepper_${axis.toLowerCase()}`} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
       )
     } else {
       this.sendMoveGcode({ [axis]: distance }, rate)

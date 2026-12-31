@@ -544,6 +544,7 @@ import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { BedSize, ToolheadAxis } from '@/store/printer/types'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMixin) {
@@ -696,7 +697,7 @@ export default class ToolheadControlCircle extends Mixins(StateMixin, ToolheadMi
       const accel = this.getAxisMoveAccel(axis)
 
       this.sendGcode(
-        `FORCE_MOVE STEPPER=stepper_${axis.toLowerCase()} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
+        gcode`FORCE_MOVE STEPPER=${`stepper_${axis.toLowerCase()}`} DISTANCE=${distance} VELOCITY=${rate} ACCEL=${accel}`
       )
     } else {
       this.sendMoveGcode({ [axis]: distance }, rate)

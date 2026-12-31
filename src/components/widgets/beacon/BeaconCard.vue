@@ -130,7 +130,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { BeaconModel } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 import SaveModelDialog from './SaveModelDialog.vue'
 
 @Component({
@@ -157,12 +157,12 @@ export default class BeaconCard extends Mixins(StateMixin, ToolheadMixin) {
       (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_change_beacon_model')))
 
     if (result) {
-      this.sendGcode(`BEACON_MODEL_SELECT NAME=${encodeGcodeParamValue(name)}`)
+      this.sendGcode(gcode`BEACON_MODEL_SELECT NAME=${name}`)
     }
   }
 
   removeModel(name: string) {
-    this.sendGcode(`BEACON_MODEL_REMOVE NAME=${encodeGcodeParamValue(name)}`)
+    this.sendGcode(gcode`BEACON_MODEL_REMOVE NAME=${name}`)
   }
 
   calibrate() {
@@ -182,10 +182,10 @@ export default class BeaconCard extends Mixins(StateMixin, ToolheadMixin) {
     const modelName: string | null | undefined = this.$typedState.printer.printer.beacon?.model
 
     if (config.name !== modelName) {
-      this.sendGcode(`BEACON_MODEL_SAVE NAME=${encodeGcodeParamValue(config.name)}`)
+      this.sendGcode(gcode`BEACON_MODEL_SAVE NAME=${config.name}`)
     }
     if (config.removeDefault && modelName) {
-      this.sendGcode(`BEACON_MODEL_REMOVE NAME=${encodeGcodeParamValue(modelName)}`)
+      this.sendGcode(gcode`BEACON_MODEL_REMOVE NAME=${modelName}`)
     }
   }
 }

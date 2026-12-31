@@ -181,7 +181,7 @@ app:
       reset_stats: 重置統計信息
     error:
       app_setup_link: '如需查看 Fluidd 詳細配置規則，請點擊<a target="_blank" href="%{url}">此處</a>。'
-      app_warnings_found: '％{appName} 出現警告。'
+      app_warnings_found: '%{appName} 出現警告。'
       components_config: '如需查看 Moonraker 詳細配置規則，請點擊<a target="_blank" href="%{url}">此處</a>。'
       failed_components: Moonraker 插件啟用失敗，請檢查您的日誌，更新您的配置並重新啟動 Moonraker。
     label:

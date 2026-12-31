@@ -6,7 +6,7 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
 
 - Auto-reconnect retries forever, staying in `connecting`: exponential backoff from 1s, ±20%
   jitter, capped at 15s (LAN-local, so retries are cheap), reset on open. `disconnected` is
-  reached only for an empty URL or an `appInit` failure
+  reached only for an empty URL, an `appInit` failure or a required auth proxy login (below)
 - A retry due while the tab is hidden or the browser is offline is **held**
   (`socket.retry = { held: true }`) and resumes on `visibilitychange` / `online`. A pending retry
   fires immediately on `online`, on becoming visible, or from `retryNow()` (the Retry now button)
@@ -52,8 +52,11 @@ Read before touching `src/plugins/socketClient.ts`, `src/store/socket/`, `src/st
   whose root `reset` sets `initializing` directly, bypassing the machine
 - `runIdentify` sends `server.connection.identify` with the stored token (anonymous when no token
   is usable), then awaits the bootstrap — Fluidd's DB namespaces, `server.info`, `server.config`,
-  `machine.proc_stats`, `machine.system_info`, `server.files.list('config')` — before `ready`;
-  failure → `authenticating`
+  `machine.proc_stats`, `machine.system_info`, `server.files.list('config')` — before `ready`.
+  Only a failed `identify` → `authenticating`, except "method not found" (very old Moonraker),
+  which warns and continues. A failed DB root `dispatch` or bootstrap request must never throw out of
+  `runIdentify`, as that leaves the status stuck at `identifying`: they are caught, and `ready` is
+  still reached
 - `identify` is one-shot per socket: re-login on the same socket (`connectionId` set) runs only the
   bootstrap. `auth/login` stores tokens then transitions to `identifying`; `auth/logout` and
   `notifyUserLoggedOut` transition to `authenticating`, keeping the socket open

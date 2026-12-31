@@ -171,7 +171,7 @@ app:
       reset_file: Reimposta File
       reset_layout: Ripristina Layout
       restart_firmware: Riavvia il firmware
-      restart_service: Riavvia %{servizio}
+      restart_service: Riavvia %{service}
       restart_service_klipper: Riavvia Klipper
       resume: Riprendi
       retract: Retrai
@@ -196,7 +196,7 @@ app:
       app_setup_link: >-
         Puoi trovare i requisiti di configurazione di Fluidd <a target="_blank"
         href="%{url}"> qui </a>.
-      app_warnings_found: '% {appName} avvisi trovati.'
+      app_warnings_found: '%{appName} avvisi trovati.'
       components_config: >-
         Puoi trovare la configurazione dei plug-in Moonraker <a target="_blank"
         href="%{url}"> qui </a>.
@@ -265,9 +265,9 @@ app:
         arrayofnums: Solo numeri
         exists: Preesistente
         invalid_url: URL non valido
-        max: Max% {max}
-        min: Min% {min}
-        min_or_0: Min% {min} o 0
+        max: Max %{max}
+        min: Min %{min}
+        min_or_0: Min %{min} o 0
         password_username: Impossibile abbinare il nome utente
         required: Richiesto
       msg:
@@ -440,7 +440,7 @@ app:
       home_y: 'Y'
     tooltip:
       extruder_disabled: >-
-        estrusore disabilitato, al di sotto di min_extrude_temp (% {min} <small> °
+        estrusore disabilitato, al di sotto di min_extrude_temp (%{min} <small> °
         C </small>)
       home_xy: Home XY
       home_z: Home Z

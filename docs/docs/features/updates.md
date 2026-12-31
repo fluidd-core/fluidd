@@ -11,6 +11,24 @@ icon: lucide/refresh-cw
 Fluidd allows you to update all of its components, including the host system in an automated way.
 It will notify you of available updates — and provide buttons to upgrade each individual component.
 
+## Supported Versions
+
+Fluidd supports these versions or newer:
+
+| Component                                      | Minimum version | First release that includes it |
+|------------------------------------------------|-----------------|--------------------------------|
+| [Klipper](https://www.klipper3d.org/)          | `v0.12.0-387`   | `v0.13.0`                      |
+| [Kalico](https://docs.kalico.gg)               | `v0.12.0-529`   | `v2026.01.00`                  |
+| [Moonraker](https://moonraker.readthedocs.io/) | `v0.8.0-309`    | `v0.9.0`                       |
+
+The number after the dash counts the commits since that release, so
+`v0.12.0-387` is 387 commits after `v0.12.0`. If Moonraker's `update_manager`
+is configured, you can see your installed versions in
+**Settings → Software Updates**.
+
+Fluidd still connects to older versions, but some features may not work
+correctly.
+
 ## Automated Updates
 
 !!! tip "Recommended update order"
