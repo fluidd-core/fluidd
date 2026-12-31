@@ -698,6 +698,7 @@ import { Component, Mixins, Watch } from 'vue-property-decorator'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import decimalRound from '@/util/decimal-round'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 import { mmuBufferArrows, mmuBufferLabel, mmuBufferPiston } from '@/util/mmu'
 
 type MmuTipSensor = 'entry' | 'exit' | 'sharedExit' | 'encoder' | 'extruder' | 'toolhead'
@@ -1308,8 +1309,13 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     if (!this.canResetEncoder) return
 
     const perGate = (this.machineUnit?.encoders?.length ?? 0) > 1
-    const gate = perGate && this.gate >= 0 ? ` GATE=${this.gate}` : ''
-    this.sendGcode(`MMU_ENCODER UNIT=${this.unit}${gate} POS=0`)
+    this.sendGcode(
+      gcodeCommandBuilder('MMU_ENCODER', {
+        UNIT: this.unit,
+        GATE: perGate && this.gate >= 0 ? this.gate : undefined,
+        POS: 0
+      })
+    )
   }
 
   get machineUnit() {
