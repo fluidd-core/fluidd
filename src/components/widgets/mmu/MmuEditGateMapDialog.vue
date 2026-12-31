@@ -398,7 +398,7 @@ import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { Filament, Spool, SpoolSelectionDialogState } from '@/store/spoolman/types'
 import type { MmuGateDetails } from '@/types'
-import { encodeGcodeParamValue, gcodeCommandBuilder } from '@/util/gcode-helpers'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({
   components: { MmuMachine }
@@ -468,17 +468,17 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
   private adjustName() {
     const filamentName = this.editGateMap[this.editGateSelected].filamentName ?? ''
-    this.editGateMap[this.editGateSelected].filamentName = filamentName.trim().replace(/[#'"]/g, '')
+    this.editGateMap[this.editGateSelected].filamentName = filamentName.trim()
   }
 
   private adjustMaterial() {
     const material = this.editGateMap[this.editGateSelected].material ?? ''
-    this.editGateMap[this.editGateSelected].material = material.trim().replace(/[#'"]/g, '')
+    this.editGateMap[this.editGateSelected].material = material.trim()
   }
 
   private adjustVendor() {
     const vendor = this.editGateMap[this.editGateSelected].vendor ?? ''
-    this.editGateMap[this.editGateSelected].vendor = vendor.trim().replace(/[#'"]/g, '')
+    this.editGateMap[this.editGateSelected].vendor = vendor.trim()
   }
 
   get hasVendor(): boolean {
@@ -746,12 +746,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
       this.adjustTemperature() // Enter submits without blurring the field
     }
     const mapStr = this.generateMapString(this.editGateMap)
-    this.sendGcode(`MMU_GATE_MAP MAP=${encodeGcodeParamValue(mapStr)} QUIET=1`)
+    this.sendGcode(gcode`MMU_GATE_MAP MAP=${mapStr} QUIET=1`)
     this.editGateTd.forEach((value, gate) => {
       const td = String(value ?? '').trim()
       if (td === String(this.initialGateTd[gate] ?? '')) return
 
-      this.sendGcode(`MMU_GATE_MAP GATE=${gate} TD=${td} QUIET=1`)
+      this.sendGcode(gcode`MMU_GATE_MAP GATE=${gate} TD=${td} QUIET=1`)
     })
     this.close()
   }

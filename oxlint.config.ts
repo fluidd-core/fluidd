@@ -30,8 +30,10 @@ export default defineConfig({
     'default-case-last': 'error',
     eqeqeq: ['error', 'always', { null: 'ignore' }],
     'new-cap': ['error', { capIsNew: false }],
+    'no-alert': 'error',
     'no-array-constructor': 'error',
     'no-case-declarations': 'error',
+    'no-constructor-return': 'error',
     'no-constant-condition': ['error', { checkLoops: false }],
     'no-empty': ['error', { allowEmptyCatch: true }],
     'no-extend-native': 'error',
@@ -40,6 +42,7 @@ export default defineConfig({
     'no-implied-eval': 'error',
     'no-labels': 'error',
     'no-lone-blocks': 'error',
+    'no-loop-func': 'error',
     'no-multi-str': 'error',
     'no-new': 'error',
     'no-new-func': 'error',
@@ -102,10 +105,14 @@ export default defineConfig({
     'unicorn/require-post-message-target-origin': 'off',
     // Vuex getters must return new objects rather than mutate state
     'oxc/no-map-spread': 'off',
+    'unicorn/prefer-array-some': 'error',
+    'unicorn/prefer-includes': 'error',
     'unicorn/prefer-node-protocol': 'error',
 
     // Follows `@/` aliases and `.vue` imports; type-only and dynamic imports are not followed
     'import/no-cycle': 'error',
+    'import/no-duplicates': 'error',
+    'import/no-mutable-exports': 'error',
     // Misreads Vite's `?worker` imports; TypeScript already checks default imports
     'import/default': 'off',
     // `Vue.set`, `Vuex.Store` and `import consola from 'consola'` are how these libraries are
@@ -115,6 +122,7 @@ export default defineConfig({
     'import/no-unassigned-import': 'off',
 
     'typescript/ban-ts-comment': 'error',
+    'typescript/no-import-type-side-effects': 'error',
     'typescript/no-namespace': 'error',
     'typescript/no-require-imports': 'error',
     'typescript/no-unnecessary-type-constraint': 'error',
@@ -127,6 +135,8 @@ export default defineConfig({
       rules: {
         // `expect` takes an optional message as its second argument
         'vitest/valid-expect': ['error', { maxArgs: 2 }],
+        'vitest/no-duplicate-hooks': 'error',
+        'vitest/no-identical-title': 'error',
         // Typing a `fetch` mock as `typeof fetch` would force casting every partial `Response`
         'vitest/require-mock-type-parameters': 'off',
         'vitest/require-to-throw-message': 'off'

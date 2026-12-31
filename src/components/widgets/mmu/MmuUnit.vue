@@ -180,6 +180,7 @@ import BrowserMixin from '@/mixins/browser'
 import MmuMixin, { mmuGateWeight, mmuGateWeightText } from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuGateDetails } from '@/types'
+import { gcode } from '@/util/gcode-helpers'
 
 type MmuGateMenuAction =
   | 'select'
@@ -234,17 +235,17 @@ function mmuGateMenu(status: MmuGateMenuStatus): MmuGateMenuEntry[] {
 
   const entries = [
     menuEntry('select', '', selected || loaded),
-    menuEntry('preload', `MMU_PRELOAD GATE=${gate}`, !reachable),
+    menuEntry('preload', gcode`MMU_PRELOAD GATE=${gate}`, !reachable),
     // Change Tool needs a tool mapped to the gate
-    selected ? load : menuEntry('changeTool', `MMU_CHANGE_TOOL GATE=${gate}`, !status.hasTool),
+    selected ? load : menuEntry('changeTool', gcode`MMU_CHANGE_TOOL GATE=${gate}`, !status.hasTool),
     unload,
-    menuEntry('eject', `MMU_EJECT GATE=${gate}`, !selected && !canCrossload),
-    menuEntry('checkGate', `MMU_CHECK_GATE GATE=${gate}`)
+    menuEntry('eject', gcode`MMU_EJECT GATE=${gate}`, !selected && !canCrossload),
+    menuEntry('checkGate', gcode`MMU_CHECK_GATE GATE=${gate}`)
   ]
 
   if (status.hasNfcReader) {
     const blocked = status.nfcReaderDisabled || status.gateEmpty || !reachable
-    entries.push(menuEntry('scanNfc', `MMU_NFC_SCAN GATE=${gate}`, blocked))
+    entries.push(menuEntry('scanNfc', gcode`MMU_NFC_SCAN GATE=${gate}`, blocked))
   }
 
   return entries

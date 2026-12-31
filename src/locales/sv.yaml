@@ -237,7 +237,7 @@ app:
       file_name: Filnamn
       transfer_rate: Överföringshastighet
       uploaded: Uppladdad
-      view_section_documentation: Visa dokumentation '% %{section}'
+      view_section_documentation: Visa dokumentation '%{section}'
     msg:
       not_found: Inga filer hittades
       processing: Bearbetar
@@ -258,13 +258,13 @@ app:
       rename_dir: Byt namn på katalog
       rename_file: Byt namn på fil
       save_as: Spara som
-      upload_file: Laddar upp fil  och laddar upp filer
+      upload_file: Laddar upp fil | Laddar upp filer
     tooltip:
       low_on_space: Lågt diskutrymme
-      items_count: '{count} post  och {count} poster'
+      items_count: '{count} objekt | {count} objekt'
       root_disabled: Roten {root} är inte tillgänglig. Kontrollera loggarna.
     url:
-      klipper_config: '% %{klipperDomain}/Config_Reference.html#% %{hash}'
+      klipper_config: '%{klipperDomain}/Config_Reference.html#%{hash}'
       moonraker_config: 
         https://moonraker.readthedocs.io/en/latest/configuration/#%{hash}
       moonraker_telegram_bot_config: 
@@ -295,7 +295,7 @@ app:
       show_retractions: Visa indrag
       parsing_file: Tolkningsfil
     msg:
-      confirm: Filen "% %{filename}" är% %{size}, det kan vara resursintensiv 
+      confirm: Filen "%{filename}" är %{size}, det kan vara resursintensiv 
         för ditt system. Är du säker?
     overlay:
       drag_file_load: <strong>Dra</strong>en gcode-fil här för att ladda
@@ -377,7 +377,7 @@ app:
       reset_default_layout: Återställ förval
       reset_to_default: Återställ till förval
       restart_firmware: Start av fast programvara
-      restart_service: Starta om% %{service}
+      restart_service: Starta om %{service}
       restart_service_klipper: Starta om Klipper
       resume: Återuppta
       retract: Dra tillbaka
@@ -410,7 +410,7 @@ app:
     error:
       app_setup_link: Vätskeinställningskrav finns<a target="_blank" 
         href="%{url}">här</a>.
-      app_warnings_found: '% %{appName} varningar hittades.'
+      app_warnings_found: '%{appName} varningar hittades.'
       components_config: Moonraker plugin konfiguration kan hittas<a 
         target="_blank" href="%{url}">här.</a>
       failed_components: Moonraker har misslyckats plugins, kontrollera dina 
@@ -474,7 +474,7 @@ app:
       low: Låg
       manage_accounts: Hantera konton
       minimum_cruise_ratio: Minsta kryssningsförhållande
-      user_managed_source: Användare hanterad av autentisering av% %{source}
+      user_managed_source: Användare hanterad av autentisering av %{source}
       m117: M117
       disconnected: Inkopplad
       moonraker: Moonraker
@@ -502,7 +502,7 @@ app:
       save_as: Spara som
       screw_index: Skruvindex
       screw_name: Skruvnamn
-      screw_number: Skruv% %{index}
+      screw_number: Skruv %{index}
       services: Tjänster
       slicer: Skärare
       smooth_time: Smidig tid
@@ -521,8 +521,8 @@ app:
       total_print_time_avg: Genomsnitt per utskrift
       total_time: Total tid
       total_time_avg: Genomsnitt per utskrift
-      turn_device_on: Aktivera% %{device}
-      turn_device_off: Stäng av% %{device}
+      turn_device_on: Aktivera %{device}
+      turn_device_off: Stäng av %{device}
       uncategorized: Okategoriserade
       unknown: Okänd
       unload_filament: Avlasta Filament
@@ -543,7 +543,8 @@ app:
       edit_category: Redigera kategori
       add_category: Lägg till kategori
       file_time: Fil
-      stepper_driver: '% %{name} Drivrutin'
+      stepper_driver: '%{name} Drivrutin'
+      repeat_password: Upprepa lösenord
     msg:
       password_changed: Lösenord ändrat
       bed_screws_adjust: Klicka på<b>Justerad</b>om en betydande justering är 
@@ -557,7 +558,7 @@ app:
         för att uppdatera.
       pending_configuration_sections_deleted: Följande avsnitt är markerade för 
         radering
-      rolledover_logs: 'Följande programloggar har rullats över: % %{applications}'
+      rolledover_logs: 'Följande programloggar har rullats över: %{applications}'
       not_valid_fluidd_backup_file: Inte en giltig Fluid-backup-fil!
       fluidd_settings_backup_failed: Misslyckades säkerhetskopiera Fluid- 
         inställningar!
@@ -576,12 +577,13 @@ app:
         invalid_number: Ogiltigt nummer
         invalid_url: Ogiltig webbadress
         invalid_expression: Ogiltigt uttryck
-        max: Max % %{max}
-        min: Min % %{min}
-        min_or_0: Min % %{min} eller 0
+        max: Max %{max}
+        min: Min %{min}
+        min_or_0: Min %{min} eller 0
         password_username: Kan inte matcha användarnamn
         required: Obligatorisk
         invalid_aspect: Ogiltig proportion
+        password_mismatch: Lösenorden matchar inte
       msg:
         confirm: Är du säker?
         confirm_cancel_print: Är du säker på att du vill avbryta nuvarande 
@@ -590,46 +592,49 @@ app:
           säker på att du vill ändra fyrmodellen?
         confirm_clear_mesh: Skrivaren är för närvarande upptagen. Är du säker på
           att du vill rensa bäddnäten?
-        confirm_delete: Är du säker? Det här tar bort det markerade objektet. Är
-          du säker? Det tar bort objekt som är markerade med {count}.
+        confirm_delete: Är du säker? Det markerade objektet tas bort. | Är du
+          säker? De {count} markerade objekten tas bort.
         confirm_emergency_stop: Är du säker på att du vill stoppa skrivaren?
         confirm_exclude_object: Är du säker på att du vill utesluta objektet 
           från utskrift?
         confirm_forcemove_toggle: Det här kan skada skrivaren.
         confirm_load_bedmesh_profile: Skrivaren är för närvarande upptagen. Är 
-          du säker på att du vill ladda profilen% %{name}?
+          du säker på att du vill ladda profilen %{name}?
         confirm_reboot_host: Är du säker? Detta kommer att starta om ditt 
           värdsystem.
-        confirm_remove_camera: Är du säker på att du vill ta bort kameran% 
+        confirm_remove_camera: Är du säker på att du vill ta bort kameran 
           %{name}?
         confirm_remove_console_filter: Är du säker på att du vill ta bort 
-          konsolfiltret% %{name}?
+          konsolfiltret %{name}?
         confirm_remove_macro_category: Är du säker på att du vill ta bort 
-          makrokategorin% %{name}?
-        confirm_remove_printer: Är du säker på att du vill ta bort skrivaren% 
+          makrokategorin %{name}?
+        confirm_remove_printer: Är du säker på att du vill ta bort skrivaren 
           %{name}?
         confirm_remove_thermal_preset: Är du säker på att du vill ta bort 
-          termiskt förinställda% %{name}?
-        confirm_remove_user: Är du säker på att du vill ta bort användaren% 
+          termiskt förinställda %{name}?
+        confirm_remove_user: Är du säker på att du vill ta bort användaren 
           %{username}?
         confirm_restore_backup: Är du säker på att du vill återställa den här 
           säkerhetskopian? Moonraker startar om omedelbart efter att denna 
           begäran har behandlats.
         confirm_shutdown_host: Det här stänger av värdsystemet.
-        confirm_service_start: Är du säker på att du vill starta tjänsten% 
+        confirm_service_start: Är du säker på att du vill starta tjänsten 
           %{name}?
-        confirm_service_restart: Är du säker på att du vill starta om tjänsten% 
+        confirm_service_restart: Är du säker på att du vill starta om tjänsten 
           %{name}?
-        confirm_service_stop: Är du säker på att du vill stoppa tjänsten% 
+        confirm_service_stop: Är du säker på att du vill stoppa tjänsten 
           %{name}?
         confirm_power_device_toggle: Är du säker? Detta kommer att växla kraften
           i den här enheten.
         save_unsaved_changes: Vill du spara dem innan du stänger?
-        no_file_preview: '% %{name} kan för närvarande inte förhandsgranskas.'
+        no_file_preview: '%{name} kan för närvarande inte förhandsgranskas.'
+        confirm_refresh_api_key: Är du säker? Detta kommer att ersätta den 
+          nuvarande API-nyckeln, och alla appar eller slicer-program som 
+          använder den kommer att sluta fungera tills de har uppdaterats.
     table:
       footer:
-        item_range: '% %{pageStart}-% %{pageStop} av% %{itemsLength}'
-        item_range_loaded: '% %{pageStart}-% %{pageStop} av% %{itemsLength} laddad'
+        item_range: '%{pageStart}-%{pageStop} av %{itemsLength}'
+        item_range_loaded: '%{pageStart}-%{pageStop} av %{itemsLength} laddad'
       header:
         actions: Åtgärder
         chamber_temp: Kammartemperatur
@@ -754,7 +759,7 @@ app:
       print_time: Trycktid
       unknown_jobs: Okända jobb
     title:
-      multiply_job: Multiplicera jobb  på flera olika sätt
+      multiply_job: Multiplicera jobb | Multiplicera jobb
     tooltip:
       help: Köa jobb genom att dra filer från jobben och släppa dem 
         här<br>Justera ordningen för köade jobb genom att dra dem upp eller ner
@@ -771,11 +776,11 @@ app:
       standby: Vänta.
     title:
       printer_status: Skrivarstatus
-      stepper_driver_overheating: Stepper- drivrutinen% %{name} är överhettad
+      stepper_driver_overheating: Stepper- drivrutinen %{name} är överhettad
     msg:
       possible_print_failure: Detta kan leda till ett fel på utskriften
     url:
-      stepper_driver_overheating: '% %{klipperDomain}/TMC_Drivers.html#tmc-rapporter-terror-ot1övertampter'
+      stepper_driver_overheating: '%{klipperDomain}/TMC_Drivers.html#tmc-reports-error-ot1overtemperror'
   setting:
     btn:
       add_camera: Lägg till kamera
@@ -857,7 +862,7 @@ app:
       flip_vertical: Vertikal vridning
       fill_color: Fyll färg
       fill_opacity: Fyll opacitet
-      filter: Filter  på filter
+      filter: Filter | Filter
       fluidd_settings_in_moonraker_db: Vätska inställningar i 
         Moonraker-databasen
       fps_target: FPS-mål
@@ -980,11 +985,11 @@ app:
       show_manual_probe_dialog_automatically: Visa automatiskt hjälpdialogrutan 
         om du kör ett manuellt projektverktyg
       show_bed_screws_adjust_dialog_automatically: Visa automatiskt 
-        hjälpdialogrutan om du kör BED_ SCREWS_ ADENAST- verktyg
+        hjälpdialogrutan om du kör BED_SCREWS_ADJUST-verktyg
       show_screws_tilt_adjust_dialog_automatically: Visar automatiskt 
-        hjälpdialogrutan om du kör SCREWS_ TILLT_ CALCULATE- verktyg
+        hjälpdialogrutan om du kör SCREWS_TILT_CALCULATE-verktyg
       show_probe_accuracy_dialog_automatically: Visa resultatdialogrutan 
-        automatiskt efter att PROBE_ ACCURACY- verktyg har körts
+        automatiskt efter att PROBE_ACCURACY-verktyg har körts
       theme_disclaimer: Dessa teman har varumärken och logotyper som tillhör 
         respektive ägare.<br>Införandet av dessa namn och logotyper sker med 
         tillstånd från varumärkena.<br>Observera dock att dessa teman inte 
@@ -1072,8 +1077,7 @@ app:
       probe_accuracy_warning: Godtagbar repeterbarhet
     tooltip:
       absolute_positioning: Absolut positionering
-      extruder_disabled: Extruder inaktiverad, under min_extrud_temp (% 
-        %{min}<small>°C</small>)
+      extruder_disabled: Extruder inaktiverad, under min_extrude_temp (%{min}<small>°C</small>)
       extruding: Extruderande
       home_xy: Hem XY
       home_z: Hem Z
@@ -1081,7 +1085,7 @@ app:
       motors_off: Avstängda motorer
       relative_positioning: Relativ positionering
       retracting: Reträtt
-      select_tool: Välj verktyg% %{tool}
+      select_tool: Välj verktyg %{tool}
       tools: Verktyg
     label:
       average: Genomsnitt
@@ -1095,15 +1099,15 @@ app:
       stats_active_extruder: <span class="secondary--text">Den aktiva extrudern 
         är inställd för</span> %{filamentDiameter} mm mm filamentdiameter <span 
         class="secondary--text">och</span> %{nozzleDiameter} mm mm munstycke
-      stats_volumetric_flow: Extrudering vid % %{extrudeSpeed} mm/s<span 
+      stats_volumetric_flow: Extrudering vid %{extrudeSpeed} mm/s<span 
         class="secondary--text">, bör extrudern kunna ge ett</span>uppskattat 
-        volymflöde på % %{estimatedVolumetricFlow} mm3/s
+        volymflöde på %{estimatedVolumetricFlow} mm3/s
       stats_extruded_length: Extrudering av %{extrudeLength} mm filament vid 
         %{extrudeFactor} % flöde<span class="secondary--text">, vilket ger 
         en</span> uppskattad utmatningslängd på %{estimatedExtrudedLength} mm
-      stats_max_speed: <span class="secondary--text">Om</span>% %{layerHeight} 
+      stats_max_speed: <span class="secondary--text">Om</span> %{layerHeight} 
         mm lagerhöjd<span class="secondary--text">, beräknas</span>högsta 
-        utskriftshastighet vara % %{estimatedMaxSpeed} mm/s
+        utskriftshastighet vara %{estimatedMaxSpeed} mm/s
   firmware:
     btn:
       refresh: Uppdatera
@@ -1120,10 +1124,10 @@ app:
       not_running: Agenten aldis firmware kör inte. Starta aldis- tjänsten från 
         tjänstelistan i värdmenyn.
       restart_pending_hint: Starta om Klipper från tjänstelistan i värdmenyn.
-      status_error: Kunde inte läsa firmware status:% %{message}. Uppdatera för 
-        att försöka igen.
+      status_error: 'Kunde inte läsa firmware status: %{message}. Uppdatera för 
+        att försöka igen.'
       unknown_version: okänd
-      unsupported_api: Denna version av Fluid stöder inte aldis API version% 
+      unsupported_api: Denna version av Fluidd stöder inte aldis API version 
         %{version}.
       updates_available: Uppdateringar av fast programvara finns tillgängliga
     state:
@@ -1156,7 +1160,7 @@ app:
       invalid: INVALID
       os_packages: OS- paket
       package_list: Förpackningslista
-      packages: '{count} paket  på {count} paket'
+      packages: '{count} paket | {count} paket'
       up_to_date: UPP TILL DATUM
       updates_available: Uppdateringar finns tillgängliga
       old_component_version: |-
@@ -1180,8 +1184,8 @@ app:
     error:
       newframe: Fel när timelapse- ram skulle tas
     label:
-      length: Beräknad längd:% %{length}
-      frame: Ramar och ramar
+      length: 'Beräknad längd: %{length}'
+      frame: Bildruta | Bildrutor
     title:
       timelapse_settings: Inställningar av timelapse
       timelapse_status: Tidsförloppsstatus
@@ -1229,10 +1233,10 @@ app:
     btn:
       manage_spools: Hantera spolar
       scan_code: Avsökningskod
-      select: Välj Välj {macro}
+      select: Välj | Välj för {macro}
     title:
       spoolman: Spoolman
-      spool_selection: Spool Selection  och Spool Selection för makro {macro}
+      spool_selection: Val av spole | Val av spole för makro {macro}
       scan_spool: Skanna Spool
     label:
       active_spool: Aktiv spole
@@ -1389,7 +1393,7 @@ app:
       spoolman_never: Aldrig
       spoolman_today: I dag
       spoolman_yesterday: I går
-      spoolman_days_ago: '% %{days} dagar sedan'
+      spoolman_days_ago: '%{days} dagar sedan'
       drying: Torkning
       heater: Värmare
       drying_queued: Torkning köad
@@ -1416,6 +1420,8 @@ app:
       tool: Verktyg
       toolhead: Verktygshuvud
       tools: Verktyg
+      hub_gate: Nav (port)
+      shared_exit: Delad utgång
     tooltip:
       empty: Tom
       color: Färg
@@ -1429,13 +1435,13 @@ app:
         i 'mmu_parameters.cfg' eller standard 1:1 mappning i inga standardvärden
         är tillgängliga.
       select_gate: Välj gate/pool- info som du vill redigera
-      spoolman_off: Stöd för Spoolman är "% %{mode}" i Happy Hare. Tilldela 
+      spoolman_off: Stöd för Spoolman är "%{mode}" i Happy Hare. Tilldela 
         spool- id till en grind är inaktiverad
-      spoolman_other: Stöd för Spoolman är "% %{mode}". Du kan välja att 
+      spoolman_other: Stöd för Spoolman är "%{mode}". Du kan välja att 
         tilldela en spool- id eller redigera grindattribut direkt
-      spoolman_pull: Stöd för Spoolman är i läge "% %{mode}". Lokal redigering 
+      spoolman_pull: Stöd för Spoolman är i läge "%{mode}". Lokal redigering 
         av de flesta gateegenskaper inaktiveras. Tilldela spool/gate- 
-        kartläggning i spoolman DB direkt eller använd kommandot MMU_ SPOOLMAN
+        kartläggning i spoolman DB direkt eller använd kommandot MMU_SPOOLMAN
       no_matching_spool: Ingen matchande spole hittades
       are_you_sure: Är du säker?
       bad_temperature: Temperatur utanför räckvidd
@@ -1455,7 +1461,7 @@ app:
       no_gate: En grind måste väljas
       no_position: Försök att återfå positionen
       no_tool: Ett verktyg måste väljas
-      remap: Det här ändrar gate till% %{tool}
+      remap: Det här ändrar gate till %{tool}
       set_gate: Ställ in till nuvarande grind
       set_tool: Ställ in till aktuellt verktyg
       tool_bypass: Verktyget är inställd på Bypass!
@@ -1463,19 +1469,19 @@ app:
       no_spool_id: Inget spool- ID
       recover_filament_position: Återvinningsplats
       multi_color: Detta ser ut som ett multimaterial enda extruder utskrift 
-        med% %{numTools} verktyg. Du bör förmodligen granska verktygsmappning
+        med %{numTools} verktyg. Du bör förmodligen granska verktygsmappning
       single_color: Detta ser ut som ett enda färgtryck, men du har inte 
         bypassen vald på din MMU. Du kanske vill kontrollera det valda verktyget
       map_slicer_tools: Kartskivningsverktyg till MMU grindar för utskrift
       map_tools: Karta verktyg till MMU grindar
-      tool_not_used: Verktyg% %{tool} används inte i utskriften, välj 
+      tool_not_used: Verktyg %{tool} används inte i utskriften, välj 
         standardkartläggning
       mismatch: Eventuell felmatchning mellan fibrerna
       color: Färg
       material: Väsentliga
       temperature: Temperatur
       no_gate_data: Inga grinddata
-      no_slicer_info: Ingen hackarinformation, välj standardkartläggning för% 
+      no_slicer_info: Ingen hackarinformation, välj standardkartläggning för 
         %{tool}
       select_tool: Välj Verktyg att avbilda och välj sedan grind från listan
     setting:
@@ -1487,6 +1493,7 @@ app:
       show_logos: Visa logotyper
       show_climate: Visa klimatinformation
       show_unavailable_spool_color: Visa ej tillgängliga spolar
+      show_tool_number: Visa verktygsnummer
   sensors:
     title:
       sensors: Sensorer
@@ -1507,10 +1514,10 @@ app:
     label:
       active: aktiv
       model_name: Modellnamn
-      remove_model: Ta bort modellen% %{name}
+      remove_model: Ta bort modellen %{name}
     msg:
-      hint: Om du sparar som något annat än% %{name}, kan du välja att också ta 
-        bort modellen% %{name}
+      hint: Om du sparar som något annat än %{name}, kan du välja att också ta 
+        bort modellen %{name}
       not_found: Inga befintliga fyrmodeller hittades.
     tooltip:
       delete: Ta bort modell

@@ -75,7 +75,7 @@ app:
       file_name: 파일명
       transfer_rate: 전송 속도
       uploaded: 업로드 완료
-      view_section_documentation: "'%{섹션}' 문서 보기"
+      view_section_documentation: "'%{section}' 문서 보기"
     msg:
       not_found: 파일을 찾을 수 없습니다
       processing: 처리중
@@ -655,7 +655,7 @@ app:
       extruder_disabled: 보다 온도가 낮아 익스투르더가 비활성화 되었습니다. (%{min}<small>°C</small>)
       home_xy: 호밍 XY
       home_z: 호밍 Z
-      select_tool: 도구 % {tool} 선택
+      select_tool: 도구 %{tool} 선택
       manual_probe: 수동 프로브
       motors_off: 모터 끄기
       tools: 도구

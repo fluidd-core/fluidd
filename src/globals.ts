@@ -337,15 +337,11 @@ export const Globals = Object.freeze({
     KLIPPER: {
       klipper: {
         domain: 'https://www.klipper3d.org',
-        minVersion: 'v0.11.0-257'
+        minVersion: 'v0.12.0-387' // d45b9c92d8711592aeca5af65ff50a2fcfe55f2b
       },
       kalico: {
         domain: 'https://docs.kalico.gg',
-        minVersion: 'v0.11.0-257'
-      },
-      'danger-klipper': {
-        domain: 'https://dangerklipper.io',
-        minVersion: 'v0.11.0-257'
+        minVersion: 'v0.12.0-529' // df4b0cc0dfe7cddda9ba1981e4fce3a3f781e662
       }
     }
   },

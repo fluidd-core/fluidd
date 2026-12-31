@@ -200,7 +200,6 @@ export type SupportedKlipperServices = keyof typeof Globals.SUPPORTED_SERVICES.K
 export interface KlippyApp {
   name: SupportedKlipperServices
   isKalico: boolean
-  isKalicoOrDangerKlipper: boolean
   domain: string
   minVersion: string
 }

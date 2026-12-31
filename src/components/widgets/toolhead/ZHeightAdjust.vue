@@ -134,6 +134,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { GcodeCommands } from '@/store/printer/types'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class ZHeightAdjust extends Mixins(StateMixin) {
@@ -172,8 +173,10 @@ export default class ZHeightAdjust extends Mixins(StateMixin) {
    */
   sendZAdjustGcode(direction: '+' | '-') {
     const zHomed: boolean = this.$typedGetters['printer/getHomedAxes']('z')
-    const gcode = `SET_GCODE_OFFSET Z_ADJUST=${direction}${this.moveDistance} MOVE=${+zHomed}`
-    this.sendGcode(gcode, this.$waits.onZAdjust)
+    this.sendGcode(
+      gcode`SET_GCODE_OFFSET Z_ADJUST=${direction}${this.moveDistance} MOVE=${+zHomed}`,
+      this.$waits.onZAdjust
+    )
   }
 
   handleZOffsetApply() {

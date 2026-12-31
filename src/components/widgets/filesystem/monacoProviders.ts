@@ -230,13 +230,6 @@ export class MonacoCodeLensProvider
 
         break
 
-      case 'danger-klipper':
-        if (sectionName === 'danger_options') {
-          return 'danger-options'
-        }
-
-        return this._getDocsSectionHash('klipper', sectionName)
-
       case 'kalico':
         if (sectionName === 'danger_options') {
           return 'danger-options'

@@ -33,7 +33,7 @@
 import { Component, Mixins, Prop, VModel } from 'vue-property-decorator'
 import AfcMixin from '@/mixins/afc'
 import StateMixin from '@/mixins/state'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class AfcUnitLaneMappingToolDialog extends Mixins(StateMixin, AfcMixin) {
@@ -70,9 +70,7 @@ export default class AfcUnitLaneMappingToolDialog extends Mixins(StateMixin, Afc
   }
 
   mapTool(newTool: string) {
-    this.sendGcode(
-      `SET_MAP LANE=${encodeGcodeParamValue(this.name)} MAP=${encodeGcodeParamValue(newTool)}`
-    )
+    this.sendGcode(gcode`SET_MAP LANE=${this.name} MAP=${newTool}`)
 
     this.open = false
   }

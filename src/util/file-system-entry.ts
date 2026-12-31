@@ -48,10 +48,8 @@ export const getFilesFromDataTransfer = async (dataTransfer: DataTransfer) => {
   }
 }
 
-export const getFilesWithPathFromHTMLInputElement = async (input: HTMLInputElement) => {
-  if (input.webkitEntries.length) {
-    return await getFilesFromFileSystemEntries(input.webkitEntries)
-  } else if (input.files?.length) {
+export const getFilesWithPathFromHTMLInputElement = (input: HTMLInputElement) => {
+  if (input.files?.length) {
     return convertFilesToFilesWithPath(input.files)
   }
 }

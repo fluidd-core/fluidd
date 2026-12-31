@@ -98,7 +98,7 @@ export default class ConsoleCommand extends Vue {
 
     if (
       el.selectionStart === el.selectionEnd &&
-      el.value.slice(0, el.selectionStart ?? 0).indexOf('\n') === -1
+      !el.value.slice(0, el.selectionStart ?? 0).includes('\n')
     ) {
       event.preventDefault()
 
@@ -117,7 +117,7 @@ export default class ConsoleCommand extends Vue {
 
     if (
       el.selectionStart === el.selectionEnd &&
-      el.value.slice(el.selectionEnd ?? 0).indexOf('\n') === -1
+      !el.value.slice(el.selectionEnd ?? 0).includes('\n')
     ) {
       event.preventDefault()
 

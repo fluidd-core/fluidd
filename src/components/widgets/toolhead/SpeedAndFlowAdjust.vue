@@ -43,6 +43,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import BrowserMixin from '@/mixins/browser'
 import StateMixin from '@/mixins/state'
+import { gcode } from '@/util/gcode-helpers'
 
 @Component({})
 export default class SpeedAndFlowAdjust extends Mixins(StateMixin, BrowserMixin) {
@@ -51,7 +52,7 @@ export default class SpeedAndFlowAdjust extends Mixins(StateMixin, BrowserMixin)
   }
 
   handleSetFlow(val: number) {
-    this.sendGcode(`M221 S${val}`, this.$waits.onSetFlow)
+    this.sendGcode(gcode`M221 S${val}`, this.$waits.onSetFlow)
   }
 
   get speed() {
@@ -59,7 +60,7 @@ export default class SpeedAndFlowAdjust extends Mixins(StateMixin, BrowserMixin)
   }
 
   handleSetSpeed(val: number) {
-    this.sendGcode(`M220 S${val}`, this.$waits.onSetSpeed)
+    this.sendGcode(gcode`M220 S${val}`, this.$waits.onSetSpeed)
   }
 }
 </script>

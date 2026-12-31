@@ -29,7 +29,7 @@ import { IroColor } from '@irojs/iro-core'
 import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { Led } from '@/store/printer/types'
-import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 type Rgbw = {
   r: number
@@ -130,14 +130,19 @@ export default class OutputLed extends Mixins(StateMixin) {
   sendColor(color: Rgbw) {
     const supportedChannels = this.supportedChannels.toLowerCase().split('') as (keyof Rgbw)[]
 
-    const colorsString = supportedChannels
-      .map(
-        channel =>
-          ` ${this.channelLookup[channel]}=${Math.round((color[channel] * 1000) / 255) / 1000}`
-      )
-      .join('')
+    const channelValues = Object.fromEntries(
+      supportedChannels.map(channel => [
+        this.channelLookup[channel],
+        Math.round((color[channel] * 1000) / 255) / 1000
+      ])
+    )
 
-    this.sendGcode(`SET_LED LED=${encodeGcodeParamValue(this.led.name)}${colorsString}`)
+    this.sendGcode(
+      gcodeCommandBuilder('SET_LED', {
+        LED: this.led.name,
+        ...channelValues
+      })
+    )
   }
 }
 </script>
