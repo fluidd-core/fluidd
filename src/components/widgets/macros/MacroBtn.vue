@@ -142,7 +142,7 @@ export default class MacroBtn extends Mixins(StateMixin) {
   }
 
   get supportsPythonGcodeMacros() {
-    return this.klippyApp.isKalicoOrDangerKlipper
+    return this.klippyApp.isKalico
   }
 
   handleClick() {

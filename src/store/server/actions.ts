@@ -1,4 +1,3 @@
-import { gte, valid } from 'semver'
 import Vue from 'vue'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
@@ -7,6 +6,7 @@ import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
 import type { ObjectWithRequest } from '@/plugins/socketClient'
 import { isMoonrakerNotFoundError } from '@/util/is-moonraker-error'
+import isVersionOutdated from '@/util/is-version-outdated'
 import type { AppPushNotification } from '../notifications/types'
 import type { RootState } from '../types'
 import type { Peripherals, ServerState } from './types'
@@ -66,15 +66,7 @@ export const actions = {
   async checkMoonrakerMinVersion({ state, dispatch }) {
     const moonrakerVersion = state.info.moonraker_version || '?'
 
-    const fullMoonrakerVersion = moonrakerVersion.includes('-')
-      ? moonrakerVersion
-      : `${moonrakerVersion}-0`
-
-    if (
-      valid(fullMoonrakerVersion) &&
-      valid(Globals.MOONRAKER_MIN_VERSION) &&
-      !gte(fullMoonrakerVersion, Globals.MOONRAKER_MIN_VERSION)
-    ) {
+    if (isVersionOutdated(moonrakerVersion, Globals.MOONRAKER_MIN_VERSION)) {
       await dispatch('notifyOldMoonraker')
     }
   },

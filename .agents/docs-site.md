@@ -46,3 +46,5 @@ Read before touching anything under `docs/`.
 - Inline code for macro names (`PAUSE`), section names (`[virtual_sdcard]`) and config variables —
   except in headings
 - New domain-specific acronyms (not USB/HTTP/CPU) go in the glossary
+- The "Supported Versions" table in `features/updates.md` mirrors `SUPPORTED_SERVICES.KLIPPER` and
+  `MOONRAKER_MIN_VERSION` in `src/globals.ts` — update both together
