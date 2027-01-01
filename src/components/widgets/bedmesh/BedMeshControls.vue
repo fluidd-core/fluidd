@@ -366,9 +366,7 @@ export default class BedMeshControls extends Mixins(StateMixin, ToolheadMixin) {
   async clearMesh() {
     const result =
       !this.printerPrinting ||
-      (await this.$confirm(
-        this.$t('app.general.simple_form.msg.confirm_load_bedmesh_profile', { name }).toString()
-      ))
+      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_clear_mesh')))
     if (result) {
       this.sendGcode('BED_MESH_CLEAR')
     }
@@ -377,7 +375,9 @@ export default class BedMeshControls extends Mixins(StateMixin, ToolheadMixin) {
   async loadProfile(name: string) {
     const result =
       !this.printerPrinting ||
-      (await this.$confirm(this.$tc('app.general.simple_form.msg.confirm_clear_mesh')))
+      (await this.$confirm(
+        this.$t('app.general.simple_form.msg.confirm_load_bedmesh_profile', { name }).toString()
+      ))
 
     if (result) {
       this.sendGcode(gcode`BED_MESH_PROFILE LOAD=${name}`)
