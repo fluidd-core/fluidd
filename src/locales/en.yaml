@@ -1441,10 +1441,28 @@ app:
       tool: Tool
       toolhead: Toolhead
       tools: Tools
+      bowden_length: Bowden %{length}mm
+      disabled: Disabled
+      flowguard: FLOWGUARD
+      flowrate: FLOWRATE
+      homing_to: Homing to %{sensor}
+      inactive: Inactive
+      static: Static
+      tangle_prevention: Anti-tangle
+      tangle_prevention_boosted: Boost
     tooltip:
       empty: Empty
       color: Color
       spoolid: Spool ID
+      buffer_model: 'Model: %{value}'
+      drive_extruder: 'Drive: extruder only'
+      drive_gear: 'Drive: gear only'
+      drive_gear_extruder: 'Drive: gear + extruder'
+      drive_synced: 'Drive: gear synced to extruder'
+      encoder_analog: 'Analog: %{value}'
+      flow_rate_calibrated: 'Calibrated flow rate: %{value}'
+      rd_correction: 'Rotation distance correction: %{value}'
+      reset_encoder: Reset encoder
     msg:
       reset_gate_map_confirmation: This will reset the entire gate map back to
         the default defined in 'mmu_parameters.cfg' or empty map if no defaults
@@ -1509,6 +1527,24 @@ app:
       show_climate: Show Climate Info
       show_tool_number: Show Tool Number
       show_unavailable_spool_color: Show Unavailable Spools
+    td1:
+      title: TD-1
+      scanner: TD-1 scanner %{serial}
+      shared_bowden: Shared bowden
+      color: 'Color: #%{color}'
+      no_reading: No reading
+      td: 'TD: %{td}'
+      mode_enabled: Scans when asked
+      mode_auto: Scans on every load
+      mode_disabled: Disabled
+      measure: Measure
+      measure_moves: Measure (moves filament)
+      read_now: Read Now
+      apply_color: Apply Measured Color
+      auto_off: 'Scan on Every Load: Off'
+      auto_on: 'Scan on Every Load: On'
+      enable: Enable
+      disable: Disable
   sensors:
     title:
       sensors: Sensors

@@ -13,6 +13,71 @@ import {
   SENSOR_SHARED_EXIT
 } from '@/util/mmu'
 
+export interface MmuBufferStatus {
+  modelled?: number | null
+  tension?: boolean | null
+  compression?: boolean | null
+  range?: number
+  maxRange?: number
+  springState?: string
+}
+
+export function mmuHasBuffer(
+  state: string | null | undefined,
+  unitConfig: Record<string, unknown> | undefined,
+  hasSensors: boolean
+) {
+  if (state === null || state === 'unavailable') return false
+  if (unitConfig) return mmuBufferName(unitConfig) !== undefined
+
+  return hasSensors
+}
+
+export function mmuBufferName(unitConfig: Record<string, unknown> | undefined) {
+  const buffer = unitConfig?.buffer
+
+  return typeof buffer === 'string' && buffer !== '' ? buffer : undefined
+}
+
+export function mmuBufferArrows(
+  tension: boolean | null | undefined,
+  compression: boolean | null | undefined
+) {
+  if (tension && compression) return 'neutral'
+  if (tension) return 'tension'
+  if (compression) return 'compression'
+
+  return ''
+}
+
+export function mmuBufferLabel(
+  state: string | null | undefined,
+  tension: boolean | null | undefined,
+  compression: boolean | null | undefined
+) {
+  if (state === 'tension') return 'tension'
+  if (state === 'compressed') return 'compression'
+  if (state === 'neutral') return tension && compression ? 'neutral' : ''
+  if (state === 'inactive' || state === 'disabled') return state
+
+  return ''
+}
+
+export function mmuBufferPiston(buffer: MmuBufferStatus) {
+  const maximum = Math.max(0, buffer.maxRange ?? buffer.range ?? 1) || 1
+  const range = Math.min(maximum, Math.max(0, buffer.range ?? maximum))
+  const center = maximum / 2
+
+  let position = Math.max(0, Math.min(maximum, center + ((buffer.modelled ?? 0) * range) / 2))
+  // a switch sits at the end of the range, a buffer sprung that way rests at the end of its travel
+  const tensionEnd = buffer.springState === 'tension' ? 0 : center - range / 2
+  const compressionEnd = buffer.springState === 'compression' ? maximum : center + range / 2
+  if (buffer.tension && !buffer.compression) position = Math.min(position, tensionEnd)
+  if (buffer.compression && !buffer.tension) position = Math.max(position, compressionEnd)
+
+  return position / maximum
+}
+
 @Component({})
 export default class MmuMixin extends Vue {
   get mmuState(): Klipper.MmuState | undefined {
@@ -47,7 +112,7 @@ export default class MmuMixin extends Vue {
   }
 
   get encoderDetectionMode(): number {
-    return this.mmuState?.encoder?.detection_mode ?? 0
+    return this.mmuState?.flowguard?.encoder_mode ?? this.mmuState?.encoder?.detection_mode ?? 0
   }
 
   get encoderFlowRate(): number {
@@ -140,6 +205,10 @@ export default class MmuMixin extends Vue {
     return ['printing', 'pause_locked', 'paused'].includes(this.printState)
   }
 
+  get isMmuPaused(): boolean {
+    return ['pause_locked', 'paused'].includes(this.printState)
+  }
+
   get isMmuPausedAndLocked(): boolean {
     return ['pause_locked'].includes(this.printState)
   }
@@ -194,7 +263,9 @@ export default class MmuMixin extends Vue {
   }
 
   get filamentPosition(): string {
-    return (this.mmuState?.filament_position ?? 0).toFixed(1)
+    const position = this.mmuState?.filament_position_live ?? this.mmuState?.filament_position
+
+    return (position ?? 0).toFixed(1)
   }
 
   get filamentPos(): number {
@@ -435,6 +506,32 @@ export default class MmuMixin extends Vue {
   readonly SYNC_FEEDBACK_NEUTRAL = 'neutral'
   readonly SYNC_FEEDBACK_NONE = ''
 
+  get hasFilamentProportionalSensor(): boolean {
+    return this.sensorKey('filament_proportional') !== undefined
+  }
+
+  get hasSyncFeedback(): boolean {
+    const hasSensors = ['filament_compression', 'filament_tension', 'filament_proportional'].some(
+      sensor => this.sensorKey(sensor) !== undefined
+    )
+
+    return mmuHasBuffer(this.mmuState?.sync_feedback_state, this.mmuUnitConfig, hasSensors)
+  }
+
+  get mmuUnitConfig(): Record<string, unknown> | undefined {
+    const mmuMachine = this.$typedState.printer.printer.mmu_machine
+    const unitName =
+      mmuMachine?.[`unit_${Math.max(this.unit, 0)}` as Klipper.MmuUnitKey]?.name ?? ''
+
+    return this.$typedState.printer.printer.configfile?.settings?.[
+      `mmu_unit ${unitName}`.toLowerCase()
+    ]
+  }
+
+  get mmuBufferName(): string | undefined {
+    return mmuBufferName(this.mmuUnitConfig)
+  }
+
   get syncFeedbackEnabled(): boolean {
     return this.mmuState?.sync_feedback_enabled ?? false
   }
@@ -543,6 +640,21 @@ export default class MmuMixin extends Vue {
   get varsCalibrationBowdenLengths(): number[] {
     return this.$typedState.printer.printer.save_variables?.variables
       ?.mmu_calibration_bowden_lengths
+  }
+
+  get bowdenLength(): number | undefined {
+    const unit = this.unitDetails(Math.max(this.unit, 0))
+    const variables: Record<string, unknown> =
+      this.$typedState.printer.printer.save_variables?.variables ?? {}
+    const lengths =
+      variables[`mmu_${unit.name}_bowden_lengths`.toLowerCase()] ??
+      variables.mmu_calibration_bowden_lengths
+    if (!Array.isArray(lengths)) return undefined
+
+    const gate = unit.variableBowdenLengths ? this.gate - unit.firstGate : 0
+    const length = lengths[gate] ?? lengths[0]
+
+    return typeof length === 'number' && length > 0 ? length : undefined
   }
 
   get varsFilamentRemaining(): number {

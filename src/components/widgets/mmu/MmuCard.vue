@@ -171,7 +171,11 @@
             <div class="text--disabled smaller-font">
               {{ toolchangeText }}
             </div>
-            <mmu-filament-status />
+            <div class="mmu-filament-fade">
+              <transition name="mmu-filament-fade">
+                <mmu-filament-status :key="gate" />
+              </transition>
+            </div>
             <template v-if="showClogDetection">
               <div class="text-center">
                 <mmu-clog-meter
@@ -331,30 +335,6 @@ export default class MmuCard extends Mixins(StateMixin, MmuMixin) {
     })
   }
 
-  get hasSyncFeedback(): boolean {
-    return (
-      this.hasFilamentCompressionSensor ||
-      this.hasFilamentTensionSensor ||
-      this.hasFilamentProportionalSensor
-    )
-  }
-
-  get hasFilamentProportionalSensor(): boolean {
-    return this.hasSensor('filament_proportional')
-  }
-
-  get hasFilamentCompressionSensor(): boolean {
-    return this.hasSensor('filament_compression')
-  }
-
-  get hasFilamentTensionSensor(): boolean {
-    return this.hasSensor('filament_tension')
-  }
-
-  private hasSensor(sensorName: string): boolean {
-    return sensorName in this.sensors
-  }
-
   openEditGateMapDialog(gate?: number | null) {
     this.initialEditGate = typeof gate === 'number' ? gate : null
     this.showEditGateMapDialog = true
@@ -389,5 +369,28 @@ export default class MmuCard extends Mixins(StateMixin, MmuMixin) {
   font-size: 0.8em;
   min-height: 1em;
   line-height: 1em;
+}
+
+.mmu-filament-fade {
+  position: relative;
+  width: 100%;
+}
+
+.mmu-filament-fade-enter-active,
+.mmu-filament-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.mmu-filament-fade-enter,
+.mmu-filament-fade-leave-to {
+  opacity: 0;
+}
+
+/* the view of the last gate lies over the new one while the two cross-fade */
+.mmu-filament-fade-leave-active {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
 }
 </style>
