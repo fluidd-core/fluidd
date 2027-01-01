@@ -75,7 +75,8 @@ export default class PrinterWidget extends Mixins(StateMixin) {
   (`src/util/gcode-helpers.ts`), which quotes and escapes every interpolated string when needed, and
   throws on non-finite numbers: `` gcode`SET_PIN PIN=${name} VALUE=${value}` ``
   - Use `gcodeCommandBuilder()` (same file) instead when a parameter name is dynamic or a parameter is
-    optional: it leaves out empty values. Parameters that must be sent empty (`SPOOL_ID=`) need the tag
+    optional: it leaves out empty values. To send a parameter even when empty (`SPOOL_ID=`), use the
+    tag, or pass `{ value, keepEmpty: true }` to the builder
   - Only values go through the tag. Keep dynamic command names outside it, joined with `+`
   - Interpolate whole string values: `` STEPPER=${`stepper_${axis}`} ``, not `STEPPER=stepper_${axis}`.
     Numbers never need quoting, so interpolate them directly (`MAP=T${tool}`), which keeps the finite check
