@@ -1,4 +1,5 @@
 import {
+  mmuBufferArrows,
   mmuEffectiveConfig,
   mmuEndstopName,
   mmuSensorKey,
@@ -73,7 +74,41 @@ describe('mmuEffectiveConfig', () => {
     })
   })
 
+  it('merges the toolhead section of the given unit', () => {
+    const settings = {
+      'mmu_unit unit0': { toolhead: 'Main' },
+      'mmu_unit_parameters unit0': { gate_homing_endstop: 'encoder' },
+      'mmu_toolhead main': { toolhead_extruder_to_nozzle: 72 },
+      'mmu_toolhead other': { toolhead_extruder_to_nozzle: 50 }
+    }
+    expect(mmuEffectiveConfig(settings, {}, 'unit0')).toEqual({
+      gate_homing_endstop: 'encoder',
+      toolhead_extruder_to_nozzle: 72
+    })
+  })
+
   it('is empty without any section', () => {
     expect(mmuEffectiveConfig({}, {}, 'unit0')).toEqual({})
+  })
+})
+
+describe('mmuBufferArrows', () => {
+  it.each([
+    [true, false, 'inactive', 'tension'],
+    [false, true, 'inactive', 'compression'],
+    [true, true, 'neutral', 'neutral'],
+    [false, false, 'tension', ''],
+    [null, null, 'tension', '']
+  ])('follows the switches (%s, %s, %s)', (tension, compression, state, expected) => {
+    expect(mmuBufferArrows(tension, compression, state)).toBe(expected)
+  })
+
+  it.each([
+    ['tension', 'tension'],
+    ['compressed', 'compression'],
+    ['neutral', ''],
+    ['inactive', '']
+  ])('follows the %s state without switches', (state, expected) => {
+    expect(mmuBufferArrows(undefined, undefined, state)).toBe(expected)
   })
 })

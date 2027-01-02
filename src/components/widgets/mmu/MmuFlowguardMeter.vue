@@ -5,6 +5,7 @@
     preserveAspectRatio="xMidYMid meet"
     :class="svgClasses"
   >
+    <title v-if="meterTitle">{{ meterTitle }}</title>
     <g transform="rotate(120 70 70)">
       <circle
         cx="70"
@@ -57,7 +58,6 @@
       />
     </g>
     <line
-      ref="minHeadroomLine"
       :x1="x1MaxClog"
       :y1="y1MaxClog"
       x2="70"
@@ -69,7 +69,6 @@
       stroke-dasharray="18,63"
     />
     <line
-      ref="minHeadroomLine"
       :x1="x1MaxTangle"
       :y1="y1MaxTangle"
       x2="70"
@@ -112,43 +111,44 @@
     />
     <text
       x="70"
-      y="56"
+      y="64"
       text-anchor="middle"
       class="small-text-color"
       font-size="12px"
     >
-      FLOW
+      {{ headingText }}
     </text>
     <text
       x="70"
-      y="69"
+      y="79"
       text-anchor="middle"
-      class="small-text-color"
-      font-size="12px"
-    >
-      GUARD
-    </text>
-    <text
-      v-if="flowguardActive && !flowguardTrigger"
-      x="70"
-      y="90"
-      text-anchor="middle"
-      class="small-text-color"
-      :font-size="flowrateTextSize"
+      :class="stateTextClass"
+      font-size="14px"
       font-weight="bold"
     >
-      {{ flowrateText }}
+      {{ stateText }}
     </text>
-    <text
-      v-if="flowguardTrigger"
-      x="70"
-      y="90"
-      text-anchor="middle"
-      class="small-text-warning"
-      font-size="16px"
-    >
-      {{ flowguardTrigger }}
-    </text>
+    <template v-if="tanglePreventionActive">
+      <text
+        x="70"
+        y="93"
+        text-anchor="middle"
+        class="small-text-color"
+        font-size="8px"
+      >
+        {{ $t('app.mmu.label.tangle_prevention').toString().toUpperCase() }}
+      </text>
+      <text
+        x="70"
+        y="101"
+        text-anchor="middle"
+        class="small-text-color"
+        font-size="8px"
+        :font-weight="tanglePreventionBoosted ? 'bold' : 'normal'"
+      >
+        {{ tanglePreventionText }}
+      </text>
+    </template>
     <text
       x="58"
       y="139"
@@ -173,6 +173,7 @@
 import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
+import decimalRound from '@/util/decimal-round'
 
 @Component
 export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
@@ -202,19 +203,78 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
     return (this.mmuState?.flowguard?.trigger ?? '').toUpperCase()
   }
 
-  get flowrateText(): string {
-    if ('filament_proportional' in this.sensors) {
-      const flowRate = this.mmuState?.sync_feedback_flow_rate ?? 100.0
-      return `${Math.round(flowRate)}%`
-    }
-    return this.$t('app.mmu.label.active').toString()
+  get flowguardIdle(): boolean {
+    return !this.flowguardActive && !this.flowguardTrigger
   }
 
-  get flowrateTextSize(): string {
-    if ('filament_proportional' in this.sensors) {
-      return '18px'
+  get showFlowrate(): boolean {
+    return this.flowguardActive && !this.flowguardTrigger && this.hasFilamentProportionalSensor
+  }
+
+  get headingText(): string {
+    const key = this.showFlowrate ? 'flowrate' : 'flowguard'
+
+    return this.$t(`app.mmu.label.${key}`).toString()
+  }
+
+  get stateTextClass(): string {
+    return this.flowguardTrigger ? 'small-text-warning' : 'small-text-color'
+  }
+
+  get stateText(): string {
+    if (this.flowguardTrigger) return this.flowguardTrigger
+    if (this.showFlowrate) return `${Math.round(this.mmuState?.sync_feedback_flow_rate ?? 100.0)}%`
+
+    const key = this.flowguardActive ? 'app.mmu.label.active' : 'app.mmu.btn.off'
+
+    return this.$t(key).toString().toUpperCase()
+  }
+
+  get tanglePreventionActive(): boolean {
+    return this.mmuState?.tangle_prevention?.active ?? false
+  }
+
+  get tanglePreventionBoosted(): boolean {
+    return this.mmuState?.tangle_prevention?.boosted ?? false
+  }
+
+  get tanglePreventionText(): string {
+    const key = this.tanglePreventionBoosted
+      ? 'app.mmu.label.tangle_prevention_boosted'
+      : 'app.mmu.btn.on'
+
+    return this.$t(key).toString().toUpperCase()
+  }
+
+  get meterTitle(): string {
+    const lines: string[] = []
+    const percent = (value: number) => `${decimalRound(value, 1)}%`
+
+    const modes = ['drive_gear', 'drive_gear_extruder', 'drive_extruder', 'drive_synced']
+    const mode = modes[this.mmuState?.sync_mode ?? -1]
+    if (mode) lines.push(this.$t(`app.mmu.tooltip.${mode}`).toString())
+
+    if (this.hasFilamentProportionalSensor) {
+      const correction = this.mmuState?.sync_feedback_rd_correction
+      if (typeof correction === 'number') {
+        lines.push(
+          this.$t('app.mmu.tooltip.rd_correction', {
+            value: percent(correction)
+          }).toString()
+        )
+      }
+
+      const calibrated = this.mmuState?.sync_feedback_flow_rate_calibrated
+      if (typeof calibrated === 'number') {
+        lines.push(
+          this.$t('app.mmu.tooltip.flow_rate_calibrated', {
+            value: percent(calibrated)
+          }).toString()
+        )
+      }
     }
-    return '14px'
+
+    return lines.join('\n')
   }
 
   get maxClog(): number {
@@ -231,7 +291,7 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
 
   get svgClasses(): Record<string, boolean> {
     return {
-      'disabled-flowguard': !this.flowguardEnabled
+      'disabled-flowguard': !this.flowguardEnabled || (this.flowguardIdle && !this.isMmuPaused)
     }
   }
 
@@ -309,7 +369,8 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
   onDashOffsetChanged(newValue: number) {
     if (!this.dialCircle) return
 
-    const currentOffset = parseFloat(this.dialCircle?.style?.strokeDashoffset) || this.CIRCUMFERENCE
+    const currentOffset =
+      parseFloat(getComputedStyle(this.dialCircle).strokeDashoffset) || this.CIRCUMFERENCE
     const difference = Math.abs(currentOffset - newValue)
     const duration = (difference / this.CIRCUMFERENCE) * this.ROTATION_TIME
     this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
@@ -320,7 +381,6 @@ export default class MmuFlowguardMeter extends Mixins(StateMixin, MmuMixin) {
 <style scoped>
 .disabled-flowguard {
   opacity: 0.5;
-  cursor: not-allowed;
 }
 .primary-color {
   stroke: var(--v-primary-lighten1, #2ca9bc);

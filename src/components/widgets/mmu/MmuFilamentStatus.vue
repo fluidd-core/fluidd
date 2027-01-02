@@ -4,6 +4,7 @@
     viewBox="140 0 285 441"
     preserveAspectRatio="xMidYMid meet"
     class="svg-colors"
+    :style="{ '--tip-duration': `${tipDuration}s` }"
   >
     <defs>
       <g
@@ -51,14 +52,6 @@
           d="M8 40h20"
           stroke-width="4"
         />
-        <text
-          x="-22"
-          y="4"
-          font-size="11px"
-          text-anchor="end"
-        >
-          {{ syncFeedbackPistonText }}
-        </text>
       </g>
 
       <g
@@ -247,6 +240,24 @@
       rx="10"
       ry="10"
     />
+    <text
+      v-if="bowdenLengthText"
+      :x="BOWDEN_TEXT_X"
+      y="176"
+      font-size="11px"
+      text-anchor="end"
+    >
+      {{ bowdenLengthText }}
+    </text>
+    <text
+      v-if="bowdenLengthText && bowdenTravelledText"
+      :x="BOWDEN_TEXT_X"
+      y="189"
+      font-size="11px"
+      text-anchor="end"
+    >
+      {{ bowdenTravelledText }}
+    </text>
     <g
       style="
         stroke: var(--color-outline);
@@ -271,16 +282,21 @@
       class="filament-animation"
       :class="tipFormingClass"
     />
-    <polygon
-      v-if="upperNozzleFull"
-      points="257,380 243,380 243,396 257,396"
-      :fill="upperNozzleColor"
-    />
-    <polygon
-      v-if="lowerNozzleFull"
-      points="257,396 243,396 243,405 249,412 249,413 251,413 251,412 257,405"
-      :fill="lowerNozzleColor"
-    />
+    <transition name="fragment">
+      <polygon
+        v-if="upperNozzleFull"
+        :points="upperNozzlePoints"
+        :fill="upperNozzleColor"
+      />
+    </transition>
+    <transition name="nozzle">
+      <polygon
+        v-if="lowerNozzleFull"
+        class="nozzle-tip"
+        points="257,396 243,396 243,405 249,412 249,413 251,413 251,412 257,405"
+        :fill="lowerNozzleColor"
+      />
+    </transition>
 
     <g
       style="
@@ -291,88 +307,134 @@
         font-size: 16;
       "
     >
-      <g v-if="hasSensor(SENSOR_ENTRY)">
-        <circle
-          cx="258"
-          cy="50"
-          r="8"
-          style="stroke-width: 1"
-          :class="sensorClass(SENSOR_ENTRY)"
-        />
-        <text
-          x="278"
-          y="55"
-          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_ENTRY) }"
-        >
-          {{ entrySensorName }}
-        </text>
-      </g>
-
-      <g v-if="hasSensor(SENSOR_EXIT)">
-        <circle
-          cx="258"
-          cy="80"
-          r="8"
-          style="stroke-width: 1"
-          :class="sensorClass(SENSOR_EXIT)"
-        />
-        <text
-          x="278"
-          y="85"
-          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_EXIT) }"
-        >
-          {{ exitSensorName }}
-        </text>
-        <text
-          v-if="homedToGear"
-          x="219.5"
-          y="85"
-          font-weight="bold"
-        >
-          H
-        </text>
-      </g>
-
-      <g v-if="hasSensor(SENSOR_SHARED_EXIT)">
-        <circle
-          cx="258"
-          cy="110"
-          r="8"
-          style="stroke-width: 1"
-          :class="sensorClass(SENSOR_SHARED_EXIT)"
-        />
-        <text
-          x="278"
-          y="115"
-          :class="{ 'text-disabled': !isSensorEnabled(SENSOR_SHARED_EXIT) }"
-        >
-          {{ gateSensorName }}
-        </text>
-        <transition name="fade">
+      <template v-if="!isBypass">
+        <g v-if="hasSensor(SENSOR_ENTRY)">
+          <circle
+            v-if="isHomingTo('entry')"
+            cx="258"
+            :cy="placeY('entry')"
+            r="12"
+            class="sensor-homing"
+          />
+          <circle
+            cx="258"
+            :cy="placeY('entry')"
+            r="8"
+            style="stroke-width: 1"
+            :class="sensorClass(SENSOR_ENTRY)"
+          />
           <text
-            v-if="homedToGate"
-            x="219.5"
-            y="115"
-            font-weight="bold"
+            x="278"
+            :y="placeY('entry') + 5"
+            :class="{ 'text-disabled': !isSensorEnabled(SENSOR_ENTRY) }"
           >
-            H
+            {{ entrySensorName }}
           </text>
-        </transition>
-      </g>
+        </g>
 
-      <g v-if="hasEncoder">
+        <g v-if="hasSensor(SENSOR_EXIT)">
+          <circle
+            v-if="isHomingTo('exit')"
+            cx="258"
+            :cy="placeY('exit')"
+            r="12"
+            class="sensor-homing"
+          />
+          <circle
+            cx="258"
+            :cy="placeY('exit')"
+            r="8"
+            style="stroke-width: 1"
+            :class="sensorClass(SENSOR_EXIT)"
+          />
+          <text
+            x="278"
+            :y="placeY('exit') + 5"
+            :class="{ 'text-disabled': !isSensorEnabled(SENSOR_EXIT) }"
+          >
+            {{ exitSensorName }}
+          </text>
+          <transition name="homed">
+            <text
+              v-if="homedToGear"
+              x="219.5"
+              :y="placeY('exit') + 5"
+              font-weight="bold"
+            >
+              H
+            </text>
+          </transition>
+        </g>
+
+        <g v-if="hasSensor(SENSOR_SHARED_EXIT) && !sharedExitIsExtruder">
+          <circle
+            v-if="isHomingTo('sharedExit')"
+            cx="258"
+            :cy="placeY('sharedExit')"
+            r="12"
+            class="sensor-homing"
+          />
+          <circle
+            cx="258"
+            :cy="placeY('sharedExit')"
+            r="8"
+            style="stroke-width: 1"
+            :class="sensorClass(SENSOR_SHARED_EXIT)"
+          />
+          <text
+            x="278"
+            :y="placeY('sharedExit') + 5"
+            :class="{ 'text-disabled': !isSensorEnabled(SENSOR_SHARED_EXIT) }"
+          >
+            {{ gateSensorName }}
+          </text>
+          <transition name="homed">
+            <text
+              v-if="homedToGate"
+              x="219.5"
+              :y="placeY('sharedExit') + 5"
+              font-weight="bold"
+            >
+              H
+            </text>
+          </transition>
+        </g>
+      </template>
+
+      <g
+        v-if="hasEncoder"
+        :transform="`translate(0, ${placeY('encoder') - ENCODER_Y})`"
+      >
         <circle
+          v-if="isHomingTo('encoder')"
           cx="258"
           cy="140"
-          r="8"
-          style="stroke-width: 1"
-          :class="encoderClass"
+          r="12"
+          class="sensor-homing"
         />
-        <path
-          d="m257 135 4 5-4 5"
-          stroke-width="2"
-          fill="none"
-        />
+        <g
+          :class="{ 'encoder-reset': canResetEncoder }"
+          :role="canResetEncoder ? 'button' : undefined"
+          :tabindex="canResetEncoder ? 0 : undefined"
+          :aria-label="canResetEncoder ? $t('app.mmu.tooltip.reset_encoder').toString() : undefined"
+          @click="resetEncoder"
+          @keydown.enter.prevent="resetEncoder"
+          @keydown.space.prevent="resetEncoder"
+        >
+          <title v-if="encoderTitle">{{ encoderTitle }}</title>
+          <circle
+            cx="258"
+            cy="140"
+            r="8"
+            stroke-width="1"
+            :class="encoderClass"
+          />
+          <path
+            d="m257 135 4 5-4 5"
+            stroke-width="2"
+            fill="none"
+          />
+        </g>
         <text
           x="278"
           y="145"
@@ -388,7 +450,7 @@
         >
           {{ encoderPosText }}
         </text>
-        <transition name="fade">
+        <transition name="homed">
           <text
             v-if="homedToEncoder"
             x="219.5"
@@ -402,24 +464,31 @@
 
       <g v-if="hasSensor('extruder')">
         <circle
+          v-if="isHomingTo('extruder')"
           cx="258"
-          cy="320"
+          :cy="placeY('extruder')"
+          r="12"
+          class="sensor-homing"
+        />
+        <circle
+          cx="258"
+          :cy="placeY('extruder')"
           r="8"
           style="stroke-width: 1"
           :class="sensorClass('extruder')"
         />
         <text
           x="278"
-          y="325"
+          :y="placeY('extruder') + 5"
           :class="{ 'text-disabled': !isSensorEnabled('extruder') }"
         >
           {{ $t('app.mmu.label.extruder') }}
         </text>
-        <transition name="fade">
+        <transition name="homed">
           <text
             v-if="homedToExtruder"
             x="219.5"
-            y="325"
+            :y="placeY('extruder') + 5"
             font-weight="bold"
           >
             H
@@ -427,11 +496,11 @@
         </transition>
       </g>
 
-      <transition name="fade">
+      <transition name="homed">
         <text
           v-if="homedToExtruderEntrance"
           x="219.5"
-          y="339"
+          :y="placeY('extruderEntrance') + 6"
           font-weight="bold"
         >
           H
@@ -440,24 +509,31 @@
 
       <g v-if="hasSensor('toolhead')">
         <circle
+          v-if="isHomingTo('toolhead')"
           cx="258"
-          cy="350"
+          :cy="placeY('toolhead')"
+          r="12"
+          class="sensor-homing"
+        />
+        <circle
+          cx="258"
+          :cy="placeY('toolhead')"
           r="8"
           style="stroke-width: 1"
           :class="sensorClass('toolhead')"
         />
         <text
           x="278"
-          y="355"
+          :y="placeY('toolhead') + 5"
           :class="{ 'text-disabled': !isSensorEnabled('toolhead') }"
         >
           {{ $t('app.mmu.label.toolhead') }}
         </text>
-        <transition name="fade">
+        <transition name="homed">
           <text
             v-if="homedToToolhead"
             x="219.5"
-            y="355"
+            :y="placeY('toolhead') + 5"
             font-weight="bold"
           >
             H
@@ -476,75 +552,91 @@
         {{ temperatureText }}
       </text>
 
-      <g v-if="hasSyncFeedback">
-        <use
-          xlink:href="#sync-feedback-buffer-piston"
+      <g
+        v-if="hasSyncFeedback"
+        :class="{ 'buffer-disabled': syncFeedbackState === 'disabled' }"
+        :transform="`translate(0, ${syncFeedbackYPosition - BUFFER_Y})`"
+      >
+        <title v-if="bufferTitle">{{ bufferTitle }}</title>
+        <g
           :style="{
             transform: `translate(232px, ${syncFeedbackPistonPos}px)`,
             transition: 'transform 250ms ease'
           }"
-        />
+        >
+          <use xlink:href="#sync-feedback-buffer-piston" />
+          <text
+            v-if="hasFilamentProportionalSensor"
+            x="-22"
+            y="4"
+            font-size="11px"
+            text-anchor="end"
+            class="buffer-value"
+          >
+            {{ syncFeedbackPistonText }}
+          </text>
+        </g>
         <use
           xlink:href="#sync-feedback-buffer-box"
           transform="translate(232, 212)"
         />
-        <g v-if="syncFeedbackActive">
-          <transition name="fade">
-            <g
-              v-if="syncFeedbackState === SYNC_FEEDBACK_NEUTRAL"
-              key="neutral"
-            >
-              <text
-                x="298"
-                y="240"
-              >
-                {{ $t('app.mmu.label.neutral') }}
-              </text>
-              <use
-                xlink:href="#sync-feedback"
-                transform="translate(296, 247.5) scale(1.0,-1.0) rotate(90)"
-              />
-            </g>
-            <g
-              v-else-if="syncFeedbackState === SYNC_FEEDBACK_TENSION"
-              key="tension"
-            >
-              <text
-                x="298"
-                y="240"
-              >
-                {{ $t('app.mmu.label.tension') }}
-              </text>
-              <use
-                xlink:href="#sync-feedback"
-                transform="translate(272, 199) scale(1.2)"
-              />
-              <use
-                xlink:href="#sync-feedback"
-                transform="translate(272, 271) scale(1.2,-1.2)"
-              />
-            </g>
-            <g
-              v-else-if="syncFeedbackState === SYNC_FEEDBACK_COMPRESSED"
-              key="compression"
-            >
-              <text
-                x="298"
-                y="240"
-              >
-                {{ $t('app.mmu.label.compression') }}
-              </text>
-              <use
-                xlink:href="#sync-feedback"
-                transform="translate(272, 235) scale(1.2)"
-              />
-              <use
-                xlink:href="#sync-feedback"
-                transform="translate(272, 235) scale(1.2,-1.2)"
-              />
-            </g>
-          </transition>
-        </g>
+        <transition name="fade">
+          <use
+            v-if="bufferArrows === 'neutral'"
+            key="neutral"
+            xlink:href="#sync-feedback"
+            transform="translate(296, 247.5) scale(1.0,-1.0) rotate(90)"
+          />
+          <g
+            v-else-if="bufferArrows === 'tension'"
+            key="tension"
+          >
+            <use
+              xlink:href="#sync-feedback"
+              transform="translate(272, 199) scale(1.2)"
+            />
+            <use
+              xlink:href="#sync-feedback"
+              transform="translate(272, 271) scale(1.2,-1.2)"
+            />
+          </g>
+          <g
+            v-else-if="bufferArrows === 'compression'"
+            key="compression"
+          >
+            <use
+              xlink:href="#sync-feedback"
+              transform="translate(272, 235) scale(1.2)"
+            />
+            <use
+              xlink:href="#sync-feedback"
+              transform="translate(272, 235) scale(1.2,-1.2)"
+            />
+          </g>
+        </transition>
+        <transition name="fade">
+          <text
+            v-if="bufferLabel"
+            :key="bufferLabel"
+            x="298"
+            y="240"
+            :opacity="bufferLabel === 'inactive' ? 0.6 : 1"
+          >
+            {{ bufferLabelText }}
+          </text>
+        </transition>
+        <transition name="fade">
+          <text
+            v-if="bufferSensorText"
+            :key="bufferSensorText"
+            x="303"
+            :y="bufferArrows === 'tension' ? 217 : 256"
+            font-size="11px"
+            class="buffer-value"
+          >
+            {{ bufferSensorText }}
+          </text>
+        </transition>
       </g>
       <text
         x="160"
@@ -579,12 +671,16 @@
       xlink:href="#sissors"
       class="cut1-effect"
     />
-    <use
+    <g
       v-if="action === ACTION_CUTTING_TIP"
-      ref="cutTip"
-      xlink:href="#sissors"
-      class="cut2-effect"
-    />
+      :transform="`translate(0 ${scissorsShift})`"
+    >
+      <use
+        ref="cutTip"
+        xlink:href="#sissors"
+        class="cut2-effect"
+      />
+    </g>
 
     <use
       v-if="action === ACTION_PURGING"
@@ -598,98 +694,437 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Watch } from 'vue-property-decorator'
 import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
+import decimalRound from '@/util/decimal-round'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
+import { mmuBufferArrows, mmuBufferLabel, mmuBufferPiston } from '@/util/mmu'
 
-const POSITIONS = {
-  UNKNOWN: 8,
-  BEFORE_PRE_GATE: 20,
-  PRE_GATE: 25,
-  AFTER_PRE_GATE: 40,
-  BEFORE_GEAR: 50,
-  GEAR: 55,
-  AFTER_GEAR: 70,
-  GATE: 85,
-  AFTER_GATE: 100,
-  ENCODER: 115,
-  START_BOWDEN: 135,
-  MID_BOWDEN: 221,
-  END_BOWDEN: 290,
-  EXTRUDER: 295,
-  EXTRUDER_ENTRANCE: 308,
-  BEFORE_TOOLHEAD: 315,
-  TOOLHEAD: 325,
-  COOLING_TUBE: 338,
-  CUT_POINT: 355,
-  NOZZLE_START: 371
-} as const
+type MmuTipSensor = 'entry' | 'exit' | 'sharedExit' | 'encoder' | 'extruder' | 'toolhead'
+
+interface MmuTipPlaces extends Record<MmuTipSensor, number> {
+  unknown: number
+  afterGate: number
+  endBowden: number
+  extruderEntrance: number
+  beforeToolhead: number
+  cutPoint: number
+  gateBlade: number
+  coolingTube: number
+  nozzle: number
+  clearance: number
+}
+
+interface MmuTipStatus {
+  filamentPos: number
+  bypass: boolean
+  gateEmpty: boolean
+  bowdenProgress: number
+  extruderProgress?: number
+  encoderTravel?: number
+  direction?: number
+  idle?: boolean
+  parkedPastEndstop?: boolean
+  noBowden: boolean
+  cutFragment?: boolean
+  gateCut?: boolean
+  gateHomingEndstop?: MmuTipSensor
+  sensors: Partial<Record<MmuTipSensor, boolean | null>>
+}
+
+const POS_UNLOADED = 0
+const POS_HOMED_GATE = 1
+const POS_START_BOWDEN = 2
+const POS_IN_BOWDEN = 3
+const POS_END_BOWDEN = 4
+const POS_HOMED_ENTRY = 5
+const POS_HOMED_EXTRUDER = 6
+const POS_EXTRUDER_ENTRY = 7
+const POS_HOMED_TS = 8
+const POS_IN_EXTRUDER = 9
+const POS_LOADED = 10
+const DIRECTION_LOAD = 1
+const DIRECTION_UNLOAD = -1
+
+// the encoder reports movement, not presence, so it never bounds the tip
+const PRESENCE_SENSORS: MmuTipSensor[] = ['entry', 'exit', 'sharedExit', 'extruder', 'toolhead']
+const GATE_SENSORS = new Set<MmuTipSensor>(['entry', 'exit', 'sharedExit'])
+
+const SENSOR_NAMES: Record<string, MmuTipSensor> = {
+  mmu_entry: 'entry',
+  mmu_exit: 'exit',
+  mmu_shared_exit: 'sharedExit',
+  encoder: 'encoder',
+  extruder: 'extruder',
+  toolhead: 'toolhead'
+}
+
+const STATE_PLACES: Record<number, keyof MmuTipPlaces> = {
+  [POS_HOMED_ENTRY]: 'extruder',
+  [POS_HOMED_EXTRUDER]: 'extruderEntrance',
+  [POS_EXTRUDER_ENTRY]: 'beforeToolhead',
+  [POS_HOMED_TS]: 'toolhead',
+  [POS_IN_EXTRUDER]: 'coolingTube',
+  [POS_LOADED]: 'nozzle'
+}
+
+function mmuTipSensor(name: string): MmuTipSensor | undefined {
+  return SENSOR_NAMES[name.replace(/^.*:/, '').replace(/_\d+$/, '')]
+}
+
+function mmuHomingSensors(homing: { endstops?: string[] } | null | undefined): MmuTipSensor[] {
+  const sensors = (homing?.endstops ?? []).map(name => mmuTipSensor(name))
+
+  return sensors.filter((sensor): sensor is MmuTipSensor => sensor !== undefined)
+}
+
+// without a bowden the extruder sensor, when fitted, stands in for the shared exit
+function sharedExitIsExtruder(status: MmuTipStatus) {
+  return status.noBowden && status.sensors.extruder !== undefined
+}
+
+function gateHomingEndstop(status: MmuTipStatus) {
+  const endstop =
+    sharedExitIsExtruder(status) && status.gateHomingEndstop === 'sharedExit'
+      ? 'extruder'
+      : status.gateHomingEndstop
+  if (endstop === undefined || endstop === 'encoder') return endstop
+
+  return status.sensors[endstop] === undefined ? undefined : endstop
+}
+
+function parkedTip(status: MmuTipStatus, places: MmuTipPlaces, endstop?: MmuTipSensor) {
+  if (!endstop) return places.afterGate - places.clearance
+
+  return places[endstop] + (status.parkedPastEndstop ? places.clearance : -places.clearance)
+}
+
+// the bowden is measured from where the gate homing leaves the filament
+function bowdenStart(status: MmuTipStatus, places: MmuTipPlaces) {
+  const endstop = gateHomingEndstop(status)
+  if (!endstop) return places.afterGate
+
+  return places[endstop] + (status.parkedPastEndstop ? places.clearance : 0)
+}
+
+function bowdenTip(status: MmuTipStatus, places: MmuTipPlaces) {
+  const start = bowdenStart(status, places)
+
+  if (status.bowdenProgress >= 0) {
+    const progress = Math.min(status.bowdenProgress, 100) / 100
+
+    return start + (places.endBowden - start) * progress
+  }
+
+  if (status.filamentPos === POS_START_BOWDEN) return start
+  if (status.filamentPos === POS_END_BOWDEN) return places.endBowden
+
+  // the progress is withdrawn once the bowden move ends, so the tip is where that move was heading
+  if (!status.idle && status.direction === DIRECTION_LOAD) return places.endBowden
+  if (!status.idle && status.direction === DIRECTION_UNLOAD) return start
+
+  return (start + places.endBowden) / 2
+}
+
+// the tip follows an encoder that homes the gate until the bowden move is reported
+function encoderTip(status: MmuTipStatus, places: MmuTipPlaces) {
+  const travel = status.encoderTravel
+  if (travel === undefined || status.direction !== DIRECTION_LOAD) return undefined
+  if (status.filamentPos > POS_HOMED_GATE) return undefined
+
+  const start = bowdenStart(status, places)
+
+  return start + (places.endBowden - start) * Math.min(travel, 1)
+}
+
+// 0 is the extruder gears and 100 the nozzle, negative when not reported
+function extruderTip(status: MmuTipStatus, places: MmuTipPlaces) {
+  const progress = status.extruderProgress ?? -1
+  // without a homing sensor the state stays at the end of the bowden while the extruder loads
+  if (progress < 0 || status.filamentPos < POS_END_BOWDEN) return undefined
+  if (
+    progress === 0 &&
+    status.direction === DIRECTION_UNLOAD &&
+    status.sensors.extruder !== undefined
+  ) {
+    return places.extruder
+  }
+
+  return (
+    places.extruderEntrance +
+    ((places.nozzle - places.extruderEntrance) * Math.min(progress, 100)) / 100
+  )
+}
+
+function boundsTip(status: MmuTipStatus, sensor: MmuTipSensor) {
+  if (status.bypass) return !GATE_SENSORS.has(sensor)
+
+  return !(sensor === 'sharedExit' && sharedExitIsExtruder(status))
+}
+
+// a sensor past the cut sees the fragment, not the filament
+function seesFragment(status: MmuTipStatus, places: MmuTipPlaces, sensor: MmuTipSensor) {
+  return !!status.cutFragment && places[sensor] > places.cutPoint
+}
+
+function clearBoundsTip(status: MmuTipStatus, sensor: MmuTipSensor) {
+  if (sensor === 'entry') return status.filamentPos <= POS_UNLOADED
+  if (GATE_SENSORS.has(sensor)) return status.filamentPos <= POS_HOMED_GATE
+
+  return true
+}
+
+function stateTip(status: MmuTipStatus, places: MmuTipPlaces) {
+  const pos = status.filamentPos
+  const endstop = gateHomingEndstop(status)
+  // a cut leaves the filament end at the blade, on top of the fragment
+  const statePlace = status.cutFragment && pos === POS_IN_EXTRUDER ? 'cutPoint' : STATE_PLACES[pos]
+  const progressTip = extruderTip(status, places)
+
+  if (status.bypass) {
+    if (pos < POS_HOMED_ENTRY) return 0
+    if (progressTip !== undefined) return progressTip
+
+    return statePlace ? places[statePlace] : places.unknown
+  }
+
+  if (pos < POS_UNLOADED) return places.unknown
+
+  const travelTip = encoderTip(status, places)
+  if (travelTip !== undefined) return travelTip
+
+  if (pos === POS_UNLOADED) {
+    if (status.gateEmpty) return 0
+
+    return parkedTip(status, places, endstop)
+  }
+
+  if (pos === POS_HOMED_GATE) return endstop ? places[endstop] : places.afterGate
+
+  if (progressTip !== undefined) return progressTip
+  if ([POS_START_BOWDEN, POS_IN_BOWDEN, POS_END_BOWDEN].includes(pos)) {
+    return bowdenTip(status, places)
+  }
+
+  return statePlace ? places[statePlace] : places.unknown
+}
+
+// a held tip stands in for the reported position, the sensors still bound it
+function mmuFilamentTip(status: MmuTipStatus, places: MmuTipPlaces, heldTip?: number) {
+  if (status.gateCut) return places.gateBlade
+
+  const sensors = PRESENCE_SENSORS.filter(
+    sensor => boundsTip(status, sensor) && !seesFragment(status, places, sensor)
+  )
+
+  let lower = 0
+  for (const sensor of sensors) {
+    if (status.sensors[sensor] === true) lower = Math.max(lower, places[sensor])
+  }
+
+  // an unload leaves the tip at the sensor it has just cleared
+  const clearance = status.direction === DIRECTION_UNLOAD ? 0 : places.clearance
+  let upper = status.cutFragment ? places.cutPoint : Infinity
+  for (const sensor of sensors) {
+    const clear = status.sensors[sensor] === false && clearBoundsTip(status, sensor)
+    if (clear && places[sensor] > lower) upper = Math.min(upper, places[sensor] - clearance)
+  }
+
+  // a reported extruder progress is followed through a homing move
+  const held = extruderTip(status, places) === undefined ? heldTip : undefined
+
+  return Math.max(lower, Math.min(held ?? stateTip(status, places), upper))
+}
+
+// where the filament path starts, the places below are measured from it
+const PATH_TOP = 25
+// a blade before the extruder is drawn midway between the extruder and toolhead sensors
+const CUT_POINT_BEFORE_EXTRUDER = 310
+const ENCODER_Y = 140
+const TIP_DURATION_MIN = 0.3
+const TIP_DURATION_MAX = 0.6
+const BOWDEN_TEXT_X = 409
+
+const PLACES = {
+  entry: 25,
+  exit: 55,
+  sharedExit: 85,
+  encoder: 115,
+  extruder: 295,
+  toolhead: 325,
+  unknown: 8,
+  afterGate: 100,
+  endBowden: 290,
+  extruderEntrance: 308,
+  beforeToolhead: 315,
+  cutPoint: 355,
+  gateBlade: 134,
+  coolingTube: 338,
+  nozzle: 371,
+  clearance: 12
+} as const satisfies MmuTipPlaces
+
+const BUFFER_Y = 235
+const PISTON_TENSION_END = 222
+const PISTON_TRAVEL = 24
 
 @Component({})
 export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
+  readonly ENCODER_Y = ENCODER_Y
+  readonly BOWDEN_TEXT_X = BOWDEN_TEXT_X
+  readonly BUFFER_Y = BUFFER_Y
+
+  heldTip: number | null = null
+  tipDuration = 0
+  shownTip: number | null = null
+  shownPos: number | null = null
+
   get tipFormingClass() {
     return this.action === this.ACTION_FORMING_TIP ? 'form-tip-effect' : ''
   }
 
-  get filamentRectHeight() {
-    if (this.gate === this.TOOL_GATE_BYPASS) {
-      if (this.filamentPos === this.FILAMENT_POS_EXTRUDER_ENTRY) return POSITIONS.BEFORE_TOOLHEAD
-      if (this.filamentPos === this.FILAMENT_POS_HOMED_TS) return POSITIONS.TOOLHEAD
-      if (this.filamentPos === this.FILAMENT_POS_IN_EXTRUDER) return POSITIONS.COOLING_TUBE
-      if (this.filamentPos === this.FILAMENT_POS_LOADED) return POSITIONS.NOZZLE_START
+  get tipStatus(): MmuTipStatus {
+    const gateStatus = this.mmuState?.gate_status?.[this.gate] ?? this.GATE_EMPTY
 
-      if (this.isSensorTriggered('toolhead')) return POSITIONS.TOOLHEAD
-      if (this.isSensorTriggered('extruder')) return POSITIONS.EXTRUDER
-      if (this.isSensorTriggered(this.SENSOR_EXIT)) return POSITIONS.AFTER_GEAR
-      if (this.isSensorTriggered(this.SENSOR_ENTRY)) return POSITIONS.AFTER_PRE_GATE
-
-      return POSITIONS.BEFORE_PRE_GATE
+    return {
+      filamentPos: this.filamentPos,
+      bypass: this.isBypass,
+      gateEmpty: gateStatus === this.GATE_EMPTY,
+      bowdenProgress: this.bowdenProgress,
+      extruderProgress: this.extruderProgress,
+      encoderTravel: this.encoderTravel,
+      direction: this.filamentDirection,
+      idle: this.action === this.ACTION_IDLE,
+      parkedPastEndstop: this.parkedPastEndstop,
+      noBowden: this.noBowden,
+      cutFragment: this.upperNozzleFull,
+      gateCut: this.action === this.ACTION_CUTTING_FILAMENT,
+      gateHomingEndstop: mmuTipSensor(this.configGateHomingEndstop),
+      sensors: {
+        entry: this.sensorValue(this.SENSOR_ENTRY),
+        exit: this.sensorValue(this.SENSOR_EXIT),
+        sharedExit: this.sensorValue(this.SENSOR_SHARED_EXIT),
+        extruder: this.sensorValue('extruder'),
+        toolhead: this.sensorValue('toolhead')
+      }
     }
-
-    if (this.filamentPos === this.FILAMENT_POS_UNLOADED) {
-      if (this.isSensorTriggered(this.SENSOR_EXIT)) return POSITIONS.AFTER_GEAR
-      if (this.isSensorTriggered(this.SENSOR_ENTRY)) return POSITIONS.AFTER_PRE_GATE
-
-      return POSITIONS.BEFORE_PRE_GATE
-    }
-
-    if (this.filamentPos === this.FILAMENT_POS_HOMED_GATE) {
-      if (this.configGateHomingEndstop === this.SENSOR_EXIT) return POSITIONS.GEAR
-      if (this.configGateHomingEndstop === this.SENSOR_SHARED_EXIT) return POSITIONS.GATE
-      if (this.configGateHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
-
-      return POSITIONS.AFTER_GATE
-    }
-
-    if (
-      [this.FILAMENT_POS_START_BOWDEN, this.FILAMENT_POS_IN_BOWDEN].includes(this.filamentPos) &&
-      this.bowdenProgress >= 0
-    ) {
-      const bowdenRange = this.endOfBowdenPos - POSITIONS.START_BOWDEN
-      return POSITIONS.START_BOWDEN + (bowdenRange * this.bowdenProgress) / 100
-    }
-
-    if (this.filamentPos === this.FILAMENT_POS_START_BOWDEN) return POSITIONS.START_BOWDEN
-    if (this.filamentPos === this.FILAMENT_POS_IN_BOWDEN) return POSITIONS.MID_BOWDEN
-    if (this.filamentPos === this.FILAMENT_POS_END_BOWDEN) return this.endOfBowdenPos
-    if (this.filamentPos === this.FILAMENT_POS_HOMED_ENTRY) return POSITIONS.EXTRUDER
-    if (this.filamentPos === this.FILAMENT_POS_HOMED_EXTRUDER) return POSITIONS.EXTRUDER_ENTRANCE
-    if (this.filamentPos === this.FILAMENT_POS_EXTRUDER_ENTRY) return POSITIONS.BEFORE_TOOLHEAD
-    if (this.filamentPos === this.FILAMENT_POS_HOMED_TS) return POSITIONS.TOOLHEAD
-    if (this.filamentPos === this.FILAMENT_POS_IN_EXTRUDER) {
-      if (this.toolheadSensor === false) return POSITIONS.BEFORE_TOOLHEAD
-
-      return POSITIONS.COOLING_TUBE
-    }
-
-    if (this.filamentPos === this.FILAMENT_POS_LOADED) return POSITIONS.NOZZLE_START
-
-    return POSITIONS.UNKNOWN
   }
 
-  get endOfBowdenPos() {
+  // Happy Hare 4.x: a positive distance parks past the endstop; 3.x: a negative one
+  get parkedPastEndstop(): boolean {
+    const distance = Number(this.mmuSettings.gate_parking_distance ?? 0)
+
+    return this.mmuUnitConfig ? distance > 0 : distance < 0
+  }
+
+  get tipPlaces(): MmuTipPlaces {
+    const places = { ...PLACES, endBowden: this.endOfBowdenPos, cutPoint: this.cutPointPos }
+    // a negative distance puts the encoder before the shared exit sensor
+    if (Number(this.mmuSettings.gate_endstop_to_encoder ?? 0) >= 0) return places
+
+    return { ...places, sharedExit: PLACES.encoder, encoder: PLACES.sharedExit }
+  }
+
+  // filament the encoder has counted since it homed the gate for a load, as a share of the bowden
+  get encoderTravel(): number | undefined {
+    const homed = this.configGateHomingEndstop === 'encoder' && this.sensorValue('encoder') === true
+    if (!homed || this.action !== this.ACTION_LOADING || !this.bowdenLength) return undefined
+
+    return this.encoderPos / this.bowdenLength
+  }
+
+  get extruderProgress(): number {
+    const progress = this.mmuState?.extruder_progress
+
+    return typeof progress === 'number' ? progress : -1
+  }
+
+  get cutterBeforeExtruder(): boolean {
+    const macro = String(this.mmuSettings.form_tip_macro ?? '')
+      .trim()
+      .split(/\s+/)[0]
+    const variables = macro
+      ? this.$typedState.printer.printer[`gcode_macro ${macro}_VARS`]
+      : undefined
+
+    return String(variables?.cutter_before_extruder).toLowerCase() === 'true'
+  }
+
+  get scissorsShift(): number {
+    return this.cutPointPos - PLACES.cutPoint
+  }
+
+  // the reported top of the cut fragment, or a fixed place when it is not reported
+  get cutPointPos(): number {
+    const position = Number(this.mmuState?.filament_cut_fragment_position ?? 0)
+    const length = Number(this.mmuSettings.toolhead_extruder_to_nozzle ?? 0)
+    if (!(position > 0) || !(length > 0)) {
+      return this.cutterBeforeExtruder ? CUT_POINT_BEFORE_EXTRUDER : PLACES.cutPoint
+    }
+
+    const share = Math.min(Math.max(1 - position / length, 0), 1)
+
+    return PLACES.extruderEntrance + (PLACES.nozzle - PLACES.extruderEntrance) * share
+  }
+
+  get upperNozzlePoints(): string {
+    const top = PATH_TOP + this.cutPointPos
+
+    return `257,${top} 243,${top} 243,396 257,396`
+  }
+
+  get filamentTip(): number {
+    return mmuFilamentTip(this.tipStatus, this.tipPlaces)
+  }
+
+  // the tip stays put during a homing move, unless a sensor moves it
+  get filamentRectHeight(): number {
+    if (!this.isHoming || this.heldTip === null) return this.filamentTip
+
+    return mmuFilamentTip(this.tipStatus, this.tipPlaces, this.heldTip)
+  }
+
+  get bowdenLengthText(): string {
+    if (this.isBypass || this.noBowden || !this.bowdenLength) return ''
+
+    return this.$t('app.mmu.label.bowden_length', {
+      length: Math.round(this.bowdenLength)
+    }).toString()
+  }
+
+  get bowdenTravelledText(): string {
+    if (this.bowdenProgress < 0) return ''
+
+    const unloading = this.filamentDirection === this.DIRECTION_UNLOAD
+    const percent = unloading ? 100 - this.bowdenProgress : this.bowdenProgress
+
+    return `${percent}%`
+  }
+
+  placeY(place: keyof MmuTipPlaces): number {
+    return PATH_TOP + this.tipPlaces[place]
+  }
+
+  get isHoming(): boolean {
+    return !!this.mmuState?.homing
+  }
+
+  get isBypass(): boolean {
+    return this.gate === this.TOOL_GATE_BYPASS
+  }
+
+  get noBowden(): boolean {
+    return !this.unitDetails(this.unit).requireBowdenMove
+  }
+
+  get sharedExitIsExtruder(): boolean {
+    return this.noBowden && this.hasSensor('extruder')
+  }
+
+  get endOfBowdenPos(): number {
     if (typeof this.toolheadSensor === 'boolean' && !this.configExtruderForceHoming) {
-      return POSITIONS.END_BOWDEN
+      return PLACES.endBowden
     }
 
     if (
@@ -699,18 +1134,22 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
       this.configExtruderHomingEndstop === 'mmu_gear_touch' ||
       this.configExtruderHomingEndstop === 'filament_compression'
     ) {
-      return POSITIONS.EXTRUDER_ENTRANCE
+      return PLACES.extruderEntrance
     }
 
-    if (this.configExtruderHomingEndstop === 'extruder') return POSITIONS.EXTRUDER
+    if (this.configExtruderHomingEndstop === 'extruder') return PLACES.extruder
 
-    return POSITIONS.END_BOWDEN
+    return PLACES.endBowden
   }
 
   get statusText(): string {
     let posStr: string = ''
     if (['complete', 'error', 'cancelled', 'started'].includes(this.printState)) {
       posStr = this.capitalize(this.printState)
+    } else if (this.homingSensorText) {
+      posStr = this.$t('app.mmu.label.homing_to', {
+        sensor: this.homingSensorText
+      }).toString()
     } else if (this.action === this.ACTION_IDLE) {
       if (this.printState === 'printing') {
         posStr = `Printing (${this.numToolchanges}`
@@ -735,6 +1174,30 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   private capitalize(str: string): string {
     if (!str) return str
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
+  }
+
+  get homingSensors(): MmuTipSensor[] {
+    return mmuHomingSensors(this.mmuState?.homing)
+  }
+
+  isHomingTo(sensor: MmuTipSensor): boolean {
+    return this.homingSensors.includes(sensor)
+  }
+
+  get homingSensorText(): string | null {
+    const sensor = this.homingSensors[0]
+    if (sensor === undefined) return null
+
+    const texts: Record<MmuTipSensor, string> = {
+      entry: this.entrySensorName,
+      exit: this.exitSensorName,
+      sharedExit: this.gateSensorName,
+      encoder: this.$t('app.mmu.label.encoder').toString(),
+      extruder: this.$t('app.mmu.label.extruder').toString(),
+      toolhead: this.$t('app.mmu.label.toolhead').toString()
+    }
+
+    return texts[sensor]
   }
 
   get toolheadSensor() {
@@ -819,59 +1282,139 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   }
 
   get encoderClass(): string {
-    return this.encoderEnabled ? 'sensor-open' : 'sensor-disabled'
+    const state = this.encoderEnabled ? 'sensor-open' : 'sensor-disabled'
+
+    return this.sensorValue('encoder') === true ? `${state} encoder-triggered` : state
   }
 
-  get hasSyncFeedback(): boolean {
+  get canResetEncoder(): boolean {
     return (
-      this.hasFilamentCompressionSensor ||
-      this.hasFilamentTensionSensor ||
-      this.hasFilamentProportionalSensor
+      this.klippyReady &&
+      this.enabled &&
+      this.canSend &&
+      this.mmuState?.selector !== undefined &&
+      this.unit >= 0
     )
   }
 
-  get syncFeedbackActive(): boolean {
-    return this.hasSyncFeedback && this.filamentPos >= this.FILAMENT_POS_END_BOWDEN
-  }
-
-  get syncFeedbackPistonPos(): number {
-    const bias = this.syncFeedbackBiasModelled
-    const yPos = bias * 12 + 234
-    return yPos
-  }
-
-  get syncFeedbackPistonText(): string {
-    if (this.hasFilamentProportionalSensor) {
-      const bias = this.syncFeedbackBiasModelled
-      return bias.toFixed(2)
+  get encoderTitle(): string {
+    const lines: string[] = []
+    if (this.canResetEncoder) {
+      lines.push(this.$t('app.mmu.tooltip.reset_encoder').toString())
     }
+
+    const analog = this.mmuState?.encoder?.analog?.value
+    if (typeof analog === 'number') {
+      lines.push(this.$t('app.mmu.tooltip.encoder_analog', { value: analog.toFixed(2) }).toString())
+    }
+
+    return lines.join('\n')
+  }
+
+  resetEncoder() {
+    if (!this.canResetEncoder) return
+
+    const perGate = (this.machineUnit?.encoders?.length ?? 0) > 1
+    this.sendGcode(
+      gcodeCommandBuilder('MMU_ENCODER', {
+        UNIT: this.unit,
+        GATE: perGate && this.gate >= 0 ? this.gate : undefined,
+        POS: 0
+      })
+    )
+  }
+
+  get machineUnit() {
+    const mmuMachine = this.$typedState.printer.printer.mmu_machine
+
+    return mmuMachine?.[`unit_${this.unit}` as Klipper.MmuUnitKey]
+  }
+
+  get syncFeedbackYPosition(): number {
+    return 250
+  }
+
+  get bufferArrows(): string {
+    return mmuBufferArrows(
+      this.sensorValue('filament_tension'),
+      this.sensorValue('filament_compression'),
+      this.syncFeedbackState
+    )
+  }
+
+  get bufferLabel(): string {
+    return mmuBufferLabel(
+      this.syncFeedbackState,
+      this.sensorValue('filament_tension'),
+      this.sensorValue('filament_compression')
+    )
+  }
+
+  get bufferLabelText(): string {
+    const keys: Record<string, string> = {
+      tension: 'label.tension',
+      compression: 'label.compression',
+      neutral: 'label.neutral',
+      inactive: 'label.inactive',
+      disabled: 'label.disabled'
+    }
+
+    return this.$t(`app.mmu.${keys[this.bufferLabel]}`).toString()
+  }
+
+  // name the triggered switch while the buffer is inactive
+  get bufferSensorText(): string {
+    if (this.bufferLabel !== 'inactive') return ''
+    if (this.bufferArrows === 'tension') return this.$t('app.mmu.label.tension').toString()
+    if (this.bufferArrows === 'compression') return this.$t('app.mmu.label.compression').toString()
+
     return ''
   }
 
-  get hasFilamentProportionalSensor() {
-    return this.hasSensor('filament_proportional')
+  get bufferSettings(): Record<string, unknown> {
+    const settings = this.$typedState.printer.printer.configfile.settings
+
+    return settings[`mmu_buffer ${this.mmuBufferName ?? ''}`.toLowerCase()] ?? {}
   }
 
-  get hasFilamentCompressionSensor() {
-    return this.hasSensor('filament_compression')
+  get syncFeedbackPistonPos(): number {
+    const number = (value: unknown) => (typeof value === 'number' ? value : undefined)
+
+    const fraction = mmuBufferPiston({
+      modelled: this.syncFeedbackBiasModelled,
+      tension: this.sensorValue('filament_tension'),
+      compression: this.sensorValue('filament_compression'),
+      range: number(this.bufferSettings.buffer_range),
+      maxRange: number(this.bufferSettings.buffer_maxrange),
+      springState: String(this.bufferSettings.buffer_spring_state ?? '')
+    })
+
+    return PISTON_TENSION_END + fraction * PISTON_TRAVEL
   }
 
-  get hasFilamentTensionSensor() {
-    return this.hasSensor('filament_tension')
+  get syncFeedbackPistonText(): string {
+    return (
+      decimalRound(this.mmuState?.sync_feedback_bias_raw ?? this.syncFeedbackBiasModelled, 2) || 0
+    ).toFixed(2)
   }
 
+  get bufferTitle(): string {
+    const model = this.mmuState?.sync_feedback_bias_modelled
+    if (!this.hasFilamentProportionalSensor || typeof model !== 'number') return ''
+
+    return this.$t('app.mmu.tooltip.buffer_model', { value: model.toFixed(2) }).toString()
+  }
+
+  // homed from the encoder seeing the filament until the bowden move is reported
   get homedToEncoder(): boolean {
-    if (this.filamentDirection === this.DIRECTION_LOAD) {
-      return (
-        this.configGateHomingEndstop === 'encoder' &&
-        this.filamentPos === this.FILAMENT_POS_START_BOWDEN
-      )
-    } else {
-      return (
-        this.configGateHomingEndstop === 'encoder' &&
-        this.filamentPos === this.FILAMENT_POS_START_BOWDEN
-      )
-    }
+    if (this.configGateHomingEndstop !== 'encoder' || this.bowdenProgress >= 0) return false
+    if (this.filamentPos === this.FILAMENT_POS_START_BOWDEN) return true
+
+    const loading =
+      this.filamentDirection === this.DIRECTION_LOAD &&
+      this.filamentPos === this.FILAMENT_POS_UNLOADED
+
+    return loading && this.sensorValue('encoder') === true
   }
 
   get homedToGear(): boolean {
@@ -896,12 +1439,16 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
     return this.filamentPos === this.FILAMENT_POS_HOMED_EXTRUDER
   }
 
+  // the state outlasts the homing so the marker ends once the tip moves on
   get homedToToolhead(): boolean {
+    if (this.filamentTip > this.tipPlaces.toolhead) return false
+
     return this.filamentPos === this.FILAMENT_POS_HOMED_TS
   }
 
+  // the fragment shows from the start of the cut, before its length is reported
   get upperNozzleFull(): boolean {
-    return this.filamentPos === this.FILAMENT_POS_LOADED || !!this.varsFilamentRemaining
+    return this.action === this.ACTION_CUTTING_TIP || this.varsFilamentRemaining > 0
   }
 
   get lowerNozzleFull(): boolean {
@@ -913,8 +1460,7 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
   }
 
   get upperNozzleColor(): string {
-    if (this.varsFilamentRemaining) return this.varsFilamentRemainingColor
-    return 'none'
+    return this.varsFilamentRemainingColor || this.currentGateColor
   }
 
   get lowerNozzleColor(): string {
@@ -928,6 +1474,33 @@ export default class MmuFilamentStatus extends Mixins(StateMixin, MmuMixin) {
 
   get isGripped(): boolean {
     return this.grip === 'Gripped' || this.servo === 'Down'
+  }
+
+  @Watch('filamentTip', { immediate: true })
+  onFilamentTipChanged(tip: number) {
+    if (!this.isHoming || this.heldTip === null) this.heldTip = tip
+  }
+
+  @Watch('isHoming')
+  onHomingChanged(homing: boolean) {
+    if (!homing) this.heldTip = this.filamentTip
+  }
+
+  // the first tip is drawn at once and a longer move takes longer
+  @Watch('filamentRectHeight', { immediate: true })
+  onFilamentRectHeightChanged(tip: number) {
+    // a loaded tip is drawn back at once so it never overlaps a new cut fragment
+    const covered = this.upperNozzleFull && this.shownTip === PLACES.nozzle
+    const jump = this.shownTip === null || covered
+    const moved = jump ? 0 : Math.abs(tip - (this.shownTip ?? 0))
+    // a move within one state past the gate is timed by its length, any other takes the longest
+    const scaled =
+      this.shownPos === this.filamentPos && this.filamentPos > this.FILAMENT_POS_HOMED_GATE
+    const share = scaled ? moved / PLACES.nozzle : 1
+
+    this.tipDuration = moved ? TIP_DURATION_MIN + (TIP_DURATION_MAX - TIP_DURATION_MIN) * share : 0
+    this.shownTip = tip
+    this.shownPos = this.filamentPos
   }
 }
 </script>
@@ -948,8 +1521,36 @@ svg text {
   fill: currentColor;
 }
 
+svg text.buffer-value {
+  fill: var(--color-outline);
+}
+
 .text-disabled {
   opacity: 0.5;
+}
+
+.buffer-disabled {
+  opacity: 0.4;
+}
+
+.encoder-reset {
+  cursor: pointer;
+}
+
+.sensor-homing {
+  fill: none;
+  stroke-width: 2;
+  animation: sensor-homing 1s ease-in-out infinite;
+}
+
+@keyframes sensor-homing {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .zone-background,
@@ -958,6 +1559,7 @@ svg text {
   fill: var(--zone-background);
 }
 
+.fil-background,
 .sensor-open-extruder,
 .sensor-disabled-extruder {
   fill: var(--background);
@@ -1044,6 +1646,43 @@ svg text {
 }
 
 .filament-animation {
-  transition: height 0.5s ease-in;
+  transition: height var(--tip-duration) ease-out;
+}
+
+.homed-leave-active {
+  transition: opacity 0.6s ease-in;
+}
+
+.homed-leave-to {
+  opacity: 0;
+}
+
+/* the nozzle changes once the filament tip has arrived */
+.nozzle-tip {
+  transition:
+    opacity 0.05s linear var(--tip-duration),
+    fill 0.15s linear var(--tip-duration);
+}
+
+.nozzle-enter,
+.nozzle-leave-to {
+  opacity: 0;
+}
+
+/* the arriving filament wipes the fragment away from the top, a frame ahead of the tip */
+.fragment-leave-active {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform var(--tip-duration) ease-out -0.02s;
+}
+
+.fragment-leave-to {
+  transform: scaleY(0);
+}
+
+.encoder-triggered {
+  stroke: limegreen;
+  stroke-width: 2;
+  stroke-dasharray: none;
 }
 </style>

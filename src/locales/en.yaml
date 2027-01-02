@@ -1428,7 +1428,6 @@ app:
       exit: Exit
       extruder: Extruder
       filament_position: Filament Position
-      flow: FLOW
       gear: Gear
       hub_gate: Hub (Gate)
       last_error: Last Error
@@ -1441,10 +1440,28 @@ app:
       tool: Tool
       toolhead: Toolhead
       tools: Tools
+      bowden_length: Bowden %{length}mm
+      disabled: Disabled
+      flowguard: FLOWGUARD
+      flowrate: FLOWRATE
+      homing_to: Homing to %{sensor}
+      inactive: Inactive
+      static: Static
+      tangle_prevention: Anti-tangle
+      tangle_prevention_boosted: Boost
     tooltip:
       empty: Empty
       color: Color
       spoolid: Spool ID
+      buffer_model: 'Model: %{value}'
+      drive_extruder: 'Drive: extruder only'
+      drive_gear: 'Drive: gear only'
+      drive_gear_extruder: 'Drive: gear + extruder'
+      drive_synced: 'Drive: gear synced to extruder'
+      encoder_analog: 'Analog: %{value}'
+      flow_rate_calibrated: 'Calibrated flow rate: %{value}'
+      rd_correction: 'Rotation distance correction: %{value}'
+      reset_encoder: Reset encoder
     msg:
       reset_gate_map_confirmation: This will reset the entire gate map back to
         the default defined in 'mmu_parameters.cfg' or empty map if no defaults

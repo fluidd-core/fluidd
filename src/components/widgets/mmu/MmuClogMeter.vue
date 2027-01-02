@@ -3,8 +3,9 @@
     ref="clogMeter"
     viewBox="0 0 140 140"
     preserveAspectRatio="xMidYMid meet"
-    :class="{ 'disabled-clog': encoderDetectionMode === 0 || encoderEnabled === false }"
+    :class="{ 'disabled-clog': encoderDetectionMode === 0 || (!encoderEnabled && !isMmuPaused) }"
   >
+    <title v-if="analogTitle">{{ analogTitle }}</title>
     <g transform="rotate(120 70 70)">
       <circle
         cx="70"
@@ -28,7 +29,7 @@
         :stroke-dashoffset="dashOffset"
       />
     </g>
-    <g :transform="'rotate(' + headroomRotate + ' 70 70)'">
+    <g :transform="`rotate(${headroomRotate} 70 70)`">
       <circle
         cx="70"
         cy="70"
@@ -43,7 +44,6 @@
     </g>
 
     <line
-      ref="minHeadroomLine"
       :x1="x1MinHeadroom"
       :y1="y1MinHeadroom"
       x2="70"
@@ -76,31 +76,32 @@
 
     <text
       x="70"
-      y="56"
+      y="64"
       text-anchor="middle"
       class="small-text-color"
-      font-size="11px"
+      font-size="12px"
     >
-      {{ $t('app.mmu.label.flow') }}
+      {{ headingText }}
     </text>
     <text
       x="70"
-      y="80"
+      y="79"
       text-anchor="middle"
       class="small-text-color"
-      font-size="20px"
+      font-size="14px"
+      font-weight="bold"
     >
-      {{ encoderFlowRate }}%
+      {{ stateText }}
     </text>
     <text
-      v-if="encoderDetectionMode === 2"
+      v-if="encoderDetectionMode !== 0"
       x="70"
       y="122"
       text-anchor="middle"
       class="small-text-color"
       font-size="12px"
     >
-      {{ $t('app.mmu.label.auto') }}
+      {{ detectionModeText }}
     </text>
     <text
       x="32"
@@ -117,7 +118,7 @@
       class="small-text-color"
       font-size="12px"
     >
-      0
+      0mm
     </text>
   </svg>
 </template>
@@ -135,20 +136,28 @@ export default class MmuClogMeter extends Mixins(StateMixin, MmuMixin) {
   @Ref('dialCircle')
   readonly dialCircle!: SVGElement
 
-  private circumference: number = 2 * Math.PI * 50
-  private dialArc: number = this.circumference * (60 / 360)
-  private dashOffset: number = this.circumference
+  readonly circumference = 2 * Math.PI * 50
+  readonly dialArc = this.circumference * (60 / 360)
+  readonly x1Start = 70 + 63 * Math.cos((120 * Math.PI) / 180)
+  readonly y1Start = 70 + 63 * Math.sin((120 * Math.PI) / 180)
+  readonly x1End = 70 + 63 * Math.cos((60 * Math.PI) / 180)
+  readonly y1End = 70 + 63 * Math.sin((60 * Math.PI) / 180)
 
-  private x1Start: number = 70 + 63 * Math.cos((120 * Math.PI) / 180)
-  private y1Start: number = 70 + 63 * Math.sin((120 * Math.PI) / 180)
-  private x1End: number = 70 + 63 * Math.cos((60 * Math.PI) / 180)
-  private y1End: number = 70 + 63 * Math.sin((60 * Math.PI) / 180)
+  get headroom(): number {
+    return this.mmuState?.encoder?.headroom ?? 0
+  }
 
-  x1MinHeadroom: number = 70 + 64 * Math.cos(((120 + 0) * Math.PI) / 180)
-  y1MinHeadroom: number = 70 + 64 * Math.sin(((120 + 0) * Math.PI) / 180)
-  headroomWarning: boolean = false
+  get headroomMin(): number {
+    return this.mmuState?.encoder?.min_headroom ?? 0
+  }
+
+  get headroomWarning(): boolean {
+    return this.headroomMin < this.encoderDesiredHeadroom
+  }
 
   get headroomArc(): number {
+    if (this.encoderDetectionLength === 0) return this.circumference
+
     return (
       this.circumference *
       (1 - (this.encoderDesiredHeadroom / this.encoderDetectionLength) * (300 / 360))
@@ -156,45 +165,74 @@ export default class MmuClogMeter extends Mixins(StateMixin, MmuMixin) {
   }
 
   get headroomRotate(): number {
+    if (this.encoderDetectionLength === 0) return 120
+
     return 420 - (this.encoderDesiredHeadroom / this.encoderDetectionLength) * 300
   }
 
-  @Watch('$typedState.printer.printer.mmu.encoder.headroom')
-  onHeadroomChanged(newHeadroom: number): void {
-    const clogPercent =
-      (Math.min(
-        Math.max(0, this.encoderDetectionLength - newHeadroom),
-        this.encoderDetectionLength
-      ) /
-        this.encoderDetectionLength) *
-      100
-    const offset = ((100 - (clogPercent * 300) / 360) / 100) * this.circumference
-    this.animateMeter(offset)
+  get clogPercent(): number {
+    return this.calcClogPercent(this.headroom)
   }
 
-  @Watch('$typedState.printer.printer.mmu.encoder.min_headroom')
-  onMinHeadroomChanged(newMinHeadroom: number): void {
-    const clogPercent =
-      (Math.min(
-        Math.max(0, this.encoderDetectionLength - newMinHeadroom),
-        this.encoderDetectionLength
-      ) /
-        this.encoderDetectionLength) *
-      100
-    const angle = clogPercent * 3
-    this.x1MinHeadroom = 70 + 66 * Math.cos(((120 + angle) * Math.PI) / 180)
-    this.y1MinHeadroom = 70 + 66 * Math.sin(((120 + angle) * Math.PI) / 180)
-    this.headroomWarning = newMinHeadroom < this.encoderDesiredHeadroom
+  get minHeadroomAngle(): number {
+    return this.calcClogPercent(this.headroomMin) * 3
   }
 
-  private animateMeter(newOffset: number) {
+  get x1MinHeadroom(): number {
+    return 70 + 64 * Math.cos(((120 + this.minHeadroomAngle) * Math.PI) / 180)
+  }
+
+  get y1MinHeadroom(): number {
+    return 70 + 64 * Math.sin(((120 + this.minHeadroomAngle) * Math.PI) / 180)
+  }
+
+  get dashOffset(): number {
+    return this.circumference * ((100 - (this.clogPercent * 300) / 360) / 100)
+  }
+
+  get detectionModeText(): string {
+    const key = this.encoderDetectionMode === 2 ? 'auto' : 'static'
+
+    return this.$t(`app.mmu.label.${key}`).toString()
+  }
+
+  get headingText(): string {
+    const key = this.encoderEnabled ? 'flowrate' : 'flowguard'
+
+    return this.$t(`app.mmu.label.${key}`).toString()
+  }
+
+  get stateText(): string {
+    if (this.encoderEnabled) return `${this.encoderFlowRate}%`
+
+    return this.$t('app.mmu.btn.off').toString().toUpperCase()
+  }
+
+  get analogTitle(): string {
+    const analog = this.mmuState?.encoder?.analog?.value
+    if (typeof analog !== 'number') return ''
+
+    return this.$t('app.mmu.tooltip.encoder_analog', {
+      value: analog.toFixed(2)
+    }).toString()
+  }
+
+  private calcClogPercent(value: number): number {
+    const length = this.encoderDetectionLength
+    if (length === 0) return 100
+
+    return (Math.min(Math.max(0, length - value), length) / length) * 100
+  }
+
+  @Watch('dashOffset', { immediate: true })
+  onDashOffsetChanged(newValue: number) {
+    if (!this.dialCircle) return
+
     const currentOffset =
-      parseFloat(getComputedStyle(this.dialCircle).strokeDashoffset) ?? this.circumference
-    const difference = Math.abs(currentOffset - newOffset)
+      parseFloat(getComputedStyle(this.dialCircle).strokeDashoffset) || this.circumference
+    const difference = Math.abs(currentOffset - newValue)
     const duration = (difference / this.circumference) * this.rotationTime
-    // const duration = this.rotationTime
     this.dialCircle.style.transition = `stroke-dashoffset ${duration}s ease-out`
-    this.dashOffset = newOffset
   }
 }
 </script>
@@ -202,7 +240,6 @@ export default class MmuClogMeter extends Mixins(StateMixin, MmuMixin) {
 <style scoped>
 .disabled-clog {
   opacity: 0.5;
-  cursor: not-allowed;
 }
 .primary-color {
   stroke: var(--v-primary-lighten1, #2ca9bc);
