@@ -1,16 +1,10 @@
 declare namespace Klipper {
-  type NonZeroDigit = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
-  type Digit = '0' | NonZeroDigit
-
-  export type ExtruderKey =
-    | 'extruder'
-    | `extruder${NonZeroDigit}`
-    | `extruder${NonZeroDigit}${Digit}`
+  export type ExtruderKey = 'extruder' | `extruder${TSHelpers.Number1to99}`
 
   export type TmcKey =
     `tmc${'2130' | '2208' | '2209' | '2660' | '2240' | '5160' | '5262'} ${string}`
 
-  export type MmuUnitKey = `unit_${Digit}` | `unit_${NonZeroDigit}${Digit}`
+  export type MmuUnitKey = `unit_${TSHelpers.Number0to99}`
 
   export type AfcUnitKey =
     `${'AFC_BoxTurtle' | 'AFC_NightOwl' | 'AFC_QuattroBox' | 'AFC_HTLF'} ${string}`

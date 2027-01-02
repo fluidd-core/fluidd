@@ -29,6 +29,22 @@ describe('gcodeCommandBuilder', () => {
     expect(gcodeCommandBuilder(command, params)).toStrictEqual(expected)
   })
 
+  it.each([
+    [{ command: 'M117', params: { Message: { value: '', keepEmpty: true } } }, 'M117'],
+    [{ command: 'G28', params: { X: { value: '', keepEmpty: true } } }, 'G28 X'],
+    [{ command: 'TEST', params: { X: { value: '' } } }, 'TEST'],
+    [{ command: 'TEST', params: { X: { value: '', keepEmpty: false } } }, 'TEST'],
+    [{ command: 'TEST', params: { X: { value: '', keepEmpty: true } } }, 'TEST X='],
+    [{ command: 'TEST', params: { X: { value: null, keepEmpty: true } } }, 'TEST X='],
+    [{ command: 'TEST', params: { X: { value: 'a b', keepEmpty: true } } }, 'TEST X="a b"'],
+    [
+      { command: 'TEST', params: { X: { value: '', keepEmpty: true }, Y: false as const, Z: 1 } },
+      'TEST X= Z=1'
+    ]
+  ])('Expects keepEmpty params of "%s", to be %s', ({ command, params }, expected) => {
+    expect(gcodeCommandBuilder(command, params)).toStrictEqual(expected)
+  })
+
   it.each([Number.NaN, Infinity, -Infinity])('throws on %s', value => {
     expect(() => gcodeCommandBuilder('TEST', { X: value })).toThrow(RangeError)
     expect(() => gcodeCommandBuilder('G1', { X: { value } })).toThrow(RangeError)

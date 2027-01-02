@@ -259,13 +259,14 @@ export default class AfcUnitLaneFilamentDialog extends Mixins(StateMixin, AfcMix
       const filamentIdChanged = this.clearSpoolId || this.filamentId !== this.currentFilamentId
 
       if (vendorChanged || filamentNameChanged || filamentIdChanged) {
-        const params = [gcode`LANE=${this.name}`]
-
-        if (vendorChanged) params.push(gcode`VENDOR=${this.vendor}`)
-        if (filamentNameChanged) params.push(gcode`NAME=${this.filamentName}`)
-        if (filamentIdChanged) params.push(gcode`FILAMENT_ID=${this.filamentId}`)
-
-        commands.push('SET_FILAMENT_INFO ' + params.join(' '))
+        commands.push(
+          gcodeCommandBuilder('SET_FILAMENT_INFO', {
+            LANE: this.name,
+            VENDOR: vendorChanged && { value: this.vendor, keepEmpty: true },
+            NAME: filamentNameChanged && { value: this.filamentName, keepEmpty: true },
+            FILAMENT_ID: filamentIdChanged && { value: this.filamentId, keepEmpty: true }
+          })
+        )
       }
     }
 

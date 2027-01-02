@@ -5,7 +5,9 @@ const quotableCharsRegexp = /[ '"#;=\\]/
 const controlCharsRegexp = /\p{Cc}+/gu
 
 export type GcodeParamValueType = number | string | false | null | undefined
-export type GcodeParamValue = GcodeParamValueType | { value: GcodeParamValueType }
+export type GcodeParamValue =
+  | GcodeParamValueType
+  | { value: GcodeParamValueType; keepEmpty?: boolean }
 
 export const rawGcodeCommands = {
   M117: 'Message',
@@ -25,19 +27,17 @@ export const isBasicGcodeCommand = (commandName: string) => {
 const replaceControlChars = (value: string) => value.replace(controlCharsRegexp, ' ')
 
 export const getParamValueAsString = (param: GcodeParamValue) => {
-  if (param && typeof param === 'object') {
-    param = param.value
+  const { value, keepEmpty = false } = param && typeof param === 'object' ? param : { value: param }
+
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    throw new RangeError(`Invalid G-code number: ${value}`)
   }
 
-  if (typeof param === 'number' && !Number.isFinite(param)) {
-    throw new RangeError(`Invalid G-code number: ${param}`)
+  if (!value && value !== 0) {
+    return keepEmpty ? '' : null
   }
 
-  if (!param && param !== 0) {
-    return ''
-  }
-
-  return replaceControlChars(param.toString())
+  return replaceControlChars(value.toString())
 }
 
 export const encodeGcodeParamValue = (value: string) => {
@@ -87,7 +87,7 @@ export const gcodeCommandBuilder = (
 
           const value = getParamValueAsString(param)
 
-          if (!value) {
+          if (value === null) {
             return null
           }
 
