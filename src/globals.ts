@@ -192,6 +192,8 @@ import {
   mdiThermometer,
   mdiHeatingCoil,
   mdiRotateOrbit,
+  mdiNfc,
+  mdiNfcVariant,
   mdiContentSaveSettingsOutline,
   mdiMulticast,
   mdiInformationOutline,
@@ -599,6 +601,8 @@ export const Icons = Object.freeze({
   mmuTemp: mdiThermometer,
   mmuHeater: mdiHeatingCoil,
   mmuDryer: mdiRotateOrbit,
+  mmuScanNfc: mdiNfc,
+  mmuNfcTag: mdiNfcVariant,
   afcIcon: afcIconLogo,
   afcIconBoxTurtle,
   afcIconHtlf,
@@ -714,7 +718,8 @@ export const Waits = Object.freeze({
   onMmuRelease: 'onMmuRelease',
   onMmuServo: 'onMmuServo',
   onMmuLed: 'onMmuLed',
-  onMmuTestConfig: 'onMmuTestConfig'
+  onMmuTestConfig: 'onMmuTestConfig',
+  onMmuNfcScan: 'onMmuNfcScan'
 })
 
 export const SupportedLocales = Object.freeze([

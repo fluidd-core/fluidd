@@ -200,6 +200,58 @@
                     </v-col>
                   </v-row>
 
+                  <v-row v-if="hasVendor || hasTd">
+                    <v-col
+                      cols="6"
+                      class="ps-6"
+                    >
+                      <v-text-field
+                        v-if="hasVendor"
+                        v-model.trim="editGateMap[editGateSelected].vendor"
+                        :label="$t('app.mmu.label.vendor')"
+                        :disabled="useSpoolman || spoolmanSupport === SPOOLMAN_PULL"
+                        outlined
+                        dense
+                        clearable
+                        hide-details
+                        @blur="adjustVendor"
+                      />
+                    </v-col>
+                    <v-col cols="2" />
+                    <v-col
+                      v-if="hasTd"
+                      cols="4"
+                    >
+                      <v-text-field
+                        v-model="editGateTd[editGateSelected]"
+                        type="number"
+                        :label="$t('app.mmu.label.td')"
+                        :rules="tdRules()"
+                        hide-spin-buttons
+                        outlined
+                        dense
+                        hide-details
+                      >
+                        <template
+                          v-if="td1Color"
+                          #append
+                        >
+                          <v-tooltip top>
+                            <template #activator="{ on, attrs }">
+                              <span
+                                class="td1-swatch"
+                                :style="{ backgroundColor: td1Color }"
+                                v-bind="attrs"
+                                v-on="on"
+                              />
+                            </template>
+                            <span>{{ $t('app.mmu.tooltip.measured_color') }}: {{ td1Color }}</span>
+                          </v-tooltip>
+                        </template>
+                      </v-text-field>
+                    </v-col>
+                  </v-row>
+
                   <v-row class="pt-3 pb-3 ps-3">
                     <v-divider />
                   </v-row>
@@ -346,7 +398,7 @@ import MmuMixin from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { Filament, Spool, SpoolSelectionDialogState } from '@/store/spoolman/types'
 import type { MmuGateDetails } from '@/types'
-import { gcode } from '@/util/gcode-helpers'
+import { gcode, gcodeCommandBuilder } from '@/util/gcode-helpers'
 
 @Component({
   components: { MmuMachine }
@@ -359,6 +411,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   readonly initialGate!: number | null
 
   private editGateMap: MmuGateDetails[] = []
+  private initialGateTd: (number | null)[] = []
+  private editGateTd: (number | string | null)[] = []
   private editGateSelected: number = -1
 
   @Watch('open')
@@ -374,6 +428,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   private initialize() {
     if (this.open) {
       this.editGateMap = Array.from(this.gateMap)
+      this.initialGateTd = Array.from(this.mmuState?.gate_td ?? [])
+      this.editGateTd = Array.from(this.initialGateTd)
 
       if (
         typeof this.initialGate === 'number' &&
@@ -420,6 +476,35 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
     this.editGateMap[this.editGateSelected].material = material.trim()
   }
 
+  private adjustVendor() {
+    const vendor = this.editGateMap[this.editGateSelected].vendor ?? ''
+    this.editGateMap[this.editGateSelected].vendor = vendor.trim()
+  }
+
+  get hasVendor(): boolean {
+    return this.mmuState?.gate_vendor != null
+  }
+
+  get hasTd(): boolean {
+    return this.mmuState?.gate_td != null
+  }
+
+  get td1Color(): string | null {
+    const color = this.mmuState?.gate_td1_color?.[this.editGateSelected]
+
+    return color ? this.fromColorString(color).substring(0, 7) : null
+  }
+
+  private isValidTd(v: string | number | null): boolean {
+    const value = String(v ?? '').trim()
+
+    return value === '' || parseFloat(value) > 0
+  }
+
+  private tdRules() {
+    return [(v: string | number | null) => this.isValidTd(v) || this.$t('app.mmu.msg.bad_td')]
+  }
+
   get spoolId(): number | null {
     if (!this.editGateMap || !this.editGateMap[this.editGateSelected]) {
       return null
@@ -437,14 +522,17 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   onSpoolIdChanged(newSpoolId: number | null) {
     if (newSpoolId !== null && newSpoolId > 0) {
       const spool = this.spoolmanSpool(newSpoolId)
+      if (!spool) return
+
       this.editGateMap[this.editGateSelected].filamentName =
-        spool?.filament?.name ?? this.$t('app.mmu.label.unknown').toString()
+        spool.filament?.name ?? this.$t('app.mmu.label.unknown').toString()
       this.editGateMap[this.editGateSelected].material =
-        spool?.filament?.material ?? this.$t('app.mmu.label.unknown').toString()
-      const color = this.fromColorString(spool?.filament?.color_hex ?? '')
+        spool.filament?.material ?? this.$t('app.mmu.label.unknown').toString()
+      this.editGateMap[this.editGateSelected].vendor = spool.filament?.vendor?.name ?? ''
+      const color = this.fromColorString(spool.filament?.color_hex ?? '')
       this.editGateMap[this.editGateSelected].color = color
       this.editGateMap[this.editGateSelected].temperature =
-        spool?.filament?.settings_extruder_temp ?? -1
+        spool.filament?.settings_extruder_temp ?? -1
     }
   }
 
@@ -630,7 +718,12 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 
   executeResetGateMap() {
     this.initialize()
-    this.sendGcode('MMU_GATE_MAP RESET=1', this.$waits.onMmuGateMap)
+    const command = gcodeCommandBuilder('MMU_GATE_MAP', {
+      RESET: 1,
+      // Required by Happy Hare 4.x, but makes 3.x overwrite the default temperatures
+      GATES: this.hasVendor && this.gateMap.map(gate => gate.index).join(',')
+    })
+    this.sendGcode(command, this.$waits.onMmuGateMap)
   }
 
   close() {
@@ -641,12 +734,25 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
   }
 
   commit() {
+    // The form only validates the fields of the selected gate
+    const invalidTdGate = this.editGateTd.findIndex(td => !this.isValidTd(td))
+    if (invalidTdGate !== -1) {
+      this.editGateSelected = invalidTdGate
+      return
+    }
+
     if (this.editGateSelected !== -1) {
       this.adjustSpoolId() // Get rid of null possibility
       this.adjustTemperature() // Enter submits without blurring the field
     }
     const mapStr = this.generateMapString(this.editGateMap)
     this.sendGcode(gcode`MMU_GATE_MAP MAP=${mapStr} QUIET=1`)
+    this.editGateTd.forEach((value, gate) => {
+      const td = String(value ?? '').trim()
+      if (td === String(this.initialGateTd[gate] ?? '')) return
+
+      this.sendGcode(gcode`MMU_GATE_MAP GATE=${gate} TD=${td} QUIET=1`)
+    })
     this.close()
   }
 
@@ -659,6 +765,7 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
       name: string
       temp: number
       speed_override: number
+      vendor?: string
     }
 
     const entries = gateMap.map(gate => {
@@ -669,7 +776,8 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
         color: gate.color.replace(this.NO_FILAMENT_COLOR, '').replace('#', ''),
         name: gate.filamentName ?? '',
         temp: gate.temperature,
-        speed_override: gate.speedOverride
+        speed_override: gate.speedOverride,
+        vendor: this.hasVendor ? (gate.vendor ?? '') : undefined
       }
 
       return `${gate.index}: ${JSON.stringify(details)}`
@@ -689,6 +797,14 @@ export default class MmuEditGateMapDialog extends Mixins(BrowserMixin, StateMixi
 </script>
 
 <style scoped>
+.td1-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #ffffff80;
+  border-radius: 2px;
+}
+
 .small-font {
   font-size: 0.8em;
 }

@@ -53,6 +53,16 @@
                     {{ tooltipTitle(g) }}
                   </div>
                   <div class="text-pre-wrap">{{ tooltipText(g) }}</div>
+                  <div
+                    v-if="td1Color(g)"
+                    class="d-flex align-center text-no-wrap"
+                  >
+                    <span>{{ $t('app.mmu.tooltip.measured_color') }}: {{ td1Color(g) }}</span>
+                    <span
+                      class="spool-tooltip-swatch ml-1"
+                      :style="{ backgroundColor: td1Color(g) }"
+                    />
+                  </div>
                 </div>
               </v-tooltip>
             </template>
@@ -64,15 +74,16 @@
               <v-subheader class="compact-subheader d-block text-subtitle-2 text-center mb-0 pb-2">
                 {{ contextMenuHeader(g) }}
               </v-subheader>
-              <v-divider />
+              <v-divider class="mb-2" />
               <v-list-item
                 v-for="(item, i) in contextMenuItems(g)"
                 :key="i"
+                style="min-height: 32px"
               >
                 <v-btn
                   small
                   style="width: 100%"
-                  :disabled="isItemDisabled(item, g)"
+                  :disabled="isItemDisabled(item)"
                   :loading="item.wait && hasWait(item.wait)"
                   @click="runMenuItem(item, g)"
                 >
@@ -164,21 +175,100 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import MmuGateStatus from '@/components/widgets/mmu/MmuGateStatus.vue'
 import MmuSpool from '@/components/widgets/mmu/MmuSpool.vue'
 import MmuUnitFooter from '@/components/widgets/mmu/MmuUnitFooter.vue'
+import { Waits } from '@/globals'
 import BrowserMixin from '@/mixins/browser'
-import MmuMixin from '@/mixins/mmu'
+import MmuMixin, { mmuGateWeight, mmuGateWeightText } from '@/mixins/mmu'
 import StateMixin from '@/mixins/state'
 import type { MmuGateDetails } from '@/types'
 import { gcode } from '@/util/gcode-helpers'
 
-type MenuDisabled = boolean | ((gate: number) => boolean)
+type MmuGateMenuAction =
+  | 'select'
+  | 'preload'
+  | 'load'
+  | 'unload'
+  | 'eject'
+  | 'changeTool'
+  | 'checkGate'
+  | 'scanNfc'
+
+interface MmuGateMenuStatus {
+  gate: number
+  bypass: boolean
+  selected: boolean
+  loaded: boolean
+  unloaded: boolean
+  gateEmpty: boolean
+  hasTool: boolean
+  canCrossload: boolean
+  selectedOnSameUnit: boolean
+  hasNfcReader: boolean
+  nfcReaderDisabled: boolean
+}
+
+interface MmuGateMenuEntry {
+  action: MmuGateMenuAction
+  command: string
+  disabled: boolean
+}
+
+const menuEntry = (
+  action: MmuGateMenuAction,
+  command: string,
+  disabled = false
+): MmuGateMenuEntry => ({
+  action,
+  command,
+  disabled
+})
+
+function mmuGateMenu(status: MmuGateMenuStatus): MmuGateMenuEntry[] {
+  const { gate, selected, loaded, unloaded, canCrossload } = status
+  const load = menuEntry('load', 'MMU_LOAD', !selected || !unloaded)
+  const unload = menuEntry('unload', 'MMU_UNLOAD', !selected || unloaded)
+
+  if (status.bypass) {
+    return [menuEntry('select', '', selected || !unloaded), load, unload]
+  }
+
+  const reachable = selected ? !loaded : unloaded || !status.selectedOnSameUnit || canCrossload
+
+  const entries = [
+    menuEntry('select', '', selected || loaded),
+    menuEntry('preload', gcode`MMU_PRELOAD GATE=${gate}`, !reachable),
+    // Change Tool needs a tool mapped to the gate
+    selected ? load : menuEntry('changeTool', gcode`MMU_CHANGE_TOOL GATE=${gate}`, !status.hasTool),
+    unload,
+    menuEntry('eject', gcode`MMU_EJECT GATE=${gate}`, !selected && !canCrossload),
+    menuEntry('checkGate', gcode`MMU_CHECK_GATE GATE=${gate}`)
+  ]
+
+  if (status.hasNfcReader) {
+    const blocked = status.nfcReaderDisabled || status.gateEmpty || !reachable
+    entries.push(menuEntry('scanNfc', gcode`MMU_NFC_SCAN GATE=${gate}`, blocked))
+  }
+
+  return entries
+}
 
 type MenuAction = { kind: 'gcode'; command: string } | { kind: 'call'; fn: (gate: number) => void }
+
+const MENU_ITEMS: Record<MmuGateMenuAction, { icon: string; label: string; wait?: string }> = {
+  select: { icon: '$mmuSelectGate', label: 'btn.select' },
+  preload: { icon: '$mmuPreload', label: 'btn.preload', wait: Waits.onMmuPreload },
+  load: { icon: '$mmuLoad', label: 'btn.load', wait: Waits.onMmuLoad },
+  unload: { icon: '$mmuUnload', label: 'btn.unload', wait: Waits.onMmuUnload },
+  eject: { icon: '$mmuEject', label: 'btn.eject', wait: Waits.onMmuEject },
+  changeTool: { icon: '$mmuChangeTool', label: 'btn.change_tool', wait: Waits.onMmuChangeTool },
+  checkGate: { icon: '$mmuCheckGate', label: 'btn.check_gate', wait: Waits.onMmuCheckGate },
+  scanNfc: { icon: '$mmuScanNfc', label: 'btn.scan_nfc', wait: Waits.onMmuNfcScan }
+}
 
 type ContextMenuItem = {
   icon: string
   label: string
   wait?: string
-  disabled?: MenuDisabled
+  disabled?: boolean
   action: MenuAction
 }
 
@@ -269,6 +359,9 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
     const tempStr = details.temperature > 0 ? ` | ${details.temperature}°C` : ''
     output.push(details.material + tempStr)
 
+    const vendor = this.spoolmanSpool(details.spoolId)?.filament?.vendor?.name || details.vendor
+    if (vendor) output.push(this.$t('app.mmu.label.vendor').toString() + ': ' + vendor)
+
     if (details.color && details.color !== '#808182E3') {
       const color = details.color
       output.push(
@@ -279,11 +372,30 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
       )
     }
 
+    const td = this.gateTd(gate)
+    if (td != null) output.push(this.$t('app.mmu.label.td').toString() + ': ' + td)
+
     if (details.spoolId && details.spoolId > 0) {
       output.push(this.$t('app.mmu.tooltip.spoolid').toString() + ': ' + details.spoolId)
     }
 
+    const weight = mmuGateWeightText(
+      mmuGateWeight(
+        (this.spoolmanSupport === 'off' ? null : this.spoolmanSpool(details.spoolId)) ?? null,
+        this.mmuState?.gate_remaining_weight?.[gate],
+        this.mmuState?.gate_initial_weight?.[gate]
+      )
+    )
+    if (weight) output.push(this.$t('app.mmu.tooltip.weight').toString() + ': ' + weight)
+
     return output.join('\n')
+  }
+
+  td1Color(gate: number): string | undefined {
+    const color = this.mmuState?.gate_td1_color?.[gate]
+    if (!color || this.gateDetails(gate).status === this.GATE_EMPTY) return undefined
+
+    return this.fromColorString(color).substring(0, 7)
   }
 
   gateStatusClass(index: number): string[] {
@@ -320,71 +432,75 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
 
   // Gate context menu handling...
 
-  private isItemDisabled(item: ContextMenuItem, gate: number): boolean {
-    if (!this.klippyReady) return true
-    if (!item.disabled) return false
-    return typeof item.disabled === 'function' ? item.disabled(gate) : item.disabled
+  private isItemDisabled(item: ContextMenuItem): boolean {
+    return !this.klippyReady || !!item.disabled
   }
 
   private runMenuItem(item: ContextMenuItem, gate: number) {
-    if (this.isItemDisabled(item, gate)) return
+    if (this.isItemDisabled(item)) return
 
     this.closeContextMenu()
 
     if (item.action.kind === 'gcode') {
-      this.sendGcode(item.action.command + gcode` GATE=${gate}`, item.wait)
+      this.sendGcode(item.action.command, item.wait)
     } else {
       item.action.fn(gate)
     }
   }
 
+  menuStatus(gate: number): MmuGateMenuStatus {
+    const { firstGate, numGates, canCrossload } = this.mmuMachineUnit
+    const unitKey = `unit_${this.unitIndex}` as Klipper.MmuUnitKey
+    const nfcReaders = this.$typedState.printer.printer.mmu_machine?.[unitKey]?.nfc_readers
+
+    return {
+      gate,
+      bypass: gate === this.TOOL_GATE_BYPASS,
+      selected: gate === this.gate,
+      loaded: this.filamentPos === this.FILAMENT_POS_LOADED,
+      unloaded: this.filamentPos === this.FILAMENT_POS_UNLOADED,
+      gateEmpty: this.mmuState?.gate_status?.[gate] === this.GATE_EMPTY,
+      hasTool: this.ttgMap.includes(gate),
+      canCrossload,
+      selectedOnSameUnit: this.gate >= firstGate && this.gate < firstGate + numGates,
+      hasNfcReader: !!nfcReaders?.[gate - firstGate],
+      nfcReaderDisabled: (this.mmuState?.nfc ?? []).some(
+        nfc => nfc.gates?.[gate]?.enabled === false
+      )
+    }
+  }
+
   contextMenuItems(gate: number): ContextMenuItem[] {
-    const items = this.allContextMenuItems
-    if (gate < 0) return items.slice(0, 1)
+    const entries = mmuGateMenu(this.menuStatus(gate))
+    const items = entries.map(entry => this.menuItem(entry))
+    if (gate < 0) return items
+
+    items.splice(entries.findIndex(entry => entry.action === 'checkGate') + 1, 0, {
+      icon: '$mmuEditGateMap',
+      label: this.$t('app.mmu.btn.edit_gate_map').toString(),
+      action: { kind: 'call', fn: gate => this.editFilament(gate) }
+    })
+
     return items
   }
 
-  get allContextMenuItems(): ContextMenuItem[] {
-    const isLoaded = this.filamentPos === this.FILAMENT_POS_LOADED
-    const canCrossload = this.unitDetails(this.unitIndex).canCrossload
-
-    const items: ContextMenuItem[] = [
-      {
-        icon: '$mmuSelectGate',
-        label: this.$t('app.mmu.btn.select').toString(),
-        action: { kind: 'call', fn: gate => this.selectGate(gate) },
-        disabled: gate => !this.canSend || gate === this.gate || this.isPrinting || isLoaded
-      },
-      {
-        icon: '$mmuEditGateMap',
-        label: this.$t('app.mmu.btn.edit_gate_map').toString(),
-        action: { kind: 'call', fn: gate => this.editFilament(gate) }
-      },
-      {
-        icon: '$mmuPreload',
-        label: this.$t('app.mmu.btn.preload').toString(),
-        wait: this.$waits.onMmuPreload,
-        action: { kind: 'gcode', command: 'MMU_PRELOAD' },
-        disabled: gate =>
-          !this.canSend || (gate === this.gate && !canCrossload) || (gate === this.gate && isLoaded)
-      },
-      {
-        icon: '$mmuEject',
-        label: this.$t('app.mmu.btn.eject').toString(),
-        wait: this.$waits.onMmuEject,
-        action: { kind: 'gcode', command: 'MMU_EJECT' },
-        disabled: gate => !this.canSend || (gate !== this.gate && !canCrossload)
-      },
-      {
-        icon: '$mmuChangeTool',
-        label: this.$t('app.mmu.btn.change_tool').toString(),
-        wait: this.$waits.onMmuChangeTool,
-        action: { kind: 'gcode', command: 'MMU_CHANGE_TOOL' },
-        disabled: gate => !this.canSend || gate === this.gate || this.isPrinting
+  private menuItem(entry: MmuGateMenuEntry): ContextMenuItem {
+    const { icon, label, wait } = MENU_ITEMS[entry.action]
+    const item = {
+      icon,
+      label: this.$t(`app.mmu.${label}`).toString(),
+      disabled: !this.canSend || entry.disabled
+    }
+    if (entry.action === 'select') {
+      return {
+        ...item,
+        disabled: item.disabled || this.isPrinting,
+        action: { kind: 'call', fn: gate => this.selectGate(gate) }
       }
-    ]
+    }
+    if (entry.action === 'changeTool') item.disabled ||= this.isPrinting
 
-    return items
+    return { ...item, wait, action: { kind: 'gcode', command: entry.command } }
   }
 
   private selectGate(gate: number) {
@@ -435,10 +551,18 @@ export default class MmuUnit extends Mixins(BrowserMixin, StateMixin, MmuMixin) 
 
 <style scoped>
 .spool-tooltip {
-  max-width: 180px;
+  max-width: 200px;
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.spool-tooltip-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #ffffff80;
+  border-radius: 2px;
 }
 
 .gate-status-row {
