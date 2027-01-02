@@ -1499,6 +1499,14 @@ app:
       no_gate_data: No gate data
       no_slicer_info: No slicer information, choose default mapping for %{tool}
       select_tool: Select Tool to map then choose gate from list
+    unit_status:
+      drying_time: Drying time
+      fan: 'Fan: %{mode}, %{state}'
+      fan_running: running
+      fan_stopped: stopped
+      gate_fan: 'Gate %{gate} fan: %{mode}, %{state}'
+      humidity: Humidity
+      target_humidity: Target humidity
     setting:
       large_filament_status: Large Filament Status
       show_clog_detection: Show Clog/Tangle Detection

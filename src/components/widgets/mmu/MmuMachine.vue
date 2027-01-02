@@ -1,6 +1,9 @@
 <template>
   <v-container>
-    <v-row dense>
+    <v-row
+      dense
+      class="mmu-units"
+    >
       <v-col
         v-for="index in unitArray"
         :key="index"

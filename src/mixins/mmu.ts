@@ -447,6 +447,10 @@ export default class MmuMixin extends Vue {
     return this.mmuState?.reason_for_pause ?? ''
   }
 
+  get pauseHint(): string {
+    return this.mmuState?.pause_hint ?? ''
+  }
+
   get spoolmanSupport(): string {
     return this.mmuState?.spoolman_support ?? 'off'
   }
